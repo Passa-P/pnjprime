@@ -1,11 +1,15 @@
 import { Routes, Route } from 'react-router-dom';
-import { ROUTES } from '../constants/routes.constants';
-import LandingLayout from '../layout/LandingLayout/LandingLayout';
-import MainLayout from '../layout/MainLayout/MainLayout';
-import LandingPage from '../pages/LandingPage/LandingPage';
-import LoginForm from '../features/auth/components/LoginForm/LoginForm';
-import SignupForm from '../features/auth/components/SignupForm/SignupForm';
-import NotFound from '../pages/NotFound/NotFound';
+import { ROUTES } from '@/constants/routes.constants';
+
+import LandingLayout from '@/layout/LandingLayout/LandingLayout';
+import MainLayout from '@/layout/MainLayout/MainLayout';
+
+import LandingPage from '@/pages/LandingPage/LandingPage';
+import NotFound from '@/pages/NotFound/NotFound';
+
+import AuthCardLayout from '@/features/auth/components/AuthCardLayout/AuthCardLayout';
+import LoginForm from '@/features/auth/components/LoginForm/LoginForm';
+import SignupForm from '@/features/auth/components/SignupForm/SignupForm';
 
 export default function AppRoutes() {
   return (
@@ -17,7 +21,9 @@ export default function AppRoutes() {
 
       {/* Public Routes dengan MainLayout */}
       <Route element={<MainLayout />}>
-        <Route path={ROUTES.LOGIN} element={<LoginForm />} />
+        <Route element={<AuthCardLayout />}>
+          <Route path={ROUTES.LOGIN} element={<LoginForm />} />
+        </Route>
         <Route path={ROUTES.REGISTER} element={<SignupForm />} />
       </Route>
 

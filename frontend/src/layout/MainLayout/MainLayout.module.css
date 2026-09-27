@@ -68,7 +68,8 @@
 
 .content {
   position: relative;
-  margin-top: 180px;
+  margin-top: 240px;
+  margin-bottom: 56px;
   z-index: 1;
   flex: 1;
 }

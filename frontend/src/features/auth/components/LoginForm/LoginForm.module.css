@@ -1,3 +1,4 @@
 .loginContainer {
+  min-height: 620px;
   flex-direction: row;
 }
