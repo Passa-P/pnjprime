@@ -1,0 +1,172 @@
+.footer {
+  width: 100%;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary, #009688) 0%,
+    #004d40 100%
+  );
+  color: var(--color-white, #ffffff);
+  border-top-left-radius: 88px;
+  border-top-right-radius: 88px;
+  padding-top: 68px;
+  padding-bottom: 24px;
+  margin-top: 160px;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  gap: 32px;
+  padding-bottom: 80px;
+}
+
+.brandCol {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.navCol {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.brandCol p {
+  margin-bottom: 0;
+}
+
+/* Brand Section */
+
+.logoImage {
+  height: 44px;
+  width: fit-content;
+  object-fit: contain;
+}
+
+.description {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  line-height: 22px;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 320px;
+  margin-bottom: 24px;
+}
+
+.socialIcons {
+  display: flex;
+  gap: 12px;
+}
+
+.socialBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white, #ffffff);
+  text-decoration: none;
+}
+
+/* Judul Kolom */
+.colTitle {
+  font-family: var(--font-sf);
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--color-white, #ffffff);
+}
+
+/* Daftar Link & Kontak */
+.linkList,
+.contactList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.linkList a {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+}
+
+.contactList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-family: var(--font-inter);
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.contactIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Update Link List & Icon Wrapper Layanan Kami */
+.serviceLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+}
+
+.iconWrapper {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+}
+
+/* Logo Metode Pembayaran */
+.paymentLogos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.paymentImg,
+.paymentImgBca {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+.paymentImgBca {
+  height: 60px;
+}
+
+/* Copyright */
+.copyright p {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 20px;
+  text-align: right;
+  font-family: var(--font-inter);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}

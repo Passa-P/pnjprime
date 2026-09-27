@@ -1,0 +1,110 @@
+.button {
+  font-family: var(--font-inter);
+  font-weight: 600;
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  transition: transform 300ms ease-in-out;
+  z-index: 1;
+}
+
+/* Variant White */
+.white {
+  background-color: var(--color-white, #ffffff);
+  color: #000000;
+  border-radius: 15px;
+  padding: 12px 24px;
+}
+
+.white::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+
+  /* Circle 50px (radius 25px) */
+  background-image:
+    radial-gradient(
+      circle 25px,
+      var(--color-secondary, #e6a100) 99%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle 25px,
+      var(--color-secondary, #e6a100) 99%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle 25px,
+      var(--color-secondary, #e6a100) 99%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle 25px,
+      var(--color-secondary, #e6a100) 99%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle 25px,
+      var(--color-secondary, #e6a100) 99%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle 25px,
+      var(--color-secondary, #e6a100) 99%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle 25px,
+      var(--color-secondary, #e6a100) 99%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle 25px,
+      var(--color-secondary, #e6a100) 99%,
+      transparent 100%
+    );
+
+  background-repeat: no-repeat;
+  background-size: 50px 50px;
+
+  background-position:
+    0% -50px,
+    41% -50px,
+    95% -50px,
+    calc(100% + 50px) 50%,
+    -50px 50%,
+    -4px calc(100% + 50px),
+    50% calc(100% + 50px),
+    100% calc(100% + 50px),
+    calc(100% + 25px) calc(100% + 25px);
+
+  transition:
+    background-position 300ms ease-in-out,
+    background-size 300ms ease-in-out;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.white:hover {
+  transform: scale(1.03);
+}
+
+.white:hover::before {
+  background-size: 100px 100px;
+  background-position:
+    0% -45px,
+    45% -45px,
+    98% -45px,
+    calc(100% + 35px) 50%,
+    -35px 50%,
+    -4px calc(100% + 40px),
+    50% calc(100% + 40px),
+    100% calc(100% + 40px),
+    calc(100% + 25px) calc(100% + 25px);
+}

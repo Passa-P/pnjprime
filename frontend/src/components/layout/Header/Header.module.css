@@ -1,0 +1,102 @@
+.header {
+  max-width: 1536px;
+  width: 100%;
+  margin: 20px auto 0 auto;
+  background-color: var(--color-white);
+  border-radius: 15px;
+  box-shadow: 0 0 0 3px rgba(226, 232, 240, 0.2);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.container {
+  width: 100%;
+  padding: 12px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logoWrapper,
+.logoLink {
+  display: flex;
+  align-items: center;
+}
+
+.logoImage {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.navLink {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 14px;
+  color: #000000;
+  text-decoration: none;
+}
+
+.active {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.searchWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 350px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  color: #62748e;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 8px 12px 8px 36px;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  font-family: var(--font-inter);
+  font-size: 14px;
+  outline: none;
+}
+
+.authWrapper {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.helpLink,
+.authLink {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 14px;
+  color: #000000;
+  text-decoration: none;
+}
+
+.authLinks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.divider {
+  color: #899099;
+}
