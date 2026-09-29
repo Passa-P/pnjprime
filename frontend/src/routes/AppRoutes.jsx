@@ -1,4 +1,6 @@
-import { Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
+
 import { ROUTES } from '@/constants/routes.constants';
 
 import LandingLayout from '@/layout/LandingLayout/LandingLayout';
@@ -12,6 +14,11 @@ import LoginForm from '@/features/auth/components/LoginForm/LoginForm';
 import RegisterSelection from '@/features/auth/components/RegisterSelection/RegisterSelection';
 
 export default function AppRoutes() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <Routes>
       {/* Landing Route dengan LandingLayout */}

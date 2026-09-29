@@ -1,4 +1,5 @@
 .loginContainer {
+  max-width: 1366px;
   min-height: 700px;
   flex-direction: row;
   align-items: stretch;
@@ -12,8 +13,8 @@
   display: flex;
   flex-direction: row;
   justify-content: start;
-  padding: 50px 0 40px 200px;
-  max-width: 60%;
+  padding: 60px 0 40px 180px;
+  max-width: 63%;
 }
 
 .illustrationSection {

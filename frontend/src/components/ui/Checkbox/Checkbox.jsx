@@ -1,11 +1,6 @@
-import styles from "./Checkbox.module.css";
+import styles from './Checkbox.module.css';
 
-export default function Checkbox({
-  label,
-  checked,
-  onChange,
-  id,
-}) {
+export default function Checkbox({ label, checked, onChange, id }) {
   return (
     <div className={styles.container}>
       <input
@@ -16,10 +11,7 @@ export default function Checkbox({
         className={styles.checkbox}
       />
 
-      <label
-        htmlFor={id}
-        className={styles.label}
-      >
+      <label htmlFor={id} className={styles.label}>
         {label}
       </label>
     </div>

@@ -1,12 +1,14 @@
-.loginContainer {
-  min-height: 620px;
-  flex-direction: row;
+.container {
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .formContent {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
 }
 
 .optionsRow {
@@ -16,13 +18,75 @@
 }
 
 .forgotPassword {
-  font-size: 14px;
-  color: var(--color-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-sf);
+  color: var(--color-secondary-dark);
   text-decoration: none;
 }
 
+.forgotPassword:hover {
+  color: var(--color-title);
+}
+
+.actionBtn, .actionBtnSso {
+  gap: 8px;
+}
+
+.actionBtnSso {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.ssoIcon {
+  width: 28px;
+  height: 28px;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-primary-transparent);
+  border-radius: 10px;
+}
+
 .separator {
-  text-align: center;
-  color: #888;
-  font-size: 14px;
+  margin: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-subtitle);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-sf);
+}
+
+.separator::before,
+.separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-grey);
+}
+
+.footerText {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  font-family: var(--font-sf);
+  font-size: 14.5px;
+  color: var(--color-subtitle);
+  gap: 8px;
+}
+
+.registerLink {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  font-weight: 500;
+  color: var(--color-secondary-dark);
+  gap: 4px;
+}
+
+.registerLink:hover {
+  color: var(--color-title);
 }

@@ -2,7 +2,7 @@ import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
-import { GraduationCap, ExternalLink, MoveRight } from 'lucide-react';
+import { GraduationCap, ExternalLink, ArrowRight } from 'lucide-react';
 import styles from './RegisterSelection.module.css';
 
 export default function RegisterSelection() {
@@ -52,8 +52,9 @@ export default function RegisterSelection() {
             variant="yellow"
             onClick={handleSsoRegister}
             className={styles.actionBtn}
+            icon="arrow"
           >
-            Daftar dengan SSO PNJ <MoveRight size={16} />
+            Daftar dengan SSO PNJ
           </Button>
         </Card>
 
@@ -86,8 +87,9 @@ export default function RegisterSelection() {
             variant="outlineYellow"
             onClick={handleExternalRegister}
             className={styles.actionBtn}
+            icon="arrow"
           >
-            Daftar sebagai Eksternal <MoveRight size={16} />
+            Daftar sebagai Eksternal
           </Button>
         </Card>
       </div>
@@ -95,7 +97,7 @@ export default function RegisterSelection() {
       <div className={styles.footerText}>
         <span>Sudah memiliki akun? </span>
         <Link to={ROUTES.LOGIN} className={styles.LoginLink}>
-          Masuk ke akun <MoveRight size={12} />
+          Masuk ke akun <ArrowRight size={12} />
         </Link>
       </div>
     </div>

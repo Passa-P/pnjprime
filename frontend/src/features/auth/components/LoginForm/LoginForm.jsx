@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
+import { Mail, Lock, UserRound, ArrowRight } from 'lucide-react';
 import styles from './LoginForm.module.css';
 
 import Input from '@/components/ui/Input/Input';
@@ -8,33 +9,37 @@ import Button from '@/components/ui/Button/Button';
 
 export default function LoginForm() {
   return (
-    <div className={styles.loginWrapper}>
-      <h1 className={styles.title}>Masuk</h1>
+    <div className={styles.container}>
+      <h1>Masuk</h1>
 
       <div className={styles.formContent}>
         <Input
           label="Email atau Username"
           placeholder="Masukkan email atau username"
+          leftIcon={<Mail />}
         />
 
         <Input
           label="Kata Sandi"
           type="password"
           placeholder="Masukkan kata sandi"
+          leftIcon={<Lock />}
         />
 
         <div className={styles.optionsRow}>
-          <Checkbox
-            id="remember"
-            label="Ingat saya"
-          />
+          <Checkbox id="remember" label="Ingat saya" />
 
           <a href="#" className={styles.forgotPassword}>
             Lupa kata sandi?
           </a>
         </div>
 
-        <Button variant="yellow" type="submit">
+        <Button
+          variant="yellow"
+          type="submit"
+          className={styles.actionBtn}
+          icon="arrow"
+        >
           Masuk
         </Button>
 
@@ -42,18 +47,18 @@ export default function LoginForm() {
           <span>Atau</span>
         </div>
 
-        <Button variant="light-green">
+        <Button variant="light-green" className={styles.actionBtnSso}>
+          <div className={styles.ssoIcon}>
+            <UserRound size={16} />
+          </div>
           Masuk dengan SSO PNJ
         </Button>
       </div>
 
       <div className={styles.footerText}>
         <span>Belum memiliki akun? </span>
-        <Link
-          to={ROUTES.REGISTER}
-          className={styles.registerLink}
-        >
-          Daftar sekarang →
+        <Link to={ROUTES.REGISTER} className={styles.registerLink}>
+          Daftar sekarang <ArrowRight size={12} />
         </Link>
       </div>
     </div>

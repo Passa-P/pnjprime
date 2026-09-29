@@ -3,13 +3,25 @@
 :root {
   /* Color Palette */
   --color-primary: #009688;
+  --color-primary-transparent: color-mix(
+    in srgb,
+    var(--color-primary) 20%,
+    transparent
+  );
   --color-primary-light: #e8fffd;
   --color-secondary: #ffdf20;
+  --color-secondary-transparent: color-mix(
+    in srgb,
+    var(--color-secondary) 20%,
+    transparent
+  );
   --color-secondary-dark: #d3a200;
   --color-title: #0f172b;
   --color-subtitle: #62748e;
   --color-white: #ffffff;
+  --color-grey: #d1d5dc;
   --color-border: #e2e8f0;
+  --color-error: #ef4444;
 
   /* Typography Variables */
   --font-inter:
@@ -84,7 +96,6 @@ p.darkYellow {
   color: var(--color-secondary-dark);
 }
 
-
 .hint {
   font-family: var(--font-sf);
   font-size: 12px;
@@ -100,7 +111,7 @@ p.darkYellow {
 
 .container {
   width: 100%;
-  max-width: 1536px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 40px 20px;
   box-sizing: border-box;

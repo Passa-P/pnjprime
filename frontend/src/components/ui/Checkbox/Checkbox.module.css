@@ -5,15 +5,36 @@
 }
 
 .checkbox {
+  appearance: none;
   width: 16px;
   height: 16px;
+  border: 1.5px solid var(--color-grey);
+  border-radius: 4px;
   cursor: pointer;
-  accent-color: #3aa8a0;
+  position: relative;
 }
 
+.checkbox:checked {
+  border: 1.5px solid var(--color-secondary);
+  background-color: var(--color-secondary);
+}
+
+.checkbox:checked::after {
+  content: '';
+  position: absolute;
+  width: 2.5px;
+  height: 7px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  left: 5px;
+  top: 2px;
+}
 .label {
   font-size: 13px;
-  color: #555;
+  font-weight: 500;
+  font-family: var(--font-sf);
+  color: #364153;
   cursor: pointer;
   user-select: none;
 }

@@ -1,10 +1,10 @@
-import { useState } from "react";
-import styles from "./Input.module.css";
-import { Eye, EyeOff } from "lucide-react";
+import { useState } from 'react';
+import styles from './Input.module.css';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function Input({
   label,
-  type = "text",
+  type = 'text',
   placeholder,
   value,
   onChange,
@@ -15,26 +15,16 @@ export default function Input({
   const [showPassword, setShowPassword] = useState(false);
 
   const inputType =
-    type === "password"
-      ? showPassword
-        ? "text"
-        : "password"
-      : type;
+    type === 'password' ? (showPassword ? 'text' : 'password') : type;
 
   return (
     <div className={styles.container}>
       {label && <label className={styles.label}>{label}</label>}
 
       <div
-        className={`${styles.inputWrapper} ${
-          error ? styles.errorBorder : ""
-        }`}
+        className={`${styles.inputWrapper} ${error ? styles.errorBorder : ''}`}
       >
-        {leftIcon && (
-          <span className={styles.leftIcon}>
-            {leftIcon}
-          </span>
-        )}
+        {leftIcon && <span className={styles.leftIcon}>{leftIcon}</span>}
 
         <input
           type={inputType}
@@ -44,34 +34,24 @@ export default function Input({
           className={styles.input}
         />
 
-        {type === "password" ? (
+        {type === 'password' ? (
           <button
             type="button"
             className={styles.iconButton}
-            onClick={() =>
-              setShowPassword(!showPassword)
-            }
+            onClick={() => setShowPassword(!showPassword)}
           >
             {showPassword ? (
-              <EyeOff size={18} />
+              <EyeOff className={styles.rightIcon} />
             ) : (
-              <Eye size={18} />
+              <Eye className={styles.rightIcon} />
             )}
           </button>
         ) : (
-          rightIcon && (
-            <span className={styles.rightIcon}>
-              {rightIcon}
-            </span>
-          )
+          rightIcon && <span className={styles.rightIcon}>{rightIcon}</span>
         )}
       </div>
 
-      {error && (
-        <p className={styles.errorText}>
-          {error}
-        </p>
-      )}
+      {error && <p className={styles.errorText}>{error}</p>}
     </div>
   );
 }
