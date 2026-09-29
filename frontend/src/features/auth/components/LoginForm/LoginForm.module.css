@@ -2,3 +2,27 @@
   min-height: 620px;
   flex-direction: row;
 }
+
+.formContent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.optionsRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.forgotPassword {
+  font-size: 14px;
+  color: var(--color-secondary);
+  text-decoration: none;
+}
+
+.separator {
+  text-align: center;
+  color: #888;
+  font-size: 14px;
+}
