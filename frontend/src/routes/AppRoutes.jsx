@@ -9,7 +9,7 @@ import NotFound from '@/pages/NotFound/NotFound';
 
 import AuthCardLayout from '@/features/auth/components/AuthCardLayout/AuthCardLayout';
 import LoginForm from '@/features/auth/components/LoginForm/LoginForm';
-import SignupForm from '@/features/auth/components/SignupForm/SignupForm';
+import RegisterSelection from '@/features/auth/components/RegisterSelection/RegisterSelection';
 
 export default function AppRoutes() {
   return (
@@ -23,8 +23,8 @@ export default function AppRoutes() {
       <Route element={<MainLayout />}>
         <Route element={<AuthCardLayout />}>
           <Route path={ROUTES.LOGIN} element={<LoginForm />} />
+          <Route path={ROUTES.REGISTER} element={<RegisterSelection />} />
         </Route>
-        <Route path={ROUTES.REGISTER} element={<SignupForm />} />
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}

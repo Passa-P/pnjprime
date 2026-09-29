@@ -1,0 +1,138 @@
+.container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cardGrid {
+  margin: 10px 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.optionCard {
+  justify-content: space-between;
+  padding: 20px;
+  min-height: 360px;
+}
+
+/* Card Header & Badges */
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.iconWrapper {
+  size: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-secondary-dark);
+}
+
+.externalIcon {
+  background-color: var(--color-secondary-dark);
+  color: var(--color-white);
+}
+
+.badge {
+  font-size: 12px;
+  font-family: var(--font-sf);
+  font-weight: 600;
+  color: var(--color-secondary-dark);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-secondary);
+  padding: 4px 10px;
+  border-radius: 16px;
+}
+
+/* External Card Custom Styling */
+
+
+.externalDesc {
+  color: var(--color-subtitle);
+  font-size: 13px;
+  line-height: 18px;
+  margin-bottom: 20px;
+}
+
+/* Feature Bullet Points */
+.featureList {
+  list-style: none;
+  padding: 12px 16px;
+  margin: 20px 0 24px 0;
+  background-color: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  box-shadow: 5px 5px 7px rgba(0, 0, 0, 0.062);
+  gap: 4px;
+}
+
+.featureList li {
+  height: 25px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-family: var(--font-sf);
+  color: var(--color-title);
+  border-radius: 12px;
+}
+
+.checkCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--color-secondary);
+  color: var(--color-white);
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.actionBtn {
+  margin-top: 40px;
+  align-self: center;
+  font-size: 12px;
+  gap: 8px;
+}
+
+.footerText {
+  display: flex;
+  justify-content: center;
+  font-family: var(--font-sf);
+  font-size: 14.5px;
+  color: var(--color-subtitle);
+  gap: 8px;
+}
+
+.LoginLink {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  font-weight: 500;
+  color: var(--color-secondary-dark);
+  gap: 4px;
+}
+
+.LoginLink:hover {
+  color: var(--color-title);
+}
+
+/* Responsive adjustment */
+@media (max-width: 640px) {
+  .cardGrid {
+    grid-template-columns: 1fr;
+  }
+}

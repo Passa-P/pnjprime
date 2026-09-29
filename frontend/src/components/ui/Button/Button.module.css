@@ -3,10 +3,13 @@
   font-weight: 600;
   font-size: 16px;
   border: none;
+  border-radius: 16px;
   cursor: pointer;
   display: inline-flex;
+  padding: 12px 24px;
   align-items: center;
   justify-content: center;
+  box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.080);
   position: relative;
   overflow: hidden;
   transition: transform 300ms ease-in-out;
@@ -17,56 +20,53 @@
 .white {
   background-color: var(--color-white, #ffffff);
   color: #000000;
-  border-radius: 15px;
-  padding: 12px 24px;
 }
 
 .white::before {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 15px;
 
   /* Circle 50px (radius 25px) */
   background-image:
     radial-gradient(
       circle 25px,
-      var(--color-secondary, #e6a100) 99%,
+      var(--color-secondary) 99%,
       transparent 100%
     ),
     radial-gradient(
       circle 25px,
-      var(--color-secondary, #e6a100) 99%,
+      var(--color-secondary) 99%,
       transparent 100%
     ),
     radial-gradient(
       circle 25px,
-      var(--color-secondary, #e6a100) 99%,
+      var(--color-secondary) 99%,
       transparent 100%
     ),
     radial-gradient(
       circle 25px,
-      var(--color-secondary, #e6a100) 99%,
+      var(--color-secondary) 99%,
       transparent 100%
     ),
     radial-gradient(
       circle 25px,
-      var(--color-secondary, #e6a100) 99%,
+      var(--color-secondary) 99%,
       transparent 100%
     ),
     radial-gradient(
       circle 25px,
-      var(--color-secondary, #e6a100) 99%,
+      var(--color-secondary) 99%,
       transparent 100%
     ),
     radial-gradient(
       circle 25px,
-      var(--color-secondary, #e6a100) 99%,
+      var(--color-secondary) 99%,
       transparent 100%
     ),
     radial-gradient(
       circle 25px,
-      var(--color-secondary, #e6a100) 99%,
+      var(--color-secondary) 99%,
       transparent 100%
     );
 
@@ -107,4 +107,29 @@
     50% calc(100% + 40px),
     100% calc(100% + 40px),
     calc(100% + 25px) calc(100% + 25px);
+}
+
+/* Variant Yellow */
+.yellow {
+  background-color: var(--color-secondary);
+  color: var(--color-secondary-dark);
+}
+
+.yellow:hover {
+  background-color: var(--color-secondary-dark);
+  color: var(--color-white);
+  transform: translateY(-1px);
+}
+
+/* Variant Yellow Outline */
+.outlineYellow {
+  background-color: var(--color-white);
+  color: var(--color-secondary-dark);
+  border: 1px solid var(--color-secondary);
+}
+
+.outlineYellow:hover {
+  background-color: rgba(230, 161, 0, 0.200);
+  opacity: 90%;
+  transform: translateY(-1px);
 }
