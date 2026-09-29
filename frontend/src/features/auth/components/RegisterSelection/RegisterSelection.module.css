@@ -61,8 +61,6 @@
 }
 
 /* External Card Custom Styling */
-
-
 .externalDesc {
   color: var(--color-subtitle);
   font-size: 13px;
@@ -111,7 +109,6 @@
   margin-top: 40px;
   align-self: center;
   font-size: 12px;
-  gap: 8px;
 }
 
 .footerText {

@@ -29,10 +29,6 @@
   color: var(--color-title);
 }
 
-.actionBtn, .actionBtnSso {
-  gap: 8px;
-}
-
 .actionBtnSso {
   padding-top: 6px;
   padding-bottom: 6px;

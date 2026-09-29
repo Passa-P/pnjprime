@@ -1,18 +1,12 @@
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import { GraduationCap, ExternalLink, ArrowRight } from 'lucide-react';
 import styles from './RegisterSelection.module.css';
 
 export default function RegisterSelection() {
-  const handleSsoRegister = () => {
-    // Logic/redirect SSO PNJ nantinya di sini
-  };
-
-  const handleExternalRegister = () => {
-    // Logic/redirect Form Eksternal nantinya di sini
-  };
+  const navigate = useNavigate();
 
   return (
     <div className={styles.container}>
@@ -50,7 +44,7 @@ export default function RegisterSelection() {
 
           <Button
             variant="yellow"
-            onClick={handleSsoRegister}
+            onClick={() => navigate(ROUTES.REGISTER_SSO)}
             className={styles.actionBtn}
             icon="arrow"
           >
@@ -85,7 +79,7 @@ export default function RegisterSelection() {
 
           <Button
             variant="outlineYellow"
-            onClick={handleExternalRegister}
+            onClick={() => {}}
             className={styles.actionBtn}
             icon="arrow"
           >

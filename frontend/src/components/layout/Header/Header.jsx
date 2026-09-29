@@ -62,7 +62,7 @@ export default function Header() {
           <div className={styles.authLinks}>
             <Link
               to={ROUTES.REGISTER}
-              className={`${styles.navLink} ${location.pathname === ROUTES.REGISTER ? styles.active : ''}`}
+              className={`${styles.navLink} ${location.pathname === ROUTES.REGISTER || ROUTES.REGISTER_SSO ? styles.active : ''}`}
             >
               Daftar
             </Link>

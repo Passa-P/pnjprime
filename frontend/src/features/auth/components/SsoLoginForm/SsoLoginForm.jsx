@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import { Mail, Lock } from 'lucide-react';
+
+import Card from '@/components/ui/Card/Card';
+import Input from '@/components/ui/Input/Input';
+import Button from '@/components/ui/Button/Button';
+import ssoBgImage from '@/assets/images/sso-bg.jpeg';
+import styles from './SsoLoginForm.module.css';
+
+export default function SsoLoginForm() {
+  const [formData, setFormData] = useState({
+    identifier: '',
+    password: '',
+  });
+
+  const handleChange = (field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // Integration logic SSO nantinya di sini
+  };
+
+  return (
+    <div
+      className={`container ${styles.container}`}
+      style={{ '--sso-bg-image': `url(${ssoBgImage})` }}
+    >
+      <div className={styles.overlay} />
+
+      <Card variant='noBorder' className={styles.ssoCard}>
+        <div className={styles.cardHeader}>
+          <h1 className={`yellow ${styles.title}`}>SSO</h1>
+          <p className={styles.subtitle}>Single Sign On</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <Input
+            label="Email atau Username"
+            placeholder="Masukkan email atau username"
+            value={formData.identifier}
+            onChange={(e) => handleChange('identifier', e.target.value)}
+            leftIcon={<Mail size={18} />}
+          />
+
+          <Input
+            label="Kata Sandi"
+            type="password"
+            placeholder="Masukkan kata sandi"
+            value={formData.password}
+            onChange={(e) => handleChange('password', e.target.value)}
+            leftIcon={<Lock size={18} />}
+          />
+
+          <Button
+            type="submit"
+            variant="yellow"
+            icon="arrow"
+            className={styles.submitBtn}
+          >
+            Masuk
+          </Button>
+        </form>
+      </Card>
+    </div>
+  );
+}

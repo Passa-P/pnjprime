@@ -12,6 +12,7 @@ import NotFound from '@/pages/NotFound/NotFound';
 import AuthCardLayout from '@/features/auth/components/AuthCardLayout/AuthCardLayout';
 import LoginForm from '@/features/auth/components/LoginForm/LoginForm';
 import RegisterSelection from '@/features/auth/components/RegisterSelection/RegisterSelection';
+import SsoLoginForm from '@/features/auth/components/SsoLoginForm/SsoLoginForm';
 
 export default function AppRoutes() {
   const { pathname } = useLocation();
@@ -32,6 +33,7 @@ export default function AppRoutes() {
           <Route path={ROUTES.LOGIN} element={<LoginForm />} />
           <Route path={ROUTES.REGISTER} element={<RegisterSelection />} />
         </Route>
+        <Route path={ROUTES.REGISTER_SSO} element={<SsoLoginForm />} />
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}

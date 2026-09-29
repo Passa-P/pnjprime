@@ -89,6 +89,13 @@ p.white {
   color: var(--color-white);
 }
 
+h1.yellow,
+h2.yellow,
+h3.yellow,
+p.yellow {
+  color: var(--color-secondary);
+}
+
 h1.darkYellow,
 h2.darkYellow,
 h3.darkYellow,

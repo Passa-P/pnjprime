@@ -1,0 +1,53 @@
+.container {
+  position: relative;
+  min-height: 680px;
+  overflow: hidden;
+  background-image: var(--sso-bg-image);
+  background-size: cover;
+  background-position: center;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 150, 136, 0.7) 0%,
+    rgba(0, 150, 136, 0.5) 66%,
+    rgba(0, 150, 136, 0.3) 100%
+  );
+  z-index: 1;
+}
+
+.ssoCard {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  padding: 40px;
+}
+
+.cardHeader {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.title {
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.submitBtn {
+  margin-top: 16px;
+  width: 100%;
+}
