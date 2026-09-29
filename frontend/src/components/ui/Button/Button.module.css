@@ -133,3 +133,19 @@
   opacity: 90%;
   transform: translateY(-1px);
 }
+
+/* Variant Light Green */
+.light-green {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  padding: 12px 24px;
+  width: 100%;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.light-green:hover {
+  background-color: var(--color-white);
+}
