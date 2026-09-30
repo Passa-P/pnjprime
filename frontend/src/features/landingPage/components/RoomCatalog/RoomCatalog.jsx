@@ -1,10 +1,11 @@
-import { Building2, UserGroup, ChevronRight } from 'lucide-react';
-import Card from '@/components/ui/Card/Card';
+import { ChevronRight } from 'lucide-react';
+import RoomCard from '@/features/room/components/RoomCard/RoomCard';
 import styles from './RoomCatalog.module.css';
 
 const rooms = [
   {
     id: 1,
+    serviceType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -17,6 +18,7 @@ const rooms = [
   },
   {
     id: 2,
+    serviceType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -29,6 +31,7 @@ const rooms = [
   },
   {
     id: 3,
+    serviceType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -41,6 +44,7 @@ const rooms = [
   },
   {
     id: 4,
+    serviceType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -53,6 +57,7 @@ const rooms = [
   },
   {
     id: 5,
+    serviceType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -65,6 +70,7 @@ const rooms = [
   },
   {
     id: 6,
+    serviceType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -87,43 +93,7 @@ export default function RoomCatalog() {
 
       <div className={styles.roomGrid}>
         {rooms.map((item) => (
-          <Card key={item.id} variant="default" className={styles.roomCard}>
-            {/* Image & Badges */}
-            <div className={styles.imageWrapper}>
-              <img
-                src={item.image}
-                alt={item.name}
-                className={styles.roomImage}
-              />
-              <div className={styles.badgeWrapper}>
-                <span className={styles.badgeType}>{item.type}</span>
-              </div>
-            </div>
-
-            {/* Room Info */}
-            <div className={styles.roomInfo}>
-              <h3>{item.name}</h3>
-
-              <div className={styles.metaRow}>
-                <Building2 size={14} className={styles.metaIcon} />
-                <span>{item.category}</span>
-              </div>
-
-              <div className={styles.metaRow}>
-                <UserGroup size={14} className={styles.metaIcon} />
-                <span>{item.capacity}</span>
-              </div>
-
-              {/* Price & Orders */}
-              <div className={styles.priceRow}>
-                <span className="price">{item.price}</span>
-                <span className={styles.orders}>{item.orders}</span>
-              </div>
-
-              {/* Description */}
-              <p className={styles.description}>{item.description}</p>
-            </div>
-          </Card>
+          <RoomCard key={item.id} item={item} />
         ))}
       </div>
       <div className={styles.linkText}>

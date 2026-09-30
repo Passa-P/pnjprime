@@ -1,5 +1,6 @@
 import HeroBanner from '@/features/LandingPage/components/HeroBanner/HeroBanner';
 import ServiceShortcut from '@/features/LandingPage/components/ServiceShortcut/ServiceShortcut';
+import PopularCatalog from '@/features/landingPage/components/PopularCatalog/PopularCatalog';
 import ProductCatalog from '@/features/LandingPage/components/ProductCatalog/ProductCatalog';
 import RoomCatalog from '@/features/LandingPage/components/RoomCatalog/RoomCatalog';
 
@@ -8,8 +9,9 @@ export default function LandingPage() {
     <div>
       <HeroBanner />
       <ServiceShortcut />
-      <ProductCatalog />
+      <PopularCatalog />
       <RoomCatalog />
+      <ProductCatalog />
     </div>
   );
 }

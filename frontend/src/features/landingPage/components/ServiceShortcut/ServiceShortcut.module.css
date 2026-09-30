@@ -48,3 +48,8 @@
   color: var(--color-subtitle);
   text-decoration: none;
 }
+
+.linkText:hover {
+  color: var(--color-primary);
+  cursor: pointer;
+}

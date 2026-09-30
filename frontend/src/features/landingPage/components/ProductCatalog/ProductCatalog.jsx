@@ -1,10 +1,11 @@
-import { PackageSearch, MapPin } from 'lucide-react';
-import Card from '@/components/ui/Card/Card';
+import { ChevronRight } from 'lucide-react';
+import ProductCard from '@/features/product/components/ProductCard/ProductCard';
 import styles from './ProductCatalog.module.css';
 
 const products = [
   {
     id: 1,
+    serviceType: 'product',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -18,6 +19,7 @@ const products = [
   },
   {
     id: 2,
+    serviceType: 'product',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -31,6 +33,7 @@ const products = [
   },
   {
     id: 3,
+    serviceType: 'product',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -44,6 +47,7 @@ const products = [
   },
   {
     id: 4,
+    serviceType: 'product',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -57,6 +61,7 @@ const products = [
   },
   {
     id: 5,
+    serviceType: 'product',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -70,6 +75,7 @@ const products = [
   },
   {
     id: 6,
+    serviceType: 'product',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -87,51 +93,18 @@ export default function ProductCatalog() {
   return (
     <section className={styles.sectionContainer}>
       <div className={styles.headerGroup}>
-        <h2>Paling Sering Digunakan</h2>
-        <p>Layanan yang paling banyak dipesan pengguna PNJ PRIME.</p>
+        <h2>Produk</h2>
+        <p>Produk Unggulan dan Produk Disewakan</p>
       </div>
 
       <div className={styles.productGrid}>
         {products.map((item) => (
-          <Card key={item.id} variant="default" className={styles.productCard}>
-            {/* Image & Badges */}
-            <div className={styles.imageWrapper}>
-              <img
-                src={item.image}
-                alt={item.name}
-                className={styles.productImage}
-              />
-              <div className={styles.badgeWrapper}>
-                <span className={styles.badgeType}>{item.type}</span>
-                <span className={styles.badgeDept}>{item.department}</span>
-              </div>
-            </div>
-
-            {/* Product Info */}
-            <div className={styles.productInfo}>
-              <h3>{item.name}</h3>
-
-              <div className={styles.metaRow}>
-                <PackageSearch size={14} className={styles.metaIcon} />
-                <span>{item.category}</span>
-              </div>
-
-              <div className={styles.metaRow}>
-                <MapPin size={14} className={styles.metaIcon} />
-                <span>{item.location}</span>
-              </div>
-
-              {/* Price & Orders */}
-              <div className={styles.priceRow}>
-                <span className="price">{item.price}</span>
-                <span className={styles.orders}>{item.orders}</span>
-              </div>
-
-              {/* Description */}
-              <p className={styles.description}>{item.description}</p>
-            </div>
-          </Card>
+          <ProductCard key={item.id} item={item} />
         ))}
+      </div>
+      <div className={styles.linkText}>
+        <span>Lihat lebih banyak</span>
+        <ChevronRight size={16} strokeWidth={2} />
       </div>
     </section>
   );
