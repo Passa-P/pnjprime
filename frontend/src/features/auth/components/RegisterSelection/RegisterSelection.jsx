@@ -79,7 +79,7 @@ export default function RegisterSelection() {
 
           <Button
             variant="outlineYellow"
-            onClick={() => {}}
+            onClick={() => navigate(ROUTES.REGISTER_EXTERNAL)}
             className={styles.actionBtn}
             icon="arrow"
           >

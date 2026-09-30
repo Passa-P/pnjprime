@@ -1,0 +1,276 @@
+import { Check } from 'lucide-react';
+import Input from '@/components/ui/Input/Input';
+import styles from './ExternalRegisterForm.module.css';
+
+import Card from '@/components/ui/Card/Card';
+import Button from '@/components/ui/Button/Button';
+
+export default function ExternalRegisterForm({
+  accountType,
+  formData,
+  onChange,
+  onSubmit,
+}) {
+  return (
+    <div className={`container ${styles.formContainer}`}>
+      {/* Banner Syarat Dokumen */}
+      <div>
+        <h3 className={styles.requirementsTitle}>Sebelum melanjutkan</h3>
+        <p>Siapkan dokumen berikut dalam format JPG atau PNG.</p>
+        <div className={styles.requirementsGrid}>
+          <div className={styles.reqItem}>
+            <div className={styles.yellowCheckWrapper}>
+              <Check size={16} />
+            </div>
+            <span>
+              KTP atau kartu identitas untuk akun perorangan/institusi
+            </span>
+          </div>
+          <div className={styles.reqItem}>
+            <div className={styles.yellowCheckWrapper}>
+              <Check size={16} />
+            </div>
+            <span>Kartu NPWP untuk seluruh tipe akun</span>
+          </div>
+          <div className={styles.reqItem}>
+            <div className={styles.yellowCheckWrapper}>
+              <Check size={16} />
+            </div>
+            <span>Email aktif untuk verifikasi akun</span>
+          </div>
+        </div>
+      </div>
+
+      <hr className={styles.divider} />
+
+      {/* Inputs Form Informasi Akun */}
+      <div className={styles.formSection}>
+        <h3>Informasi akun</h3>
+        <p>Data kontak utama yang akan digunakan untuk akun Anda.</p>
+
+        <div className={styles.inputsGrid}>
+          <Input
+            label={
+              accountType === 'industri'
+                ? 'Nama lengkap penanggung jawab'
+                : 'Nama lengkap'
+            }
+            placeholder="Masukkan nama lengkap"
+            value={formData.fullName}
+            onChange={(e) => onChange('fullName', e.target.value)}
+          />
+
+          <Input
+            label="Alamat email"
+            type="email"
+            placeholder="nama@contoh.com"
+            value={formData.email}
+            onChange={(e) => onChange('email', e.target.value)}
+          />
+
+          <Input
+            label="Nomor telepon/HP"
+            placeholder="08xxxxxxxxxx"
+            value={formData.phone}
+            onChange={(e) => onChange('phone', e.target.value)}
+          />
+
+          <div className={styles.passwordGrid}>
+            <div>
+              <Input
+                label="Kata sandi"
+                type="password"
+                placeholder="Minimal 8 karakter"
+                value={formData.password}
+                onChange={(e) => onChange('password', e.target.value)}
+                hint="Gunakan huruf besar, huruf kecil, dan angka."
+              />
+            </div>
+
+            <Input
+              label="Konfirmasi kata sandi"
+              type="password"
+              placeholder="Ulangi kata sandi"
+              value={formData.confirmPassword}
+              onChange={(e) => onChange('confirmPassword', e.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+
+      <hr className={styles.divider} />
+
+      {/* Inputs Form Detail Profil */}
+      <div className={styles.formSection}>
+        <h3>Detail profil</h3>
+        <p>
+          Informasi berikut disesuaikan dengan profil pendaftaran yang dipilih.
+        </p>
+
+        {accountType === 'perorangan' && (
+          <div className={styles.columnInputsGrid}>
+            <h3>Text area disini</h3>
+          </div>
+        )}
+
+        {accountType === 'industri' && (
+          <div className={styles.columnInputsGrid}>
+            <Input
+              label="Nama industri/perusahaan"
+              placeholder="Contoh: PT Contoh Indonesia"
+              value={formData.companyName}
+              onChange={(e) => onChange('companyName', e.target.value)}
+            />
+            <h3>Text area disini</h3>
+          </div>
+        )}
+
+        {accountType === 'institusi' && (
+          <div className={styles.columnInputsGrid}>
+            <Input
+              label="Nama institusi pendidikan"
+              placeholder="Contoh: Politeknik Negeri Jakarta"
+              value={formData.institutionName}
+              onChange={(e) => onChange('institutionName', e.target.value)}
+            />
+          </div>
+        )}
+      </div>
+
+      <hr className={styles.divider} />
+
+      {/* Inputs Form Dokumen Pendukung */}
+      <div className={styles.formSection}>
+        <h3>Dokumen pendukung</h3>
+        <p>
+          Dokumen digunakan untuk verifikasi dan disimpan sesuai kebijakan
+          keamanan data.
+        </p>
+
+        {/* Perorangan */}
+        {accountType === 'perorangan' && (
+          <div className={styles.inputsGrid}>
+            <Card variant="subtleGrey" className={styles.docCard}>
+              <h4>Dokumen KTP</h4>
+              <Input
+                label="Nomor KTP"
+                placeholder="16 digit nomor KTP"
+                value={formData.ktpNumber || ''}
+                onChange={(e) => onChange('ktpNumber', e.target.value)}
+              />
+              <h3>Upload file KTP</h3>
+            </Card>
+
+            <Card variant="subtleGrey" className={styles.docCard}>
+              <h4>Dokumen NPWP</h4>
+              <Input
+                label="Nomor NPWP"
+                placeholder="Masukkan nomor NPWP"
+                value={formData.npwpNumber || ''}
+                onChange={(e) => onChange('npwpNumber', e.target.value)}
+              />
+              <h3>Upload file NPWP</h3>
+            </Card>
+          </div>
+        )}
+
+        {/* Industri / Perusahaan */}
+        {accountType === 'industri' && (
+          <div className={styles.columnInputsGrid}>
+            <Card variant="subtleGrey" className={styles.docCard}>
+              <h4>Dokumen NPWP</h4>
+
+              <div className={styles.companyDocumentGrid}>
+                <Input
+                  label="Nomor NPWP"
+                  placeholder="Masukkan nomor NPWP"
+                  value={formData.npwpNumber || ''}
+                  onChange={(e) => onChange('npwpNumber', e.target.value)}
+                />
+
+                <div>
+                  <h3>Upload file NPWP</h3>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {/* Institusi Pendidikan */}
+        {accountType === 'institusi' && (
+          <div className={styles.inputsGrid}>
+            <Card variant="subtleGrey" className={styles.docCard}>
+              <h4>Kartu Identitas Institusi</h4>
+              <Input
+                label="Nomor Kartu Identitas"
+                placeholder="Nomor KTM atau kartu identitas"
+                value={formData.institutionIdNumber || ''}
+                onChange={(e) =>
+                  onChange('institutionIdNumber', e.target.value)
+                }
+              />
+              <h3>Upload file kartu identitas institusi</h3>
+            </Card>
+
+            <Card variant="subtleGrey" className={styles.docCard}>
+              <h4>Dokumen NPWP</h4>
+              <Input
+                label="Nomor NPWP"
+                placeholder="Masukkan nomor NPWP"
+                value={formData.npwpNumber || ''}
+                onChange={(e) => onChange('npwpNumber', e.target.value)}
+              />
+              <h3>Upload file NPWP</h3>
+            </Card>
+          </div>
+        )}
+      </div>
+
+      <hr className={styles.divider} />
+
+      {/* Section Kode Referral */}
+      <div className={styles.formSection}>
+        <div>
+          <h3>
+            Kode referral{' '}
+            <span className={styles.optionalText}>(opsional)</span>
+          </h3>
+          <p>Isi jika Anda menerima kode referral dari mitra UI-Solutions.</p>
+        </div>
+
+        <div className={styles.referralInputGroup}>
+          <div className={styles.referralInputWrapper}>
+            <Input
+              label="Kode referral"
+              placeholder="Contoh: PARTNER2026"
+              value={formData.referralCode || ''}
+              onChange={(e) => onChange('referralCode', e.target.value)}
+            />
+          </div>
+          <Button variant="white" className={styles.checkCodeBtn}>
+            Periksa kode
+          </Button>
+        </div>
+      </div>
+
+      <hr className={styles.divider} />
+
+      {/* Bottom Action Footer */}
+      <div className={styles.submitSection}>
+        <p>
+          Setelah mendaftar, tautan verifikasi akan dikirim ke alamat email
+          Anda.
+        </p>
+        <Button
+          type="button"
+          variant="yellow"
+          icon="arrow"
+          className={styles.submitBtn}
+          onClick={onSubmit}
+        >
+          Buat akun
+        </Button>
+      </div>
+    </div>
+  );
+}

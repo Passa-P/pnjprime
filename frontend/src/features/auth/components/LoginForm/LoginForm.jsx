@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import { Mail, Lock, UserRound, ArrowRight } from 'lucide-react';
 import styles from './LoginForm.module.css';
@@ -8,6 +8,8 @@ import Checkbox from '@/components/ui/Checkbox/Checkbox';
 import Button from '@/components/ui/Button/Button';
 
 export default function LoginForm() {
+  const navigate = useNavigate();
+
   return (
     <div className={styles.container}>
       <h1>Masuk</h1>
@@ -47,7 +49,11 @@ export default function LoginForm() {
           <span>Atau</span>
         </div>
 
-        <Button variant="light-green" className={styles.actionBtnSso}>
+        <Button
+          variant="light-green"
+          className={styles.actionBtnSso}
+          onClick={() => navigate(ROUTES.REGISTER_SSO)}
+        >
           <div className={styles.ssoIcon}>
             <UserRound size={16} />
           </div>

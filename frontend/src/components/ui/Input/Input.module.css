@@ -32,11 +32,12 @@
   outline: none;
   padding: 0 8px;
   font-size: 14px;
+  font-family: var(--font-sf);
   background: transparent;
 }
 
 .input::placeholder {
-  color: var(--color-subtitle);
+  color: var(--color-hint);
 }
 
 .leftIcon,
@@ -55,6 +56,14 @@
   display: flex;
   align-items: center;
   color: var(--color-subtitle);
+}
+
+.hintText {
+  margin-top: 4px;
+  margin-left: 1px;
+  font-size: 12px;
+  font-family: var(--font-sf);
+  color: var(--color-hint);
 }
 
 .errorBorder {

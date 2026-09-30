@@ -10,6 +10,7 @@ export default function Input({
   onChange,
   leftIcon,
   rightIcon,
+  hint,
   error,
 }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -51,7 +52,11 @@ export default function Input({
         )}
       </div>
 
-      {error && <p className={styles.errorText}>{error}</p>}
+      {error ? (
+        <p className={styles.errorText}>{error}</p>
+      ) : (
+        hint && <p className={styles.hintText}>{hint}</p>
+      )}
     </div>
   );
 }

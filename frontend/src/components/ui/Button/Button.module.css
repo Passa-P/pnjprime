@@ -23,12 +23,58 @@
 
 /* Variant White */
 .white {
+  background-color: var(--color-white);
+  color: var(--color-subtitle);
+  box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--color-border);
+}
+
+.white:hover {
+  background-color: var(--color-border);
+}
+
+/* Variant Yellow */
+.yellow {
+  background-color: var(--color-secondary);
+  color: var(--color-secondary-dark);
+}
+
+.yellow:hover {
+  background-color: var(--color-secondary-dark);
+  color: var(--color-white);
+}
+
+/* Variant Yellow Outline */
+.outlineYellow {
+  background-color: var(--color-white);
+  color: var(--color-secondary-dark);
+  border: 1px solid var(--color-secondary);
+}
+
+.outlineYellow:hover {
+  background-color: var(--color-secondary-transparent)
+}
+
+/* Variant Light Green */
+.light-green {
+  background-color: var(--color-primary-light);
+  color: var(--color-secondary-dark);
+  border: 1px solid var(--color-primary);
+}
+
+.light-green:hover {
+  background-color: var(--color-primary-transparent);
+  transform: none;
+}
+
+/* Variant Circle Hover */
+.circleHover {
   font-size: 16px;
   background-color: var(--color-white, #ffffff);
   color: #000000;
 }
 
-.white::before {
+.circleHover::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -65,11 +111,11 @@
   pointer-events: none;
 }
 
-.white:hover {
+.circleHover:hover {
   transform: scale(1.03);
 }
 
-.white:hover::before {
+.circleHover:hover::before {
   background-size: 100px 100px;
   background-position:
     0% -45px,
@@ -81,38 +127,4 @@
     50% calc(100% + 40px),
     100% calc(100% + 40px),
     calc(100% + 25px) calc(100% + 25px);
-}
-
-/* Variant Yellow */
-.yellow {
-  background-color: var(--color-secondary);
-  color: var(--color-secondary-dark);
-}
-
-.yellow:hover {
-  background-color: var(--color-secondary-dark);
-  color: var(--color-white);
-}
-
-/* Variant Yellow Outline */
-.outlineYellow {
-  background-color: var(--color-white);
-  color: var(--color-secondary-dark);
-  border: 1px solid var(--color-secondary);
-}
-
-.outlineYellow:hover {
-  background-color: var(--color-secondary-transparent)
-}
-
-/* Variant Light Green */
-.light-green {
-  background-color: var(--color-primary-light);
-  color: var(--color-secondary-dark);
-  border: 1px solid var(--color-primary);
-}
-
-.light-green:hover {
-  background-color: var(--color-primary-transparent);
-  transform: none;
 }

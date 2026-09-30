@@ -40,7 +40,7 @@ export default function HeroBanner() {
             Unggulan PNJ
           </p>
           <div>
-            <Button variant="white">Jelajahi Sekarang</Button>
+            <Button variant="circleHover">Jelajahi Sekarang</Button>
           </div>
         </div>
 

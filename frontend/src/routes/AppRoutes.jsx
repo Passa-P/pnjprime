@@ -7,6 +7,7 @@ import LandingLayout from '@/layout/LandingLayout/LandingLayout';
 import MainLayout from '@/layout/MainLayout/MainLayout';
 
 import LandingPage from '@/pages/LandingPage/LandingPage';
+import RegisterExternal from '@/pages/RegisterExternal/RegisterExternal';
 import NotFound from '@/pages/NotFound/NotFound';
 
 import AuthCardLayout from '@/features/auth/components/AuthCardLayout/AuthCardLayout';
@@ -34,6 +35,7 @@ export default function AppRoutes() {
           <Route path={ROUTES.REGISTER} element={<RegisterSelection />} />
         </Route>
         <Route path={ROUTES.REGISTER_SSO} element={<SsoLoginForm />} />
+        <Route path={ROUTES.REGISTER_EXTERNAL} element={<RegisterExternal />} />
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}
