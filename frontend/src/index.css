@@ -9,6 +9,7 @@
     transparent
   );
   --color-primary-light: #e8fffd;
+  --color-primary-dark: #00796b;
   --color-secondary: #ffdf20;
   --color-secondary-transparent: color-mix(
     in srgb,

@@ -43,13 +43,17 @@
   font-family: var(--font-inter);
   font-weight: 500;
   font-size: 14px;
-  color: #000000;
+  color: var(--color-title);
   text-decoration: none;
 }
 
+.navLink:hover {
+  color: var(--color-primary-dark);
+}
+
 .active {
-  font-weight: 700;
-  color: var(--color-primary);
+  font-weight: 600;
+  color: var(--color-primary-dark);
 }
 
 .searchWrapper {
@@ -87,8 +91,12 @@
   font-family: var(--font-inter);
   font-weight: 500;
   font-size: 14px;
-  color: #000000;
+  color: var(--color-title);
   text-decoration: none;
+}
+
+.helpLink:hover {
+  color: var(--color-primary-dark);
 }
 
 .authLinks {

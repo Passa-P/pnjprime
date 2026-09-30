@@ -39,7 +39,9 @@ export default function AppRoutes() {
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}
-      <Route path={ROUTES.NOT_FOUND} element={<NotFound />} />
+      <Route element={<LandingLayout />}>
+        <Route path={ROUTES.NOT_FOUND} element={<NotFound />} />
+      </Route>
     </Routes>
   );
 }
