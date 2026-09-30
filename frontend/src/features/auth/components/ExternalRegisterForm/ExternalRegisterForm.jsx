@@ -1,7 +1,8 @@
 import { Check } from 'lucide-react';
 import Input from '@/components/ui/Input/Input';
 import styles from './ExternalRegisterForm.module.css';
-
+import Textarea from '@/components/ui/Textarea/Textarea';
+import FileUpload from '@/components/ui/FileUpload/FileUpload';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 
@@ -109,7 +110,12 @@ export default function ExternalRegisterForm({
 
         {accountType === 'perorangan' && (
           <div className={styles.columnInputsGrid}>
-            <h3>Text area disini</h3>
+            <Textarea 
+              label="Alamat lengkap sesuai KTP"
+              placeholder="Tuliskan alamat lengkap sesuai KTP"
+              value={formData.address || ''}
+              onChange={(e) => onChange('address', e.target.value)}
+            />
           </div>
         )}
 
@@ -121,7 +127,14 @@ export default function ExternalRegisterForm({
               value={formData.companyName}
               onChange={(e) => onChange('companyName', e.target.value)}
             />
-            <h3>Text area disini</h3>
+            <Textarea
+              label="Alamat lengkap industri/perusahaan"
+              placeholder="Tuliskan alamat lengkap perusahaan"
+              value={formData.companyDescription || ''}
+              onChange={(e) =>
+                onChange('companyDescription', e.target.value)
+              }
+            />
           </div>
         )}
 
@@ -158,7 +171,13 @@ export default function ExternalRegisterForm({
                 value={formData.ktpNumber || ''}
                 onChange={(e) => onChange('ktpNumber', e.target.value)}
               />
-              <h3>Upload file KTP</h3>
+              <FileUpload
+                label="Upload file KTP"
+                accept="image/jpeg,image/png"
+                file={formData.ktpFile}
+                onChange={(file) => onChange('ktpFile', file)}
+                hint="JPG, JPEG, atau PNG · Maksimal 4 MB"
+              />
             </Card>
 
             <Card variant="subtleGrey" className={styles.docCard}>
@@ -169,7 +188,13 @@ export default function ExternalRegisterForm({
                 value={formData.npwpNumber || ''}
                 onChange={(e) => onChange('npwpNumber', e.target.value)}
               />
-              <h3>Upload file NPWP</h3>
+              <FileUpload
+                label="Upload file NPWP"
+                accept="image/jpeg,image/png"
+                file={formData.npwpFile}
+                onChange={(file) => onChange('npwpFile', file)}
+                hint="JPG, JPEG, atau PNG · Maksimal 4 MB"
+              />
             </Card>
           </div>
         )}
@@ -189,7 +214,13 @@ export default function ExternalRegisterForm({
                 />
 
                 <div>
-                  <h3>Upload file NPWP</h3>
+                  <FileUpload
+                    label="Upload file NPWP"
+                    accept="image/jpeg,image/png"
+                    file={formData.npwpFile}
+                    onChange={(file) => onChange('npwpFile', file)}
+                    hint="JPG, JPEG, atau PNG · Maksimal 4 MB"
+                  />
                 </div>
               </div>
             </Card>
@@ -209,7 +240,13 @@ export default function ExternalRegisterForm({
                   onChange('institutionIdNumber', e.target.value)
                 }
               />
-              <h3>Upload file kartu identitas institusi</h3>
+              <FileUpload
+                label="Upload file KTM"
+                accept="image/jpeg,image/png"
+                file={formData.ktmFile}
+                onChange={(file) => onChange('ktmFile', file)}
+                hint="JPG, JPEG, atau PNG · Maksimal 4 MB"
+              />
             </Card>
 
             <Card variant="subtleGrey" className={styles.docCard}>
@@ -220,7 +257,13 @@ export default function ExternalRegisterForm({
                 value={formData.npwpNumber || ''}
                 onChange={(e) => onChange('npwpNumber', e.target.value)}
               />
-              <h3>Upload file NPWP</h3>
+              <FileUpload
+                label="Upload file NPWP"
+                accept="image/jpeg,image/png"
+                file={formData.npwpFile}
+                onChange={(file) => onChange('npwpFile', file)}
+                hint="JPG, JPEG, atau PNG · Maksimal 4 MB"
+              />
             </Card>
           </div>
         )}
