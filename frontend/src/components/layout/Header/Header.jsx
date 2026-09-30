@@ -1,11 +1,45 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import {
+  Search,
+  ChevronDown,
+  ChevronUp,
+  Building2,
+  PackageSearch,
+  FlaskConical,
+} from 'lucide-react';
+
 import { ROUTES } from '@/constants/routes.constants';
 import logoImage from '@/assets/images/logo.png';
-import { Search } from 'lucide-react';
 import styles from './Header.module.css';
+
+const LAYANAN_ITEMS = [
+  {
+    id: 'ruangan',
+    title: 'Ruangan',
+    subtitle: 'Peminjaman fasilitas ruangan',
+    icon: Building2,
+    path: '#',
+  },
+  {
+    id: 'produk',
+    title: 'Produk',
+    subtitle: 'Katalog produk dan inovasi',
+    icon: PackageSearch,
+    path: '#',
+  },
+  {
+    id: 'pengujian',
+    title: 'Pengujian',
+    subtitle: 'Layanan uji laboratorium ahli',
+    icon: FlaskConical,
+    path: '#',
+  },
+];
 
 export default function Header() {
   const location = useLocation();
+  const [isLayananOpen, setIsLayananOpen] = useState(false);
 
   return (
     <header className={styles.header}>
@@ -21,16 +55,63 @@ export default function Header() {
         <nav className={styles.nav}>
           <Link
             to={ROUTES.HOME}
-            className={`${styles.navLink} ${location.pathname === ROUTES.HOME ? styles.active : ''}`}
+            className={`${styles.navLink} ${
+              location.pathname === ROUTES.HOME ? styles.active : ''
+            }`}
           >
             Beranda
           </Link>
+
           <a href="#" className={styles.navLink}>
             Tentang Kami
           </a>
-          <a href="#" className={styles.navLink}>
-            Layanan
-          </a>
+
+          <div
+            className={styles.dropdownWrapper}
+            onMouseEnter={() => setIsLayananOpen(true)}
+            onMouseLeave={() => setIsLayananOpen(false)}
+          >
+            <button
+              type="button"
+              className={`${styles.dropdownTrigger} ${
+                isLayananOpen ? styles.dropdownActive : ''
+              }`}
+            >
+              Layanan
+              {isLayananOpen ? (
+                <ChevronUp size={16} className={styles.chevronIcon} />
+              ) : (
+                <ChevronDown size={16} className={styles.chevronIcon} />
+              )}
+            </button>
+
+            {/* Card Dropdown Menu */}
+            {isLayananOpen && (
+              <div className={styles.dropdownMenu}>
+                {LAYANAN_ITEMS.map((item) => {
+                  const IconComponent = item.icon;
+                  return (
+                    <Link
+                      key={item.id}
+                      to={item.path}
+                      className={styles.dropdownItem}
+                    >
+                      <div className={styles.iconContainer}>
+                        <IconComponent size={20} />
+                      </div>
+                      <div className={styles.itemTextGroup}>
+                        <span className={styles.itemTitle}>{item.title}</span>
+                        <span className={styles.itemSubtitle}>
+                          {item.subtitle}
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
           <a href="#" className={styles.navLink}>
             Informasi
           </a>
@@ -74,7 +155,9 @@ export default function Header() {
             <span className={styles.divider}>|</span>
             <Link
               to={ROUTES.LOGIN}
-              className={`${styles.navLink} ${location.pathname === ROUTES.LOGIN ? styles.active : ''}`}
+              className={`${styles.navLink} ${
+                location.pathname === ROUTES.LOGIN ? styles.active : ''
+              }`}
             >
               Masuk
             </Link>

@@ -2,7 +2,7 @@ import Card from '@/components/ui/Card/Card';
 import {
   Building2,
   PackageSearch,
-  FileCheck,
+  FlaskConical,
   ChevronRight,
 } from 'lucide-react';
 import styles from './ServiceShortcut.module.css';
@@ -27,7 +27,7 @@ const services = [
     title: 'Pengujian',
     description: 'Pendampingan pembuatan purwarupa produk dan riset terapan.',
     count: '0 layanan',
-    icon: <FileCheck size={24} color="#62748E" strokeWidth={2} />,
+    icon: <FlaskConical size={24} color="#62748E" strokeWidth={2} />,
   },
 ];
 
