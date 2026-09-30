@@ -30,7 +30,6 @@
   flex: 1;
   border: none;
   outline: none;
-  padding: 0 8px;
   font-size: 14px;
   font-family: var(--font-sf);
   background: transparent;
@@ -63,7 +62,7 @@
   margin-left: 1px;
   font-size: 12px;
   font-family: var(--font-sf);
-  color: var(--color-hint);
+  color: var(--color-subtitle);
 }
 
 .errorBorder {

@@ -11,16 +11,10 @@ export default function Textarea({
 }) {
   return (
     <div className={styles.container}>
-      {label && (
-        <label className={styles.label}>
-          {label}
-        </label>
-      )}
+      {label && <label className={styles.label}>{label}</label>}
 
       <textarea
-        className={`${styles.textarea} ${
-          error ? styles.errorBorder : ''
-        }`}
+        className={`${styles.textarea} ${error ? styles.errorBorder : ''}`}
         placeholder={placeholder}
         value={value}
         onChange={onChange}

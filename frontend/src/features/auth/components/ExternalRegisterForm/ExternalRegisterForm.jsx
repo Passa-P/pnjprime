@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import Input from '@/components/ui/Input/Input';
 import styles from './ExternalRegisterForm.module.css';
+
 import Textarea from '@/components/ui/Textarea/Textarea';
 import FileUpload from '@/components/ui/FileUpload/FileUpload';
 import Card from '@/components/ui/Card/Card';
@@ -110,7 +111,7 @@ export default function ExternalRegisterForm({
 
         {accountType === 'perorangan' && (
           <div className={styles.columnInputsGrid}>
-            <Textarea 
+            <Textarea
               label="Alamat lengkap sesuai KTP"
               placeholder="Tuliskan alamat lengkap sesuai KTP"
               value={formData.address || ''}
@@ -127,13 +128,12 @@ export default function ExternalRegisterForm({
               value={formData.companyName}
               onChange={(e) => onChange('companyName', e.target.value)}
             />
+
             <Textarea
               label="Alamat lengkap industri/perusahaan"
               placeholder="Tuliskan alamat lengkap perusahaan"
               value={formData.companyDescription || ''}
-              onChange={(e) =>
-                onChange('companyDescription', e.target.value)
-              }
+              onChange={(e) => onChange('companyDescription', e.target.value)}
             />
           </div>
         )}
@@ -172,7 +172,7 @@ export default function ExternalRegisterForm({
                 onChange={(e) => onChange('ktpNumber', e.target.value)}
               />
               <FileUpload
-                label="Upload file KTP"
+                label="Foto KTP"
                 accept="image/jpeg,image/png"
                 file={formData.ktpFile}
                 onChange={(file) => onChange('ktpFile', file)}
@@ -189,7 +189,7 @@ export default function ExternalRegisterForm({
                 onChange={(e) => onChange('npwpNumber', e.target.value)}
               />
               <FileUpload
-                label="Upload file NPWP"
+                label="Foto NPWP"
                 accept="image/jpeg,image/png"
                 file={formData.npwpFile}
                 onChange={(file) => onChange('npwpFile', file)}
@@ -215,7 +215,7 @@ export default function ExternalRegisterForm({
 
                 <div>
                   <FileUpload
-                    label="Upload file NPWP"
+                    label="Foto NPWP"
                     accept="image/jpeg,image/png"
                     file={formData.npwpFile}
                     onChange={(file) => onChange('npwpFile', file)}
@@ -241,7 +241,7 @@ export default function ExternalRegisterForm({
                 }
               />
               <FileUpload
-                label="Upload file KTM"
+                label="Foto kartu identitas"
                 accept="image/jpeg,image/png"
                 file={formData.ktmFile}
                 onChange={(file) => onChange('ktmFile', file)}
@@ -258,7 +258,7 @@ export default function ExternalRegisterForm({
                 onChange={(e) => onChange('npwpNumber', e.target.value)}
               />
               <FileUpload
-                label="Upload file NPWP"
+                label="Foto NPWP"
                 accept="image/jpeg,image/png"
                 file={formData.npwpFile}
                 onChange={(file) => onChange('npwpFile', file)}

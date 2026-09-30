@@ -18,20 +18,11 @@ export default function FileUpload({
 
   return (
     <div className={styles.container}>
-      {label && (
-        <label className={styles.label}>
-          {label}
-        </label>
-      )}
+      {label && <label className={styles.label}>{label}</label>}
 
-      <div
-        className={`${styles.fileRow} ${
-          error ? styles.errorBorder : ''
-        }`}
-      >
+      <div className={`${styles.fileRow} ${error ? styles.errorBorder : ''}`}>
         <label className={styles.chooseButton}>
           Pilih File
-
           <input
             type="file"
             accept={accept}
@@ -40,21 +31,19 @@ export default function FileUpload({
           />
         </label>
 
-        <span className={styles.fileName}>
-          {file ? file.name : 'Tidak ada file yang dipilih'}
-        </span>
+        {file ? (
+          <span className={styles.fileName}>{file.name}</span>
+        ) : (
+          <span className={styles.noFileChoosen}>
+            Tidak ada file yang dipilih
+          </span>
+        )}
       </div>
 
       {error ? (
-        <p className={styles.errorText}>
-          {error}
-        </p>
+        <p className={styles.errorText}>{error}</p>
       ) : (
-        hint && (
-          <p className={styles.hintText}>
-            {hint}
-          </p>
-        )
+        hint && <p className={styles.hintText}>{hint}</p>
       )}
     </div>
   );
