@@ -7,24 +7,29 @@ import FilterDropdown from '@/components/ui/FilterDropdown/FilterDropdown';
 
 export default function ProductFilterBar({
   totalProducts = 0,
-  activeFilters = [],
+  selectedFilters = [],
+  onFilterChange,
   searchValue,
   onSearchChange,
 }) {
-  const [activeChip, setActiveChip] =
-    useState('Recomend');
+  const [activeChip, setActiveChip] = useState('Rekomendasi');
 
-  const [selectedFilters, setSelectedFilters] =
-    useState([]);
+  const filterOptions = [
+    { id: 'informatika', label: 'Teknik Informatika' },
+    { id: 'sipil', label: 'Teknik Sipil' },
+    { id: 'elektro', label: 'Teknik Elektro' },
+    { id: 'mesin', label: 'Teknik Mesin' },
+    { id: 'tmj', label: 'Teknik Multimedia Jaringan' },
+  ];
 
   return (
     <div className={styles.filterBarContainer}>
       <div className={styles.topRow}>
         <div className={styles.leftGroup}>
           <ChipButton
-            label="Recomend"
-            isActive={activeChip === 'Recomend'}
-            onClick={() => setActiveChip('Recomend')}
+            label="Rekomendasi"
+            isActive={activeChip === 'Rekomendasi'}
+            onClick={() => setActiveChip('Rekomendasi')}
           />
 
           <ChipButton
@@ -40,30 +45,9 @@ export default function ProductFilterBar({
           />
 
           <FilterDropdown
-            options={[
-              {
-                id: 'informatika',
-                label: 'Teknik Informatika',
-              },
-              {
-                id: 'sipil',
-                label: 'Teknik Sipil',
-              },
-              {
-                id: 'elektro',
-                label: 'Teknik Elektro',
-              },
-              {
-                id: 'mesin',
-                label: 'Teknik Mesin',
-              },
-              {
-                id: 'tmj',
-                label: 'Teknik Multimedia Jaringan',
-              },
-            ]}
+            options={filterOptions}
             selectedValues={selectedFilters}
-            onChange={setSelectedFilters}
+            onChange={onFilterChange}
           />
         </div>
 
@@ -77,20 +61,20 @@ export default function ProductFilterBar({
             />
           </div>
 
-          <span className={styles.totalText}>
-            {totalProducts} Produk
-          </span>
+          <span className={styles.totalText}>{totalProducts} Produk</span>
         </div>
       </div>
 
-      {activeFilters.length > 0 && (
+      {selectedFilters.length > 0 && (
         <div className={styles.activeFilterRow}>
-          <span className={styles.activeFilterLabel}>
-            Filter :
-          </span>
+          <span className={styles.activeFilterLabel}>Filter :</span>
 
           <span className={styles.activeFilterValues}>
-            {activeFilters.join(', ')}
+            {selectedFilters
+              .map(
+                (id) => filterOptions.find((option) => option.id === id)?.label
+              )
+              .join(', ')}
           </span>
         </div>
       )}

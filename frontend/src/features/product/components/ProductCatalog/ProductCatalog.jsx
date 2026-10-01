@@ -135,28 +135,22 @@ const mockProducts = [
   },
 ];
 
-const mockActiveFilters = [
-  'Teknik Informatika',
-  'Teknik Sipil',
-  'Teknik Elektro',
-];
-
 export default function ProductCatalog() {
+  const [selectedFilters, setSelectedFilters] = useState([]);
+
   const [currentPage, setCurrentPage] = useState(1);
 
   return (
     <section className={styles.catalogContainer}>
       <ProductFilterBar
         totalProducts={182}
-        activeFilters={mockActiveFilters}
+        selectedFilters={selectedFilters}
+        onFilterChange={setSelectedFilters}
       />
 
       <div className={styles.productGrid}>
         {mockProducts.map((item) => (
-          <ProductCard
-            key={item.id}
-            item={item}
-          />
+          <ProductCard key={item.id} item={item} />
         ))}
       </div>
 

@@ -5,29 +5,32 @@
   justify-content: space-between;
   align-items: center;
 
-  margin-top: 32px;
+  margin-top: 60px;
 }
 
 .info {
   font-size: 14px;
-  color: var(--color-text-secondary);
+  font-family: var(--font-sf);
+  color: var(--color-subtitle);
 }
 
 .info strong {
-  font-weight: 700;
+  font-weight: 500;
+  font-size: 14px;
+  font-family: var(--font-sf);
   color: var(--color-title);
 }
 
 .controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .pageButton,
 .navButton {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
 
   border: none;
   background: transparent;
@@ -37,6 +40,7 @@
   justify-content: center;
 
   font-size: 14px;
+  font-family: var(--font-sf);
   color: var(--color-title);
 
   cursor: pointer;
@@ -48,7 +52,17 @@
 
 .active {
   background: var(--color-secondary);
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.ellipsis {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--color-title);
 }
 
 .navButton:disabled {

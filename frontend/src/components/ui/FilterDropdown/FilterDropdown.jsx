@@ -13,10 +13,7 @@ export default function FilterDropdown({
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsOpen(false);
       }
     };
@@ -24,10 +21,7 @@ export default function FilterDropdown({
     document.addEventListener('mousedown', handleClickOutside);
 
     return () => {
-      document.removeEventListener(
-        'mousedown',
-        handleClickOutside
-      );
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
 
@@ -35,25 +29,18 @@ export default function FilterDropdown({
     const exists = selectedValues.includes(id);
 
     if (exists) {
-      onChange(
-        selectedValues.filter((item) => item !== id)
-      );
+      onChange(selectedValues.filter((item) => item !== id));
     } else {
       onChange([...selectedValues, id]);
     }
   };
 
   return (
-    <div
-      className={styles.container}
-      ref={dropdownRef}
-    >
+    <div className={styles.container} ref={dropdownRef}>
       <button
         type="button"
         className={`${styles.trigger} ${
-          selectedValues.length > 0
-            ? styles.active
-            : ''
+          selectedValues.length > 0 ? styles.active : ''
         }`}
         onClick={() => setIsOpen((prev) => !prev)}
       >
@@ -61,27 +48,18 @@ export default function FilterDropdown({
         <span>{label}</span>
 
         {selectedValues.length > 0 && (
-          <span className={styles.count}>
-            {selectedValues.length}
-          </span>
+          <span className={styles.count}>{selectedValues.length}</span>
         )}
       </button>
 
       {isOpen && (
         <div className={styles.dropdown}>
           {options.map((option) => (
-            <label
-              key={option.id}
-              className={styles.option}
-            >
+            <label key={option.id} className={styles.option}>
               <input
                 type="checkbox"
-                checked={selectedValues.includes(
-                  option.id
-                )}
-                onChange={() =>
-                  handleChange(option.id)
-                }
+                checked={selectedValues.includes(option.id)}
+                onChange={() => handleChange(option.id)}
               />
 
               <span>{option.label}</span>
