@@ -1,5 +1,7 @@
 .typeCard {
   padding: 24px;
+  position: sticky;
+  top: 100px;
 }
 
 .optionList {
