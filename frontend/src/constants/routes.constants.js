@@ -6,6 +6,8 @@ export const ROUTES = {
   REGISTER_SSO: '/register/sso',
   REGISTER_EXTERNAL: '/register/external',
 
+  PRODUCT: '/produk',
+
   DASHBOARD: '/dashboard',
   NOT_FOUND: '*',
 };

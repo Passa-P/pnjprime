@@ -26,7 +26,7 @@ const LAYANAN_ITEMS = [
     title: 'Produk',
     subtitle: 'Katalog produk dan inovasi',
     icon: PackageSearch,
-    path: '#',
+    path: ROUTES.PRODUCT,
   },
   {
     id: 'pengujian',
@@ -75,7 +75,7 @@ export default function Header() {
               type="button"
               className={`${styles.dropdownTrigger} ${
                 isLayananOpen ? styles.dropdownActive : ''
-              }`}
+              } ${location.pathname === ROUTES.PRODUCT ? styles.dropdownActive : ''}`}
             >
               Layanan
               {isLayananOpen ? (

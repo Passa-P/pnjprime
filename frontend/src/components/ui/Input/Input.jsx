@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import styles from './Input.module.css';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Search } from 'lucide-react';
 
 export default function Input({
   label,
@@ -18,14 +18,24 @@ export default function Input({
   const inputType =
     type === 'password' ? (showPassword ? 'text' : 'password') : type;
 
+  const renderLeftIcon = () => {
+    if (leftIcon) return leftIcon;
+    if (type === 'search') return <Search />;
+    return null;
+  };
+
   return (
     <div className={styles.container}>
       {label && <label className={styles.label}>{label}</label>}
 
       <div
-        className={`${styles.inputWrapper} ${error ? styles.errorBorder : ''}`}
+        className={`${styles.inputWrapper} ${
+          type === 'search' ? styles.searchWrapper : ''
+        } ${error ? styles.errorBorder : ''}`}
       >
-        {leftIcon && <span className={styles.leftIcon}>{leftIcon}</span>}
+        {renderLeftIcon() && (
+          <span className={styles.leftIcon}>{renderLeftIcon()}</span>
+        )}
 
         <input
           type={inputType}
