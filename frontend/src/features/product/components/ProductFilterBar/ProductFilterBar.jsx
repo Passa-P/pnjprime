@@ -1,5 +1,9 @@
+import { useState } from 'react';
 import styles from './ProductFilterBar.module.css';
+
 import Input from '@/components/ui/Input/Input';
+import ChipButton from '@/components/ui/ChipButton/ChipButton';
+import FilterDropdown from '@/components/ui/FilterDropdown/FilterDropdown';
 
 export default function ProductFilterBar({
   totalProducts = 0,
@@ -7,17 +11,60 @@ export default function ProductFilterBar({
   searchValue,
   onSearchChange,
 }) {
+  const [activeChip, setActiveChip] =
+    useState('Recomend');
+
+  const [selectedFilters, setSelectedFilters] =
+    useState([]);
+
   return (
     <div className={styles.filterBarContainer}>
       <div className={styles.topRow}>
         <div className={styles.leftGroup}>
-          {/* Placeholder ChipButton Sorting */}
-          <div className={styles.placeholder}>
-            [ChipButton Sorting: Recomend, Terbaru, Disewakan]
-          </div>
+          <ChipButton
+            label="Recomend"
+            isActive={activeChip === 'Recomend'}
+            onClick={() => setActiveChip('Recomend')}
+          />
 
-          {/* Placeholder FilterDropdown */}
-          <div className={styles.placeholder}>[FilterDropdown]</div>
+          <ChipButton
+            label="Terbaru"
+            isActive={activeChip === 'Terbaru'}
+            onClick={() => setActiveChip('Terbaru')}
+          />
+
+          <ChipButton
+            label="Disewakan"
+            isActive={activeChip === 'Disewakan'}
+            onClick={() => setActiveChip('Disewakan')}
+          />
+
+          <FilterDropdown
+            options={[
+              {
+                id: 'informatika',
+                label: 'Teknik Informatika',
+              },
+              {
+                id: 'sipil',
+                label: 'Teknik Sipil',
+              },
+              {
+                id: 'elektro',
+                label: 'Teknik Elektro',
+              },
+              {
+                id: 'mesin',
+                label: 'Teknik Mesin',
+              },
+              {
+                id: 'tmj',
+                label: 'Teknik Multimedia Jaringan',
+              },
+            ]}
+            selectedValues={selectedFilters}
+            onChange={setSelectedFilters}
+          />
         </div>
 
         <div className={styles.rightGroup}>
@@ -30,14 +77,18 @@ export default function ProductFilterBar({
             />
           </div>
 
-          <span className={styles.totalText}>{totalProducts} Produk</span>
+          <span className={styles.totalText}>
+            {totalProducts} Produk
+          </span>
         </div>
       </div>
 
-      {/* Baris Indikator Filter Aktif */}
       {activeFilters.length > 0 && (
         <div className={styles.activeFilterRow}>
-          <span className={styles.activeFilterLabel}>Filter : </span>
+          <span className={styles.activeFilterLabel}>
+            Filter :
+          </span>
+
           <span className={styles.activeFilterValues}>
             {activeFilters.join(', ')}
           </span>

@@ -1,0 +1,57 @@
+.pagination {
+  width: 100%;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-top: 32px;
+}
+
+.info {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.info strong {
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pageButton,
+.navButton {
+  width: 24px;
+  height: 24px;
+
+  border: none;
+  background: transparent;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 14px;
+  color: var(--color-title);
+
+  cursor: pointer;
+}
+
+.pageButton {
+  border-radius: 6px;
+}
+
+.active {
+  background: var(--color-secondary);
+  font-weight: 700;
+}
+
+.navButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

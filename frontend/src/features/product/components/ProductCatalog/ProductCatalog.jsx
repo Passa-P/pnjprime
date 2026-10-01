@@ -1,5 +1,9 @@
+import { useState } from 'react';
+
 import ProductCard from '../ProductCard/ProductCard';
 import ProductFilterBar from '../ProductFilterBar/ProductFilterBar';
+import Pagination from '@/components/ui/Pagination/Pagination';
+
 import styles from './ProductCatalog.module.css';
 
 const mockProducts = [
@@ -138,18 +142,32 @@ const mockActiveFilters = [
 ];
 
 export default function ProductCatalog() {
+  const [currentPage, setCurrentPage] = useState(1);
+
   return (
     <section className={styles.catalogContainer}>
-      <ProductFilterBar totalProducts={182} activeFilters={mockActiveFilters} />
+      <ProductFilterBar
+        totalProducts={182}
+        activeFilters={mockActiveFilters}
+      />
 
       <div className={styles.productGrid}>
         {mockProducts.map((item) => (
-          <ProductCard key={item.id} item={item} />
+          <ProductCard
+            key={item.id}
+            item={item}
+          />
         ))}
       </div>
 
       <div className={styles.paginationWrapper}>
-        <div className={styles.placeholder}>[Pagination UI Component Here]</div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={10}
+          totalItems={87}
+          itemsPerPage={9}
+          onPageChange={setCurrentPage}
+        />
       </div>
     </section>
   );
