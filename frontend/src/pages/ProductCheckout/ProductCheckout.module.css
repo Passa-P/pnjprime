@@ -1,0 +1,44 @@
+.pageWrapper {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkoutGrid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  width: 100%;
+}
+
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+}
+
+.placeholderStep {
+  padding: 60px 16px;
+  border: 1px dashed var(--color-hint);
+  border-radius: 16px;
+  font-family: var(--font-sf);
+  font-size: 14px;
+  color: var(--color-hint);
+  background-color: var(--color-white);
+  text-align: center;
+}
+
+@media (max-width: 992px) {
+  .checkoutGrid {
+    grid-template-columns: 1fr;
+  }
+}

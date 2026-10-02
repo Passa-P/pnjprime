@@ -1,0 +1,53 @@
+.stepperContainer {
+  display: flex;
+  flex-direction: column;
+  min-height: 105px;
+  gap: 8px;
+  background-color: var(--color-white);
+  border: 0.95px solid var(--color-border);
+  border-radius: 19px;
+  padding: 24px 24px;
+}
+
+.labelTop {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-title);
+}
+
+.stepsWrapper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 60px;
+}
+
+.stepItem {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  gap: 12px;
+}
+
+.progressBar {
+  height: 7px;
+  width: 100%;
+  background-color: #eeeeee;
+  border-radius: 99px;
+  transition: background-color 0.3s ease;
+}
+
+.activeBar {
+  background: linear-gradient(90deg, #00ffe7 0%, #00998b 100%);
+}
+
+.stepText {
+  font-family: var(--font-sf);
+  font-size: 12px;
+  color: var(--color-subtitle);
+}
+
+.activeText {
+  font-weight: 600;
+  color: var(--color-title);
+}

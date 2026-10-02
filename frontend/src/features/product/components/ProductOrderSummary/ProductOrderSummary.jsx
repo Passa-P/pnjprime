@@ -1,0 +1,80 @@
+import Button from '@/components/ui/Button/Button';
+import Input from '@/components/ui/Input/Input';
+import styles from './ProductOrderSummary.module.css';
+
+export default function ProductOrderSummary({
+  product,
+  promoCode,
+  onPromoChange,
+  onApplyPromo,
+  subtotal,
+  shippingFee,
+  discount,
+  total,
+  onNext,
+}) {
+  return (
+    <div className={styles.summaryCard}>
+      <h3>Rincian Pesanan</h3>
+      <hr className={styles.divider} />
+
+      {/* Item Info */}
+      <div className={styles.productRow}>
+        <div className={styles.imageBox}>
+          <img src={product.image} alt={product.name} />
+        </div>
+        <div className={styles.productMeta}>
+          <h4>{product.name}</h4>
+          <span className={styles.quantityText}>x{product.quantity}</span>
+        </div>
+        <div className={styles.productPrice}>{product.price}</div>
+      </div>
+
+      {/* Promo Voucher Group */}
+      <div className={styles.promoGroup}>
+        <Input
+          placeholder="Masukan Kode Promo"
+          value={promoCode}
+          onChange={(e) => onPromoChange(e.target.value)}
+          className={styles.promoInput}
+        />
+        <Button
+          variant="yellowDarkText"
+          onClick={onApplyPromo}
+          className={styles.promoBtn}
+        >
+          Gunakan
+        </Button>
+      </div>
+
+      <hr className={styles.divider} />
+
+      {/* Pricing Lines */}
+      <div className={styles.priceLines}>
+        <div className={styles.priceRow}>
+          <span>Subtotal Produk</span>
+          <span>{subtotal}</span>
+        </div>
+        <div className={styles.priceRow}>
+          <span>Total Ongkos Kirim</span>
+          <span>{shippingFee}</span>
+        </div>
+        <div className={styles.priceRow}>
+          <span>Diskon Voucher</span>
+          <span className={styles.discountText}>{discount}</span>
+        </div>
+        <div className={`${styles.priceRow} ${styles.totalRow}`}>
+          <span>Total Pembayaran</span>
+          <span className={styles.totalPrice}>{total}</span>
+        </div>
+      </div>
+
+      {/* Next Step Button */}
+      {onNext && (
+        <Button variant="yellowDarkText" className={styles.nextBtn} onClick={onNext}>
+          Lanjut Pembayaran
+        </Button>
+      )}
+    </div>
+  );
+}

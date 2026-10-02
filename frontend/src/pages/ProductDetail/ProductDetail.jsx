@@ -1,3 +1,6 @@
+import { useNavigate, useParams } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants';
+
 import ProductDetailSummary from '@/features/product/components/ProductDetailSummary/ProductDetailSummary';
 import ProductDetailTabs from '@/features/product/components/ProductDetailTabs/ProductDetailTabs';
 import styles from './ProductDetail.module.css';
@@ -106,6 +109,13 @@ const mockProduct = {
 };
 
 export default function ProductDetail() {
+  const navigate = useNavigate();
+  const { id } = useParams(); 
+
+  const handleOrder = () => {
+    const productId = id || mockProduct.id;
+    navigate(ROUTES.PRODUCT_CHECKOUT.replace(':id', productId));
+  };
   return (
     <div className={`container ${styles.pageWrapper}`}>
       <div className={styles.detailGrid}>
@@ -130,6 +140,7 @@ export default function ProductDetail() {
             name={mockProduct.name}
             orders={mockProduct.orders}
             price={mockProduct.price}
+            onOrder={handleOrder}
           />
         </div>
       </div>

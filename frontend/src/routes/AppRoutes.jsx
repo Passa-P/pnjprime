@@ -16,6 +16,7 @@ import SsoLoginForm from '@/features/auth/components/SsoLoginForm/SsoLoginForm';
 
 import ProductCatalog from '@/features/product/components/ProductCatalog/ProductCatalog';
 import ProductDetail from '@/pages/ProductDetail/ProductDetail';
+import ProductCheckout from '@/pages/ProductCheckout/ProductCheckout';
 
 import NotFound from '@/pages/NotFound/NotFound';
 
@@ -43,6 +44,7 @@ export default function AppRoutes() {
 
         <Route path={ROUTES.PRODUCT} element={<ProductCatalog />} />
         <Route path={ROUTES.PRODUCT_DETAIL} element={<ProductDetail />} />
+        <Route path={ROUTES.PRODUCT_CHECKOUT} element={<ProductCheckout />} />
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}

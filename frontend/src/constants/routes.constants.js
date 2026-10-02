@@ -8,6 +8,7 @@ export const ROUTES = {
 
   PRODUCT: '/produk',
   PRODUCT_DETAIL: '/produk/:id',
+  PRODUCT_CHECKOUT: '/produk/:id/pemesanan',
 
   DASHBOARD: '/dashboard',
   NOT_FOUND: '*',

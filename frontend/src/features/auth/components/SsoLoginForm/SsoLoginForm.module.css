@@ -5,6 +5,7 @@
   background-image: var(--sso-bg-image);
   background-size: cover;
   background-position: center;
+  margin-top: 60px;
 }
 
 .overlay {

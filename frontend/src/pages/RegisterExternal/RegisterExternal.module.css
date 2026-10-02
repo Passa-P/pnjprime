@@ -1,6 +1,7 @@
 .pageWrapper {
   background-color: transparent;
   box-shadow: none;
+  margin-top: 60px;
   padding: 0 0 20px;
   align-items: stretch;
 }
