@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Check } from 'lucide-react';
 import Input from '@/components/ui/Input/Input';
 import styles from './ExternalRegisterForm.module.css';
@@ -7,12 +8,30 @@ import FileUpload from '@/components/ui/FileUpload/FileUpload';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 
-export default function ExternalRegisterForm({
-  accountType,
-  formData,
-  onChange,
-  onSubmit,
-}) {
+export default function ExternalRegisterForm({ accountType, onSubmit }) {
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+    address: '',
+    companyName: '',
+    companyDescription: '',
+    institutionName: '',
+    ktpNumber: '',
+    ktpFile: null,
+    npwpNumber: '',
+    npwpFile: null,
+    institutionIdNumber: '',
+    ktmFile: null,
+    referralCode: '',
+  });
+
+  const handleFormChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
   return (
     <div className={`container ${styles.formContainer}`}>
       {/* Banner Syarat Dokumen */}
@@ -59,7 +78,9 @@ export default function ExternalRegisterForm({
             }
             placeholder="Masukkan nama lengkap"
             value={formData.fullName}
-            onChange={(e) => onChange('fullName', e.target.value)}
+            onChange={(e) =>
+              handleFormChange('fullName', e.target.value)
+            }
           />
 
           <Input
@@ -67,14 +88,14 @@ export default function ExternalRegisterForm({
             type="email"
             placeholder="nama@contoh.com"
             value={formData.email}
-            onChange={(e) => onChange('email', e.target.value)}
+            onChange={(e) => handleFormChange('email', e.target.value)}
           />
 
           <Input
             label="Nomor telepon/HP"
             placeholder="08xxxxxxxxxx"
             value={formData.phone}
-            onChange={(e) => onChange('phone', e.target.value)}
+            onChange={(e) => handleFormChange('phone', e.target.value)}
           />
 
           <div className={styles.passwordGrid}>
@@ -84,7 +105,9 @@ export default function ExternalRegisterForm({
                 type="password"
                 placeholder="Minimal 8 karakter"
                 value={formData.password}
-                onChange={(e) => onChange('password', e.target.value)}
+                onChange={(e) =>
+                  handleFormChange('password', e.target.value)
+                }
                 hint="Gunakan huruf besar, huruf kecil, dan angka."
               />
             </div>
@@ -94,7 +117,9 @@ export default function ExternalRegisterForm({
               type="password"
               placeholder="Ulangi kata sandi"
               value={formData.confirmPassword}
-              onChange={(e) => onChange('confirmPassword', e.target.value)}
+              onChange={(e) =>
+                handleFormChange('confirmPassword', e.target.value)
+              }
             />
           </div>
         </div>
@@ -115,7 +140,9 @@ export default function ExternalRegisterForm({
               label="Alamat lengkap sesuai KTP"
               placeholder="Tuliskan alamat lengkap sesuai KTP"
               value={formData.address || ''}
-              onChange={(e) => onChange('address', e.target.value)}
+              onChange={(e) =>
+                handleFormChange('address', e.target.value)
+              }
             />
           </div>
         )}
@@ -126,14 +153,18 @@ export default function ExternalRegisterForm({
               label="Nama industri/perusahaan"
               placeholder="Contoh: PT Contoh Indonesia"
               value={formData.companyName}
-              onChange={(e) => onChange('companyName', e.target.value)}
+              onChange={(e) =>
+                handleFormChange('companyName', e.target.value)
+              }
             />
 
             <Textarea
               label="Alamat lengkap industri/perusahaan"
               placeholder="Tuliskan alamat lengkap perusahaan"
               value={formData.companyDescription || ''}
-              onChange={(e) => onChange('companyDescription', e.target.value)}
+              onChange={(e) =>
+                handleFormChange('companyDescription', e.target.value)
+              }
             />
           </div>
         )}
@@ -144,7 +175,9 @@ export default function ExternalRegisterForm({
               label="Nama institusi pendidikan"
               placeholder="Contoh: Politeknik Negeri Jakarta"
               value={formData.institutionName}
-              onChange={(e) => onChange('institutionName', e.target.value)}
+              onChange={(e) =>
+                handleFormChange('institutionName', e.target.value)
+              }
             />
           </div>
         )}
@@ -169,13 +202,15 @@ export default function ExternalRegisterForm({
                 label="Nomor KTP"
                 placeholder="16 digit nomor KTP"
                 value={formData.ktpNumber || ''}
-                onChange={(e) => onChange('ktpNumber', e.target.value)}
+                onChange={(e) =>
+                  handleFormChange('ktpNumber', e.target.value)
+                }
               />
               <FileUpload
                 label="Foto KTP"
                 accept="image/jpeg,image/png"
                 file={formData.ktpFile}
-                onChange={(file) => onChange('ktpFile', file)}
+                onChange={(file) => handleFormChange('ktpFile', file)}
                 hint="JPG, JPEG, atau PNG · Maksimal 4 MB"
               />
             </Card>
@@ -186,13 +221,15 @@ export default function ExternalRegisterForm({
                 label="Nomor NPWP"
                 placeholder="Masukkan nomor NPWP"
                 value={formData.npwpNumber || ''}
-                onChange={(e) => onChange('npwpNumber', e.target.value)}
+                onChange={(e) =>
+                  handleFormChange('npwpNumber', e.target.value)
+                }
               />
               <FileUpload
                 label="Foto NPWP"
                 accept="image/jpeg,image/png"
                 file={formData.npwpFile}
-                onChange={(file) => onChange('npwpFile', file)}
+                onChange={(file) => handleFormChange('npwpFile', file)}
                 hint="JPG, JPEG, atau PNG · Maksimal 4 MB"
               />
             </Card>
@@ -210,7 +247,9 @@ export default function ExternalRegisterForm({
                   label="Nomor NPWP"
                   placeholder="Masukkan nomor NPWP"
                   value={formData.npwpNumber || ''}
-                  onChange={(e) => onChange('npwpNumber', e.target.value)}
+                  onChange={(e) =>
+                    handleFormChange('npwpNumber', e.target.value)
+                  }
                 />
 
                 <div>
@@ -218,7 +257,9 @@ export default function ExternalRegisterForm({
                     label="Foto NPWP"
                     accept="image/jpeg,image/png"
                     file={formData.npwpFile}
-                    onChange={(file) => onChange('npwpFile', file)}
+                    onChange={(file) =>
+                      handleFormChange('npwpFile', file)
+                    }
                     hint="JPG, JPEG, atau PNG · Maksimal 4 MB"
                   />
                 </div>
@@ -237,14 +278,14 @@ export default function ExternalRegisterForm({
                 placeholder="Nomor KTM atau kartu identitas"
                 value={formData.institutionIdNumber || ''}
                 onChange={(e) =>
-                  onChange('institutionIdNumber', e.target.value)
+                  handleFormChange('institutionIdNumber', e.target.value)
                 }
               />
               <FileUpload
                 label="Foto kartu identitas"
                 accept="image/jpeg,image/png"
                 file={formData.ktmFile}
-                onChange={(file) => onChange('ktmFile', file)}
+                onChange={(file) => handleFormChange('ktmFile', file)}
                 hint="JPG, JPEG, atau PNG · Maksimal 4 MB"
               />
             </Card>
@@ -255,13 +296,15 @@ export default function ExternalRegisterForm({
                 label="Nomor NPWP"
                 placeholder="Masukkan nomor NPWP"
                 value={formData.npwpNumber || ''}
-                onChange={(e) => onChange('npwpNumber', e.target.value)}
+                onChange={(e) =>
+                  handleFormChange('npwpNumber', e.target.value)
+                }
               />
               <FileUpload
                 label="Foto NPWP"
                 accept="image/jpeg,image/png"
                 file={formData.npwpFile}
-                onChange={(file) => onChange('npwpFile', file)}
+                onChange={(file) => handleFormChange('npwpFile', file)}
                 hint="JPG, JPEG, atau PNG · Maksimal 4 MB"
               />
             </Card>
@@ -287,7 +330,9 @@ export default function ExternalRegisterForm({
               label="Kode referral"
               placeholder="Contoh: PARTNER2026"
               value={formData.referralCode || ''}
-              onChange={(e) => onChange('referralCode', e.target.value)}
+              onChange={(e) =>
+                handleFormChange('referralCode', e.target.value)
+              }
             />
           </div>
           <Button variant="white" className={styles.checkCodeBtn}>

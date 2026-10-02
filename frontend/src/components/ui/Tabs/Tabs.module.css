@@ -1,0 +1,35 @@
+.tabHeader {
+  display: flex;
+  gap: 32px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 4px;
+  margin-bottom: 16px;
+}
+
+.tabButton {
+  border: none;
+  background: none;
+  font-family: var(--font-sf);
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--color-subtitle);
+  cursor: pointer;
+  position: relative;
+  padding-bottom: 8px;
+  transition: color 0.2s ease;
+}
+
+.activeTab {
+  color: var(--color-title);
+}
+
+.activeTab::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background-color: var(--color-secondary);
+  border-radius: 2px;
+}

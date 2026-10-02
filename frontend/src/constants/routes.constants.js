@@ -7,6 +7,7 @@ export const ROUTES = {
   REGISTER_EXTERNAL: '/register/external',
 
   PRODUCT: '/produk',
+  PRODUCT_DETAIL: '/produk/:id',
 
   DASHBOARD: '/dashboard',
   NOT_FOUND: '*',

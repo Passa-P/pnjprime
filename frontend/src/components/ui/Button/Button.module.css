@@ -69,6 +69,17 @@
   color: var(--color-white);
 }
 
+/* Variant Yellow with Dark Text*/
+.yellowDarkText {
+  background-color: var(--color-secondary);
+  color: var(--color-title);
+}
+
+.yellowDarkText:hover {
+  background-color: var(--color-secondary-dark);
+  color: var(--color-white);
+}
+
 /* Variant Yellow Outline */
 .outlineYellow {
   background-color: var(--color-white);

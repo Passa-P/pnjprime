@@ -75,7 +75,7 @@ export default function Header() {
               type="button"
               className={`${styles.dropdownTrigger} ${
                 isLayananOpen ? styles.dropdownActive : ''
-              } ${location.pathname === ROUTES.PRODUCT ? styles.dropdownActive : ''}`}
+              } ${location.pathname.startsWith(ROUTES.PRODUCT) ? styles.dropdownActive : ''}`}
             >
               Layanan
               {isLayananOpen ? (

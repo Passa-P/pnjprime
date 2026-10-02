@@ -11,17 +11,6 @@ import styles from './RegisterExternal.module.css';
 export default function RegisterExternal() {
   const navigate = useNavigate();
   const [accountType, setAccountType] = useState('perorangan');
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: '',
-  });
-
-  const handleFormChange = (field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
 
   return (
     <div className={`container ${styles.pageWrapper}`}>
@@ -49,11 +38,7 @@ export default function RegisterExternal() {
       <div className={styles.contentGrid}>
         <AccountTypeCard selectedType={accountType} onSelect={setAccountType} />
 
-        <ExternalRegisterForm
-          accountType={accountType}
-          formData={formData}
-          onChange={handleFormChange}
-        />
+        <ExternalRegisterForm accountType={accountType} />
       </div>
     </div>
   );

@@ -1,17 +1,25 @@
+import { useNavigate } from 'react-router-dom';
 import { PackageSearch, MapPin } from 'lucide-react';
 import Card from '@/components/ui/Card/Card';
+import { ROUTES } from '@/constants/routes.constants';
 import styles from './ProductCard.module.css';
 
 export default function ProductCard({ item }) {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    navigate(ROUTES.PRODUCT_DETAIL.replace(':id', item.id));
+  };
+
   return (
-    <Card variant="default" className={styles.productCard}>
+    <Card
+      variant="default"
+      className={styles.productCard}
+      onClick={handleClick}
+    >
       {/* Image & Badges */}
       <div className={styles.imageWrapper}>
-        <img
-          src={item.image}
-          alt={item.name}
-          className={styles.productImage}
-        />
+        <img src={item.image} alt={item.name} className={styles.productImage} />
 
         <div className={styles.badgeWrapper}>
           <span className={styles.badgeType}>{item.type}</span>

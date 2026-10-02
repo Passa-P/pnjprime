@@ -1,0 +1,138 @@
+import ProductDetailSummary from '@/features/product/components/ProductDetailSummary/ProductDetailSummary';
+import ProductDetailTabs from '@/features/product/components/ProductDetailTabs/ProductDetailTabs';
+import styles from './ProductDetail.module.css';
+
+const mockProduct = {
+  id: 1,
+  name: 'Flipper Zero',
+  orders: '144 Dipesan',
+  price: 'Rp 550.000',
+  description: {
+    title:
+      'Flipper Zero - Portable Multi-Tool untuk Pentesting, Elektronik & Keamanan Siber',
+    text: 'Flipper Zero adalah perangkat multi-tool portabel berukuran saku yang dirancang khusus untuk para pengembang, profesional keamanan siber (pentesters), hingga antusias teknologi. Dengan tampilan khas beranimasi maskot lumba-lumba virtual, Flipper Zero menggabungkan berbagai protokol nirkabel dan komunikasi hardware dalam satu alat yang ringkas dan mandiri.',
+    features: [
+      'Transceiver Sub-1 GHz: Membaca, menyimpan, dan mensimulasikan sinyal radio (315 MHz - 915 MHz).',
+      'NFC & 125 kHz RFID: Membaca, memindai, dan menduplikat kartu akses.',
+      'Pemancar & Penerima Inframerah (IR): Berfungsi sebagai remote universal.',
+      'iButton (1-Wire): Membaca dan meniru kunci fisik kontak 1-Wire.',
+      'Pin GPIO & BadUSB: Terhubung langsung ke hardware luar.',
+    ],
+  },
+  specification: [
+    {
+      title: 'Spesifikasi',
+      items: [
+        { label: 'Merk', value: 'Flipper Devices Inc.' },
+        {
+          label: 'Model',
+          value:
+            'Flipper Zero Multi-Tool Portable for Pentesting and Hardware Development',
+        },
+      ],
+    },
+    {
+      title: 'Spesifikasi Teknis',
+      items: [
+        {
+          label: 'Prosesor',
+          value: 'Dual-core ARM Cortex-M4 (64 MHz) dan Cortex-M0+ (32 MHz)',
+        },
+        {
+          label: 'Layar',
+          value: 'Monochrome LCD 1.4 inch (128 x 64 piksel) dengan backlight',
+        },
+        {
+          label: 'Sub-1 GHz Transceiver',
+          value:
+            'Chipset CC1101, mendukung frekuensi 315 MHz, 433 MHz, 868 MHz, dan 915 MHz',
+        },
+        {
+          label: 'RFID & NFC',
+          value: 'Low-Frequency 125 kHz & High-Frequency 13.56 MHz NFC',
+        },
+        {
+          label: 'Infrared',
+          value:
+            'Transceiver 800–950 nm dengan pemancar TX 300 mW dan penerima 38 kHz.',
+        },
+        {
+          label: 'Konektivitas & Ekspansi',
+          value:
+            'Bluetooth LE 5.4, USB 2.0 Type-C, iButton (1-Wire), dan Pin GPIO.',
+        },
+        {
+          label: 'Penyimpanan',
+          value: 'Penyimpanan: Slot Kartu MicroSD hingga 256 GB.',
+        },
+        {
+          label: 'Baterai',
+          value: 'LiPo 2100 mAh dengan daya tahan hingga 28 hari',
+        },
+      ],
+    },
+  ],
+  reviewsStats: {
+    average: '4.9',
+    totalReviews: '56',
+    bars: [
+      { stars: 5, percentage: 90, count: 51 },
+      { stars: 4, percentage: 8, count: 4 },
+      { stars: 3, percentage: 0, count: 0 },
+      { stars: 2, percentage: 2, count: 1 },
+      { stars: 1, percentage: 0, count: 0 },
+    ],
+    items: [
+      {
+        id: 1,
+        author: 'Putra',
+        date: '12 Sep 2026',
+        comment: 'Pengguna tidak menambahkan komentar.',
+      },
+      {
+        id: 2,
+        author: 'Putra',
+        date: '12 Sep 2026',
+        comment: 'Pengguna tidak menambahkan komentar.',
+      },
+      {
+        id: 3,
+        author: 'Putra',
+        date: '12 Sep 2026',
+        comment: 'Pengguna tidak menambahkan komentar.',
+      },
+    ],
+  },
+};
+
+export default function ProductDetail() {
+  return (
+    <div className={`container ${styles.pageWrapper}`}>
+      <div className={styles.detailGrid}>
+        <div className={styles.leftColumn}>
+          {/* Placeholder ImageGallery UI Component */}
+          <div className={styles.placeholderBox}>
+            [ImageGallery Component Here: Gambar Utama + Badges + List Thumbnail
+            Foto Kecil]
+          </div>
+
+          <div className={styles.tabSection}>
+            <ProductDetailTabs
+              description={mockProduct.description}
+              specification={mockProduct.specification}
+              reviewsStats={mockProduct.reviewsStats}
+            />
+          </div>
+        </div>
+
+        <div className={styles.rightColumn}>
+          <ProductDetailSummary
+            name={mockProduct.name}
+            orders={mockProduct.orders}
+            price={mockProduct.price}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

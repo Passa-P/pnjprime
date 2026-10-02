@@ -15,6 +15,7 @@ import RegisterExternal from '@/pages/RegisterExternal/RegisterExternal';
 import SsoLoginForm from '@/features/auth/components/SsoLoginForm/SsoLoginForm';
 
 import ProductCatalog from '@/features/product/components/ProductCatalog/ProductCatalog';
+import ProductDetail from '@/pages/ProductDetail/ProductDetail';
 
 import NotFound from '@/pages/NotFound/NotFound';
 
@@ -39,8 +40,9 @@ export default function AppRoutes() {
         </Route>
         <Route path={ROUTES.REGISTER_SSO} element={<SsoLoginForm />} />
         <Route path={ROUTES.REGISTER_EXTERNAL} element={<RegisterExternal />} />
-        
+
         <Route path={ROUTES.PRODUCT} element={<ProductCatalog />} />
+        <Route path={ROUTES.PRODUCT_DETAIL} element={<ProductDetail />} />
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}
