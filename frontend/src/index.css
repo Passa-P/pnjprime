@@ -26,6 +26,10 @@
   --color-grey: #d1d5dc;
   --color-border: #e2e8f0;
   --color-error: #ef4444;
+  
+  --color-yellow-badge-surface: #FFFBEB;
+  --color-yellow-badge-border: #FEE685;
+  --color-yellow-badge-text: #7B3306;
 
   /* Typography Variables */
   --font-inter:

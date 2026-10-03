@@ -60,7 +60,7 @@
 
 .productPrice {
   align-self: center;
-  font-family: var(--font-sf);
+  font-family: var(--font-inter);
   font-size: 15px;
   font-weight: 500;
   color: var(--color-title);
@@ -84,7 +84,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-family: var(--font-sf);
+  font-family: var(--font-inter);
   font-size: 13px;
 }
 

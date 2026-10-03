@@ -9,7 +9,7 @@ export default function Stepper({ steps = [], currentStep = 1 }) {
       <div className={styles.stepsWrapper}>
         {steps.map((stepLabel, index) => {
           const stepNumber = index + 1;
-          const isActive = stepNumber < currentStep;
+          const isActive = stepNumber <= currentStep;
 
           return (
             <div key={stepNumber} className={styles.stepItem}>

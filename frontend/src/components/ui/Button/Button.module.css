@@ -91,6 +91,17 @@
   background-color: var(--color-secondary-transparent)
 }
 
+/* Variant Yellow Outline with Dark Text */
+.outlineYellowDarkText {
+  background-color: var(--color-white);
+  color: var(--color-title);
+  border: 1px solid var(--color-secondary);
+}
+
+.outlineYellowDarkText:hover {
+  background-color: var(--color-secondary-transparent)
+}
+
 /* Variant Circle Hover */
 .circleHover {
   font-size: 16px;
