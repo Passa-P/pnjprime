@@ -3,13 +3,23 @@ import { ROUTES } from '@/constants/routes.constants';
 
 import ProductDetailSummary from '@/features/product/components/ProductDetailSummary/ProductDetailSummary';
 import ProductDetailTabs from '@/features/product/components/ProductDetailTabs/ProductDetailTabs';
+import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
+
 import styles from './ProductDetail.module.css';
+
+const productImages = [
+  '/src/assets/images/product-image.png',
+  '/src/assets/images/product-image.png',
+  '/src/assets/images/product-image.png',
+  '/src/assets/images/product-image.png',
+];
 
 const mockProduct = {
   id: 1,
   name: 'Flipper Zero',
   orders: '144 Dipesan',
   price: 'Rp 550.000',
+
   description: {
     title:
       'Flipper Zero - Portable Multi-Tool untuk Pentesting, Elektronik & Keamanan Siber',
@@ -22,11 +32,15 @@ const mockProduct = {
       'Pin GPIO & BadUSB: Terhubung langsung ke hardware luar.',
     ],
   },
+
   specification: [
     {
       title: 'Spesifikasi',
       items: [
-        { label: 'Merk', value: 'Flipper Devices Inc.' },
+        {
+          label: 'Merk',
+          value: 'Flipper Devices Inc.',
+        },
         {
           label: 'Model',
           value:
@@ -39,11 +53,13 @@ const mockProduct = {
       items: [
         {
           label: 'Prosesor',
-          value: 'Dual-core ARM Cortex-M4 (64 MHz) dan Cortex-M0+ (32 MHz)',
+          value:
+            'Dual-core ARM Cortex-M4 (64 MHz) dan Cortex-M0+ (32 MHz)',
         },
         {
           label: 'Layar',
-          value: 'Monochrome LCD 1.4 inch (128 x 64 piksel) dengan backlight',
+          value:
+            'Monochrome LCD 1.4 inch (128 x 64 piksel) dengan backlight',
         },
         {
           label: 'Sub-1 GHz Transceiver',
@@ -52,7 +68,8 @@ const mockProduct = {
         },
         {
           label: 'RFID & NFC',
-          value: 'Low-Frequency 125 kHz & High-Frequency 13.56 MHz NFC',
+          value:
+            'Low-Frequency 125 kHz & High-Frequency 13.56 MHz NFC',
         },
         {
           label: 'Infrared',
@@ -66,15 +83,17 @@ const mockProduct = {
         },
         {
           label: 'Penyimpanan',
-          value: 'Penyimpanan: Slot Kartu MicroSD hingga 256 GB.',
+          value: 'Slot Kartu MicroSD hingga 256 GB.',
         },
         {
           label: 'Baterai',
-          value: 'LiPo 2100 mAh dengan daya tahan hingga 28 hari',
+          value:
+            'LiPo 2100 mAh dengan daya tahan hingga 28 hari',
         },
       ],
     },
   ],
+
   reviewsStats: {
     average: '4.9',
     totalReviews: '56',
@@ -85,6 +104,7 @@ const mockProduct = {
       { stars: 2, percentage: 2, count: 1 },
       { stars: 1, percentage: 0, count: 0 },
     ],
+
     items: [
       {
         id: 1,
@@ -110,21 +130,24 @@ const mockProduct = {
 
 export default function ProductDetail() {
   const navigate = useNavigate();
-  const { id } = useParams(); 
+  const { id } = useParams();
 
   const handleOrder = () => {
     const productId = id || mockProduct.id;
-    navigate(ROUTES.PRODUCT_CHECKOUT.replace(':id', productId));
+
+    navigate(
+      ROUTES.PRODUCT_CHECKOUT.replace(':id', productId)
+    );
   };
+
   return (
     <div className={`container ${styles.pageWrapper}`}>
       <div className={styles.detailGrid}>
         <div className={styles.leftColumn}>
-          {/* Placeholder ImageGallery UI Component */}
-          <div className={styles.placeholderBox}>
-            [ImageGallery Component Here: Gambar Utama + Badges + List Thumbnail
-            Foto Kecil]
-          </div>
+          <ImageGallery
+            images={productImages}
+            badges={['Jenis Produk', 'Jurusan']}
+          />
 
           <div className={styles.tabSection}>
             <ProductDetailTabs

@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { IoStar } from 'react-icons/io5';
+
 import Tabs from '@/components/ui/Tabs/Tabs';
+import RatingStars from '@/components/ui/RatingStars/RatingStars';
+
 import styles from './ProductDetailTabs.module.css';
 
 const TAB_ITEMS = [
@@ -18,18 +21,26 @@ export default function ProductDetailTabs({
 
   return (
     <>
-      <Tabs items={TAB_ITEMS} activeTab={activeTab} onChange={setActiveTab} />
+      <Tabs
+        items={TAB_ITEMS}
+        activeTab={activeTab}
+        onChange={setActiveTab}
+      />
 
       <div className={styles.tabContentContainer}>
-        {/* Tab 1: Deskripsi */}
+        {/* Deskripsi */}
         {activeTab === 'description' && description && (
           <div className={styles.descriptionContent}>
             <h4>{description.title}</h4>
+
             <p>{description.text}</p>
 
             {description.features && (
               <>
-                <p className={styles.featureTitle}>Fitur Utama:</p>
+                <p className={styles.featureTitle}>
+                  Fitur Utama:
+                </p>
+
                 <ul>
                   {description.features.map((item, index) => (
                     <li key={index}>{item}</li>
@@ -40,17 +51,30 @@ export default function ProductDetailTabs({
           </div>
         )}
 
-        {/* Tab 2: Spesifikasi */}
+        {/* Spesifikasi */}
         {activeTab === 'specification' && specification && (
           <div>
             {specification.map((group, groupIndex) => (
-              <div key={groupIndex} className={styles.specGroup}>
-                <p className={styles.specTitle}>{group.title}</p>
+              <div
+                key={groupIndex}
+                className={styles.specGroup}
+              >
+                <p className={styles.specTitle}>
+                  {group.title}
+                </p>
 
                 {group.items.map((spec, index) => (
-                  <div key={index} className={styles.specRow}>
-                    <span className={styles.specLabel}>{spec.label}:</span>
-                    <span className={styles.specValue}>{spec.value}</span>
+                  <div
+                    key={index}
+                    className={styles.specRow}
+                  >
+                    <span className={styles.specLabel}>
+                      {spec.label}:
+                    </span>
+
+                    <span className={styles.specValue}>
+                      {spec.value}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -58,43 +82,62 @@ export default function ProductDetailTabs({
           </div>
         )}
 
-        {/* Tab 3: Ulasan */}
+        {/* Ulasan */}
         {activeTab === 'reviews' && reviewsStats && (
           <div>
             <div className={styles.ratingStatsContainer}>
               <div className={styles.ratingOverview}>
                 <span className={styles.ratingLabelText}>
-                  Rata-Rata Penilaian
+                  RATA-RATA PENILAIAN
                 </span>
+
                 <div className={styles.ratingRow}>
-                  {' '}
                   <div className={styles.ratingScore}>
                     {reviewsStats.average}
                   </div>
-                  <span className={styles.totalReviewsText}>
-                    {reviewsStats.totalReviews} ulasan
-                  </span>
-                </div>
 
-                <div className={styles.placeholderInline}>[RatingStars]</div>
+                  <div>
+                    <RatingStars
+                      value={Math.round(
+                        Number(reviewsStats.average)
+                      )}
+                      size={28}
+                      readOnly
+                    />
+
+                    <span className={styles.totalReviewsText}>
+                      {reviewsStats.totalReviews} ulasan
+                    </span>
+                  </div>
+                </div>
               </div>
 
               <div className={styles.barsList}>
                 {reviewsStats.bars.map((item) => (
-                  <div key={item.stars} className={styles.barItem}>
+                  <div
+                    key={item.stars}
+                    className={styles.barItem}
+                  >
                     <span className={styles.barLabel}>
-                      {item.stars}{' '}
-                      <IoStar size={12} className={styles.starIcon} />
+                      {item.stars}
+                      <IoStar
+                        size={12}
+                        className={styles.starIcon}
+                      />
                     </span>
 
                     <div className={styles.progressTrack}>
                       <div
                         className={styles.progressBar}
-                        style={{ width: `${item.percentage}%` }}
+                        style={{
+                          width: `${item.percentage}%`,
+                        }}
                       />
                     </div>
 
-                    <span className={styles.barCount}>{item.count}</span>
+                    <span className={styles.barCount}>
+                      {item.count}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -102,19 +145,31 @@ export default function ProductDetailTabs({
 
             <div className={styles.reviewList}>
               {reviewsStats.items.map((rev) => (
-                <div key={rev.id} className={styles.reviewCard}>
+                <div
+                  key={rev.id}
+                  className={styles.reviewCard}
+                >
                   <div className={styles.reviewHeader}>
                     <div>
-                      <span className={styles.reviewAuthor}>{rev.author}</span>
-                      <span className={styles.reviewDate}>{rev.date}</span>
+                      <span className={styles.reviewAuthor}>
+                        {rev.author}
+                      </span>
+
+                      <span className={styles.reviewDate}>
+                        {rev.date}
+                      </span>
                     </div>
 
-                    <div className={styles.placeholderInline}>
-                      [RatingStars]
-                    </div>
+                    <RatingStars
+                      value={5}
+                      size={18}
+                      readOnly
+                    />
                   </div>
 
-                  <p className={styles.reviewText}>{rev.comment}</p>
+                  <p className={styles.reviewText}>
+                    {rev.comment}
+                  </p>
                 </div>
               ))}
             </div>

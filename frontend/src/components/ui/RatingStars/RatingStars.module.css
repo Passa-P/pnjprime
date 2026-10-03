@@ -1,0 +1,30 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.starButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  margin: 0;
+
+  border: none;
+  background: transparent;
+}
+
+.starButton:not(:disabled) {
+  cursor: pointer;
+}
+
+.star {
+  color: var(--color-border);
+  transition: 0.2s ease;
+}
+
+.filled {
+  color: var(--color-secondary);
+}
