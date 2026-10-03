@@ -1,11 +1,6 @@
 import styles from './QuantitySelector.module.css';
 
-export default function QuantitySelector({
-  value,
-  min = 1,
-  max,
-  onChange,
-}) {
+export default function QuantitySelector({ value, min = 1, max, onChange }) {
   const handleDecrease = () => {
     if (value > min) {
       onChange(value - 1);
@@ -26,12 +21,10 @@ export default function QuantitySelector({
         onClick={handleDecrease}
         disabled={value <= min}
       >
-        -
+        −
       </button>
 
-      <span className={styles.value}>
-        {value}
-      </span>
+      <span className={styles.value}>{value}</span>
 
       <button
         type="button"

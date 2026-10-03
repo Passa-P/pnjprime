@@ -1,13 +1,8 @@
 import { useState } from 'react';
 import styles from './ImageGallery.module.css';
 
-export default function ImageGallery({
-  images = [],
-  badges = [],
-}) {
-  const [selectedImage, setSelectedImage] = useState(
-    images[0] || ''
-  );
+export default function ImageGallery({ images = [], badges = [] }) {
+  const [selectedImage, setSelectedImage] = useState(images[0] || '');
 
   return (
     <div className={styles.gallery}>
@@ -17,7 +12,9 @@ export default function ImageGallery({
             {badges.map((badge, index) => (
               <span
                 key={index}
-                className={styles.badge}
+                className={`${styles.badge} ${
+                  index === 1 ? styles.badgeSecondary : ''
+                }`}
               >
                 {badge}
               </span>
@@ -25,11 +22,7 @@ export default function ImageGallery({
           </div>
         )}
 
-        <img
-          src={selectedImage}
-          alt="Product"
-          className={styles.mainImage}
-        />
+        <img src={selectedImage} alt="Product" className={styles.mainImage} />
       </div>
 
       {images.length > 1 && (
@@ -39,9 +32,7 @@ export default function ImageGallery({
               key={index}
               type="button"
               className={`${styles.thumbnailButton} ${
-                selectedImage === image
-                  ? styles.activeThumbnail
-                  : ''
+                selectedImage === image ? styles.activeThumbnail : ''
               }`}
               onClick={() => setSelectedImage(image)}
             >

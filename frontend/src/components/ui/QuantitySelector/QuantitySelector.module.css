@@ -6,7 +6,7 @@
   border-radius: 6px;
 
   overflow: hidden;
-  background: var(--color-surface, #fff);
+  background: var(--color-white);
 }
 
 .button {
@@ -14,7 +14,7 @@
   height: 32px;
 
   border: none;
-  background: transparent;
+  background: rgba(0, 0, 0, 0.04);
 
   display: flex;
   align-items: center;
@@ -25,15 +25,15 @@
   font-size: 16px;
   font-weight: 600;
 
-  color: var(--color-text-secondary);
+  color: var(--color-subtitle);
 }
 
 .button:not(:disabled):hover {
-  background: rgba(0, 0, 0, 0.04);
+  background: var(--color-border);
 }
 
 .button:disabled {
-  opacity: 0.4;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 

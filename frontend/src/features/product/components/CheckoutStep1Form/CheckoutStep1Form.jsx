@@ -62,17 +62,11 @@ const paymentOptions = [
   },
 ];
 
-export default function CheckoutStep1Form({
-  formData,
-  onChange,
-}) {
+export default function CheckoutStep1Form({ formData, onChange }) {
   return (
     <div className={styles.stepContainer}>
       {/* Detail Pesanan */}
-      <Card
-        variant="default"
-        className={styles.sectionCard}
-      >
+      <Card variant="default" className={styles.sectionCard}>
         <h3>Detail Pesanan</h3>
 
         <div className={styles.inputsGrid}>
@@ -80,18 +74,14 @@ export default function CheckoutStep1Form({
             label="Nama lengkap"
             placeholder="Masukkan nama lengkap"
             value={formData.fullName}
-            onChange={(e) =>
-              onChange('fullName', e.target.value)
-            }
+            onChange={(e) => onChange('fullName', e.target.value)}
           />
 
           <Input
             label="No Telepon / Whatsapp"
             placeholder="Masukkan no telepon"
             value={formData.phone}
-            onChange={(e) =>
-              onChange('phone', e.target.value)
-            }
+            onChange={(e) => onChange('phone', e.target.value)}
           />
 
           <div className={styles.fullRow}>
@@ -99,9 +89,7 @@ export default function CheckoutStep1Form({
               label="Alamat Lengkap"
               placeholder="Jl. Merdeka II, Kec. Pasar Baru, Blok B, No.3, Jakarta"
               value={formData.address}
-              onChange={(e) =>
-                onChange('address', e.target.value)
-              }
+              onChange={(e) => onChange('address', e.target.value)}
             />
           </div>
 
@@ -111,9 +99,7 @@ export default function CheckoutStep1Form({
               options={provinceOptions}
               value={formData.province}
               placeholder="Pilih Provinsi"
-              onChange={(value) =>
-                onChange('province', value)
-              }
+              onChange={(value) => onChange('province', value)}
             />
 
             <Dropdown
@@ -121,9 +107,7 @@ export default function CheckoutStep1Form({
               options={cityOptions}
               value={formData.city}
               placeholder="Pilih Kota"
-              onChange={(value) =>
-                onChange('city', value)
-              }
+              onChange={(value) => onChange('city', value)}
             />
 
             <Dropdown
@@ -131,9 +115,7 @@ export default function CheckoutStep1Form({
               options={districtOptions}
               value={formData.district}
               placeholder="Pilih Kecamatan"
-              onChange={(value) =>
-                onChange('district', value)
-              }
+              onChange={(value) => onChange('district', value)}
             />
           </div>
 
@@ -141,53 +123,40 @@ export default function CheckoutStep1Form({
             label="Kode Pos"
             placeholder="Masukan kode pos"
             value={formData.postalCode}
-            onChange={(e) =>
-              onChange('postalCode', e.target.value)
-            }
+            onChange={(e) => onChange('postalCode', e.target.value)}
           />
 
           <Input
             label="Catatan"
             placeholder="Ketik Sesuatu"
             value={formData.notes}
-            onChange={(e) =>
-              onChange('notes', e.target.value)
-            }
+            onChange={(e) => onChange('notes', e.target.value)}
           />
         </div>
       </Card>
 
       {/* Pengiriman */}
-      <Card
-        variant="default"
-        className={styles.sectionCard}
-      >
+      <Card variant="default" className={styles.sectionCard}>
         <h3>Pilih Metode Pengiriman</h3>
 
         <RadioCard
           name="shipping"
           options={shippingOptions}
           selectedValue={formData.shippingMethod}
-          onChange={(value) =>
-            onChange('shippingMethod', value)
-          }
+          onChange={(value) => onChange('shippingMethod', value)}
         />
       </Card>
 
       {/* Pembayaran */}
-      <Card
-        variant="default"
-        className={styles.sectionCard}
-      >
+      <Card variant="default" className={styles.sectionCard}>
         <h3>Pilih Metode Pembayaran</h3>
 
         <RadioCard
           name="payment"
+          columns={2}
           options={paymentOptions}
           selectedValue={formData.paymentMethod}
-          onChange={(value) =>
-            onChange('paymentMethod', value)
-          }
+          onChange={(value) => onChange('paymentMethod', value)}
         />
       </Card>
     </div>

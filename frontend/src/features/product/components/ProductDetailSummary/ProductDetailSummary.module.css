@@ -20,7 +20,7 @@
 }
 
 .priceTag {
-  margin: 20px 0;
+  margin: 24px 0;
   font-family: var(--font-inter);
   font-weight: 700;
   font-size: 32px;
@@ -28,6 +28,7 @@
 }
 
 .quantityRow {
+  margin-bottom: 4px;
   display: flex;
   align-items: center;
   gap: 16px;

@@ -9,9 +9,9 @@ import styles from './ProductDetail.module.css';
 
 const productImages = [
   '/src/assets/images/product-image.png',
-  '/src/assets/images/product-image.png',
-  '/src/assets/images/product-image.png',
-  '/src/assets/images/product-image.png',
+  '/src/assets/images/product-image-2.png',
+  '/src/assets/images/product-image-3.png',
+  '/src/assets/images/product-image-4.png',
 ];
 
 const mockProduct = {
@@ -53,13 +53,11 @@ const mockProduct = {
       items: [
         {
           label: 'Prosesor',
-          value:
-            'Dual-core ARM Cortex-M4 (64 MHz) dan Cortex-M0+ (32 MHz)',
+          value: 'Dual-core ARM Cortex-M4 (64 MHz) dan Cortex-M0+ (32 MHz)',
         },
         {
           label: 'Layar',
-          value:
-            'Monochrome LCD 1.4 inch (128 x 64 piksel) dengan backlight',
+          value: 'Monochrome LCD 1.4 inch (128 x 64 piksel) dengan backlight',
         },
         {
           label: 'Sub-1 GHz Transceiver',
@@ -68,8 +66,7 @@ const mockProduct = {
         },
         {
           label: 'RFID & NFC',
-          value:
-            'Low-Frequency 125 kHz & High-Frequency 13.56 MHz NFC',
+          value: 'Low-Frequency 125 kHz & High-Frequency 13.56 MHz NFC',
         },
         {
           label: 'Infrared',
@@ -87,8 +84,7 @@ const mockProduct = {
         },
         {
           label: 'Baterai',
-          value:
-            'LiPo 2100 mAh dengan daya tahan hingga 28 hari',
+          value: 'LiPo 2100 mAh dengan daya tahan hingga 28 hari',
         },
       ],
     },
@@ -135,9 +131,7 @@ export default function ProductDetail() {
   const handleOrder = () => {
     const productId = id || mockProduct.id;
 
-    navigate(
-      ROUTES.PRODUCT_CHECKOUT.replace(':id', productId)
-    );
+    navigate(ROUTES.PRODUCT_CHECKOUT.replace(':id', productId));
   };
 
   return (

@@ -71,6 +71,7 @@
 
 .ratingOverview {
   display: flex;
+  align-self: flex-start;
   flex-direction: column;
   gap: 12px;
 }
@@ -93,6 +94,7 @@
 .ratingRow {
   display: flex;
   align-items: end;
+  margin-bottom: 4px;
   gap: 16px;
 }
 
@@ -136,7 +138,7 @@
 
 .progressBar {
   height: 100%;
-  background-color: var(--color-secondary);
+  background-color: var(--color-amber);
   border-radius: 99px;
 }
 
@@ -167,7 +169,8 @@
 
 .reviewAuthor {
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13px;
+  font-family: var(--font-inter);
   color: var(--color-title);
 }
 

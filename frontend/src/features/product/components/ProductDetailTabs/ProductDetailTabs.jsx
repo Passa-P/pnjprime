@@ -21,11 +21,7 @@ export default function ProductDetailTabs({
 
   return (
     <>
-      <Tabs
-        items={TAB_ITEMS}
-        activeTab={activeTab}
-        onChange={setActiveTab}
-      />
+      <Tabs items={TAB_ITEMS} activeTab={activeTab} onChange={setActiveTab} />
 
       <div className={styles.tabContentContainer}>
         {/* Deskripsi */}
@@ -37,9 +33,7 @@ export default function ProductDetailTabs({
 
             {description.features && (
               <>
-                <p className={styles.featureTitle}>
-                  Fitur Utama:
-                </p>
+                <p className={styles.featureTitle}>Fitur Utama:</p>
 
                 <ul>
                   {description.features.map((item, index) => (
@@ -55,26 +49,14 @@ export default function ProductDetailTabs({
         {activeTab === 'specification' && specification && (
           <div>
             {specification.map((group, groupIndex) => (
-              <div
-                key={groupIndex}
-                className={styles.specGroup}
-              >
-                <p className={styles.specTitle}>
-                  {group.title}
-                </p>
+              <div key={groupIndex} className={styles.specGroup}>
+                <p className={styles.specTitle}>{group.title}</p>
 
                 {group.items.map((spec, index) => (
-                  <div
-                    key={index}
-                    className={styles.specRow}
-                  >
-                    <span className={styles.specLabel}>
-                      {spec.label}:
-                    </span>
+                  <div key={index} className={styles.specRow}>
+                    <span className={styles.specLabel}>{spec.label}:</span>
 
-                    <span className={styles.specValue}>
-                      {spec.value}
-                    </span>
+                    <span className={styles.specValue}>{spec.value}</span>
                   </div>
                 ))}
               </div>
@@ -95,35 +77,20 @@ export default function ProductDetailTabs({
                   <div className={styles.ratingScore}>
                     {reviewsStats.average}
                   </div>
-
-                  <div>
-                    <RatingStars
-                      value={Math.round(
-                        Number(reviewsStats.average)
-                      )}
-                      size={28}
-                      readOnly
-                    />
-
-                    <span className={styles.totalReviewsText}>
-                      {reviewsStats.totalReviews} ulasan
-                    </span>
-                  </div>
+                  <span className={styles.totalReviewsText}>
+                    {reviewsStats.totalReviews} ulasan
+                  </span>
                 </div>
+
+                <RatingStars value={reviewsStats.average} size={28} readOnly />
               </div>
 
               <div className={styles.barsList}>
                 {reviewsStats.bars.map((item) => (
-                  <div
-                    key={item.stars}
-                    className={styles.barItem}
-                  >
+                  <div key={item.stars} className={styles.barItem}>
                     <span className={styles.barLabel}>
                       {item.stars}
-                      <IoStar
-                        size={12}
-                        className={styles.starIcon}
-                      />
+                      <IoStar size={12} className={styles.starIcon} />
                     </span>
 
                     <div className={styles.progressTrack}>
@@ -135,9 +102,7 @@ export default function ProductDetailTabs({
                       />
                     </div>
 
-                    <span className={styles.barCount}>
-                      {item.count}
-                    </span>
+                    <span className={styles.barCount}>{item.count}</span>
                   </div>
                 ))}
               </div>
@@ -145,31 +110,18 @@ export default function ProductDetailTabs({
 
             <div className={styles.reviewList}>
               {reviewsStats.items.map((rev) => (
-                <div
-                  key={rev.id}
-                  className={styles.reviewCard}
-                >
+                <div key={rev.id} className={styles.reviewCard}>
                   <div className={styles.reviewHeader}>
                     <div>
-                      <span className={styles.reviewAuthor}>
-                        {rev.author}
-                      </span>
+                      <span className={styles.reviewAuthor}>{rev.author}</span>
 
-                      <span className={styles.reviewDate}>
-                        {rev.date}
-                      </span>
+                      <span className={styles.reviewDate}>{rev.date}</span>
                     </div>
 
-                    <RatingStars
-                      value={5}
-                      size={18}
-                      readOnly
-                    />
+                    <RatingStars value={5} size={16} readOnly />
                   </div>
 
-                  <p className={styles.reviewText}>
-                    {rev.comment}
-                  </p>
+                  <p className={styles.reviewText}>{rev.comment}</p>
                 </div>
               ))}
             </div>

@@ -38,6 +38,7 @@ export default function ProductDetailSummary({
         <QuantitySelector
           value={quantity}
           min={1}
+          max={5}
           onChange={setQuantity}
         />
       </div>
