@@ -18,6 +18,8 @@ import ProductCatalog from '@/features/product/components/ProductCatalog/Product
 import ProductDetail from '@/pages/ProductDetail/ProductDetail';
 import ProductCheckout from '@/pages/ProductCheckout/ProductCheckout';
 
+import RoomCatalog from '@/features/room/components/RoomCatalog/RoomCatalog';
+
 import NotFound from '@/pages/NotFound/NotFound';
 
 export default function AppRoutes() {
@@ -45,6 +47,8 @@ export default function AppRoutes() {
         <Route path={ROUTES.PRODUCT} element={<ProductCatalog />} />
         <Route path={ROUTES.PRODUCT_DETAIL} element={<ProductDetail />} />
         <Route path={ROUTES.PRODUCT_CHECKOUT} element={<ProductCheckout />} />
+
+        <Route path={ROUTES.ROOM} element={<RoomCatalog />} />
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}

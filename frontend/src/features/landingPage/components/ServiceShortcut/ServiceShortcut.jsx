@@ -17,6 +17,7 @@ const services = [
     description: 'Ruang rapat, aula, dan fasilitas pendukung kegiatan.',
     count: '12 ruangan',
     icon: <Building2 size={24} color="#62748E" strokeWidth={2} />,
+    path: ROUTES.ROOM
   },
   {
     id: 2,

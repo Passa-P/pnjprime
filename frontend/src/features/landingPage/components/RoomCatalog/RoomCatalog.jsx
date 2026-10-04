@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants';
 import { ChevronRight } from 'lucide-react';
 import RoomCard from '@/features/room/components/RoomCard/RoomCard';
 import styles from './RoomCatalog.module.css';
@@ -96,10 +98,10 @@ export default function RoomCatalog() {
           <RoomCard key={item.id} item={item} />
         ))}
       </div>
-      <div className={styles.linkText}>
+      <Link to={ROUTES.ROOM} className={styles.linkText}>
         <span>Lihat lebih banyak</span>
         <ChevronRight size={16} strokeWidth={2} />
-      </div>
+      </Link>
     </section>
   );
 }

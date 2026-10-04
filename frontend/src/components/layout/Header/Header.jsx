@@ -19,7 +19,7 @@ const LAYANAN_ITEMS = [
     title: 'Ruangan',
     subtitle: 'Peminjaman fasilitas ruangan',
     icon: Building2,
-    path: '#',
+    path: ROUTES.ROOM,
   },
   {
     id: 'produk',
@@ -75,7 +75,12 @@ export default function Header() {
               type="button"
               className={`${styles.dropdownTrigger} ${
                 isLayananOpen ? styles.dropdownActive : ''
-              } ${location.pathname.startsWith(ROUTES.PRODUCT) ? styles.dropdownActive : ''}`}
+              } ${
+                location.pathname.startsWith(ROUTES.PRODUCT) ||
+                location.pathname.startsWith(ROUTES.ROOM)
+                  ? styles.dropdownActive
+                  : ''
+              }`}
             >
               Layanan
               {isLayananOpen ? (

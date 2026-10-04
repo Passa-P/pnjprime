@@ -10,6 +10,10 @@ export const ROUTES = {
   PRODUCT_DETAIL: '/produk/:id',
   PRODUCT_CHECKOUT: '/produk/:id/pemesanan',
 
+  ROOM: '/ruangan',
+  ROOM_DETAIL: '/ruangan/:id',
+  ROOM_CHECKOUT: '/ruangan/:id/penyewaan',
+
   DASHBOARD: '/dashboard',
   NOT_FOUND: '*',
 };
