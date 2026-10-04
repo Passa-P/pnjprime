@@ -138,7 +138,7 @@ export default function CheckoutStep3Success({
           ) : (
             <>
               <Button
-                variant="white"
+                variant="outlineYellowDarkText"
                 className={styles.btnCancel}
                 onClick={() => setIsCanceling(false)}
               >

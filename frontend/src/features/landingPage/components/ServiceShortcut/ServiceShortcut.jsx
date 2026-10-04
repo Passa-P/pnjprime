@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants';
+
 import Card from '@/components/ui/Card/Card';
 import {
   Building2,
@@ -21,6 +24,7 @@ const services = [
     description: 'Alat dan berbagai produk hasil PNJ.',
     count: '99 alat uji',
     icon: <PackageSearch size={24} color="#62748E" strokeWidth={2} />,
+    path: ROUTES.PRODUCT,
   },
   {
     id: 3,
@@ -51,10 +55,10 @@ export default function ServiceShortcut() {
             <p>{item.description}</p>
             <div className={styles.cardFooter}>
               <span className="hint">{item.count}</span>
-              <a href="#" className={styles.linkText}>
+              <Link to={item.path} className={styles.linkText}>
                 <span>Telusuri</span>
                 <ChevronRight size={16} strokeWidth={2} />
-              </a>
+              </Link>
             </div>
           </Card>
         ))}
