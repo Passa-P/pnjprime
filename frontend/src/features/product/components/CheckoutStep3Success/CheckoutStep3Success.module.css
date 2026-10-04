@@ -1,0 +1,231 @@
+.stepContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.heroCard {
+  display: flex;
+  height: 430px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.successIconWrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  background-color: var(--color-green-surface);
+  color: var(--color-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroTitle {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.heroSubtitle {
+  font-size: 16px;
+  max-width: 460px;
+}
+
+.badgeLunas {
+  background-color: var(--color-green-surface);
+  color: var(--color-green);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 16px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.detailCard {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-inter);
+  gap: 24px;
+}
+
+.gridHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.labelHint {
+  font-size: 12px;
+  color: var(--color-subtitle);
+  margin-bottom: 6px;
+}
+
+.orderNumber {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.orderDate {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-title);
+  text-align: right;
+}
+
+.twoColGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metaTitleRow {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.metaIcon {
+  color: var(--color-body);
+}
+
+.statusText {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-green);
+  font-weight: 500;
+}
+
+.addressSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 20px;
+}
+
+.addressName {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-title);
+  margin-bottom: 2px;
+}
+
+.addressPhone {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.addressFull {
+  font-size: 14px;
+  color: var(--color-subtitle);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+.notesSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 20px;
+}
+
+.infoBanner {
+  background-color: var(--color-green-surface);
+  color: var(--color-green-dark);
+  border: 1px solid var(--color-green);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.infoBannerText {
+  font-size: 13px;
+}
+
+.cancelFormBox {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inputWrapper:focus {
+  border: 1px solid var(--color-grey);
+  box-shadow: 0 0 0 1.5px rgba(58, 168, 160, 0.15);
+}
+
+.cancelTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #991b1b;
+}
+
+/* Bottom Action Buttons */
+.actionRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32px;
+}
+
+.btnCancel {
+  width: 200px;
+}
+
+.btnCheck {
+  width: 260px;
+}
+
+@media (max-width: 640px) {
+  .twoColGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .gridHeader {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .orderDate {
+    text-align: left;
+  }
+
+  .actionRow {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .btnCancel,
+  .btnCheck {
+    width: 100%;
+  }
+}

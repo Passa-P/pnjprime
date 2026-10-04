@@ -5,6 +5,8 @@ export default function RadioCard({
   columns = 1,
   options = [],
   selectedValue,
+  hint,
+  error,
   onChange,
 }) {
   return (
@@ -48,6 +50,12 @@ export default function RadioCard({
           </label>
         );
       })}
+
+      {error ? (
+        <p className={styles.errorText}>{error}</p>
+      ) : (
+        hint && <p className={styles.hintText}>{hint}</p>
+      )}
     </div>
   );
 }

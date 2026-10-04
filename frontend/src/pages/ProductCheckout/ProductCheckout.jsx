@@ -3,6 +3,7 @@ import Stepper from '@/components/ui/Stepper/Stepper';
 import ProductOrderSummary from '@/features/product/components/ProductOrderSummary/ProductOrderSummary';
 import CheckoutStep1Form from '@/features/product/components/CheckoutStep1Form/CheckoutStep1Form';
 import CheckoutStep2Payment from '@/features/product/components/CheckoutStep2Payment/CheckoutStep2Payment';
+import CheckoutStep3Success from '@/features/product/components/CheckoutStep3Success/CheckoutStep3Success';
 import styles from './ProductCheckout.module.css';
 
 const STEP_LABELS = ['Data Pesanan', 'Pembayaran', 'Selesai'];
@@ -64,9 +65,11 @@ export default function ProductCheckout() {
           )}
 
           {currentStep === 3 && (
-            <div className={styles.placeholderStep}>
-              [CheckoutStep3Success Here]
-            </div>
+            <CheckoutStep3Success
+              onCheckOrder={() => alert('Membuka halaman histori pesanan...')}
+              onCancelOrder={() => alert('Menampilkan modal konfirmasi pembatalan')}
+              onReorder={() => alert('Memproses pemesanan ulang...')}
+            />
           )}
         </div>
 
@@ -80,6 +83,7 @@ export default function ProductCheckout() {
             shippingFee="Rp 15.000"
             discount="Rp -15.000"
             total="Rp 550.000"
+            showPromo={currentStep === 1}
             onNext={currentStep === 1 ? handleNextStep : null}
           />
         </div>

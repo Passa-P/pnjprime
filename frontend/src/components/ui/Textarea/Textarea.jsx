@@ -8,13 +8,14 @@ export default function Textarea({
   error,
   hint,
   rows = 4,
+  className = '',
 }) {
   return (
     <div className={styles.container}>
       {label && <label className={styles.label}>{label}</label>}
 
       <textarea
-        className={`${styles.textarea} ${error ? styles.errorBorder : ''}`}
+        className={`${styles.textarea} ${error ? styles.errorBorder : ''} ${className}`}
         placeholder={placeholder}
         value={value}
         onChange={onChange}

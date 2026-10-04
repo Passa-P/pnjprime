@@ -11,6 +11,7 @@ export default function ProductOrderSummary({
   shippingFee,
   discount,
   total,
+  showPromo,
   onNext,
 }) {
   return (
@@ -31,21 +32,23 @@ export default function ProductOrderSummary({
       </div>
 
       {/* Promo Voucher Group */}
-      <div className={styles.promoGroup}>
-        <Input
-          placeholder="Masukan Kode Promo"
-          value={promoCode}
-          onChange={(e) => onPromoChange(e.target.value)}
-          className={styles.promoInput}
-        />
-        <Button
-          variant="yellowDarkText"
-          onClick={onApplyPromo}
-          className={styles.promoBtn}
-        >
-          Gunakan
-        </Button>
-      </div>
+      {showPromo && (
+        <div className={styles.promoGroup}>
+          <Input
+            placeholder="Masukan Kode Promo"
+            value={promoCode}
+            onChange={(e) => onPromoChange(e.target.value)}
+            className={styles.promoInput}
+          />
+          <Button
+            variant="yellowDarkText"
+            onClick={onApplyPromo}
+            className={styles.promoBtn}
+          >
+            Gunakan
+          </Button>
+        </div>
+      )}
 
       <hr className={styles.divider} />
 
@@ -71,7 +74,11 @@ export default function ProductOrderSummary({
 
       {/* Next Step Button */}
       {onNext && (
-        <Button variant="yellowDarkText" className={styles.nextBtn} onClick={onNext}>
+        <Button
+          variant="yellowDarkText"
+          className={styles.nextBtn}
+          onClick={onNext}
+        >
           Lanjut Pembayaran
         </Button>
       )}

@@ -2,7 +2,7 @@
   width: 100%;
   background: linear-gradient(
     135deg,
-    var(--color-primary, #009688) 0%,
+    var(--color-primary) 0%,
     #004d40 100%
   );
   color: var(--color-white, #ffffff);
