@@ -30,6 +30,7 @@ const mockProduct = {
       'Pemancar & Penerima Inframerah (IR): Berfungsi sebagai remote universal.',
       'iButton (1-Wire): Membaca dan meniru kunci fisik kontak 1-Wire.',
       'Pin GPIO & BadUSB: Terhubung langsung ke hardware luar.',
+      'Desain Otonom: Dilengkapi layar monokrom, D-pad 5 arah, baterai tahan lama, serta slot MicroSD tanpa perlu koneksi ke laptop atau smartphone saat digunakan.',
     ],
   },
 

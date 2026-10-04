@@ -1,0 +1,93 @@
+import {BuildingComplex, Tag, UserGroup, MapPin} from 'lucide-react';
+
+import Button from '@/components/ui/Button/Button';
+import styles from './RoomDetailSummary.module.css';
+import Card from '@/components/ui/Card/Card';
+
+export default function RoomDetailSummary({
+  name,
+  duration = 'Full Day',
+  timeRange = '07:00 - 17:00',
+  price,
+  roomInfo,
+  onBooking,
+}) {
+  return (
+    <div className={styles.summaryCard}>
+      <h2>{name}</h2>
+
+      <div className={styles.durationMeta}>
+        <span className={styles.durationTitle}>{duration}</span>
+        <span className={styles.timeRange}>{timeRange}</span>
+      </div>
+
+      <div className={styles.priceTag}>{price}</div>
+
+      <Button
+        variant="yellowDarkText"
+        className={styles.bookingButton}
+        onClick={onBooking}
+      >
+        Booking Sekarang
+      </Button>
+
+      {roomInfo && (
+        <Card className={styles.infoCard}>
+          <div className={styles.infoCardHeader}>
+            <h3>Informasi Ruangan</h3>
+          </div>
+
+          <div className={styles.infoList}>
+            {roomInfo.facility && (
+              <div className={styles.infoItem}>
+                <div className={styles.iconBox}>
+                  <BuildingComplex size={20} className={styles.iconBuilding} />
+                </div>
+                <div className={styles.infoText}>
+                  <span className={styles.infoLabel}>FASILITAS</span>
+                  <span className={styles.infoValue}>{roomInfo.facility}</span>
+                </div>
+              </div>
+            )}
+
+            {roomInfo.type && (
+              <div className={styles.infoItem}>
+                <div className={styles.iconBox}>
+                  <Tag size={20} className={styles.iconTag} />
+                </div>
+                <div className={styles.infoText}>
+                  <span className={styles.infoLabel}>JENIS RUANG</span>
+                  <span className={styles.infoValue}>{roomInfo.type}</span>
+                </div>
+              </div>
+            )}
+
+            {roomInfo.capacity && (
+              <div className={styles.infoItem}>
+                <div className={styles.iconBox}>
+                  <UserGroup size={20} className={styles.iconUsers} />
+                </div>
+                <div className={styles.infoText}>
+                  <span className={styles.infoLabel}>KAPASITAS</span>
+                  <span className={styles.infoValue}>{roomInfo.capacity}</span>
+                </div>
+              </div>
+            )}
+
+            {roomInfo.location && (
+              <div className={styles.infoItem}>
+                <div className={styles.iconBox}>
+                  <MapPin size={20} className={styles.iconLocation} />
+                </div>
+                <div className={styles.infoText}>
+                  <span className={styles.infoLabel}>LOKASI</span>
+                  <span className={styles.infoValue}>{roomInfo.location}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+}

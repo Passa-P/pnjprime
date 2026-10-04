@@ -52,7 +52,7 @@
   height: 216px;
   border-radius: 16px 16px 0px 0px;
   overflow: hidden;
-  background-color: #f8fafc;
+  background-color: var(--color-light-surface);
 }
 
 .roomImage {

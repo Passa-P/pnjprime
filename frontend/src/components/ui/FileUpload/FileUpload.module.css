@@ -41,7 +41,7 @@
   height: 45px;
 
   border-right: 0.7px solid var(--color-grey);;
-  background: #f8fafc;
+  background: var(--color-light-surface);
 
   font-size: 14px;
   font-family: var(--font-sf);

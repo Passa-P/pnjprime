@@ -1,17 +1,22 @@
+import { useNavigate } from 'react-router-dom';
+
 import { Building2, UserGroup } from 'lucide-react';
 import Card from '@/components/ui/Card/Card';
+import { ROUTES } from '@/constants/routes.constants';
 import styles from './RoomCard.module.css';
 
 export default function RoomCard({ item }) {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    navigate(ROUTES.ROOM_DETAIL.replace(':id', item.id));
+  };
+
   return (
-    <Card variant="default" className={styles.roomCard}>
+    <Card variant="default" className={styles.roomCard} onClick={handleClick}>
       {/* Image & Badges */}
       <div className={styles.imageWrapper}>
-        <img
-          src={item.image}
-          alt={item.name}
-          className={styles.roomImage}
-        />
+        <img src={item.image} alt={item.name} className={styles.roomImage} />
 
         <div className={styles.badgeWrapper}>
           <span className={styles.badgeType}>{item.type}</span>

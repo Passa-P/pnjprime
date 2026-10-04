@@ -19,6 +19,7 @@ import ProductDetail from '@/pages/ProductDetail/ProductDetail';
 import ProductCheckout from '@/pages/ProductCheckout/ProductCheckout';
 
 import RoomCatalog from '@/features/room/components/RoomCatalog/RoomCatalog';
+import RoomDetail from '@/pages/RoomDetail/RoomDetail';
 
 import NotFound from '@/pages/NotFound/NotFound';
 
@@ -49,6 +50,7 @@ export default function AppRoutes() {
         <Route path={ROUTES.PRODUCT_CHECKOUT} element={<ProductCheckout />} />
 
         <Route path={ROUTES.ROOM} element={<RoomCatalog />} />
+        <Route path={ROUTES.ROOM_DETAIL} element={<RoomDetail />} />
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}

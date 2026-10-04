@@ -1,0 +1,186 @@
+.calendarContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+}
+
+.monthTitleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.monthTitleRow h3 {
+  margin-bottom: 0;
+  font-size: 18px;
+}
+
+.navButtons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navButton {
+  background: var(--color-light-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-title);
+  transition: all 0.2s ease;
+}
+
+.navButton:not(:disabled):hover {
+  background-color: var(--color-primary-light);
+  border-color: var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.navButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.gridTable {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--color-white);
+}
+
+.weekHeader {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background-color: var(--color-light-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.weekDayCell {
+  padding: 12px 8px;
+  text-align: center;
+  font-family: var(--font-inter);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-subtitle);
+}
+
+.daysGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.emptyCell {
+  min-height: 76px;
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+.dayCell {
+  min-height: 76px;
+  padding: 8px;
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.daysGrid > div:nth-child(7n) {
+  border-right: none;
+}
+
+.dayNumber {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.todayBadge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: #2563eb;
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sf);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 0.5;
+}
+
+.availableBg {
+  background-color: var(--color-green-surface);
+}
+
+.bookedBg {
+  background-color: #fef2f2;
+}
+
+.interactive {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.interactive:hover {
+  opacity: 0.8;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.dotAvailable {
+  background-color: #4ade80;
+}
+
+.dotBooked {
+  background-color: #f87171;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-subtitle);
+}
+
+.legendTitle {
+  font-weight: 500;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
