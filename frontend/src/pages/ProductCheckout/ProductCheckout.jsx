@@ -27,9 +27,9 @@ export default function ProductCheckout() {
     fullName: '',
     phone: '',
     address: '',
-    province: 'DKI Jakarta',
-    city: 'Jakarta',
-    district: 'Pasar Baru',
+    province: '',
+    city: '',
+    district: '',
     postalCode: '',
     notes: '',
   });

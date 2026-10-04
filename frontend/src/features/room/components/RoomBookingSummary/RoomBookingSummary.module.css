@@ -1,0 +1,115 @@
+.summaryCard {
+  border-radius: 19px;
+  padding: 32px 20px;
+  gap: 20px;
+  position: sticky;
+  top: 100px;
+}
+
+.summaryCard h3 {
+  font-size: 20px;
+  margin-bottom: 0;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 0;
+}
+
+.roomRow {
+  margin: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.imageBox {
+  width: 76px;
+  height: 76px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.imageBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.roomMeta {
+  flex: 1;
+  display: flex;
+  align-self: flex-start;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.roomMeta h4 {
+  font-size: 15px;
+  color: var(--color-title);
+  margin-bottom: 0;
+}
+
+.metaBadgeList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metaBadge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sf);
+  font-size: 12px;
+}
+
+.iconTag {
+  color: #AD46FF;
+}
+
+.iconUsers {
+  color: #2563EB;
+}
+
+.typeText {
+  color: var(--color-subtitle);
+}
+
+.capacityText {
+  color: var(--color-subtitle);
+}
+
+.roomPrice {
+  font-family: var(--font-inter);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-title);
+  white-space: nowrap;
+}
+
+/* Estimation Banner Statis */
+.estimationBanner {
+  background-color: var(--color-secondary);
+  border-radius: 5px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.estimationLabel {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-title);
+}
+
+.estimationPrice {
+  font-family: var(--font-inter);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-green);
+}

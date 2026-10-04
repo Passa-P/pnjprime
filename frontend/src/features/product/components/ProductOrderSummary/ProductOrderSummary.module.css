@@ -1,10 +1,5 @@
 .summaryCard {
-  border: 1px solid var(--color-border);
   border-radius: 19px;
-  padding: 24px;
-  background-color: var(--color-white);
-  display: flex;
-  flex-direction: column;
   gap: 24px;
   position: sticky;
   top: 100px;
@@ -13,6 +8,7 @@
 .summaryCard h3 {
   font-family: var(--font-sf);
   font-size: 18px;
+  margin-bottom: 0;
 }
 
 .divider {

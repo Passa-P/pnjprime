@@ -1,6 +1,7 @@
 import Button from '@/components/ui/Button/Button';
 import Input from '@/components/ui/Input/Input';
 import styles from './ProductOrderSummary.module.css';
+import Card from '@/components/ui/Card/Card';
 
 export default function ProductOrderSummary({
   product,
@@ -15,7 +16,7 @@ export default function ProductOrderSummary({
   onNext,
 }) {
   return (
-    <div className={styles.summaryCard}>
+    <Card className={styles.summaryCard}>
       <h3>Rincian Pesanan</h3>
       <hr className={styles.divider} />
 
@@ -82,6 +83,6 @@ export default function ProductOrderSummary({
           Lanjut Pembayaran
         </Button>
       )}
-    </div>
+    </Card>
   );
 }

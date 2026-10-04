@@ -12,7 +12,7 @@ export const ROUTES = {
 
   ROOM: '/ruangan',
   ROOM_DETAIL: '/ruangan/:id',
-  ROOM_CHECKOUT: '/ruangan/:id/penyewaan',
+  ROOM_BOOKING: '/ruangan/:id/penyewaan',
 
   DASHBOARD: '/dashboard',
   NOT_FOUND: '*',

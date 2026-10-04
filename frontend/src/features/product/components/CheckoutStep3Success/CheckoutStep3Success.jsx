@@ -29,7 +29,7 @@ export default function CheckoutStep3Success({
   },
   onCheckOrder,
   onCancelOrder,
-  onReorder,
+  // onReorder,
 }) {
   const [isCanceling, setIsCanceling] = useState(false);
   const [cancelReason, setCancelReason] = useState('');

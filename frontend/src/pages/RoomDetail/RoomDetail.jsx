@@ -116,7 +116,7 @@ export default function RoomDetail() {
   const handleBooking = () => {
     const roomId = id || mockRoom.id;
 
-    navigate(ROUTES.ROOM_CHECKOUT.replace(':id', roomId));
+    navigate(ROUTES.ROOM_BOOKING.replace(':id', roomId));
   };
 
   return (
