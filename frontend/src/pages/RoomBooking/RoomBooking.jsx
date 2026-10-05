@@ -3,6 +3,7 @@ import Stepper from '@/components/ui/Stepper/Stepper';
 import RoomBookingSummary from '@/features/room/components/RoomBookingSummary/RoomBookingSummary';
 import BookingStep1Form from '@/features/room/components/BookingStep1Form/BookingStep1Form';
 import BookingStep2Document from '@/features/room/components/BookingStep2Document/BookingStep2Document';
+import BookingStep3Addons from '@/features/room/components/BookingStep3Addons/BookingStep3Addons';
 import styles from './RoomBooking.module.css';
 
 const STEP_LABELS = ['Detail Booking', 'Dokumen', 'Add-ons', 'Review'];
@@ -35,6 +36,7 @@ export default function RoomBooking() {
     additionalRequests: '',
     bookingType: '',
     useSavedData: true,   
+    selectedAddons: [],
   });
 
   const handleFormChange = (field, value) => {
@@ -73,6 +75,15 @@ export default function RoomBooking() {
 
           {currentStep === 2 && (
             <BookingStep2Document
+              formData={formData}
+              onChange={handleFormChange}
+              onPrev={handlePrevStep}
+              onNext={handleNextStep}
+            />
+          )}
+
+          {currentStep === 3 && (
+            <BookingStep3Addons
               formData={formData}
               onChange={handleFormChange}
               onPrev={handlePrevStep}

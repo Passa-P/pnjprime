@@ -4,14 +4,22 @@
   gap: 8px;
 }
 
+.checkboxWrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .checkbox {
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border: 1.5px solid var(--color-grey);
   border-radius: 4px;
   cursor: pointer;
   position: relative;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
 }
 
 .checkbox:checked {
@@ -22,19 +30,50 @@
 .checkbox:checked::after {
   content: '';
   position: absolute;
-  width: 2.5px;
-  height: 7px;
+  width: 3px;
+  height: 8px;
   border: solid white;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
   left: 5px;
   top: 2px;
 }
+
+.labelCard {
+  font-size: 16px;
+  font-weight: 600;
+  font-family: var(--font-sf);
+  color: var(--color-title);
+  cursor: pointer;
+  user-select: none;
+}
+
 .label {
   font-size: 13px;
   font-weight: 500;
   font-family: var(--font-sf);
-  color: #364153;
+  color: var(--color-body);
   cursor: pointer;
   user-select: none;
+}
+
+/* Card Variant Styling */
+.cardVariant {
+  border: 1.5px solid var(--color-border);
+  border-radius: 12px;
+  padding: 16px;
+  background-color: var(--color-white);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.cardChecked {
+  border-color: var(--color-secondary);
+}
+
+.cardContent {
+  width: 100%;
 }

@@ -1,0 +1,147 @@
+.stepContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.formCard {
+  padding: 32px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.formHeader h2 {
+  font-family: var(--font-sf);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-title);
+  margin-bottom: 4px;
+}
+
+.sectionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionTitle {
+  font-family: var(--font-sf);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-title);
+  margin-bottom: 0;
+}
+
+.addonsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.cardDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding-left: 30px;
+}
+
+.stockValue {
+  color: var(--color-green);
+}
+
+.selectedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+}
+
+.qtyControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sf);
+  font-size: 14px;
+  color: var(--color-title);
+}
+
+.qtyInput {
+  width: 80px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-family: var(--font-sf);
+  font-size: 16px;
+  text-align: center;
+  outline: none;
+}
+
+.qtyInput:focus {
+  border-color: var(--color-primary);
+}
+
+.addonPrice {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-green);
+}
+
+/* Info Banner */
+.infoBanner {
+  background-color: var(--color-yellow-badge-surface);
+  border: 1px solid var(--color-yellow-badge-border);
+  border-radius: 16px;
+  padding: 18px 24px;
+  display: flex;
+  gap: 10px;
+}
+
+.infoBannerHeader {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-yellow-badge-text);
+}
+
+.infoBannerContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.infoIcon {
+  color: var(--color-amber);
+}
+
+.infoList {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.infoList li {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  color: var(--color-yellow-badge-text);
+  line-height: 1.5;
+}
+
+/* Navigation Row */
+.navigationRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 48px;
+}
+
+@media (max-width: 768px) {
+  .addonsGrid {
+    grid-template-columns: 1fr;
+  }
+}
