@@ -90,86 +90,89 @@ export default function BookingStep2Document({
         {/* Saved Data Card */}
         {formData.bookingType && (
           <div className={styles.savedDataCard}>
-            <div className={styles.savedDataHeader}>
-              <FaCircleCheck size={20} className={styles.checkIcon} />
+            <FaCircleCheck size={20} className={styles.checkIcon} />
+            <div className={styles.savedDataContent}>
               <span className={styles.savedDataTitle}>
                 Data Dokumen Ditemukan di Profil
               </span>
-            </div>
+              <div className={styles.documentMetaList}>
+                {formData.bookingType === 'company' ? (
+                  <>
+                    <div className={styles.metaRow}>
+                      <span>No. NPWP:</span>{' '}
+                      <strong>{savedDocuments.npwpNumber}</strong>
+                    </div>
+                    <div className={styles.metaRow}>
+                      <span>File NPWP:</span>{' '}
+                      <span className={styles.statusAvailable}>Tersedia</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className={styles.metaRow}>
+                      <span>No. KTP:</span>{' '}
+                      <strong>{savedDocuments.ktpNumber}</strong>
+                    </div>
+                    <div className={styles.metaRow}>
+                      <span>File KTP:</span>{' '}
+                      <span className={styles.statusAvailable}>Tersedia</span>
+                    </div>
+                    <div className={styles.metaRow}>
+                      <span>No. NPWP:</span>{' '}
+                      <strong>{savedDocuments.npwpNumber}</strong>
+                    </div>
+                    <div className={styles.metaRow}>
+                      <span>File NPWP:</span>{' '}
+                      <span className={styles.statusAvailable}>Tersedia</span>
+                    </div>
+                  </>
+                )}
+              </div>
 
-            <div className={styles.documentMetaList}>
-              {formData.bookingType === 'company' ? (
-                <>
-                  <div className={styles.metaRow}>
-                    <span>No. NPWP:</span>{' '}
-                    <strong>{savedDocuments.npwpNumber}</strong>
-                  </div>
-                  <div className={styles.metaRow}>
-                    <span>File NPWP:</span>{' '}
-                    <span className={styles.statusAvailable}>Tersedia</span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className={styles.metaRow}>
-                    <span>No. KTP:</span>{' '}
-                    <strong>{savedDocuments.ktpNumber}</strong>
-                  </div>
-                  <div className={styles.metaRow}>
-                    <span>File KTP:</span>{' '}
-                    <span className={styles.statusAvailable}>Tersedia</span>
-                  </div>
-                  <div className={styles.metaRow}>
-                    <span>No. NPWP:</span>{' '}
-                    <strong>{savedDocuments.npwpNumber}</strong>
-                  </div>
-                  <div className={styles.metaRow}>
-                    <span>File NPWP:</span>{' '}
-                    <span className={styles.statusAvailable}>Tersedia</span>
-                  </div>
-                </>
-              )}
-            </div>
+              {/* Radio Options Data Source */}
+              <div className={styles.radioGroup}>
+                <label className={styles.radioLabel}>
+                  <input
+                    type="radio"
+                    name="documentSource"
+                    checked={formData.useSavedData === true}
+                    onChange={() => handleSourceChange(true)}
+                  />
+                  <span>Gunakan data yang tersimpan di profil</span>
+                </label>
 
-            {/* Radio Options Data Source */}
-            <div className={styles.radioGroup}>
-              <label className={styles.radioLabel}>
-                <input
-                  type="radio"
-                  name="documentSource"
-                  checked={formData.useSavedData === true}
-                  onChange={() => handleSourceChange(true)}
-                />
-                <span>Gunakan data yang tersimpan di profil</span>
-              </label>
-
-              <label className={styles.radioLabel}>
-                <input
-                  type="radio"
-                  name="documentSource"
-                  checked={formData.useSavedData === false}
-                  onChange={() => handleSourceChange(false)}
-                />
-                <span>Gunakan data berbeda untuk pemesanan ini</span>
-              </label>
+                <label className={styles.radioLabel}>
+                  <input
+                    type="radio"
+                    name="documentSource"
+                    checked={formData.useSavedData === false}
+                    onChange={() => handleSourceChange(false)}
+                  />
+                  <span>Gunakan data berbeda untuk pemesanan ini</span>
+                </label>
+              </div>
             </div>
           </div>
         )}
 
         {/* Banner Document Verification */}
         <div className={styles.infoBanner}>
-          <div className={styles.infoBannerHeader}>
-            <IoInformationCircle size={18} className={styles.infoIcon} />
-            <span>Tentang Verifikasi Dokumen:</span>
+          <IoInformationCircle size={18} className={styles.infoIcon} />
+          <div className={styles.infoBannerContent}>
+            <div className={styles.infoBannerHeader}>
+              <span>Tentang Verifikasi Dokumen:</span>
+            </div>
+            <ul className={styles.infoList}>
+              <li>
+                Dokumen diperlukan untuk proses administrasi dan penagihan
+              </li>
+              <li>
+                Jika data sudah ada di profil, Anda bisa langsung menggunakannya
+              </li>
+              <li>Data yang diupload baru akan tersimpan ke profil Anda</li>
+              <li>Format yang diterima: PDF, JPG, JPEG, PNG (maks 2MB)</li>
+            </ul>
           </div>
-          <ul className={styles.infoList}>
-            <li>Dokumen diperlukan untuk proses administrasi dan penagihan</li>
-            <li>
-              Jika data sudah ada di profil, Anda bisa langsung menggunakannya
-            </li>
-            <li>Data yang diupload baru akan tersimpan ke profil Anda</li>
-            <li>Format yang diterima: PDF, JPG, JPEG, PNG (maks 2MB)</li>
-          </ul>
         </div>
 
         {/* Bottom Nav Buttons */}
