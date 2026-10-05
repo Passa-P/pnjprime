@@ -2,8 +2,24 @@ import { Tag, UserGroup } from 'lucide-react';
 import styles from './RoomBookingSummary.module.css';
 import Card from '@/components/ui/Card/Card';
 
-export default function RoomBookingSummary({ room }) {
+export default function RoomBookingSummary({
+  room,
+  selectedAddons = [],
+  showAddons = false,
+}) {
   if (!room) return null;
+
+  const roomPrice =
+    typeof room.price === 'number'
+      ? room.price
+      : Number(room.price.replace(/\D/g, ''));
+
+  const addonTotal = selectedAddons.reduce(
+    (total, addon) => total + addon.totalPrice,
+    0
+  );
+
+  const totalBooking = roomPrice + addonTotal;
 
   return (
     <Card className={styles.summaryCard}>
@@ -40,9 +56,27 @@ export default function RoomBookingSummary({ room }) {
 
       <hr className={styles.divider} />
 
+      {showAddons && selectedAddons.length > 0 && (
+        <div className={styles.addonSummary}>
+          {selectedAddons.map((addon) => (
+            <div key={addon.id} className={styles.addonRow}>
+              <span className={styles.addonName}>
+                {addon.name} x{addon.quantity}
+              </span>
+
+              <span className={styles.addonPrice}>
+                Rp {addon.totalPrice.toLocaleString('id-ID')}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className={styles.estimationBanner}>
         <span className={styles.estimationLabel}>Estimasi Bookingan</span>
-        <span className={styles.estimationPrice}>{room.price}</span>
+        <span className={styles.estimationPrice}>
+          Rp {totalBooking.toLocaleString('id-ID')}
+        </span>
       </div>
     </Card>
   );

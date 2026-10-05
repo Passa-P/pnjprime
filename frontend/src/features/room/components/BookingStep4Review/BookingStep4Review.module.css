@@ -1,0 +1,325 @@
+.stepContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.formCard {
+  padding: 32px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.formHeader h2 {
+  font-family: var(--font-sf);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-title);
+  margin-bottom: 4px;
+}
+
+.successAlert {
+  background-color: var(--color-green-surface);
+  border: 1px solid var(--color-green-border);
+  color: var(--color-green-dark);
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-family: var(--font-sf);
+  font-size: 16px;
+}
+
+/* Review Section Cards */
+.reviewCard {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 24px;
+  background-color: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reviewCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reviewCardHeader h3 {
+  font-size: 18px;
+  margin-bottom: 0;
+}
+
+.reviewCardHeaderBetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.headerTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.headerTitleGroup h3 {
+  font-family: var(--font-sf);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-title);
+  margin-bottom: 0;
+}
+
+.iconBox {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: var(--color-yellow-badge-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.headerIcon {
+  color: #2B7FFF;
+}
+
+/* Data Grid */
+.dataGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 24px;
+}
+
+.dataCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dataColFull {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dataLabel {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-subtitle);
+}
+
+.dataTitle {
+  font-family: var(--font-sf);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.dataSub {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-subtitle);
+}
+
+.dataValue {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  color: var(--color-title);
+}
+
+.badgeIndividu {
+  display: inline-block;
+  width: fit-content;
+  background-color: var(--color-green-surface);
+  color: var(--color-green-dark);
+  font-family: var(--font-sf);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 2px;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.badgeOpsional {
+  background-color: var(--color-light-surface);
+  color: var(--color-subtitle);
+  font-family: var(--font-sf);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.statusAvailable {
+  color: var(--color-green);
+  font-family: var(--font-sf);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Edit Button */
+.editButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: #155DFC;
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  width: fit-content;
+  margin-top: 4px;
+}
+
+.editButton:hover {
+  text-decoration: underline;
+}
+
+/* Addons List */
+.addonsList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.addonItemCard {
+  background-color: var(--color-light-surface);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.addonItemTitle {
+  font-family: var(--font-sf);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-title);
+  margin-bottom: 2px;
+}
+
+.addonItemSub {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-subtitle);
+}
+
+.addonItemPrice {
+  font-family: var(--font-inter);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.emptyAddonText {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  color: var(--color-hint);
+  margin: 0;
+}
+
+.billingBtn {
+  width: fit-content;
+  display: inline-flex;
+}
+
+/* Terms Card */
+.termsCard {
+  background-color: #FFFBEB;
+  border: 1px solid var(--color-yellow-badge-border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.termsCheckbox {
+  font-size: 14px;
+  color: var(--color-title);
+}
+
+.termsList {
+  margin: 0;
+  padding-left: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.termsList li {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-body);
+  line-height: 1.5;
+}
+
+/* Info Banner */
+.infoBanner {
+  background-color: #FFFADC;
+  border: 1px solid var(--color-amber);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.infoBannerHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-yellow-badge-text);
+}
+
+.infoIcon {
+  color: var(--color-amber);
+}
+
+.numberedInfoList {
+  margin: 0;
+  padding-left: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.numberedInfoList li {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-yellow-badge-text);
+  line-height: 1.5;
+}
+
+/* Bottom Navigation */
+.navigationRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 48px;
+}
+
+.nextBtn:disabled {
+  opacity: 0.4;
+  border: 1px solid var(--color-grey);
+  background-color: var(--color-grey);
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .dataGrid {
+    grid-template-columns: 1fr;
+  }
+}

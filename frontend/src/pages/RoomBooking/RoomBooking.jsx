@@ -4,6 +4,7 @@ import RoomBookingSummary from '@/features/room/components/RoomBookingSummary/Ro
 import BookingStep1Form from '@/features/room/components/BookingStep1Form/BookingStep1Form';
 import BookingStep2Document from '@/features/room/components/BookingStep2Document/BookingStep2Document';
 import BookingStep3Addons from '@/features/room/components/BookingStep3Addons/BookingStep3Addons';
+import BookingStep4Review from '@/features/room/components/BookingStep4Review/BookingStep4Review';
 import styles from './RoomBooking.module.css';
 
 const STEP_LABELS = ['Detail Booking', 'Dokumen', 'Add-ons', 'Review'];
@@ -35,7 +36,7 @@ export default function RoomBooking() {
     marketingCode: '',
     additionalRequests: '',
     bookingType: '',
-    useSavedData: true,   
+    useSavedData: true,
     selectedAddons: [],
   });
 
@@ -53,6 +54,14 @@ export default function RoomBooking() {
     if (currentStep > 1) {
       setCurrentStep((prev) => prev - 1);
     }
+  };
+
+  const handleGoToStep = (step) => {
+    setCurrentStep(step);
+  };
+
+  const handleSubmitBooking = () => {
+    alert('Booking berhasil disimpan dan dikirim!');
   };
 
   return (
@@ -90,10 +99,24 @@ export default function RoomBooking() {
               onNext={handleNextStep}
             />
           )}
+
+          {currentStep === 4 && (
+            <BookingStep4Review
+              room={mockRoomBooking}
+              formData={formData}
+              onGoToStep={handleGoToStep}
+              onPrev={handlePrevStep}
+              onSubmit={handleSubmitBooking}
+            />
+          )}
         </div>
 
         <div className={styles.rightColumn}>
-          <RoomBookingSummary room={mockRoomBooking} />
+          <RoomBookingSummary
+            room={mockRoomBooking}
+            selectedAddons={formData.selectedAddons}
+            showAddons={currentStep >= 3}
+          />
         </div>
       </div>
     </div>

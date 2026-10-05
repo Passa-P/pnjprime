@@ -90,6 +90,32 @@
   white-space: nowrap;
 }
 
+.addonSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.addonRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-sf);
+  font-size: 13px;
+}
+
+.addonName {
+  color: var(--color-subtitle);
+}
+
+.addonPrice {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  color: var(--color-title);
+  white-space: nowrap;
+}
+
 /* Estimation Banner Statis */
 .estimationBanner {
   background-color: var(--color-secondary);
@@ -110,6 +136,6 @@
 .estimationPrice {
   font-family: var(--font-inter);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-green);
 }

@@ -33,6 +33,19 @@
   background-color: var(--color-border);
 }
 
+/* Variant Outline */
+.outline {
+  background-color: var(--color-white);
+  color: var(--color-title);
+  box-shadow: none;
+  font-weight: 500;
+  border: 1px solid var(--color-border);
+}
+
+.outline:hover {
+  background-color: var(--color-light-surface)
+}
+
 /* Variant Green */
 .green {
   background-color: var(--color-primary);

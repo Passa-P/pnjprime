@@ -12,6 +12,7 @@ export default function Button({
   type = 'button',
   className = '',
   icon,
+  disabled = false,
 }) {
   const Icon = icons[icon];
 
@@ -20,6 +21,7 @@ export default function Button({
       type={type}
       className={`${styles.button} ${styles[variant]} ${className}`}
       onClick={onClick}
+      disabled={disabled}
     >
       {children}
       {Icon && <Icon size={16} />}

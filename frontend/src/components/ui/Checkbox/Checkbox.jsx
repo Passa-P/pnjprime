@@ -7,6 +7,7 @@ export default function Checkbox({
   id,
   variant = 'default', // 'default' | 'card'
   children,
+  labelClassName = '',
 }) {
   return (
     <div
@@ -35,7 +36,7 @@ export default function Checkbox({
         {label && (
           <label
             htmlFor={id}
-            className={variant === 'card' ? styles.labelCard : styles.label}
+            className={`${variant === 'card' ? styles.labelCard : styles.label} ${labelClassName}`}
           >
             {label}
           </label>
