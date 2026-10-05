@@ -67,7 +67,7 @@ export default function CheckoutStep1Form({ formData, onChange }) {
     <div className={styles.stepContainer}>
       {/* Detail Pesanan */}
       <Card variant="default" className={styles.sectionCard}>
-        <h3>Detail Pesanan</h3>
+        <h2>Detail Pesanan</h2>
 
         <div className={styles.inputsGrid}>
           <Input

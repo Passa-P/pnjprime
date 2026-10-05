@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Stepper from '@/components/ui/Stepper/Stepper';
 import RoomBookingSummary from '@/features/room/components/RoomBookingSummary/RoomBookingSummary';
 import BookingStep1Form from '@/features/room/components/BookingStep1Form/BookingStep1Form';
+import BookingStep2Document from '@/features/room/components/BookingStep2Document/BookingStep2Document';
 import styles from './RoomBooking.module.css';
 
 const STEP_LABELS = ['Detail Booking', 'Dokumen', 'Add-ons', 'Review'];
@@ -16,7 +17,6 @@ const mockRoomBooking = {
 
 export default function RoomBooking() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [promoCode, setPromoCode] = useState('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -33,6 +33,8 @@ export default function RoomBooking() {
     participants: '',
     marketingCode: '',
     additionalRequests: '',
+    bookingType: '',
+    useSavedData: true,   
   });
 
   const handleFormChange = (field, value) => {
@@ -40,8 +42,14 @@ export default function RoomBooking() {
   };
 
   const handleNextStep = () => {
-    if (currentStep < 3) {
+    if (currentStep < 4) {
       setCurrentStep((prev) => prev + 1);
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep((prev) => prev - 1);
     }
   };
 
@@ -56,26 +64,21 @@ export default function RoomBooking() {
         <div className={styles.leftColumn}>
           {currentStep === 1 && (
             <BookingStep1Form
+              room={mockRoomBooking}
               formData={formData}
               onChange={handleFormChange}
               onNext={handleNextStep}
             />
           )}
 
-          {/* {currentStep === 2 && (
-            <CheckoutStep2Payment
-              onBack={() => setCurrentStep(1)}
-              onNext={() => setCurrentStep(3)}
+          {currentStep === 2 && (
+            <BookingStep2Document
+              formData={formData}
+              onChange={handleFormChange}
+              onPrev={handlePrevStep}
+              onNext={handleNextStep}
             />
-          )} */}
-
-          {/* {currentStep === 3 && (
-            <CheckoutStep3Success
-              onCheckOrder={() => alert('Membuka halaman histori pesanan...')}
-              onCancelOrder={() => alert('Menampilkan modal konfirmasi pembatalan')}
-              onReorder={() => alert('Memproses pemesanan ulang...')}
-            />
-          )} */}
+          )}
         </div>
 
         <div className={styles.rightColumn}>
