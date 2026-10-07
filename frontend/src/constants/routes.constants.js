@@ -9,6 +9,7 @@ export const ROUTES = {
   PRODUCT: '/produk',
   PRODUCT_DETAIL: '/produk/:id',
   PRODUCT_CHECKOUT: '/produk/:id/pemesanan',
+  PRODUCT_BOOKING: '/produk/:id/penyewaan',
 
   ROOM: '/ruangan',
   ROOM_DETAIL: '/ruangan/:id',

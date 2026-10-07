@@ -49,6 +49,7 @@ export default function AppRoutes() {
         <Route path={ROUTES.PRODUCT} element={<ProductCatalog />} />
         <Route path={ROUTES.PRODUCT_DETAIL} element={<ProductDetail />} />
         <Route path={ROUTES.PRODUCT_CHECKOUT} element={<ProductCheckout />} />
+        <Route path={ROUTES.PRODUCT_BOOKING} element={<ProductCheckout />} />
 
         <Route path={ROUTES.ROOM} element={<RoomCatalog />} />
         <Route path={ROUTES.ROOM_DETAIL} element={<RoomDetail />} />

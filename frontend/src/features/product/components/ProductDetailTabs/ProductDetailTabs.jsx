@@ -11,6 +11,7 @@ export default function ProductDetailTabs({
   serviceType,
   description,
   specification,
+  availabilityData,
   reviewsStats,
 }) {
   const [activeTab, setActiveTab] = useState('description');
@@ -38,7 +39,7 @@ export default function ProductDetailTabs({
 
             {description.features && (
               <>
-                <p className={styles.featureTitle}>Fitur Utama:</p>
+                <p className={styles.featureTitlef}>Fitur Utama:</p>
 
                 <ul>
                   {description.features.map((item, index) => (
