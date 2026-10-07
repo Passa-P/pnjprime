@@ -74,21 +74,18 @@ export default function BookingStep3Addons({
   const handleToggleAddon = (addon) => {
     const isSelected = selectedAddons.some((item) => item.id === addon.id);
 
-    let updatedList = [];
-    if (isSelected) {
-      updatedList = selectedAddons.filter((item) => item.id !== addon.id);
-    } else {
-      updatedList = [
-        ...selectedAddons,
-        {
-          id: addon.id,
-          name: addon.name,
-          quantity: 1,
-          unitPrice: addon.price,
-          totalPrice: addon.price,
-        },
-      ];
-    }
+    const updatedList = isSelected
+      ? selectedAddons.filter((item) => item.id !== addon.id)
+      : [
+          ...selectedAddons,
+          {
+            id: addon.id,
+            name: addon.name,
+            quantity: 1,
+            unitPrice: addon.price,
+            totalPrice: addon.price,
+          },
+        ];
 
     if (onChange) onChange('selectedAddons', updatedList);
   };

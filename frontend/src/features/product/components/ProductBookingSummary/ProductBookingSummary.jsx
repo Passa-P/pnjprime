@@ -1,4 +1,4 @@
-import { Tag, UserGroup } from 'lucide-react';
+import { Tag } from 'lucide-react';
 import styles from './ProductBookingSummary.module.css';
 import Card from '@/components/ui/Card/Card';
 
