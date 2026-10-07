@@ -182,7 +182,7 @@ export default function BookingStep2Document({
           </Button>
 
           <Button variant="yellowDarkText" onClick={onNext}>
-            Lanjut ke Pilih Add-on <ChevronRight size={18} />
+            Lanjut ke Review <ChevronRight size={18} />
           </Button>
         </div>
       </Card>

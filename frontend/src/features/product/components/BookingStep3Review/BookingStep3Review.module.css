@@ -1,0 +1,635 @@
+.stepContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+
+.formCard {
+  padding: 32px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.formHeader h2 {
+  font-family: var(--font-sf);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-title);
+  margin-bottom: 4px;
+}
+
+/* Review Section Cards */
+.reviewCard {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 24px;
+  background-color: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reviewCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reviewCardHeader h3 {
+  font-size: 18px;
+  margin-bottom: 0;
+}
+
+.reviewCardHeaderBetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.headerTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.headerTitleGroup h3 {
+  font-family: var(--font-sf);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-title);
+  margin-bottom: 0;
+}
+
+.iconBox {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: var(--color-yellow-badge-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.headerIcon {
+  color: #2b7fff;
+}
+
+/* Data Grid */
+.dataGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 24px;
+}
+
+.dataCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dataColFull {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dataLabel {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-subtitle);
+}
+
+.dataTitle {
+  font-family: var(--font-sf);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.dataSub {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-subtitle);
+}
+
+.dataValue {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  color: var(--color-title);
+}
+
+.badgeIndividu {
+  display: inline-block;
+  width: fit-content;
+  background-color: var(--color-green-surface);
+  color: var(--color-green-dark);
+  font-family: var(--font-sf);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 2px;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.badgeOpsional {
+  background-color: var(--color-light-surface);
+  color: var(--color-subtitle);
+  font-family: var(--font-sf);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.statusAvailable {
+  color: var(--color-green);
+  font-family: var(--font-sf);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Edit Button */
+.editButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: #155dfc;
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  width: fit-content;
+  margin-top: 4px;
+}
+
+.editButton:hover {
+  text-decoration: underline;
+}
+
+.billingBtn {
+  width: fit-content;
+  display: inline-flex;
+}
+
+/* Terms Card */
+.termsCard {
+  background-color: #fffbeb;
+  border: 1px solid var(--color-yellow-badge-border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.termsCheckbox {
+  font-size: 14px;
+  color: var(--color-title);
+}
+
+.termsList {
+  margin: 0;
+  padding-left: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.termsList li {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-body);
+  line-height: 1.5;
+}
+
+/* Info Banner */
+.infoBanner {
+  background-color: #fffadc;
+  border: 1px solid var(--color-amber);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.infoBannerHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-yellow-badge-text);
+}
+
+.infoIcon {
+  color: var(--color-amber);
+}
+
+.numberedInfoList {
+  margin: 0;
+  padding-left: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.numberedInfoList li {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-yellow-badge-text);
+  line-height: 1.5;
+}
+
+/* Info Card after submit  */
+.submittedInfoCard {
+  background-color: var(--color-green-surface);
+  border: 0.8px solid var(--color-green);
+  border-radius: 8px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.submittedInfoIconBox {
+  color: var(--color-green);
+  height: 100%;
+  padding-top: 4px;
+}
+
+.submittedInfoText h4 {
+  color: var(--color-green-dark);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.submittedInfoText p {
+  font-size: 13px;
+  color: var(--color-green);
+  margin: 0;
+}
+
+/* Badge Saved alternate for Save Booking button */
+.badgeSaved {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--color-green-surface);
+  color: var(--color-green-dark);
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 40px;
+  border-radius: 8px;
+}
+
+/* Card Soft Gradient */
+.heroCard {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 60px 48px;
+  border-radius: 24px;
+}
+
+.successIconWrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  background-color: var(--color-green-surface);
+  color: var(--color-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.badgeSuccess {
+  background-color: var(--color-secondary);
+  color: var(--color-title);
+  font-family: var(--font-inter);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+}
+
+.heroTitle {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+.heroSubtitle {
+  font-size: 16px;
+  max-width: 460px;
+}
+
+.gridSummaryContainer {
+  width: 100%;
+  margin-top: 36px;
+}
+
+.summaryGridBox {
+  background-color: #e1ebff;
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  text-align: left;
+}
+
+.summaryItem {
+  background-color: var(--color-white);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summaryLabel {
+  font-family: var(--font-sf);
+  font-size: 10px;
+  color: var(--color-subtitle);
+  text-transform: uppercase;
+}
+
+.summaryValueTitle {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.summaryValueSub {
+  font-family: var(--font-sf);
+  font-size: 12px;
+  color: var(--color-subtitle);
+}
+
+.summaryPriceText {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-green);
+}
+
+.statusApprovalBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--color-secondary);
+  color: var(--color-title);
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 4px;
+  padding: 10px 24px;
+  border-radius: 20px;
+  width: stretch;
+}
+
+.copyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.copyBtnInline {
+  background: transparent;
+  border: none;
+  color: #155dfc;
+  font-family: var(--font-sf);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Payment Card */
+.paymentCard {
+  padding: 32px;
+  gap: 36px;
+  font-family: var(--font-sf);
+}
+
+.vaHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.bankMeta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.bankIconWrapper {
+  width: 51px;
+  height: 51px;
+  border-radius: 12px;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bankTitle {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.bankSubtitle {
+  font-size: 14px;
+  color: var(--color-subtitle);
+}
+
+.statusBadge {
+  background-color: var(--color-yellow-badge-surface);
+  border: 1px solid var(--color-yellow-badge-border);
+  color: var(--color-yellow-badge-text);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.billBox {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--color-white);
+}
+
+.billMetaLabel {
+  font-size: 15px;
+  color: var(--color-subtitle);
+  margin-bottom: 8px;
+}
+
+.billAmount {
+  font-family: var(--font-inter);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.timerRight {
+  text-align: right;
+}
+
+.timerCount {
+  font-family: var(--font-inter);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+.vaNumberSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sectionLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-title);
+}
+
+.vaInputWrapper {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 8px 8px 8px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--color-white);
+}
+
+.vaNumberText {
+  font-family: var(--font-inter);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  color: var(--color-body);
+}
+
+.copyBtn {
+  padding: 8px 20px;
+}
+
+.instructionBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.instructionTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.instructionText {
+  font-size: 13px;
+  color: var(--color-subtitle);
+  line-height: 1.5;
+}
+
+.miniSummaryGrid {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  background-color: var(--color-white);
+}
+
+.paymentSummaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.paymentSummaryLabel {
+  font-size: 13px;
+  color: var(--color-subtitle);
+}
+
+.paymentSummaryValue {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+/* Bottom Navigation */
+.navigationRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 48px;
+}
+
+.nextBtn:disabled {
+  opacity: 0.4;
+  border: 1px solid var(--color-grey);
+  background-color: var(--color-grey);
+  cursor: not-allowed;
+}
+
+.backBtn {
+  padding: 10px 24px;
+  width: 180px;
+}
+
+@media (max-width: 768px) {
+  .dataGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .vaHeader {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .billBox {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .timerRight {
+    text-align: left;
+  }
+
+  .miniSummaryGrid {
+    grid-template-columns: 1fr;
+  }
+}

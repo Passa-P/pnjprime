@@ -4,6 +4,7 @@ import {
   FileText,
   PlusCircle,
   SquarePen,
+  Wallet,
   Plus,
   Info,
   ChevronLeft,
@@ -242,7 +243,7 @@ export default function BookingStep4Review({
             <div className={styles.reviewCardHeaderBetween}>
               <div className={styles.headerTitleGroup}>
                 <div className={styles.iconBox}>
-                  <FileText size={16} className={styles.headerIcon} />
+                  <Wallet size={16} className={styles.headerIcon} />
                 </div>
                 <h3>Data Penagihan</h3>
               </div>

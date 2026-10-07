@@ -3,8 +3,7 @@ import Stepper from '@/components/ui/Stepper/Stepper';
 import ProductBookingSummary from '@/features/product/components/ProductBookingSummary/ProductBookingSummary';
 import BookingStep1Form from '@/features/product/components/BookingStep1Form/BookingStep1Form';
 import BookingStep2Document from '@/features/product/components/BookingStep2Document/BookingStep2Document';
-import BookingStep3Addons from '@/features/room/components/BookingStep3Addons/BookingStep3Addons';
-import BookingStep4Review from '@/features/room/components/BookingStep4Review/BookingStep4Review';
+import BookingStep3Review from '@/features/product/components/BookingStep3Review/BookingStep3Review';
 import styles from './ProductBooking.module.css';
 
 const STEP_LABELS = ['Detail Booking', 'Dokumen', 'Review'];
@@ -12,7 +11,6 @@ const STEP_LABELS = ['Detail Booking', 'Dokumen', 'Review'];
 const mockProductBooking = {
   name: 'Nama Produk',
   type: 'Jenis Produk',
-  capacity: '10',
   price: 'Rp 550.000',
   image: '/src/assets/images/product-image.png',
 };
@@ -39,7 +37,7 @@ export default function ProductBooking() {
     bookingType: '',
     useSavedData: true,
     selectedAddons: [],
-    totalPrice: 0,
+    totalPrice: 1000,
   });
 
   const handleFormChange = (field, value) => {
@@ -100,17 +98,8 @@ export default function ProductBooking() {
           )}
 
           {currentStep === 3 && (
-            <BookingStep3Addons
-              formData={formData}
-              onChange={handleFormChange}
-              onPrev={handlePrevStep}
-              onNext={handleNextStep}
-            />
-          )}
-
-          {currentStep === 4 && (
-            <BookingStep4Review
-              room={mockProductBooking}
+            <BookingStep3Review
+              product={mockProductBooking}
               formData={formData}
               bookingStatus={bookingStatus}
               onGoToStep={handleGoToStep}
