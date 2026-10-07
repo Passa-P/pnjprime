@@ -71,9 +71,9 @@ export default function CheckoutStep2Payment({
 
       {/* Instruksi Singkat */}
       <div className={styles.instructionBox}>
-        <span className={styles.instructionTitle}>Intruksi Singkat</span>
+        <span className={styles.instructionTitle}>Instruksi Singkat</span>
         <p className={styles.instructionText}>
-          Transfer melalui ATM, m-Banking Mandiri menggunakan Nomer Virtual
+          Transfer melalui ATM atau m-Banking Mandiri menggunakan Nomer Virtual
           Account di atas. Simpan Bukti transaksi anda.
         </p>
       </div>

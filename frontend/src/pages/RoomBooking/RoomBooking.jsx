@@ -19,16 +19,18 @@ const mockRoomBooking = {
 
 export default function RoomBooking() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [bookingStatus, setBookingStatus] = useState('review'); // 'review' | 'pending' | 'approved'
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [currentStep]);
 
   const [formData, setFormData] = useState({
+    bookingNumber: '',
     fullName: '',
     email: '',
     bookingDate: '',
+    orderDate: '',
     checkInTime: '',
     checkOutTime: '',
     session: '',
@@ -39,6 +41,7 @@ export default function RoomBooking() {
     bookingType: '',
     useSavedData: true,
     selectedAddons: [],
+    totalPrice: 0,
   });
 
   const handleFormChange = (field, value) => {
@@ -62,7 +65,13 @@ export default function RoomBooking() {
   };
 
   const handleSubmitBooking = () => {
-    setIsSubmitted(true);
+    setFormData((prev) => ({
+      ...prev,
+      bookingNumber: 'BKG-2026-0081',
+      orderDate: new Date().toISOString(),
+    }));
+
+    setBookingStatus('pending');
   };
 
   return (
@@ -105,7 +114,7 @@ export default function RoomBooking() {
             <BookingStep4Review
               room={mockRoomBooking}
               formData={formData}
-              isSubmitted={isSubmitted}
+              bookingStatus={bookingStatus}
               onGoToStep={handleGoToStep}
               onPrev={handlePrevStep}
               onSubmit={handleSubmitBooking}
