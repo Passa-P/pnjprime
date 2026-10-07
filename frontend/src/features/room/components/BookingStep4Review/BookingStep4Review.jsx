@@ -8,7 +8,11 @@ import {
   Info,
   ChevronLeft,
   ChevronRight,
+  Megaphone,
+  CheckCircle2,
+  ClockFading,
 } from 'lucide-react';
+import { FaCircleCheck } from 'react-icons/fa6';
 
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
@@ -19,9 +23,10 @@ import styles from './BookingStep4Review.module.css';
 export default function BookingStep4Review({
   room = {
     name: 'Nama Ruangan',
-    subName: 'Sub Ruangan',
+    subName: 'PUT LT.3',
   },
   formData = {},
+  isSubmitted = false,
   onGoToStep,
   onPrev,
   onSubmit,
@@ -33,7 +38,7 @@ export default function BookingStep4Review({
     : 'Rabu, 23 September 2026';
 
   const checkIn = formData.checkInTime || '09:00';
-  const checkOut = formData.checkOutTime || '14:00';
+  const checkOut = formData.checkOutTime || '16:00';
   const session = formData.session || 'full_day';
 
   return (
@@ -92,13 +97,15 @@ export default function BookingStep4Review({
             </div>
           </div>
 
-          <button
-            type="button"
-            className={styles.editButton}
-            onClick={() => onGoToStep?.(1)}
-          >
-            <SquarePen size={15} /> Edit Detail
-          </button>
+          {!isSubmitted && (
+            <button
+              type="button"
+              className={styles.editButton}
+              onClick={() => onGoToStep?.(1)}
+            >
+              <SquarePen size={15} /> Edit Detail
+            </button>
+          )}
         </div>
 
         {/* 2. Card Dokumen & Tipe Pemesanan */}
@@ -148,13 +155,15 @@ export default function BookingStep4Review({
             </div>
           </div>
 
-          <button
-            type="button"
-            className={styles.editButton}
-            onClick={() => onGoToStep?.(2)}
-          >
-            <SquarePen size={15} /> Edit Dokumen
-          </button>
+          {!isSubmitted && (
+            <button
+              type="button"
+              className={styles.editButton}
+              onClick={() => onGoToStep?.(2)}
+            >
+              <SquarePen size={15} /> Edit Dokumen
+            </button>
+          )}
         </div>
 
         {/* 3. Card Add-ons Terpilih */}
@@ -188,13 +197,15 @@ export default function BookingStep4Review({
             <p className={styles.emptyAddonText}>Tidak ada add-on dipilih.</p>
           )}
 
-          <button
-            type="button"
-            className={styles.editButton}
-            onClick={() => onGoToStep?.(3)}
-          >
-            <SquarePen size={15} /> Edit Add-ons
-          </button>
+          {!isSubmitted && (
+            <button
+              type="button"
+              className={styles.editButton}
+              onClick={() => onGoToStep?.(3)}
+            >
+              <SquarePen size={15} /> Edit Add-ons
+            </button>
+          )}
         </div>
 
         {/* 4. Card Data Penagihan Opsional */}
@@ -214,9 +225,11 @@ export default function BookingStep4Review({
             untuk menggunakan data akun.
           </p>
 
-          <Button variant="outline" className={styles.billingBtn}>
-            <Plus size={16} /> Gunakan Data Penagihan Berbeda
-          </Button>
+          {!isSubmitted && (
+            <Button variant="outline" className={styles.billingBtn}>
+              <Plus size={16} /> Gunakan Data Penagihan Berbeda
+            </Button>
+          )}
         </div>
 
         {/* 5. Syarat & Ketentuan */}
@@ -224,9 +237,9 @@ export default function BookingStep4Review({
           <Checkbox
             id="terms-checkbox"
             label="Saya menyetujui syarat dan ketentuan"
-            checked={agreed}
+            checked={agreed || isSubmitted}
             onChange={(e) => setAgreed(e.target.checked)}
-            labelClassName={styles.termsCheckbox}
+            disabled={isSubmitted}
           />
 
           <ul className={styles.termsList}>
@@ -243,38 +256,114 @@ export default function BookingStep4Review({
           </ul>
         </div>
 
-        {/* 6. Info Banner "Setelah Submit:" */}
-        <div className={styles.infoBanner}>
-          <div className={styles.infoBannerHeader}>
-            <Info size={18} className={styles.infoIcon} />
-            <span>Setelah Submit:</span>
+        {/* 6. Info Banner / Status Card setelah submit */}
+        {!isSubmitted ? (
+          <div className={styles.infoBanner}>
+            <div className={styles.infoBannerHeader}>
+              <Info size={18} className={styles.infoIcon} />
+              <span>Setelah Submit:</span>
+            </div>
+            <ol className={styles.numberedInfoList}>
+              <li>
+                Booking Anda akan masuk status <strong>Pending</strong>
+              </li>
+              <li>Admin akan mereview dan mengkonfirmasi ketersediaan</li>
+              <li>Anda akan menerima notifikasi approval/rejection</li>
+              <li>Jika approved, Anda dapat melanjutkan ke pembayaran</li>
+            </ol>
           </div>
-          <ol className={styles.numberedInfoList}>
-            <li>
-              Booking Anda akan masuk status <strong>Pending</strong>
-            </li>
-            <li>Admin akan mereview dan mengkonfirmasi ketersediaan</li>
-            <li>Anda akan menerima notifikasi approval/rejection</li>
-            <li>Jika approved, Anda dapat melanjutkan ke pembayaran</li>
-          </ol>
-        </div>
+        ) : (
+          <div className={styles.submittedInfoCard}>
+            <div className={styles.submittedInfoIconBox}>
+              <Megaphone size={18} />
+            </div>
+            <div className={styles.submittedInfoText}>
+              <h4>Informasi</h4>
+              <p>Bookingan berhasil mohon tunggu persetujuan admin</p>
+            </div>
+          </div>
+        )}
 
         {/* Bottom Navigation Bar */}
         <div className={styles.navigationRow}>
-          <Button variant="outline" className={styles.prevBtn} onClick={onPrev}>
+          <Button variant="outline" onClick={onPrev} disabled={isSubmitted}>
             <ChevronLeft size={18} /> Kembali
           </Button>
 
-          <Button
-            variant="yellowDarkText"
-            className={styles.nextBtn}
-            onClick={onSubmit}
-            disabled={!agreed}
-          >
-            Simpan Booking <ChevronRight size={18} />
-          </Button>
+          {!isSubmitted ? (
+            <Button
+              variant="yellowDarkText"
+              className={styles.nextBtn}
+              onClick={onSubmit}
+              disabled={!agreed}
+            >
+              Simpan Booking <ChevronRight size={18} />
+            </Button>
+          ) : (
+            <div className={styles.badgeSaved}>
+              <span>Tersimpan</span>
+              <CheckCircle2 size={15} />
+            </div>
+          )}
         </div>
       </Card>
+
+      {/* 7. Hero Card Sukses setelah Submit */}
+      {isSubmitted && (
+        <Card variant="softGradient" className={styles.heroCard}>
+          <div className={styles.successIconWrapper}>
+            <FaCircleCheck size={32} />
+          </div>
+
+          <div className={styles.badgeSuccess}>BOOKINGAN BERHASIL DIKIRIM</div>
+
+          <h2 className={styles.heroTitle}>Pesanan Berhasil Dibuat!</h2>
+
+          <p className={styles.heroSubtitle}>
+            Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu
+            persetujuan serta konfirmasi dari admin untuk memastikan ketersedian
+            ruangan.
+          </p>
+
+          <div className={styles.gridSummaryContainer}>
+            <div className={styles.summaryGridBox}>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>NOMOR BOOKINGAN</span>
+                <span className={styles.summaryValueTitle}>
+                  Akan muncul setelah pembayaran!
+                </span>
+              </div>
+
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>STATUS PEMESANAN</span>
+                <div className={styles.statusPendingBadge}>
+                  <ClockFading size={16} /> Menunggu Konfirmasi
+                </div>
+              </div>
+
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>RUANGAN TERPILIH</span>
+                <strong className={styles.summaryValueTitle}>
+                  {room.name}
+                </strong>
+                <span className={styles.summaryValueSub}>{room.subName}</span>
+              </div>
+
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>
+                  JADWAL & TOTAL BIAYA
+                </span>
+                <strong className={styles.summaryValueTitle}>
+                  {formattedDate}, {checkIn} - {checkOut} WIB
+                </strong>
+                <span className={styles.summaryPriceText}>
+                  Total: Rp xxx.xxx
+                </span>
+              </div>
+            </div>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

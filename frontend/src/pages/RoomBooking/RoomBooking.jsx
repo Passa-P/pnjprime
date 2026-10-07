@@ -19,6 +19,7 @@ const mockRoomBooking = {
 
 export default function RoomBooking() {
   const [currentStep, setCurrentStep] = useState(1);
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -61,7 +62,7 @@ export default function RoomBooking() {
   };
 
   const handleSubmitBooking = () => {
-    alert('Booking berhasil disimpan dan dikirim!');
+    setIsSubmitted(true);
   };
 
   return (
@@ -104,6 +105,7 @@ export default function RoomBooking() {
             <BookingStep4Review
               room={mockRoomBooking}
               formData={formData}
+              isSubmitted={isSubmitted}
               onGoToStep={handleGoToStep}
               onPrev={handlePrevStep}
               onSubmit={handleSubmitBooking}

@@ -1,7 +1,7 @@
 .stepContainer {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 52px;
 }
 
 .formCard {
@@ -25,7 +25,7 @@
   border: 1px solid var(--color-green-border);
   color: var(--color-green-dark);
   padding: 14px 20px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-family: var(--font-sf);
   font-size: 16px;
 }
@@ -84,7 +84,7 @@
 }
 
 .headerIcon {
-  color: #2B7FFF;
+  color: #2b7fff;
 }
 
 /* Data Grid */
@@ -169,7 +169,7 @@
   gap: 6px;
   background: transparent;
   border: none;
-  color: #155DFC;
+  color: #155dfc;
   font-family: var(--font-sf);
   font-size: 14px;
   font-weight: 600;
@@ -234,7 +234,7 @@
 
 /* Terms Card */
 .termsCard {
-  background-color: #FFFBEB;
+  background-color: #fffbeb;
   border: 1px solid var(--color-yellow-badge-border);
   border-radius: 16px;
   padding: 20px 24px;
@@ -265,7 +265,7 @@
 
 /* Info Banner */
 .infoBanner {
-  background-color: #FFFADC;
+  background-color: #fffadc;
   border: 1px solid var(--color-amber);
   border-radius: 16px;
   padding: 20px 24px;
@@ -301,6 +301,160 @@
   font-size: 13px;
   color: var(--color-yellow-badge-text);
   line-height: 1.5;
+}
+
+/* Info Card after submit  */
+.submittedInfoCard {
+  background-color: var(--color-green-surface);
+  border: 0.8px solid var(--color-green);
+  border-radius: 8px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.submittedInfoIconBox {
+  color: var(--color-green);
+  height: 100%;
+  padding-top: 4px;
+}
+
+.submittedInfoText h4 {
+  color: var(--color-green-dark);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.submittedInfoText p {
+  font-size: 12px;
+  color: var(--color-green);
+  margin: 0;
+}
+
+/* Badge Saved alternate for Save Booking button */
+.badgeSaved {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--color-green-surface);
+  color: var(--color-green-dark);
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 40px;
+  border-radius: 8px;
+}
+
+/* Card Soft Gradient */
+.heroCard {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 60px 48px;
+  border-radius: 24px;
+}
+
+.successIconWrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  background-color: var(--color-green-surface);
+  color: var(--color-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.badgeSuccess {
+  background-color: var(--color-secondary);
+  color: var(--color-title);
+  font-family: var(--font-inter);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+}
+
+.heroTitle {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+.heroSubtitle {
+  font-size: 16px;
+  max-width: 460px;
+}
+
+.gridSummaryContainer {
+  width: 100%;
+  margin-top: 36px;
+}
+
+.summaryGridBox {
+  background-color: #E1EBFF;
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  text-align: left;
+}
+
+.summaryItem {
+  background-color: var(--color-white);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summaryLabel {
+  font-family: var(--font-sf);
+  font-size: 10px;
+  color: var(--color-subtitle);
+  text-transform: uppercase;
+}
+
+.summaryValueTitle {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.summaryValueSub {
+  font-family: var(--font-sf);
+  font-size: 12px;
+  color: var(--color-subtitle);
+}
+
+.summaryPriceText {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-green);
+}
+
+.statusPendingBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--color-secondary);
+  color: var(--color-title);
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 4px;
+  padding: 12px 24px;
+  border-radius: 20px;
+  width: stretch;
 }
 
 /* Bottom Navigation */
