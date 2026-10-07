@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Stepper from '@/components/ui/Stepper/Stepper';
 import ProductBookingSummary from '@/features/product/components/ProductBookingSummary/ProductBookingSummary';
 import BookingStep1Form from '@/features/product/components/BookingStep1Form/BookingStep1Form';
-import BookingStep2Document from '@/features/room/components/BookingStep2Document/BookingStep2Document';
+import BookingStep2Document from '@/features/product/components/BookingStep2Document/BookingStep2Document';
 import BookingStep3Addons from '@/features/room/components/BookingStep3Addons/BookingStep3Addons';
 import BookingStep4Review from '@/features/room/components/BookingStep4Review/BookingStep4Review';
 import styles from './ProductBooking.module.css';
