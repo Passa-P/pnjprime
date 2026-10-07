@@ -1,0 +1,64 @@
+.stepContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.formCard {
+  padding: 32px;
+  border-radius: 24px;
+}
+
+.formHeader h2 {
+  font-family: var(--font-sf);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-title);
+  margin-bottom: 4px;
+}
+
+.productInfoBanner {
+  margin: 40px 0 28px 0;
+  padding: 16px 20px;
+  background-color: var(--color-light-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.productName {
+  font-family: var(--font-sf);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.productSubtext {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: var(--color-subtitle);
+}
+
+.inputsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fullRow {
+  width: 100%;
+}
+
+.required {
+  color: var(--color-error);
+}
+
+.actionRow {
+  margin-top: 48px;
+}
+
+.nextBtn {
+  padding: 12px 24px;
+}

@@ -168,7 +168,7 @@ export default function ProductDetail() {
     const productId = id || mockProduct.id;
 
     if (mockProduct.serviceType === 'booking') {
-      navigate(ROUTES.ROOM_BOOKING.replace(':id', productId));
+      navigate(ROUTES.PRODUCT_BOOKING.replace(':id', productId));
     } else {
       navigate(ROUTES.PRODUCT_CHECKOUT.replace(':id', productId));
     }

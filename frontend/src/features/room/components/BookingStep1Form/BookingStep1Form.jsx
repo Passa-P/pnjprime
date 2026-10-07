@@ -13,11 +13,7 @@ const sessionOptions = [
 ];
 
 export default function BookingStep1Form({
-  room = {
-    name: 'Nama Ruangan',
-    type: 'Ruang Auditorium',
-    capacity: '10 orang',
-  },
+  room,
   formData,
   onChange,
   onNext,
