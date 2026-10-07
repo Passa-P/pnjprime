@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Landmark, Clock, Copy, CheckCircle2, ArrowLeft } from 'lucide-react';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
@@ -17,9 +18,15 @@ export default function CheckoutStep2Payment({
   onBack,
   onNext,
 }) {
+  const [copied, setCopied] = useState(false);
+
   const handleCopyVa = () => {
     navigator.clipboard.writeText(vaDetails.vaNumber);
-    alert('Nomor Virtual Account berhasil disalin!');
+    setCopied(true);
+
+    setTimeout(() => {
+      setCopied(false);
+    }, 2000);
   };
 
   return (
@@ -64,7 +71,8 @@ export default function CheckoutStep2Payment({
             className={styles.copyBtn}
             onClick={handleCopyVa}
           >
-            <Copy size={14} /> Salin
+            <Copy size={14} />
+            {copied ? 'Tersalin' : 'Salin'}
           </Button>
         </div>
       </div>
@@ -98,10 +106,18 @@ export default function CheckoutStep2Payment({
 
       {/* Action Buttons */}
       <div className={styles.actionRow}>
-        <Button variant="outlineYellowDarkText" className={styles.backBtn} onClick={onBack}>
+        <Button
+          variant="outlineYellowDarkText"
+          className={styles.backBtn}
+          onClick={onBack}
+        >
           <ArrowLeft size={16} /> Kembali
         </Button>
-        <Button variant="yellowDarkText" className={styles.confirmBtn} onClick={onNext}>
+        <Button
+          variant="yellowDarkText"
+          className={styles.confirmBtn}
+          onClick={onNext}
+        >
           Konfirmasi Pesanan <CheckCircle2 size={16} />
         </Button>
       </div>
