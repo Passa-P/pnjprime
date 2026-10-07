@@ -41,7 +41,6 @@
   border-radius: 12px;
   background-color: var(--color-secondary);
   color: var(--color-title);
-  border: none;
   cursor: pointer;
 }
 

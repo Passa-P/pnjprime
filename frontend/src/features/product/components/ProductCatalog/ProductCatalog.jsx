@@ -9,7 +9,7 @@ import styles from './ProductCatalog.module.css';
 const mockProducts = [
   {
     id: 1,
-    serviceType: 'product',
+    serviceType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -23,7 +23,7 @@ const mockProducts = [
   },
   {
     id: 2,
-    serviceType: 'product',
+    serviceType: 'booking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -37,7 +37,7 @@ const mockProducts = [
   },
   {
     id: 3,
-    serviceType: 'product',
+    serviceType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -51,7 +51,7 @@ const mockProducts = [
   },
   {
     id: 4,
-    serviceType: 'product',
+    serviceType: 'rental',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -65,7 +65,7 @@ const mockProducts = [
   },
   {
     id: 5,
-    serviceType: 'product',
+    serviceType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -79,7 +79,7 @@ const mockProducts = [
   },
   {
     id: 6,
-    serviceType: 'product',
+    serviceType: 'rental',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -93,7 +93,7 @@ const mockProducts = [
   },
   {
     id: 7,
-    serviceType: 'product',
+    serviceType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -107,7 +107,7 @@ const mockProducts = [
   },
   {
     id: 8,
-    serviceType: 'product',
+    serviceType: 'rental',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -121,7 +121,7 @@ const mockProducts = [
   },
   {
     id: 9,
-    serviceType: 'product',
+    serviceType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',

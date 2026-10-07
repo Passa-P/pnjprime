@@ -17,7 +17,8 @@ const productImages = [
 const mockProduct = {
   id: 1,
   name: 'Flipper Zero',
-  orders: '144 Dipesan',
+  serviceType: 'booking',
+  orders: 144,
   price: 'Rp 550.000',
 
   description: {
@@ -132,7 +133,11 @@ export default function ProductDetail() {
   const handleOrder = () => {
     const productId = id || mockProduct.id;
 
-    navigate(ROUTES.PRODUCT_CHECKOUT.replace(':id', productId));
+    if (mockProduct.serviceType === 'booking') {
+      navigate(ROUTES.ROOM_BOOKING.replace(':id', productId));
+    } else {
+      navigate(ROUTES.PRODUCT_CHECKOUT.replace(':id', productId));
+    }
   };
 
   return (
@@ -149,6 +154,8 @@ export default function ProductDetail() {
               description={mockProduct.description}
               specification={mockProduct.specification}
               reviewsStats={mockProduct.reviewsStats}
+              serviceType={mockProduct.serviceType}
+              availabilityData={mockProduct.availabilityData}
             />
           </div>
         </div>
@@ -158,6 +165,7 @@ export default function ProductDetail() {
             name={mockProduct.name}
             orders={mockProduct.orders}
             price={mockProduct.price}
+            serviceType={mockProduct.serviceType}
             onOrder={handleOrder}
           />
         </div>

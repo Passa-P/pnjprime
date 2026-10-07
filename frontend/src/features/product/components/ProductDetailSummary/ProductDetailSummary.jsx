@@ -10,6 +10,7 @@ export default function ProductDetailSummary({
   name,
   orders,
   price,
+  serviceType,
   onOrder,
 }) {
   const [quantity, setQuantity] = useState(1);
@@ -19,36 +20,33 @@ export default function ProductDetailSummary({
       <h2>{name}</h2>
 
       <div className={styles.orderMeta}>
-        <span>{orders}</span>
-        <TbShoppingBag
-          size={16}
-          className={styles.iconMeta}
-        />
-      </div>
-
-      <div className={styles.priceTag}>
-        {price}
-      </div>
-
-      <div className={styles.quantityRow}>
-        <span className={styles.quantityLabel}>
-          Kuantitas
+        <span>
+          {orders} {serviceType === 'booking' ? 'Digunakan' : 'Dipesan'}
         </span>
-
-        <QuantitySelector
-          value={quantity}
-          min={1}
-          max={5}
-          onChange={setQuantity}
-        />
+        <TbShoppingBag size={16} className={styles.iconMeta} />
       </div>
+
+      <div className={styles.priceTag}>{price}</div>
+
+      {serviceType === 'purchase' && (
+        <div className={styles.quantityRow}>
+          <span className={styles.quantityLabel}>Kuantitas</span>
+
+          <QuantitySelector
+            value={quantity}
+            min={1}
+            max={5}
+            onChange={setQuantity}
+          />
+        </div>
+      )}
 
       <Button
         variant="yellowDarkText"
         className={styles.buyButton}
         onClick={onOrder}
       >
-        Pesan Sekarang
+        {serviceType === 'booking' ? 'Booking Sekarang' : 'Pesan Sekarang'}
       </Button>
     </div>
   );

@@ -3,21 +3,26 @@ import { IoStar } from 'react-icons/io5';
 
 import Tabs from '@/components/ui/Tabs/Tabs';
 import RatingStars from '@/components/ui/RatingStars/RatingStars';
+import Calendar from '@/components/ui/Calendar/Calendar';
 
 import styles from './ProductDetailTabs.module.css';
 
-const TAB_ITEMS = [
-  { id: 'description', label: 'Deskripsi' },
-  { id: 'specification', label: 'Spesifikasi' },
-  { id: 'reviews', label: 'Ulasan' },
-];
-
 export default function ProductDetailTabs({
+  serviceType,
   description,
   specification,
   reviewsStats,
 }) {
   const [activeTab, setActiveTab] = useState('description');
+
+  const TAB_ITEMS = [
+    { id: 'description', label: 'Deskripsi' },
+    {
+      id: serviceType === 'booking' ? 'availability' : 'specification',
+      label: serviceType === 'booking' ? 'Ketersediaan' : 'Spesifikasi',
+    },
+    { id: 'reviews', label: 'Ulasan' },
+  ];
 
   return (
     <>
@@ -46,7 +51,7 @@ export default function ProductDetailTabs({
         )}
 
         {/* Spesifikasi */}
-        {activeTab === 'specification' && specification && (
+        {activeTab === 'specification' && serviceType === 'purchase' && (
           <div>
             {specification.map((group, groupIndex) => (
               <div key={groupIndex} className={styles.specGroup}>
@@ -61,6 +66,13 @@ export default function ProductDetailTabs({
                 ))}
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Ketersediaan */}
+        {activeTab === 'availability' && serviceType === 'booking' && (
+          <div className={styles.availabilityContent}>
+            <Calendar mode="picker" availabilityData={availabilityData} />
           </div>
         )}
 
