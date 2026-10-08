@@ -194,18 +194,6 @@
   gap: 32px;
 }
 
-.helpLink {
-  font-family: var(--font-inter);
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--color-title);
-  text-decoration: none;
-}
-
-.helpLink:hover {
-  color: var(--color-primary-dark);
-}
-
 .authLinks {
   display: flex;
   align-items: center;

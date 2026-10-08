@@ -23,6 +23,8 @@ import RoomCatalog from '@/features/room/components/RoomCatalog/RoomCatalog';
 import RoomDetail from '@/pages/RoomDetail/RoomDetail';
 import RoomBooking from '@/pages/RoomBooking/RoomBooking';
 
+import Support from '@/pages/Support/Support';
+
 import NotFound from '@/pages/NotFound/NotFound';
 
 export default function AppRoutes() {
@@ -55,6 +57,8 @@ export default function AppRoutes() {
         <Route path={ROUTES.ROOM} element={<RoomCatalog />} />
         <Route path={ROUTES.ROOM_DETAIL} element={<RoomDetail />} />
         <Route path={ROUTES.ROOM_BOOKING} element={<RoomBooking />} />
+
+        <Route path={ROUTES.SUPPORT} element={<Support />} />
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}

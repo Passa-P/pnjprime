@@ -142,9 +142,14 @@ export default function Header() {
 
         {/* Auth Section */}
         <div className={styles.authWrapper}>
-          <a href="#" className={styles.helpLink}>
+          <Link
+            to={ROUTES.SUPPORT}
+            className={`${styles.navLink} ${
+              location.pathname === ROUTES.SUPPORT ? styles.active : ''
+            }`}
+          >
             Bantuan & Support
-          </a>
+          </Link>
           <div className={styles.authLinks}>
             <Link
               to={ROUTES.REGISTER}

@@ -1,0 +1,23 @@
+.card {
+  padding: 32px;
+  width: 100%;
+}
+
+.formTitle {
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 32px;
+  color: #1e2939;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.buttonWrapper {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}

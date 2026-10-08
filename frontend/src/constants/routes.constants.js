@@ -15,6 +15,8 @@ export const ROUTES = {
   ROOM_DETAIL: '/ruangan/:id',
   ROOM_BOOKING: '/ruangan/:id/penyewaan',
 
+  SUPPORT: '/bantuan-support',
+
   DASHBOARD: '/dashboard',
   NOT_FOUND: '*',
 };
