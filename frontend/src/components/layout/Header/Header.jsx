@@ -62,9 +62,14 @@ export default function Header() {
             Beranda
           </Link>
 
-          <a href="#" className={styles.navLink}>
+          <Link
+            to={ROUTES.ABOUT}
+            className={`${styles.navLink} ${
+              location.pathname === ROUTES.ABOUT ? styles.active : ''
+            }`}
+          >
             Tentang Kami
-          </a>
+          </Link>
 
           <div
             className={styles.dropdownWrapper}
