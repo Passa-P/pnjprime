@@ -117,9 +117,15 @@ export default function Header() {
             )}
           </div>
 
-          <a href="#" className={styles.navLink}>
+          <Link
+            to={ROUTES.INFO}
+            className={`${styles.navLink} ${
+              location.pathname === ROUTES.INFO ? styles.active : ''
+            }`}
+          >
             Informasi
-          </a>
+          </Link>
+
           <a href="#" className={styles.navLink}>
             Panduan
           </a>
