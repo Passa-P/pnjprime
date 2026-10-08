@@ -51,7 +51,7 @@ const mockProducts = [
   },
   {
     id: 4,
-    serviceType: 'rental',
+    serviceType: 'booking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -79,7 +79,7 @@ const mockProducts = [
   },
   {
     id: 6,
-    serviceType: 'rental',
+    serviceType: 'booking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -107,7 +107,7 @@ const mockProducts = [
   },
   {
     id: 8,
-    serviceType: 'rental',
+    serviceType: 'booking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',

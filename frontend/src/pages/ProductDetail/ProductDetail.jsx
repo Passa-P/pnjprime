@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 
 import ProductDetailSummary from '@/features/product/components/ProductDetailSummary/ProductDetailSummary';
@@ -17,7 +17,6 @@ const productImages = [
 const mockProduct = {
   id: 1,
   name: 'Flipper Zero',
-  serviceType: 'booking',
   orders: 144,
   price: 'Rp 550.000',
 
@@ -163,11 +162,14 @@ const mockProduct = {
 export default function ProductDetail() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { state } = useLocation();
+
+  const serviceType = state?.serviceType || 'purchase';
 
   const handleOrder = () => {
     const productId = id || mockProduct.id;
 
-    if (mockProduct.serviceType === 'booking') {
+    if (serviceType === 'booking') {
       navigate(ROUTES.PRODUCT_BOOKING.replace(':id', productId));
     } else {
       navigate(ROUTES.PRODUCT_CHECKOUT.replace(':id', productId));
@@ -188,7 +190,7 @@ export default function ProductDetail() {
               description={mockProduct.description}
               specification={mockProduct.specification}
               reviewsStats={mockProduct.reviewsStats}
-              serviceType={mockProduct.serviceType}
+              serviceType={serviceType}
               availabilityData={mockProduct.availabilityData}
             />
           </div>
@@ -199,7 +201,7 @@ export default function ProductDetail() {
             name={mockProduct.name}
             orders={mockProduct.orders}
             price={mockProduct.price}
-            serviceType={mockProduct.serviceType}
+            serviceType={serviceType}
             onOrder={handleOrder}
           />
         </div>

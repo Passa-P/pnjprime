@@ -9,7 +9,9 @@ export default function ProductCard({ item }) {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate(ROUTES.PRODUCT_DETAIL.replace(':id', item.id));
+    navigate(ROUTES.PRODUCT_DETAIL.replace(':id', item.id), {
+      state: { serviceType: item.serviceType },
+    });
   };
 
   return (
