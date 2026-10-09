@@ -35,7 +35,7 @@
 
 /* Varian Hijau */
 .greenTinted {
-  background-color: rgba(230, 255, 253, 0.5);
+  background-color: var(--color-primary-light);
   border: 1px solid var(--color-primary);
   box-shadow: 0 0 0 1px rgba(226, 232, 240, 0.7);
 }

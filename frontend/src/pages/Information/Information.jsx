@@ -1,3 +1,5 @@
+import Pagination from '@/components/ui/Pagination/Pagination';
+import usePagination from '@/hooks/usePagination';
 import InfoCard from '@/features/info/components/InfoCard/InfoCard';
 import InfoHeroBanner from '@/features/info/components/InfoHeroBanner/InfoHeroBanner';
 import InfoFilterBar from '@/features/info/components/InfoFilterBar/InfoFilterBar';
@@ -67,6 +69,9 @@ const mockInfo = [
 ];
 
 export default function Information() {
+  const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
+    usePagination(mockInfo, 9);
+
   return (
     <section className={styles.catalogContainer}>
       <InfoHeroBanner />
@@ -74,10 +79,22 @@ export default function Information() {
       <InfoFilterBar />
 
       <div className={styles.productGrid}>
-        {mockInfo.map((info) => (
+        {paginatedData.map((info) => (
           <InfoCard key={info.id} info={info} />
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div className={styles.paginationWrapper}>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            itemsPerPage={9}
+            onPageChange={onPageChange}
+          />
+        </div>
+      )}
     </section>
   );
 }

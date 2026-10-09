@@ -1,26 +1,24 @@
 .hero {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: 28px 24px 22px;
-  text-align: center;
+  padding: 40px;
+  margin-bottom: 48px;
 }
 
 .title {
   margin: 0;
-  color: #0f8f88;
-  font-size: 28px;
+  color: var(--color-primary);
+  font-size: 36px;
   font-weight: 700;
-  line-height: 1.2;
 }
 
 .subtitle {
   margin: 14px 0 28px;
-  color: #64748b;
-  font-size: 14px;
+  color: var(--color-body);
+  font-size: 18px;
   line-height: 1.5;
 }
 
 .search {
-  width: min(100%, 420px);
+  margin-top: 16px;
+  width: min(100%, 580px);
 }
