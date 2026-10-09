@@ -1,18 +1,19 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants.js';
+
 import Card from '@/components/ui/Card/Card';
-import logo from '@/assets/images/logo.png';
+import logo from '@/assets/images/logo-2.png';
 import styles from './About.module.css';
 
 const About = () => {
   return (
     <main className={styles.page}>
-      <div className={styles.backgroundShape} aria-hidden="true" />
-
       <div className={styles.container}>
         <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-          <a href="/" className={styles.breadcrumbHome}>
+          <Link to={ROUTES.HOME} className={styles.breadcrumbHome}>
             Beranda
-          </a>
+          </Link>
 
           <span className={styles.separator}>/</span>
 
@@ -20,11 +21,7 @@ const About = () => {
         </nav>
 
         <section className={styles.hero}>
-          <img
-            src={logo}
-            alt="PNJ PRIME"
-            className={styles.logo}
-          />
+          <img src={logo} alt="PNJ PRIME" className={styles.logo} />
         </section>
 
         <section className={styles.content}>
