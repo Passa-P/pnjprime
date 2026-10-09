@@ -1,4 +1,6 @@
 import InfoCard from '@/features/info/components/InfoCard/InfoCard';
+import InfoHeroBanner from '@/features/info/components/InfoHeroBanner/InfoHeroBanner';
+import InfoFilterBar from '@/features/info/components/InfoFilterBar/InfoFilterBar';
 import styles from './Information.module.css';
 
 const mockInfo = [
@@ -67,6 +69,10 @@ const mockInfo = [
 export default function Information() {
   return (
     <section className={styles.catalogContainer}>
+      <InfoHeroBanner />
+
+      <InfoFilterBar />
+
       <div className={styles.productGrid}>
         {mockInfo.map((info) => (
           <InfoCard key={info.id} info={info} />

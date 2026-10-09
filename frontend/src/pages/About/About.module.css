@@ -1,6 +1,155 @@
-.catalogContainer {
-  max-width: 1280px;
+.page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  padding: 0 24px 76px;
+  background: #ffffff;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 900px);
   margin: 0 auto;
-  margin-top: 60px;
-  padding: 0 24px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 36px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #222222;
+}
+
+.breadcrumbHome {
+  color: #d6ad22;
+  text-decoration: none;
+}
+
+.breadcrumbHome:hover {
+  text-decoration: underline;
+}
+
+.separator {
+  color: #8a8a8a;
+}
+
+.hero {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 18px;
+  margin-bottom: 76px;
+}
+
+.logo {
+  display: block;
+  width: min(100%, 270px);
+  height: auto;
+  object-fit: contain;
+}
+
+.content {
+  width: 100%;
+}
+
+.title {
+  margin: 0 0 34px;
+  text-align: center;
+  font-size: clamp(26px, 3vw, 32px);
+  line-height: 1.2;
+  font-weight: 700;
+  color: #111111;
+}
+
+.descriptionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 34px;
+  padding: 22px 30px;
+}
+
+.column {
+  min-width: 0;
+}
+
+.column p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  text-align: justify;
+  color: #222222;
+}
+
+.column p + p {
+  margin-top: 28px;
+}
+
+.backgroundShape {
+  position: absolute;
+  left: -120px;
+  bottom: 180px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(108, 211, 205, 0.22);
+  filter: blur(42px);
+  pointer-events: none;
+}
+
+.backgroundShape::after {
+  content: '';
+  position: absolute;
+  right: -930px;
+  top: -30px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(108, 211, 205, 0.2);
+  filter: blur(42px);
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 0 18px 48px;
+  }
+
+  .breadcrumb {
+    padding-top: 24px;
+  }
+
+  .hero {
+    margin-top: 20px;
+    margin-bottom: 52px;
+  }
+
+  .logo {
+    width: min(100%, 230px);
+  }
+
+  .title {
+    margin-bottom: 24px;
+  }
+
+  .descriptionGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 20px;
+  }
+
+  .column + .column {
+    margin-top: 26px;
+  }
+
+  .column p {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .column p + p {
+    margin-top: 22px;
+  }
 }
