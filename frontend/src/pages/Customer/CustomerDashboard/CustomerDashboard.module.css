@@ -58,6 +58,9 @@
 .linkBlue {
   color: var(--color-blue-dark);
   font-weight: 600;
+  text-decoration: none;
+}
+
+.linkBlue:hover {
   text-decoration: underline;
-  margin-left: 4px;
 }

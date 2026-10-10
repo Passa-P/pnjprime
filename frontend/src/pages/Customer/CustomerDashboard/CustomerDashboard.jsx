@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants';
 import { AlertCircle, Megaphone } from 'lucide-react';
 
 import Card from '@/components/ui/Card/Card';
@@ -36,10 +38,10 @@ export default function CustomerDashboard() {
           <h3 className={styles.noticeTitleBlue}>Informasi</h3>
         </div>
         <p className={styles.noticeTextBlue}>
-          Diterbitkan 9 September 2026{' '}
-          <a href="#info" className={styles.linkBlue}>
+          Diterbitkan 9 September 2026 ·{' '}
+          <Link to={ROUTES.INFO} className={styles.linkBlue}>
             Baca Selengkapnya
-          </a>
+          </Link>
         </p>
       </Card>
 
