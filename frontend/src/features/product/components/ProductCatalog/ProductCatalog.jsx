@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import ProductCard from '../ProductCard/ProductCard';
 import ProductFilterBar from '../ProductFilterBar/ProductFilterBar';
@@ -134,7 +134,7 @@ const mockProducts = [
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
     image: '/src/assets/images/product-image.png',
   },
-    {
+  {
     id: 10,
     serviceType: 'purchase',
     type: 'Jenis Produk',
@@ -155,6 +155,10 @@ export default function ProductCatalog() {
 
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(mockProducts, 9);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage]);
 
   return (
     <section className={styles.catalogContainer}>

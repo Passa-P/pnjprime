@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+
 import Pagination from '@/components/ui/Pagination/Pagination';
 import usePagination from '@/hooks/usePagination';
 import InfoCard from '@/features/info/components/InfoCard/InfoCard';
@@ -71,6 +73,10 @@ const mockInfo = [
 export default function Information() {
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(mockInfo, 9);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage]);
 
   return (
     <section className={styles.catalogContainer}>

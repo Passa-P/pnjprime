@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import RoomCard from '../RoomCard/RoomCard';
 import RoomFilterBar from '../RoomFilterBar/RoomFilterBar';
@@ -125,7 +125,7 @@ const mockRoom = [
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
     image: '/src/assets/images/room-image.png',
   },
-    {
+  {
     id: 10,
     serviceType: 'room',
     type: 'Jenis Ruangan',
@@ -145,6 +145,10 @@ export default function RoomCatalog() {
 
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(mockRoom, 9);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage]);
 
   return (
     <section className={styles.catalogContainer}>
