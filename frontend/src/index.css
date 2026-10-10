@@ -37,6 +37,9 @@
   --color-green-surface: #ECFDF5;
   --color-green-border: #B9F8CF;
 
+  --color-blue-dark: #1B7EFF;
+  --color-blue-surface: #DEECFF;
+
   /* Typography Variables */
   --font-inter:
     'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

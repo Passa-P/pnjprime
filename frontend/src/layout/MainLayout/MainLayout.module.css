@@ -1,5 +1,6 @@
 .layoutWrapper {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -8,62 +9,64 @@
 }
 
 .bgDecorContainer {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.topPattern {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.topPattern {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
   height: 400px;
-
   background-image: url('@/assets/images/pnj-pattern-logo.svg');
   background-repeat: repeat;
-  background-size: 28px;
+  background-size: 20px;
   background-position: top left;
 
   /* Fade Masking */
   -webkit-mask-image: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.5) 0%,
     rgba(0, 0, 0, 0) 100%
   );
   mask-image: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.5) 0%,
     rgba(0, 0, 0, 0) 100%
   );
 }
 
 .ellipseLeft {
-  position: absolute;
-  top: 70%;
-  left: -100px;
+  position: sticky;
+  top: 20px;
+  margin-top: 70vh;
+  float: left;
   width: 300px;
   height: 300px;
   border-radius: 50%;
   background-color: var(--color-primary);
   opacity: 0.35;
   filter: blur(100px);
+  margin-left: -100px;
 }
 
 .ellipseRight {
-  position: absolute;
-  top: 45%;
-  right: -100px;
+  position: sticky;
+  top: 20px;
+  margin-top: 40vh;
+  float: right;
   width: 300px;
   height: 300px;
   border-radius: 50%;
   background-color: var(--color-primary);
   opacity: 0.35;
   filter: blur(100px);
+  margin-right: -100px;
 }
 
 .content {

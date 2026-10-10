@@ -1,5 +1,63 @@
-.container {
+.dashboardWrapper {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 20px;
+}
+
+.noticeCardGreen {
+  padding: 20px 24px;
+  border-left: 4px solid var(--color-primary-dark);
+}
+
+.noticeHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.iconGreen {
+  color: var(--color-secondary-dark);
+}
+
+.noticeTitle {
+  margin: 0;
+}
+
+.badgeYellow {
+  background-color: var(--color-secondary);
+  color: var(--color-title);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+.noticeText {
+  padding-left: 30px;
+  color: var(--color-body);
+  margin: 0;
+}
+
+.noticeCardBlue {
+  padding: 16px 24px;
+  color: var(--color-blue-dark);
+}
+
+.noticeTitleBlue {
+  color: var(--color-blue-dark);
+  margin: 0;
+}
+
+.noticeTextBlue {
+  padding-left: 30px;
+  color: var(--color-blue-dark);
+  margin: 0;
+}
+
+.linkBlue {
+  color: var(--color-blue-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  margin-left: 4px;
 }
