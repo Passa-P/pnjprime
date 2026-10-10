@@ -5,6 +5,7 @@ import { ROUTES } from '@/constants/routes.constants';
 
 import LandingLayout from '@/layout/LandingLayout/LandingLayout';
 import MainLayout from '@/layout/MainLayout/MainLayout';
+import PortalLayout from '@/layout/PortalLayout/PortalLayout';
 
 import LandingPage from '@/pages/LandingPage/LandingPage';
 
@@ -29,6 +30,8 @@ import About from '@/pages/About/About';
 import Information from '@/pages/Information/Information';
 import Support from '@/pages/Support/Support';
 
+import CustomerDashboard from '@/pages/Customer/CustomerDashboard/CustomerDashboard';
+
 import NotFound from '@/pages/NotFound/NotFound';
 
 export default function AppRoutes() {
@@ -37,6 +40,7 @@ export default function AppRoutes() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
   return (
     <Routes>
       {/* Landing Route dengan LandingLayout */}
@@ -67,6 +71,11 @@ export default function AppRoutes() {
         <Route path={ROUTES.ABOUT} element={<About />} />
         <Route path={ROUTES.INFO} element={<Information />} />
         <Route path={ROUTES.SUPPORT} element={<Support />} />
+      </Route>
+
+      {/* Portal Routes (Terautentikasi) dengan PortalLayout */}
+      <Route element={<PortalLayout />}>
+        <Route path={ROUTES.DASHBOARD} element={<CustomerDashboard />} />
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}

@@ -22,5 +22,6 @@ export const ROUTES = {
   SUPPORT: '/bantuan-support',
 
   DASHBOARD: '/dashboard',
+  
   NOT_FOUND: '*',
 };
