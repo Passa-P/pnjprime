@@ -79,7 +79,7 @@ export default function Header() {
             <button
               type="button"
               className={`${styles.dropdownTrigger} ${
-                isLayananOpen ? styles.dropdownActive : ''
+                isLayananOpen ? styles.dropdownOpen : ''
               } ${
                 location.pathname.startsWith(ROUTES.PRODUCT) ||
                 location.pathname.startsWith(ROUTES.ROOM)

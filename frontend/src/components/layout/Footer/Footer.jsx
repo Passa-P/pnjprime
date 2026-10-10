@@ -19,7 +19,10 @@ export default function Footer() {
         <div className={styles.grid}>
           {/* Brand & Deskripsi */}
           <div className={styles.brandCol}>
-            <img src={logoImage} alt="Logo" className={styles.logoImage} />
+            <div className={styles.logo}>
+              <img src={logoImage} alt="Logo" className={styles.logoImage} />
+              <span>Politeknik Negeri Jakarta</span>
+            </div>
             <p className={styles.description}>
               Platform terintegrasi untuk layanan Politeknik Negeri Jakarta
               dengan teknologi terdepan dan inovasi berkelanjutan.

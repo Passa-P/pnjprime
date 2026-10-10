@@ -40,6 +40,7 @@
 }
 
 .navLink {
+  position: relative;
   font-family: var(--font-inter);
   font-weight: 500;
   font-size: 14px;
@@ -49,12 +50,18 @@
 }
 
 .navLink:hover {
-  color: var(--color-primary);
+  color: var(--color-secondary-dark);
 }
 
-.active {
-  font-weight: 600;
-  color: var(--color-primary-dark);
+.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -21px;
+  height: 4px;
+  background-color: var(--color-secondary);
+  border-radius: 3px 3px 0 0;
 }
 
 .dropdownWrapper {
@@ -65,6 +72,7 @@
 }
 
 .dropdownTrigger {
+  position: relative;
   background: none;
   border: none;
   padding: 0;
@@ -79,9 +87,23 @@
   transition: color 0.2s ease;
 }
 
-.dropdownTrigger:hover,
-.dropdownActive {
-  color: var(--color-primary-dark);
+.dropdownTrigger.dropdownActive::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -21px;
+  height: 4px;
+  background-color: var(--color-secondary);
+  border-radius: 3px 3px 0 0;
+}
+
+.dropdownTrigger:hover {
+  color: var(--color-secondary-dark);
+}
+
+.dropdownTrigger.dropdownOpen {
+  color: var(--color-secondary-dark);
 }
 
 .chevronIcon {
