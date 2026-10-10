@@ -163,7 +163,7 @@ export default function ProductCatalog() {
   return (
     <section className={styles.catalogContainer}>
       <ProductFilterBar
-        totalProducts={182}
+        totalProducts={totalItems}
         selectedFilters={selectedFilters}
         onFilterChange={setSelectedFilters}
       />

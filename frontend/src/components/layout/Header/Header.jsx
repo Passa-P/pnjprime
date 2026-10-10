@@ -6,6 +6,7 @@ import {
   ChevronUp,
   Building2,
   PackageSearch,
+  Bookmark,
   FlaskConical,
 } from 'lucide-react';
 
@@ -16,7 +17,7 @@ import styles from './Header.module.css';
 const LAYANAN_ITEMS = [
   {
     id: 'ruangan',
-    title: 'Ruangan',
+    title: 'Peminjaman Ruangan',
     subtitle: 'Peminjaman fasilitas ruangan',
     icon: Building2,
     path: ROUTES.ROOM,
@@ -29,8 +30,15 @@ const LAYANAN_ITEMS = [
     path: ROUTES.PRODUCT,
   },
   {
+    id: 'jasa',
+    title: 'Pelayanan Jasa',
+    subtitle: 'Pendampingan layanan jasa',
+    icon: Bookmark,
+    path: ROUTES.SERVICE,
+  },
+  {
     id: 'pengujian',
-    title: 'Pengujian',
+    title: 'Produk Pengujian',
     subtitle: 'Layanan uji laboratorium ahli',
     icon: FlaskConical,
     path: '#',
@@ -82,7 +90,8 @@ export default function Header() {
                 isLayananOpen ? styles.dropdownOpen : ''
               } ${
                 location.pathname.startsWith(ROUTES.PRODUCT) ||
-                location.pathname.startsWith(ROUTES.ROOM)
+                location.pathname.startsWith(ROUTES.ROOM) ||
+                location.pathname.startsWith(ROUTES.SERVICE) 
                   ? styles.dropdownActive
                   : ''
               }`}

@@ -1,0 +1,128 @@
+.serviceCard {
+  padding: 0;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 300ms ease-in-out,
+    border-color 300ms ease-in-out;
+  z-index: 1;
+}
+
+.serviceCard::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -60px;
+  width: 57px;
+  height: 57px;
+  border-radius: 50%;
+  background-color: var(--color-secondary, #e6a100);
+  transform: translateX(-50%) scale(1);
+  transition:
+    transform 300ms ease-in-out,
+    bottom 300ms ease-in-out;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.serviceCard:hover {
+  transform: scale(1.03);
+  border-color: var(--color-secondary, #e6a100);
+}
+
+.serviceCard:hover::before {
+  bottom: 20px;
+  transform: translateX(-50%) scale(10);
+}
+
+.serviceCard:hover .metaRow,
+.serviceCard:hover .description,
+.serviceCard:hover .metaIcon,
+.serviceCard:hover .orders {
+  color: #0f172b;
+  transition: color 300ms ease-in-out;
+}
+
+.imageWrapper {
+  position: relative;
+  width: 100%;
+  height: 216px;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  background-color: var(--color-light-surface);
+}
+
+.serviceImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.badgeWrapper {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.badgeType,
+.badgeDept {
+  font-family: var(--font-sf);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(4px);
+  color: var(--color-title);
+  border: 1px solid #e2e8f0;
+}
+
+.badgeDept {
+  background-color: rgba(230, 255, 253, 0.9);
+  border-color: rgba(0, 121, 107, 0.5);
+}
+
+.serviceInfo {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sf);
+  font-size: 12px;
+  color: var(--color-subtitle);
+  margin: 4px 0;
+}
+
+.metaIcon {
+  color: var(--color-subtitle);
+}
+
+.priceRow {
+  margin: 20px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.orders {
+  font-family: var(--font-sf);
+  font-size: 12px;
+  color: var(--color-hint);
+}
+
+.description {
+  font-family: var(--font-sf);
+  font-size: 12px;
+  color: var(--color-subtitle);
+}

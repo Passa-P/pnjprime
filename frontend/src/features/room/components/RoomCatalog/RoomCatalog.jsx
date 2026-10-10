@@ -153,7 +153,7 @@ export default function RoomCatalog() {
   return (
     <section className={styles.catalogContainer}>
       <RoomFilterBar
-        totalRooms={182}
+        totalRooms={totalItems}
         selectedFilters={selectedFilters}
         onFilterChange={setSelectedFilters}
       />

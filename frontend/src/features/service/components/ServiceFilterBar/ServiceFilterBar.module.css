@@ -1,0 +1,64 @@
+.filterBarContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.leftGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rightGroup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.searchContainer {
+  min-width: 415px;
+}
+
+.totalText {
+  font-family: var(--font-sf);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--color-title);
+  white-space: nowrap;
+}
+
+.activeFilterRow {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.activeFilterLabel {
+  color: var(--color-title);
+}
+
+.activeFilterValues {
+  color: var(--color-secondary-dark);
+}
+
+@media (max-width: 768px) {
+  .searchContainer {
+    min-width: 100%;
+  }
+
+  .rightGroup {
+    width: 100%;
+  }
+}

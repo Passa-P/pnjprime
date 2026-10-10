@@ -23,6 +23,8 @@ import RoomCatalog from '@/features/room/components/RoomCatalog/RoomCatalog';
 import RoomDetail from '@/pages/RoomDetail/RoomDetail';
 import RoomBooking from '@/pages/RoomBooking/RoomBooking';
 
+import ServiceCatalog from '@/features/service/components/ServiceCatalog/ServiceCatalog';
+
 import About from '@/pages/About/About';
 import Information from '@/pages/Information/Information';
 import Support from '@/pages/Support/Support';
@@ -59,6 +61,8 @@ export default function AppRoutes() {
         <Route path={ROUTES.ROOM} element={<RoomCatalog />} />
         <Route path={ROUTES.ROOM_DETAIL} element={<RoomDetail />} />
         <Route path={ROUTES.ROOM_BOOKING} element={<RoomBooking />} />
+
+        <Route path={ROUTES.SERVICE} element={<ServiceCatalog />} />
 
         <Route path={ROUTES.ABOUT} element={<About />} />
         <Route path={ROUTES.INFO} element={<Information />} />
