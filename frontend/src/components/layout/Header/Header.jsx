@@ -145,7 +145,7 @@ export default function Header() {
             strokeWidth={2}
           />
           <input
-            type="text"
+            type="search"
             placeholder="Pencarian"
             className={styles.searchInput}
           />

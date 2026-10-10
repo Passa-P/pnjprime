@@ -5,8 +5,8 @@
 }
 
 .heroCard {
+  padding: 40px;
   display: flex;
-  height: 430px;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -34,6 +34,92 @@
 .heroSubtitle {
   font-size: 16px;
   max-width: 460px;
+}
+
+.gridSummaryContainer {
+  width: 80%;
+  margin-top: 28px;
+}
+
+.summaryGridBox {
+  background-color: #e1ebff;
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  text-align: left;
+}
+
+.summaryItem {
+  background-color: var(--color-white);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summaryLabel {
+  font-family: var(--font-sf);
+  font-size: 10px;
+  color: var(--color-subtitle);
+  text-transform: uppercase;
+}
+
+.summaryValueTitle {
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.summaryValueSub {
+  font-family: var(--font-sf);
+  font-size: 12px;
+  color: var(--color-subtitle);
+}
+
+.summaryPriceText {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-green);
+}
+
+.statusApprovalBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--color-secondary);
+  color: var(--color-title);
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 4px;
+  padding: 10px 24px;
+  border-radius: 20px;
+  width: stretch;
+}
+
+.copyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.copyBtnInline {
+  background: transparent;
+  border: none;
+  color: var(--color-primary);
+  font-family: var(--font-sf);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .badgeLunas {
@@ -153,19 +239,33 @@
   padding-bottom: 20px;
 }
 
-.infoBanner {
+/* Info Card after submit  */
+.submittedInfoCard {
   background-color: var(--color-green-surface);
-  color: var(--color-green-dark);
-  border: 1px solid var(--color-green);
-  border-radius: 12px;
+  border: 0.8px solid var(--color-green);
+  border-radius: 8px;
   padding: 16px 20px;
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.infoBannerText {
+.submittedInfoIconBox {
+  color: var(--color-green);
+  height: 100%;
+  padding-top: 4px;
+}
+
+.submittedInfoText h4 {
+  color: var(--color-green-dark);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.submittedInfoText p {
   font-size: 13px;
+  color: var(--color-green);
+  margin: 0;
 }
 
 .cancelFormBox {

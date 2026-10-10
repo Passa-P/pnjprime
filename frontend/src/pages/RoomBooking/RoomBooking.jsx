@@ -71,7 +71,7 @@ export default function RoomBooking() {
       orderDate: new Date().toISOString(),
     }));
 
-    setBookingStatus('pending');
+    setBookingStatus('approved');
   };
 
   return (

@@ -4,7 +4,7 @@ import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import RadioCard from '@/components/ui/RadioCard/RadioCard';
 import Card from '@/components/ui/Card/Card';
 
-import styles from './CheckoutStep1Form.module.css';
+import styles from './OrderStep1Form.module.css';
 
 const provinceOptions = [
   { value: 'dki', label: 'DKI Jakarta' },
@@ -62,7 +62,7 @@ const paymentOptions = [
   },
 ];
 
-export default function CheckoutStep1Form({ formData, onChange }) {
+export default function OrderStep1Form({ formData, onChange }) {
   return (
     <div className={styles.stepContainer}>
       {/* Detail Pesanan */}

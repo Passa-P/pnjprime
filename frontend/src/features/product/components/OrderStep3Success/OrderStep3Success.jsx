@@ -1,23 +1,27 @@
 import { useState } from 'react';
 import {
+  Copy,
   BadgeCheck,
   Landmark,
   Truck,
-  Info,
+  Megaphone,
   XCircle,
   CircleCheck,
+  CheckCircle2,
+  ClockFading,
   ArrowLeft,
 } from 'lucide-react';
 import { FaCircleCheck } from 'react-icons/fa6';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import Textarea from '@/components/ui/Textarea/Textarea';
-import styles from './CheckoutStep3Success.module.css';
+import styles from './OrderStep3Success.module.css';
 
-export default function CheckoutStep3Success({
+export default function OrderStep3Success({
   orderDetails = {
     orderId: 'BRG-2026-0081',
     orderDate: '20 Sep 2026',
+    bookingNumber: 'BRG-2026-0081',
     paymentMethod: 'Transfer Bank Mandiri',
     shippingMethod: 'Reguler - JNE (Estimasi 2-3 hari)',
     shippingEstDate: 'Tiba 23 - 24 Sep 2026',
@@ -27,12 +31,20 @@ export default function CheckoutStep3Success({
       'Jl. Merdeka No. 45, RT 03 / RW 05, Kel. Menteng, Kec. Menteng, Kota Jakarta Pusat, DKI Jakarta, 10310',
     notes: '-',
   },
+  bookingStatus = 'pending', // 'pending' | 'approved'
   onCheckOrder,
   onCancelOrder,
-  // onReorder,
 }) {
   const [isCanceling, setIsCanceling] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+
+  const [copiedText, setCopiedText] = useState('');
+
+  const handleCopy = (text) => {
+    navigator.clipboard.writeText(text);
+    setCopiedText(text);
+    setTimeout(() => setCopiedText(''), 2000);
+  };
 
   return (
     <div className={styles.stepContainer}>
@@ -45,8 +57,43 @@ export default function CheckoutStep3Success({
           Terima kasih atas pesanan Anda. Pembayaran telah dikonfirmasi dan
           pesanan sedang diproses.
         </p>
+
         <div className={styles.badgeLunas}>
           <BadgeCheck size={14} /> Pembayaran Lunas (Transfer Bank Mandiri)
+        </div>
+
+        <div className={styles.gridSummaryContainer}>
+          <div className={styles.summaryGridBox}>
+            <div className={styles.summaryItem}>
+              <span className={styles.summaryLabel}>NOMOR PESANAN</span>
+              <div className={styles.copyRow}>
+                <strong className={styles.summaryValueTitle}>
+                  {orderDetails.bookingNumber}
+                </strong>
+                <button
+                  type="button"
+                  className={styles.copyBtnInline}
+                  onClick={() => handleCopy('BKG-2026-0081')}
+                >
+                  <Copy size={14} />{' '}
+                  {copiedText === 'BKG-2026-0081' ? 'Tersalin' : 'Salin'}
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.summaryItem}>
+              <span className={styles.summaryLabel}>STATUS PEMESANAN</span>
+              {bookingStatus === 'approved' ? (
+                <div className={styles.statusApprovalBadge}>
+                  <CheckCircle2 size={14} /> Telah Disetujui Oleh Admin
+                </div>
+              ) : (
+                <div className={styles.statusApprovalBadge}>
+                  <ClockFading size={16} /> Menunggu Konfirmasi
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </Card>
 
@@ -101,12 +148,17 @@ export default function CheckoutStep3Success({
         </div>
 
         {!isCanceling ? (
-          <div className={styles.infoBanner}>
-            <Info size={18} />
-            <span className={styles.infoBannerText}>
-              <strong>Informasi:</strong> Pembayaran berhasil, pesanan sedang
-              menunggu persetujuan dan segera diproses.
-            </span>
+          <div className={styles.submittedInfoCard}>
+            <div className={styles.submittedInfoIconBox}>
+              <Megaphone size={18} />
+            </div>
+            <div className={styles.submittedInfoText}>
+              <h4>Informasi</h4>
+              <p>
+                Pembayaran berhasil, pesanan sedang menunggu persetujuan dan
+                segera diproses.
+              </p>
+            </div>
           </div>
         ) : (
           <div className={styles.cancelFormBox}>

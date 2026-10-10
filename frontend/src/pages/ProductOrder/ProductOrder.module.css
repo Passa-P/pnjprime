@@ -8,7 +8,7 @@
   justify-content: center;
 }
 
-.checkoutGrid {
+.OrderGrid {
   display: grid;
   grid-template-columns: 1fr 380px;
   gap: 24px;
@@ -38,7 +38,7 @@
 }
 
 @media (max-width: 992px) {
-  .checkoutGrid {
+  .OrderGrid {
     grid-template-columns: 1fr;
   }
 }

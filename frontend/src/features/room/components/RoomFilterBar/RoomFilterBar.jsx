@@ -38,12 +38,6 @@ export default function RoomFilterBar({
             onClick={() => setActiveChip('Terbaru')}
           />
 
-          <ChipButton
-            label="Disewakan"
-            isActive={activeChip === 'Disewakan'}
-            onClick={() => setActiveChip('Disewakan')}
-          />
-
           <FilterDropdown
             options={filterOptions}
             selectedValues={selectedFilters}

@@ -5,38 +5,46 @@ import Card from '@/components/ui/Card/Card';
 import {
   Building2,
   PackageSearch,
+  Bookmark,
   FlaskConical,
   ChevronRight,
 } from 'lucide-react';
-import styles from './ServiceShortcut.module.css';
+import styles from './OfferingsShortcut.module.css';
 
-const services = [
+const offerings = [
   {
     id: 1,
     title: 'Peminjaman Ruangan',
     description: 'Ruang rapat, aula, dan fasilitas pendukung kegiatan.',
     count: '12 ruangan',
-    icon: <Building2 size={24} color="#62748E" strokeWidth={2} />,
-    path: ROUTES.ROOM
+    icon: <Building2 size={16} color="#62748E" strokeWidth={2} />,
+    path: ROUTES.ROOM,
   },
   {
     id: 2,
     title: 'Produk',
     description: 'Alat dan berbagai produk hasil PNJ.',
     count: '99 alat uji',
-    icon: <PackageSearch size={24} color="#62748E" strokeWidth={2} />,
+    icon: <PackageSearch size={16} color="#62748E" strokeWidth={2} />,
     path: ROUTES.PRODUCT,
   },
   {
     id: 3,
-    title: 'Pengujian',
+    title: 'Pelayanan Jasa',
+    description: 'Pendampingan pembuatan layanan jasa.',
+    count: '0 layanan',
+    icon: <Bookmark size={16} color="#62748E" strokeWidth={2} />,
+  },
+  {
+    id: 4,
+    title: 'Produk Pengujian',
     description: 'Pendampingan pembuatan purwarupa produk dan riset terapan.',
     count: '0 layanan',
-    icon: <FlaskConical size={24} color="#62748E" strokeWidth={2} />,
+    icon: <FlaskConical size={16} color="#62748E" strokeWidth={2} />,
   },
 ];
 
-export default function ServiceShortcut() {
+export default function OfferingsShortcut() {
   return (
     <section className={styles.sectionContainer}>
       <div className={styles.headerGroup}>
@@ -45,11 +53,11 @@ export default function ServiceShortcut() {
       </div>
 
       <div className={styles.cardGrid}>
-        {services.map((item) => (
+        {offerings.map((item) => (
           <Card
             key={item.id}
             variant="greenTinted"
-            className={styles.serviceCard}
+            className={styles.offeringsCard}
           >
             <div className={styles.iconWrapper}>{item.icon}</div>
             <h3>{item.title}</h3>

@@ -1,4 +1,4 @@
-import {BuildingComplex, Tag, UserGroup, MapPin} from 'lucide-react';
+import { BuildingComplex, Tag, UserGroup, MapPin } from 'lucide-react';
 
 import Button from '@/components/ui/Button/Button';
 import styles from './RoomDetailSummary.module.css';
@@ -14,22 +14,24 @@ export default function RoomDetailSummary({
 }) {
   return (
     <div className={styles.summaryCard}>
-      <h2>{name}</h2>
+      <Card>
+        <h2>{name}</h2>
 
-      <div className={styles.durationMeta}>
-        <span className={styles.durationTitle}>{duration}</span>
-        <span className={styles.timeRange}>{timeRange}</span>
-      </div>
+        <div className={styles.durationMeta}>
+          <span className={styles.durationTitle}>{duration}</span>
+          <span className={styles.timeRange}>{timeRange}</span>
+        </div>
 
-      <div className={styles.priceTag}>{price}</div>
+        <div className={styles.priceTag}>{price}</div>
 
-      <Button
-        variant="yellowDarkText"
-        className={styles.bookingButton}
-        onClick={onBooking}
-      >
-        Booking Sekarang
-      </Button>
+        <Button
+          variant="yellowDarkText"
+          className={styles.bookingButton}
+          onClick={onBooking}
+        >
+          Booking Sekarang
+        </Button>
+      </Card>
 
       {roomInfo && (
         <Card className={styles.infoCard}>

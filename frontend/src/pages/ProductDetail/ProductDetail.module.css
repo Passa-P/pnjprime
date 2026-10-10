@@ -7,7 +7,7 @@
 .detailGrid {
   display: grid;
   grid-template-columns: 1fr 400px;
-  gap: 60px;
+  gap: 28px;
   width: 100%;
 }
 

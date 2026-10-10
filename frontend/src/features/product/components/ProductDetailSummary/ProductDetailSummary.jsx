@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TbShoppingBag } from 'react-icons/tb';
 
+import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import QuantitySelector from '@/components/ui/QuantitySelector/QuantitySelector';
 
@@ -10,25 +11,25 @@ export default function ProductDetailSummary({
   name,
   orders,
   price,
-  serviceType,
+  offeringsType,
   onOrder,
 }) {
   const [quantity, setQuantity] = useState(1);
 
   return (
-    <div className={styles.summaryCard}>
+    <Card className={styles.summaryCard}>
       <h2>{name}</h2>
 
       <div className={styles.orderMeta}>
         <span>
-          {orders} {serviceType === 'booking' ? 'Digunakan' : 'Dipesan'}
+          {orders} {offeringsType === 'booking' ? 'Digunakan' : 'Dipesan'}
         </span>
         <TbShoppingBag size={16} className={styles.iconMeta} />
       </div>
 
       <div className={styles.priceTag}>{price}</div>
 
-      {serviceType === 'purchase' && (
+      {offeringsType === 'purchase' && (
         <div className={styles.quantityRow}>
           <span className={styles.quantityLabel}>Kuantitas</span>
 
@@ -46,8 +47,8 @@ export default function ProductDetailSummary({
         className={styles.buyButton}
         onClick={onOrder}
       >
-        {serviceType === 'booking' ? 'Booking Sekarang' : 'Pesan Sekarang'}
+        {offeringsType === 'booking' ? 'Booking Sekarang' : 'Pesan Sekarang'}
       </Button>
-    </div>
+    </Card>
   );
 }

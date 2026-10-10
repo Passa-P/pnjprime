@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Landmark, Clock, Copy, CheckCircle2, ArrowLeft } from 'lucide-react';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
-import styles from './CheckoutStep2Payment.module.css';
+import styles from './OrderStep2Payment.module.css';
 
-export default function CheckoutStep2Payment({
+export default function OrderStep2Payment({
   vaDetails = {
     bankName: 'Virtual Account Mandiri',
     confirmTime: 'Konfirmasi Pesanan Dalam 24 jam',

@@ -7,7 +7,7 @@ import styles from './RoomCatalog.module.css';
 const rooms = [
   {
     id: 1,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -20,7 +20,7 @@ const rooms = [
   },
   {
     id: 2,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -33,7 +33,7 @@ const rooms = [
   },
   {
     id: 3,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -46,7 +46,7 @@ const rooms = [
   },
   {
     id: 4,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -59,7 +59,7 @@ const rooms = [
   },
   {
     id: 5,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -72,7 +72,7 @@ const rooms = [
   },
   {
     id: 6,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',

@@ -16,7 +16,7 @@ import SsoLoginForm from '@/features/auth/components/SsoLoginForm/SsoLoginForm';
 
 import ProductCatalog from '@/features/product/components/ProductCatalog/ProductCatalog';
 import ProductDetail from '@/pages/ProductDetail/ProductDetail';
-import ProductCheckout from '@/pages/ProductCheckout/ProductCheckout';
+import ProductOrder from '@/pages/ProductOrder/ProductOrder';
 import ProductBooking from '@/pages/ProductBooking/ProductBooking';
 
 import RoomCatalog from '@/features/room/components/RoomCatalog/RoomCatalog';
@@ -53,7 +53,7 @@ export default function AppRoutes() {
 
         <Route path={ROUTES.PRODUCT} element={<ProductCatalog />} />
         <Route path={ROUTES.PRODUCT_DETAIL} element={<ProductDetail />} />
-        <Route path={ROUTES.PRODUCT_CHECKOUT} element={<ProductCheckout />} />
+        <Route path={ROUTES.PRODUCT_ORDER} element={<ProductOrder />} />
         <Route path={ROUTES.PRODUCT_BOOKING} element={<ProductBooking />} />
 
         <Route path={ROUTES.ROOM} element={<RoomCatalog />} />

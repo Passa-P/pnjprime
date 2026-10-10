@@ -8,7 +8,7 @@ import Calendar from '@/components/ui/Calendar/Calendar';
 import styles from './ProductDetailTabs.module.css';
 
 export default function ProductDetailTabs({
-  serviceType,
+  offeringsType,
   description,
   specification,
   availabilityData,
@@ -19,8 +19,8 @@ export default function ProductDetailTabs({
   const TAB_ITEMS = [
     { id: 'description', label: 'Deskripsi' },
     {
-      id: serviceType === 'booking' ? 'availability' : 'specification',
-      label: serviceType === 'booking' ? 'Ketersediaan' : 'Spesifikasi',
+      id: offeringsType === 'booking' ? 'availability' : 'specification',
+      label: offeringsType === 'booking' ? 'Ketersediaan' : 'Spesifikasi',
     },
     { id: 'reviews', label: 'Ulasan' },
   ];
@@ -52,7 +52,7 @@ export default function ProductDetailTabs({
         )}
 
         {/* Spesifikasi */}
-        {activeTab === 'specification' && serviceType === 'purchase' && (
+        {activeTab === 'specification' && offeringsType === 'purchase' && (
           <div>
             {specification.map((group, groupIndex) => (
               <div key={groupIndex} className={styles.specGroup}>
@@ -71,7 +71,7 @@ export default function ProductDetailTabs({
         )}
 
         {/* Ketersediaan */}
-        {activeTab === 'availability' && serviceType === 'booking' && (
+        {activeTab === 'availability' && offeringsType === 'booking' && (
           <div className={styles.availabilityContent}>
             <Calendar mode="picker" availabilityData={availabilityData} />
           </div>

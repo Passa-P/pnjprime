@@ -10,7 +10,7 @@ import styles from './ProductCatalog.module.css';
 const mockProducts = [
   {
     id: 1,
-    serviceType: 'purchase',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -24,7 +24,7 @@ const mockProducts = [
   },
   {
     id: 2,
-    serviceType: 'booking',
+    offeringsType: 'booking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -38,7 +38,7 @@ const mockProducts = [
   },
   {
     id: 3,
-    serviceType: 'purchase',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -52,7 +52,7 @@ const mockProducts = [
   },
   {
     id: 4,
-    serviceType: 'booking',
+    offeringsType: 'booking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -66,7 +66,7 @@ const mockProducts = [
   },
   {
     id: 5,
-    serviceType: 'purchase',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -80,7 +80,7 @@ const mockProducts = [
   },
   {
     id: 6,
-    serviceType: 'booking',
+    offeringsType: 'booking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -94,7 +94,7 @@ const mockProducts = [
   },
   {
     id: 7,
-    serviceType: 'purchase',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -108,7 +108,7 @@ const mockProducts = [
   },
   {
     id: 8,
-    serviceType: 'booking',
+    offeringsType: 'booking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -122,7 +122,7 @@ const mockProducts = [
   },
   {
     id: 9,
-    serviceType: 'purchase',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -136,7 +136,7 @@ const mockProducts = [
   },
   {
     id: 10,
-    serviceType: 'purchase',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',

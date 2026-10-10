@@ -10,23 +10,34 @@
 
 .cardGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
 }
 
-.serviceCard {
-  min-height: 200px;
+.offeringsCard {
+  padding: 16px;
+  height: 180px;
+}
+
+.offeringsCard h3 {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.offeringsCard p {
+  font-size: 12px;
+  line-height: 20px;
 }
 
 .iconWrapper {
-  width: 44px;
-  height: 44px;
-  margin-bottom: 16px;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
   display: grid;
   justify-content: center;
   align-content: center;
   background-color: var(--color-light-surface);
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: 0 0 0 1px rgba(226, 232, 240, 0.7);
 }
 

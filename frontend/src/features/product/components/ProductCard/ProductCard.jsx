@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-
 import { PackageSearch, MapPin } from 'lucide-react';
+
 import Card from '@/components/ui/Card/Card';
 import { ROUTES } from '@/constants/routes.constants';
 import styles from './ProductCard.module.css';
@@ -10,7 +10,7 @@ export default function ProductCard({ item }) {
 
   const handleClick = () => {
     navigate(ROUTES.PRODUCT_DETAIL.replace(':id', item.id), {
-      state: { serviceType: item.serviceType },
+      state: { offeringsType: item.offeringsType },
     });
   };
 

@@ -10,7 +10,7 @@ import styles from './RoomCatalog.module.css';
 const mockRoom = [
   {
     id: 1,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -23,7 +23,7 @@ const mockRoom = [
   },
   {
     id: 2,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -36,7 +36,7 @@ const mockRoom = [
   },
   {
     id: 3,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -49,7 +49,7 @@ const mockRoom = [
   },
   {
     id: 4,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -62,7 +62,7 @@ const mockRoom = [
   },
   {
     id: 5,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -75,7 +75,7 @@ const mockRoom = [
   },
   {
     id: 6,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -88,7 +88,7 @@ const mockRoom = [
   },
   {
     id: 7,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -101,7 +101,7 @@ const mockRoom = [
   },
   {
     id: 8,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -114,7 +114,7 @@ const mockRoom = [
   },
   {
     id: 9,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -127,7 +127,7 @@ const mockRoom = [
   },
   {
     id: 10,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',

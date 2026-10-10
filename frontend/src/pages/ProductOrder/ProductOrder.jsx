@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import Stepper from '@/components/ui/Stepper/Stepper';
 import ProductOrderSummary from '@/features/product/components/ProductOrderSummary/ProductOrderSummary';
-import CheckoutStep1Form from '@/features/product/components/CheckoutStep1Form/CheckoutStep1Form';
-import CheckoutStep2Payment from '@/features/product/components/CheckoutStep2Payment/CheckoutStep2Payment';
-import CheckoutStep3Success from '@/features/product/components/CheckoutStep3Success/CheckoutStep3Success';
-import styles from './ProductCheckout.module.css';
+import OrderStep1Form from '@/features/product/components/OrderStep1Form/OrderStep1Form';
+import OrderStep2Payment from '@/features/product/components/OrderStep2Payment/OrderStep2Payment';
+import OrderStep3Success from '@/features/product/components/OrderStep3Success/OrderStep3Success';
+import styles from './ProductOrder.module.css';
 
 const STEP_LABELS = ['Data Pesanan', 'Pembayaran', 'Selesai'];
 
@@ -15,7 +15,7 @@ const mockProductOrder = {
   image: '/src/assets/images/product-image.png',
 };
 
-export default function ProductCheckout() {
+export default function ProductOrder() {
   const [currentStep, setCurrentStep] = useState(1);
   const [promoCode, setPromoCode] = useState('');
 
@@ -46,28 +46,27 @@ export default function ProductCheckout() {
 
   return (
     <div className={styles.pageWrapper}>
-      <div className={styles.checkoutGrid}>
+      <div className={styles.OrderGrid}>
         <div className={styles.leftColumn}>
           <Stepper steps={STEP_LABELS} currentStep={currentStep} />
 
           {currentStep === 1 && (
-            <CheckoutStep1Form
-              formData={formData}
-              onChange={handleFormChange}
-            />
+            <OrderStep1Form formData={formData} onChange={handleFormChange} />
           )}
 
           {currentStep === 2 && (
-            <CheckoutStep2Payment
+            <OrderStep2Payment
               onBack={() => setCurrentStep(1)}
               onNext={() => setCurrentStep(3)}
             />
           )}
 
           {currentStep === 3 && (
-            <CheckoutStep3Success
+            <OrderStep3Success
               onCheckOrder={() => alert('Membuka halaman histori pesanan...')}
-              onCancelOrder={() => alert('Menampilkan modal konfirmasi pembatalan')}
+              onCancelOrder={() =>
+                alert('Menampilkan modal konfirmasi pembatalan')
+              }
               onReorder={() => alert('Memproses pemesanan ulang...')}
             />
           )}

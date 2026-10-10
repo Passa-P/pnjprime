@@ -164,15 +164,15 @@ export default function ProductDetail() {
   const { id } = useParams();
   const { state } = useLocation();
 
-  const serviceType = state?.serviceType || 'purchase';
+  const offeringsType = state?.offeringsType || 'purchase';
 
   const handleOrder = () => {
     const productId = id || mockProduct.id;
 
-    if (serviceType === 'booking') {
+    if (offeringsType === 'booking') {
       navigate(ROUTES.PRODUCT_BOOKING.replace(':id', productId));
     } else {
-      navigate(ROUTES.PRODUCT_CHECKOUT.replace(':id', productId));
+      navigate(ROUTES.PRODUCT_ORDER.replace(':id', productId));
     }
   };
 
@@ -190,7 +190,7 @@ export default function ProductDetail() {
               description={mockProduct.description}
               specification={mockProduct.specification}
               reviewsStats={mockProduct.reviewsStats}
-              serviceType={serviceType}
+              offeringsType={offeringsType}
               availabilityData={mockProduct.availabilityData}
             />
           </div>
@@ -201,7 +201,7 @@ export default function ProductDetail() {
             name={mockProduct.name}
             orders={mockProduct.orders}
             price={mockProduct.price}
-            serviceType={serviceType}
+            offeringsType={offeringsType}
             onOrder={handleOrder}
           />
         </div>

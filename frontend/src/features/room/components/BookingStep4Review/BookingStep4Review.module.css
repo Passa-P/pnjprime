@@ -467,7 +467,7 @@
 .copyBtnInline {
   background: transparent;
   border: none;
-  color: #155dfc;
+  color: var(--color-primary);
   font-family: var(--font-sf);
   font-size: 13px;
   font-weight: 600;

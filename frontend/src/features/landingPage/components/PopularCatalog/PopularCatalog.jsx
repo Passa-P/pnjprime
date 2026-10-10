@@ -5,7 +5,7 @@ import styles from './PopularCatalog.module.css';
 const products = [
   {
     id: 1,
-    serviceType: 'product',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -19,7 +19,7 @@ const products = [
   },
   {
     id: 2,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -32,7 +32,7 @@ const products = [
   },
   {
     id: 3,
-    serviceType: 'product',
+    offeringsType: 'booking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -46,7 +46,7 @@ const products = [
   },
   {
     id: 4,
-    serviceType: 'product',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -60,7 +60,7 @@ const products = [
   },
   {
     id: 5,
-    serviceType: 'room',
+    offeringsType: 'room',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -73,7 +73,7 @@ const products = [
   },
   {
     id: 6,
-    serviceType: 'product',
+    offeringsType: 'booking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -97,7 +97,7 @@ export default function PopularCatalog() {
 
       <div className={styles.productGrid}>
         {products.map((item) =>
-          item.serviceType === 'product' ? (
+          item.offeringsType === 'purchase' || item.offeringsType === 'booking' ? (
             <ProductCard key={item.id} item={item} />
           ) : (
             <RoomCard key={item.id} item={item} />
