@@ -1,4 +1,6 @@
-// import { useParams } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+
+import { ROUTES } from '@/constants/routes.constants.js';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
 import ServiceDetailSummary from '@/features/service/components/ServiceDetailSummary/ServiceDetailSummary';
 
@@ -21,13 +23,14 @@ Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
 };
 
 export default function ServiceDetail() {
-  // const navigate = useNavigate();
-  //   const { id } = useParams();
-  // const { state } = useLocation();
+  const navigate = useNavigate();
+  const { id } = useParams();
 
-  //   const handleConsultation = () => {
-  //     console.log('Mulai konsultasi jasa:', id || mockService.id);
-  //   };
+  const handleConsultation = () => {
+    const serviceId = id || mockService.id;
+
+    navigate(ROUTES.SERVICE_CONSULTATION.replace(':id', serviceId));
+  };
 
   return (
     <div className={`container ${styles.pageWrapper}`}>
@@ -55,7 +58,7 @@ export default function ServiceDetail() {
           <ServiceDetailSummary
             name={mockService.name}
             type={mockService.type}
-            // onOrder={handleConsultation}
+            onOrder={handleConsultation}
           />
         </div>
       </div>

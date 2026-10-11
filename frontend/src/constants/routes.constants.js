@@ -17,6 +17,7 @@ export const ROUTES = {
 
   SERVICE: '/jasa',
   SERVICE_DETAIL: '/jasa/:id',
+  SERVICE_CONSULTATION: '/jasa/:id/konsultasi',
 
   INFO: '/informasi',
   ABOUT: '/tentang-kami',
