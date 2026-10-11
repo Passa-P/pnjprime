@@ -44,7 +44,7 @@ export default function OrderTable({ data = [], onViewDetail }) {
                 <Badge
                   variant={row.statusVariant}
                   icon={row.statusIcon}
-                  iconColor={row.iconColor && (row.iconColor || '')}
+                  iconColor={row.statusIconColor && (row.statusIconColor || '')}
                 >
                   {row.statusText}
                 </Badge>
@@ -54,7 +54,7 @@ export default function OrderTable({ data = [], onViewDetail }) {
                   <Badge
                     variant={row.paymentVariant}
                     icon={row.paymentIcon}
-                    iconColor={row.iconColor && (row.iconColor || '')}
+                    iconColor={row.paymentIconColor && (row.paymentIconColor || '')}
                   >
                     {row.paymentStatus}
                   </Badge>
@@ -73,7 +73,7 @@ export default function OrderTable({ data = [], onViewDetail }) {
                       <Download size={16} />
                     </Button>
                   )}
-                  {row.canPay && <Button variant="blue">Bayar</Button>}
+                  {row.canPay && <Button variant="blue" >Bayar</Button>}
                   {row.canReorder && (
                     <Button variant="outlineBlue">Pesan Lagi</Button>
                   )}

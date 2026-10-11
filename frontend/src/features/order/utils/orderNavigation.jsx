@@ -12,10 +12,18 @@ const getOrderStep = (row) => {
 
   if (
     row.offeringsType === 'room' &&
-    row.orderStatus === 'pending' &&
+    row.orderStatus === 'approved' &&
     row.paymentStatusCode === 'waiting'
   ) {
     return 4;
+  }
+
+    if (
+    row.offeringsType === 'purchase' &&
+    row.orderStatus === 'pending' &&
+    row.paymentStatusCode === 'paid'
+  ) {
+    return 3;
   }
 
   return null;

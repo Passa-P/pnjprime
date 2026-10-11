@@ -32,6 +32,7 @@ import Support from '@/pages/Support/Support';
 
 import CustomerDashboard from '@/pages/Customer/CustomerDashboard/CustomerDashboard';
 import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
+import CustomerPayments from '@/pages/Customer/CustomerPayments';
 
 import NotFound from '@/pages/NotFound/NotFound';
 
@@ -78,6 +79,7 @@ export default function AppRoutes() {
       <Route element={<PortalLayout />}>
         <Route path={ROUTES.DASHBOARD} element={<CustomerDashboard />} />
         <Route path={ROUTES.MY_ORDERS} element={<CustomerOrders />} />
+        <Route path={ROUTES.PAYMENT} element={<CustomerPayments />} />
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}

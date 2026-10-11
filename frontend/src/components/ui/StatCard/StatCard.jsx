@@ -1,13 +1,23 @@
 import styles from './StatCard.module.css';
 
-export default function StatCard({ title, count, subtext, icon: Icon }) {
+export default function StatCard({
+  title,
+  count,
+  subtext,
+  icon: Icon,
+  countVariant = '',
+}) {
   return (
     <div className={styles.card}>
       <div className={styles.info}>
-        <span className={styles.title}>{title}</span>
-        <h2 className={styles.count}>{count}</h2>
-        <hr className={styles.divider} />
-        <span className={styles.subtext}>{subtext}</span>
+        <div>
+          <span className={styles.title}>{title}</span>
+          <h2 className={`${styles.count} ${styles[countVariant]}`}>{count}</h2>
+        </div>
+        <div>
+          <hr className={styles.divider} />
+          <span className={styles.subtext}>{subtext}</span>
+        </div>
       </div>
       {Icon && (
         <div className={styles.iconWrapper}>

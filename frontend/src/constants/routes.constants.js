@@ -23,6 +23,7 @@ export const ROUTES = {
 
   DASHBOARD: '/dashboard',
   MY_ORDERS: '/pesanan-saya',
+  PAYMENT: '/pembayaran',
 
   NOT_FOUND: '*',
 };

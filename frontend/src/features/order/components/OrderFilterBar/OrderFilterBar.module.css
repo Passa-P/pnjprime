@@ -1,7 +1,7 @@
 .filterWrapper {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   margin-bottom: 40px;
 }
 
@@ -34,4 +34,10 @@
 .resetWrapper {
   display: flex;
   align-items: flex-end;
+}
+
+.chipsRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }

@@ -48,15 +48,16 @@ const DUMMY_ORDERS = [
     image: roomImg,
     schedule: 'Jumat, 11 September 2026 - Full Day (07.00 - 15.00)',
     totalPrice: 'Rp 1.300.000',
-    orderStatus: 'pending',
+    orderStatus: 'approved',
     statusVariant: 'warning',
     statusText: 'Menunggu Persetujuan',
     statusIcon: Clock,
-    iconColor: '#E17100',
+    statusIconColor: '#E17100',
     paymentStatusCode: 'waiting',
     paymentVariant: 'warning',
     paymentStatus: 'Menunggu Bayar',
     paymentIcon: Clock,
+    paymentIconColor: '#E17100',
     bankName: 'Bank Mandiri :',
     accountNo: '8819-0812-3649',
     canPay: true,
@@ -158,15 +159,15 @@ export default function CustomerOrders() {
 
   const handleViewDetail = (row) => {
     const destination = getOrderNavigation(row);
-
-    if (!destination) {
-      console.warn('Tujuan navigasi pesanan belum tersedia:', row);
-      return;
-    }
+    if (!destination) return;
 
     navigate(destination.pathname, {
       state: destination.state,
     });
+  };
+
+  const handleCreateOrder = () => {
+    navigate('/ruangan');
   };
 
   return (
@@ -176,7 +177,6 @@ export default function CustomerOrders() {
         <p>Lihat dan kelola semua pesanan yang telah anda buat</p>
       </div>
 
-      {/* Grid Card Statistik Status */}
       <div className={styles.statGrid}>
         <StatCard
           title="Total Pesanan"
@@ -204,15 +204,18 @@ export default function CustomerOrders() {
         />
       </div>
 
-      {/* Card Main Kontainer */}
       <div className={styles.cardContainer}>
-        <OrderFilterBar />
+        <OrderFilterBar
+          showCreateButton={true}
+          showDropdowns={true}
+          onCreateClick={handleCreateOrder}
+        />
         <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
           totalItems={totalItems}
-          itemsPerPage={9}
+          itemsPerPage={5}
           onPageChange={onPageChange}
           className={styles.paginationWrapper}
         />

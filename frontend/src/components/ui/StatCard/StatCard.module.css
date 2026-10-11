@@ -18,8 +18,10 @@
 .info {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   font-family: var(--font-sf);
   z-index: 1;
+  height: 100%;
   width: 100%;
 }
 
@@ -55,4 +57,9 @@
   right: -10px;
   bottom: -10px;
   pointer-events: none;
+}
+
+.currency {
+  margin-top: 8px;
+  font-size: 36px;
 }
