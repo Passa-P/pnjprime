@@ -17,7 +17,7 @@
     transparent
   );
   --color-secondary-dark: #d3a200;
-  --color-amber: #FFB900;
+  --color-amber: #ffb900;
   --color-title: #0f172b;
   --color-subtitle: #62748e;
   --color-body: #45556c;
@@ -28,17 +28,30 @@
   --color-light-surface: #f8fafc;
   --color-error: #ef4444;
 
-  --color-yellow-badge-surface: #FFFBEB;
-  --color-yellow-badge-border: #FEE685;
-  --color-yellow-badge-text: #7B3306;
+  --color-green-badge-surface: #ebffef;
+  --color-green-badge-border: #53ff7b;
+  --color-green-badge-text: #2dbb4e;
+
+  --color-yellow-badge-surface: #fffbeb;
+  --color-yellow-badge-border: #fee685;
+  --color-yellow-badge-text: #7b3306;
+
+  --color-red-badge-surface: #FFE3E3;
+  --color-red-badge-border: #FF1E38;
+  --color-red-badge-text: #FF1E38;
+  
+  --color-mute-badge-surface: #efefef;
+  --color-mute-badge-border: #9DB6DA;
+  --color-mute-badge-text: #62748E;
 
   --color-green: #059669;
   --color-green-dark: #047857;
-  --color-green-surface: #ECFDF5;
-  --color-green-border: #B9F8CF;
+  --color-green-surface: #ecfdf5;
+  --color-green-border: #b9f8cf;
 
-  --color-blue-dark: #1B7EFF;
-  --color-blue-surface: #DEECFF;
+  --color-blue: #1b7eff;
+  --color-blue-dark: #1d4ed8;
+  --color-blue-surface: #deecff;
 
   /* Typography Variables */
   --font-inter:

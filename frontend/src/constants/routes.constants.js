@@ -22,6 +22,7 @@ export const ROUTES = {
   SUPPORT: '/bantuan-support',
 
   DASHBOARD: '/dashboard',
-  
+  MY_ORDERS: '/pesanan-saya',
+
   NOT_FOUND: '*',
 };

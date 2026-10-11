@@ -1,0 +1,112 @@
+.tableResponsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  background-color: var(--color-primary-light);
+  color: var(--color-subtitle);
+  font-weight: 600;
+  padding: 24px 60px 24px 20px;
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--color-primary-transparent);
+}
+
+.right {
+  text-align: right !important;
+}
+
+.center {
+  text-align: center !important;
+}
+
+.table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  color: var(--color-title);
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.productCell {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+}
+
+.productDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.productTitle {
+  font-weight: 600;
+}
+
+.productLoc {
+  font-size: 11px;
+  color: var(--color-subtitle);
+}
+
+.scheduleBadge {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--color-primary-light);
+  color: var(--color-title);
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.paymentCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.bankLabel {
+  font-size: 11px;
+  color: var(--color-subtitle);
+  margin-top: 6px;
+}
+
+.accountNo {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.actionCell {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 10px;
+}
+
+.downloadButton {
+  height: 43px;
+  border-radius: 12px;
+}

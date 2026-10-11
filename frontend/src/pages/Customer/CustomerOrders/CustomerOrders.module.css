@@ -1,0 +1,33 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+
+.header h2 {
+  font-weight: 700;
+  color: var(--color-title);
+  margin-bottom: 6px;
+}
+
+.header p {
+  font-size: 16px;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 60px;
+}
+
+.cardContainer {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 0 0 0.1px rgba(226, 232, 240, 0.7);
+}
+
+.paginationWrapper {
+  margin-top: 40px;
+}

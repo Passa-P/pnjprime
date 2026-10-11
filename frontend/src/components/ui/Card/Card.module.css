@@ -42,7 +42,7 @@
 /* Varian Biru */
 .blueTinted {
   background-color: var(--color-blue-surface);
-  border: 1px solid var(--color-blue-dark);
+  border: 1px solid var(--color-blue);
   box-shadow: 0 0 0 1px rgba(226, 232, 240, 0.7);
 }
 

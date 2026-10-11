@@ -33,6 +33,18 @@
   background-color: var(--color-border);
 }
 
+/* Variant Subtle Blue */
+.subtle {
+  background-color: #F1F7FF;
+  color: var(--color-title);
+  box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--color-border);
+}
+
+.subtle:hover {
+  background-color: var(--color-border);
+}
+
 /* Variant Outline */
 .outline {
   background-color: var(--color-white);
@@ -43,7 +55,7 @@
 }
 
 .outline:hover {
-  background-color: var(--color-light-surface)
+  background-color: var(--color-light-surface);
 }
 
 /* Variant Green */
@@ -107,7 +119,7 @@
 }
 
 .outlineYellow:hover {
-  background-color: var(--color-secondary-transparent)
+  background-color: var(--color-secondary-transparent);
 }
 
 /* Variant Yellow Outline with Dark Text */
@@ -118,7 +130,47 @@
 }
 
 .outlineYellowDarkText:hover {
-  background-color: var(--color-secondary-transparent)
+  background-color: var(--color-secondary-transparent);
+}
+
+/* Variant Blue */
+.blue {
+  background-color: var(--color-blue);
+  border: 1px solid var(--color-blue);
+  color: var(--color-white);
+}
+
+.blue:hover {
+  background-color: var(--color-blue-dark);
+  border-color: var(--color-blue-dark);
+}
+
+/* Variant Blue Outline */
+.outlineBlue {
+  background-color: var(--color-white);
+  color: var(--color-blue-dark);
+  border: 1px solid var(--color-blue);
+}
+
+.outlineBlue:hover {
+  background-color: var(--color-blue-surface);
+}
+
+/* Variant Icon Only */
+.iconOnly {
+  padding: 8px;
+  width: 47px;
+  height: 47px;
+  border-radius: 8px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  color: var(--color-title);
+  box-shadow: none;
+}
+
+.iconOnly:hover {
+  background-color: var(--color-border);
+  transform: none;
 }
 
 /* Variant Circle Hover */

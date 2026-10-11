@@ -41,22 +41,22 @@
 
 .noticeCardBlue {
   padding: 16px 24px;
-  color: var(--color-blue-dark);
+  color: var(--color-blue);
 }
 
 .noticeTitleBlue {
-  color: var(--color-blue-dark);
+  color: var(--color-blue);
   margin: 0;
 }
 
 .noticeTextBlue {
   padding-left: 30px;
-  color: var(--color-blue-dark);
+  color: var(--color-blue);
   margin: 0;
 }
 
 .linkBlue {
-  color: var(--color-blue-dark);
+  color: var(--color-blue);
   font-weight: 600;
   text-decoration: none;
 }

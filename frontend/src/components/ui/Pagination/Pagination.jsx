@@ -7,6 +7,7 @@ export default function Pagination({
   totalItems,
   itemsPerPage,
   onPageChange,
+  className,
 }) {
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
 
@@ -47,7 +48,7 @@ export default function Pagination({
   const pages = getPages();
 
   return (
-    <div className={styles.pagination}>
+    <div className={`${styles.pagination} ${className}`}>
       <div className={styles.info}>
         Showing <strong>{startItem}</strong> to <strong>{endItem}</strong> of{' '}
         <strong>{totalItems}</strong> results

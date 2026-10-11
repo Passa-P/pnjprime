@@ -5,7 +5,7 @@ export default function Dropdown({
   options = [],
   value,
   onChange,
-  placeholder = 'Pilih opsi',
+  placeholder,
   hint,
   error,
 }) {
@@ -18,9 +18,7 @@ export default function Dropdown({
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
       >
-        <option value="">
-          {placeholder}
-        </option>
+        {placeholder && <option value="">{placeholder}</option>}
 
         {options.map((option) => (
           <option key={option.value} value={option.value}>
