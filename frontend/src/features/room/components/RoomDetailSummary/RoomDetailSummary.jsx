@@ -22,6 +22,8 @@ export default function RoomDetailSummary({
           <span className={styles.timeRange}>{timeRange}</span>
         </div>
 
+        <hr className={styles.divider} />
+        
         <div className={styles.priceTag}>{price}</div>
 
         <Button

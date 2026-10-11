@@ -120,9 +120,9 @@ export default function CustomerPayments() {
     });
   };
 
-  const handleCreateOrder = () => {
-    navigate('/ruangan');
-  };
+  // const handleCreateOrder = () => {
+  //   navigate('/ruangan');
+  // };
 
   return (
     <div className={styles.container}>

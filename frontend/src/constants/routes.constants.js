@@ -16,6 +16,7 @@ export const ROUTES = {
   ROOM_BOOKING: '/ruangan/:id/penyewaan',
 
   SERVICE: '/jasa',
+  SERVICE_DETAIL: '/jasa/:id',
 
   INFO: '/informasi',
   ABOUT: '/tentang-kami',

@@ -27,6 +27,8 @@ export default function ProductDetailSummary({
         <TbShoppingBag size={16} className={styles.iconMeta} />
       </div>
 
+      <hr className={styles.divider} />
+
       <div className={styles.priceTag}>{price}</div>
 
       {offeringsType === 'purchase' && (
