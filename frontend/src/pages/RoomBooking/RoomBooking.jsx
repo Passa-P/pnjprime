@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Stepper from '@/components/ui/Stepper/Stepper';
 import RoomBookingSummary from '@/features/room/components/RoomBookingSummary/RoomBookingSummary';
 import BookingStep1Form from '@/features/room/components/BookingStep1Form/BookingStep1Form';
@@ -18,8 +19,13 @@ const mockRoomBooking = {
 };
 
 export default function RoomBooking() {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [bookingStatus, setBookingStatus] = useState('review'); // 'review' | 'pending' | 'approved'
+  const location = useLocation();
+
+  const [currentStep, setCurrentStep] = useState(location.state?.step || 1);
+
+  const [bookingStatus, setBookingStatus] = useState(
+    location.state?.bookingStatus || 'review'
+  ); // 'review' | 'pending' | 'approved'
 
   useEffect(() => {
     window.scrollTo(0, 0);

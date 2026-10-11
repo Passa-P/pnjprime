@@ -4,7 +4,7 @@ import Badge from '@/components/ui/Badge/Badge';
 import Button from '@/components/ui/Button/Button';
 import styles from './OrderTable.module.css';
 
-export default function OrderTable({ data = [] }) {
+export default function OrderTable({ data = [], onViewDetail }) {
   return (
     <div className={styles.tableResponsive}>
       <table className={styles.table}>
@@ -78,7 +78,12 @@ export default function OrderTable({ data = [] }) {
                     <Button variant="outlineBlue">Pesan Lagi</Button>
                   )}
                   {row.canViewDetail && (
-                    <Button variant="subtle">Detail</Button>
+                    <Button
+                      variant="subtle"
+                      onClick={() => onViewDetail?.(row)}
+                    >
+                      Detail
+                    </Button>
                   )}
                 </div>
               </td>

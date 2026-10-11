@@ -1,5 +1,7 @@
 import { Package, Clock, BadgeCheck, CheckCheck, Check, X } from 'lucide-react';
 import { VscCircleFilled } from 'react-icons/vsc';
+import { useNavigate } from 'react-router-dom';
+import getOrderNavigation from '@/features/order/utils/orderNavigation';
 
 import StatCard from '@/components/ui/StatCard/StatCard';
 import Pagination from '@/components/ui/Pagination/Pagination';
@@ -15,15 +17,19 @@ import styles from './CustomerOrders.module.css';
 const DUMMY_ORDERS = [
   {
     id: 1,
+    offeringsType: 'purchase',
+    offeringId: 1,
     bookingNo: 'BKG-2026-0081',
     title: 'Flipper Zero',
     location: 'Gedung PUT 301',
     image: productImg,
     schedule: 'Estimasi Tiba 23 - 24 Sep 2026',
     totalPrice: 'Rp 550.000',
+    orderStatus: 'approved',
     statusVariant: 'success',
     statusText: 'Disetujui / Proses',
     statusIcon: VscCircleFilled,
+    paymentStatusCode: 'paid',
     paymentVariant: 'success',
     paymentStatus: 'Lunas',
     paymentIcon: Check,
@@ -34,16 +40,20 @@ const DUMMY_ORDERS = [
   },
   {
     id: 2,
+    offeringsType: 'room',
+    offeringId: 2,
     bookingNo: 'BKG-2026-0082',
     title: 'Nama Ruangan',
     location: 'Gedung PUT 213 - Lt2',
     image: roomImg,
     schedule: 'Jumat, 11 September 2026 - Full Day (07.00 - 15.00)',
     totalPrice: 'Rp 1.300.000',
+    orderStatus: 'pending',
     statusVariant: 'warning',
     statusText: 'Menunggu Persetujuan',
     statusIcon: Clock,
     iconColor: '#E17100',
+    paymentStatusCode: 'waiting',
     paymentVariant: 'warning',
     paymentStatus: 'Menunggu Bayar',
     paymentIcon: Clock,
@@ -144,6 +154,21 @@ export default function CustomerOrders() {
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(DUMMY_ORDERS, 5);
 
+  const navigate = useNavigate();
+
+  const handleViewDetail = (row) => {
+    const destination = getOrderNavigation(row);
+
+    if (!destination) {
+      console.warn('Tujuan navigasi pesanan belum tersedia:', row);
+      return;
+    }
+
+    navigate(destination.pathname, {
+      state: destination.state,
+    });
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.header}>
@@ -182,7 +207,7 @@ export default function CustomerOrders() {
       {/* Card Main Kontainer */}
       <div className={styles.cardContainer}>
         <OrderFilterBar />
-        <OrderTable data={paginatedData} />
+        <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}

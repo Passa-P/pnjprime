@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Stepper from '@/components/ui/Stepper/Stepper';
 import ProductOrderSummary from '@/features/product/components/ProductOrderSummary/ProductOrderSummary';
 import OrderStep1Form from '@/features/product/components/OrderStep1Form/OrderStep1Form';
@@ -16,7 +17,8 @@ const mockProductOrder = {
 };
 
 export default function ProductOrder() {
-  const [currentStep, setCurrentStep] = useState(1);
+  const location = useLocation();
+  const [currentStep, setCurrentStep] = useState(location.state?.step || 1);
   const [promoCode, setPromoCode] = useState('');
 
   useEffect(() => {
