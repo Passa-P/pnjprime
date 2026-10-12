@@ -1,4 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants';
 import {
   LayoutDashboard,
   History,
@@ -6,13 +7,14 @@ import {
   Wallet,
   ArrowRight,
 } from 'lucide-react';
+import Button from '@/components/ui/Button/Button';
 import styles from './Sidebar.module.css';
 import logo from '@/assets/images/logo.png';
 
 const MENU_ITEMS = [
-  { label: 'Dashboard', path: '/dashboard', Icon: LayoutDashboard },
-  { label: 'Pesanan Saya', path: '/pesanan-saya', Icon: History },
-  { label: 'Pembayaran', path: '/pembayaran', Icon: CreditCard },
+  { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
+  { label: 'Pesanan Saya', path: ROUTES.MY_ORDERS, Icon: History },
+  { label: 'Pembayaran', path: ROUTES.PAYMENT, Icon: CreditCard },
   { label: 'Pengembalian Dana', path: '/pengembalian-dana', Icon: Wallet },
 ];
 
@@ -23,9 +25,7 @@ export default function Sidebar() {
     <aside className={styles.sidebar}>
       <NavLink to="/dashboard" className={styles.brand}>
         <img src={logo} alt="PNJ PRIME" className={styles.logo} />
-        <span className={styles.brandSubtitle}>
-          Politeknik Negeri Jakarta
-        </span>
+        <span className={styles.brandSubtitle}>Politeknik Negeri Jakarta</span>
       </NavLink>
 
       <nav className={styles.navigation}>
@@ -38,7 +38,7 @@ export default function Sidebar() {
             }
           >
             <span className={styles.menuIcon}>
-              <Icon size={20} />
+              <Icon size={18} />
             </span>
             <span>{label}</span>
           </NavLink>
@@ -46,21 +46,16 @@ export default function Sidebar() {
       </nav>
 
       <div className={styles.bottomActions}>
-        <button
-          type="button"
-          className={styles.primaryAction}
-          onClick={() => navigate('/ruangan')}
-        >
+        <Button variant="yellowDarkText" onClick={() => navigate(ROUTES.ROOM)}>
           Cari Ruangan <ArrowRight size={18} />
-        </button>
+        </Button>
 
-        <button
-          type="button"
-          className={styles.secondaryAction}
-          onClick={() => navigate('/produk')}
+        <Button
+          variant="outlineYellowDarkText"
+          onClick={() => navigate(ROUTES.PRODUCT)}
         >
           Produk Unggulan <ArrowRight size={18} />
-        </button>
+        </Button>
       </div>
     </aside>
   );

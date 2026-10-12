@@ -4,11 +4,8 @@
   z-index: 20;
   display: flex;
   flex-direction: column;
-  width: 250px;
-  padding: 30px 24px;
-  background:
-    radial-gradient(ellipse at bottom left, #b9e7df 0%, transparent 65%),
-    rgba(255, 255, 255, 0.94);
+  width: 280px;
+  padding: 80px 24px;
   box-sizing: border-box;
 }
 
@@ -16,7 +13,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  gap: 8px;
   margin: 8px 0 52px 20px;
   text-decoration: none;
 }
@@ -29,25 +26,27 @@
 }
 
 .brandSubtitle {
-  color: #7c8b9d;
+  color: var(--color-subtitle);
   font-size: 12px;
+  font-family: var(--font-sf);
 }
 
 .navigation {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 28px;
 }
 
 .menuItem {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 52px;
+  min-height: 58px;
   padding: 0 14px;
   border-radius: 14px;
-  color: #252525;
+  color: var(--color-title);
   font-size: 14px;
+  font-family: var(--font-inter);
   text-decoration: none;
   transition: background-color 0.2s ease;
 }
@@ -56,57 +55,28 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border-radius: 7px;
-  background: #eeeeec;
-  color: #414141;
+  background: rgba(0, 0, 0, 0.1);
+  color: var(--color-title);
+}
+
+.menuItem:hover {
+  background: color-mix(in srgb, var(--color-secondary) 40%, transparent);
 }
 
 .menuItem.active {
-  background: var(--color-secondary, #ffdc00);
-  color: #171717;
+  background: var(--color-secondary);
   font-weight: 700;
-}
-
-.menuItem.active .menuIcon {
-  background: rgba(0, 0, 0, 0.08);
 }
 
 .bottomActions {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   margin-top: auto;
-}
-
-.primaryAction,
-.secondaryAction {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 50px;
-  padding: 12px;
-  border-radius: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.primaryAction {
-  border: 1px solid var(--color-secondary, #ffdc00);
-  background: var(--color-secondary, #ffdc00);
-  color: #171717;
-}
-
-.secondaryAction {
-  border: 1px solid var(--color-secondary, #ffdc00);
-  background: #fffdf0;
-  color: #171717;
 }
 
 @media (max-width: 900px) {
