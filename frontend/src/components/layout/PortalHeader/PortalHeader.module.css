@@ -1,18 +1,132 @@
 .header {
-  width: 100%;
-  padding: 16px 24px;
-  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: transparent;
+  gap: 24px;
+  width: 100%;
+  padding: 4px 0 28px;
+  box-sizing: border-box;
 }
 
-.placeholderText {
-  color: var(--color-subtitle);
+.pageInfo h1 {
+  margin: 0;
+  color: #171717;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.pageInfo p {
+  margin: 8px 0 0;
+  color: #718096;
   font-size: 14px;
-  font-weight: 500;
-  border: 1px dashed var(--color-grey);
-  padding: 8px 16px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.popoverAnchor {
+  position: relative;
+}
+
+.iconButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 36px;
+  border: none;
   border-radius: 8px;
+  background: transparent;
+  color: #252525;
+  cursor: pointer;
+}
+
+.iconButton:hover,
+.profileButton:hover {
+  background: #f4f7f6;
+}
+
+.notificationDot {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid white;
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+.profileButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary, #008577);
+  color: white;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.profileText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profileText strong {
+  color: #171717;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profileText small {
+  color: #718096;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .header {
+    align-items: flex-start;
+    padding-bottom: 20px;
+  }
+
+  .pageInfo h1 {
+    font-size: 20px;
+  }
+
+  .pageInfo p {
+    font-size: 12px;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .profileText {
+    display: none;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+  }
 }

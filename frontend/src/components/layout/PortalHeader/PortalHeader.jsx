@@ -1,10 +1,120 @@
+import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Bell, MessageSquare } from 'lucide-react';
+import NotificationPopover from './NotificationPopover';
+import ProfilePopover from './ProfilePopover';
 import styles from './PortalHeader.module.css';
 
+const PAGE_INFO = [
+  {
+    path: '/dashboard',
+    title: 'Dashboard',
+    subtitle: 'Selamat datang di PNJ PRIME',
+  },
+  {
+    path: '/pesanan-saya',
+    title: 'Pesanan Saya',
+    subtitle: 'Kelola dan pantau pesanan Anda',
+  },
+  {
+    path: '/pembayaran',
+    title: 'Pembayaran',
+    subtitle: 'Lihat informasi dan riwayat pembayaran',
+  },
+  {
+    path: '/pengembalian-dana',
+    title: 'Pengembalian Dana',
+    subtitle: 'Pantau status pengajuan pengembalian dana',
+  },
+];
+
 export default function PortalHeader() {
+  const location = useLocation();
+  const [activePopover, setActivePopover] = useState(null);
+
+  const page =
+    PAGE_INFO.find(
+      (item) =>
+        location.pathname === item.path ||
+        location.pathname.startsWith(`${item.path}/`)
+    ) || {
+      title: 'PNJ PRIME',
+      subtitle: 'Layanan terpadu Politeknik Negeri Jakarta',
+    };
+
+  const togglePopover = (name) => {
+    setActivePopover((current) => (current === name ? null : name));
+  };
+
   return (
     <header className={styles.header}>
-      <div className={styles.placeholderText}>
-        Header Placeholder
+      <div className={styles.pageInfo}>
+        <h1>{page.title}</h1>
+        <p>{page.subtitle}</p>
+      </div>
+
+      <div className={styles.actions}>
+        <div className={styles.popoverAnchor}>
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label="Notifikasi"
+            aria-expanded={activePopover === 'notifications'}
+            onClick={() => togglePopover('notifications')}
+          >
+            <Bell size={21} />
+            <span className={styles.notificationDot} />
+          </button>
+
+          {activePopover === 'notifications' && (
+            <NotificationPopover
+              type="notifications"
+              onClose={() => setActivePopover(null)}
+            />
+          )}
+        </div>
+
+        <div className={styles.popoverAnchor}>
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label="Pesan"
+            aria-expanded={activePopover === 'messages'}
+            onClick={() => togglePopover('messages')}
+          >
+            <MessageSquare size={21} />
+            <span className={styles.notificationDot} />
+          </button>
+
+          {activePopover === 'messages' && (
+            <NotificationPopover
+              type="messages"
+              onClose={() => setActivePopover(null)}
+            />
+          )}
+        </div>
+
+        <div className={styles.popoverAnchor}>
+          <button
+            type="button"
+            className={styles.profileButton}
+            aria-label="Profil pengguna"
+            aria-expanded={activePopover === 'profile'}
+            onClick={() => togglePopover('profile')}
+          >
+            <span className={styles.avatar}>P</span>
+            <span className={styles.profileText}>
+              <strong>Putrangr</strong>
+              <small>User</small>
+            </span>
+          </button>
+
+          {activePopover === 'profile' && (
+            <ProfilePopover
+              onClose={() => setActivePopover(null)}
+            />
+          )}
+        </div>
       </div>
     </header>
   );

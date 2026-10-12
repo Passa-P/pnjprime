@@ -1,0 +1,136 @@
+.popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -12px;
+  z-index: 100;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  border: 1px solid #b7e5dd;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 12px 35px rgba(20, 50, 45, 0.14);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-primary, #008577);
+}
+
+.heading h3 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 15px;
+}
+
+.closeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: flex;
+  gap: 10px;
+  padding: 15px 16px;
+  border-bottom: 1px solid #f0f2f4;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  margin-top: 6px;
+  border-radius: 50%;
+}
+
+.newDot {
+  background: var(--color-primary, #008577);
+}
+
+.readDot {
+  background: #cbd5e1;
+}
+
+.itemContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.itemTitle strong {
+  color: #1f2937;
+  font-size: 12px;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: #fff4b8;
+  color: #8a6b00;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.itemContent p {
+  margin: 6px 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.itemContent small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.footerButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  background: #f7fcfb;
+  color: var(--color-primary, #008577);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  .popover {
+    right: -70px;
+    width: 300px;
+  }
+}

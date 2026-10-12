@@ -1,0 +1,80 @@
+.popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 100;
+  width: 270px;
+  overflow: hidden;
+  border: 1px solid #b7e5dd;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 12px 35px rgba(20, 50, 45, 0.14);
+}
+
+.profileInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e1f5f1;
+  color: var(--color-primary, #008577);
+}
+
+.profileInfo strong {
+  color: #1f2937;
+  font-size: 13px;
+}
+
+.profileInfo p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.profileInfo span {
+  color: var(--color-primary, #008577);
+  font-size: 11px;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  padding: 7px;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #374151;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: #f0fdf9;
+}
+
+.logout {
+  color: #dc2626;
+}
