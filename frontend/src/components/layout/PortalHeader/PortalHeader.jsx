@@ -1,25 +1,27 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Bell, MessageSquare } from 'lucide-react';
+import { Bell, MessageCircleMore } from 'lucide-react';
+
+import { ROUTES } from '@/constants/routes.constants';
 import NotificationPopover from './NotificationPopover';
 import ProfilePopover from './ProfilePopover';
 import styles from './PortalHeader.module.css';
 
 const PAGE_INFO = [
   {
-    path: '/dashboard',
+    path: ROUTES.DASHBOARD,
     title: 'Dashboard',
     subtitle: 'Selamat datang di PNJ PRIME',
   },
   {
-    path: '/pesanan-saya',
-    title: 'Pesanan Saya',
-    subtitle: 'Kelola dan pantau pesanan Anda',
+    path: ROUTES.MY_ORDERS,
+    title: 'Pesanan Saya & Riwayat Pesanan',
+    subtitle: 'Lihat dan kelola semua pesanan yang telah anda buat',
   },
   {
-    path: '/pembayaran',
-    title: 'Pembayaran',
-    subtitle: 'Lihat informasi dan riwayat pembayaran',
+    path: ROUTES.PAYMENT,
+    title: 'Pembayaran & Tagihan',
+    subtitle: 'Kelola dan selesaikan semua tagihan pembayaran',
   },
   {
     path: '/pengembalian-dana',
@@ -32,15 +34,14 @@ export default function PortalHeader() {
   const location = useLocation();
   const [activePopover, setActivePopover] = useState(null);
 
-  const page =
-    PAGE_INFO.find(
-      (item) =>
-        location.pathname === item.path ||
-        location.pathname.startsWith(`${item.path}/`)
-    ) || {
-      title: 'PNJ PRIME',
-      subtitle: 'Layanan terpadu Politeknik Negeri Jakarta',
-    };
+  const page = PAGE_INFO.find(
+    (item) =>
+      location.pathname === item.path ||
+      location.pathname.startsWith(`${item.path}/`)
+  ) || {
+    title: 'PNJ PRIME',
+    subtitle: 'Layanan terpadu Politeknik Negeri Jakarta',
+  };
 
   const togglePopover = (name) => {
     setActivePopover((current) => (current === name ? null : name));
@@ -82,7 +83,7 @@ export default function PortalHeader() {
             aria-expanded={activePopover === 'messages'}
             onClick={() => togglePopover('messages')}
           >
-            <MessageSquare size={21} />
+            <MessageCircleMore size={21} />
             <span className={styles.notificationDot} />
           </button>
 
@@ -110,9 +111,7 @@ export default function PortalHeader() {
           </button>
 
           {activePopover === 'profile' && (
-            <ProfilePopover
-              onClose={() => setActivePopover(null)}
-            />
+            <ProfilePopover onClose={() => setActivePopover(null)} />
           )}
         </div>
       </div>

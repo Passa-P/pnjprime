@@ -1,11 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  UserRound,
-  House,
-  Settings,
-  LogOut,
-} from 'lucide-react';
+import { UserRound, ArrowLeft, LogOut } from 'lucide-react';
+import { ROUTES } from '@/constants/routes.constants';
 import styles from './ProfilePopover.module.css';
 
 export default function ProfilePopover({ onClose }) {
@@ -14,10 +10,7 @@ export default function ProfilePopover({ onClose }) {
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
-      if (
-        popoverRef.current &&
-        !popoverRef.current.contains(event.target)
-      ) {
+      if (popoverRef.current && !popoverRef.current.contains(event.target)) {
         onClose?.();
       }
     };
@@ -37,7 +30,7 @@ export default function ProfilePopover({ onClose }) {
 
   const handleLogout = () => {
     onClose?.();
-    navigate('/logout');
+    navigate(ROUTES.LOGIN);
   };
 
   return (
@@ -56,16 +49,12 @@ export default function ProfilePopover({ onClose }) {
 
       <div className={styles.menu}>
         <Link to="/" className={styles.menuItem} onClick={onClose}>
-          <House size={17} />
+          <ArrowLeft size={17} />
           <span>Beranda</span>
         </Link>
 
-        <Link
-          to="/profile"
-          className={styles.menuItem}
-          onClick={onClose}
-        >
-          <Settings size={17} />
+        <Link to="/profile" className={styles.menuItem} onClick={onClose}>
+          <UserRound size={17} />
           <span>Profil Settings</span>
         </Link>
 

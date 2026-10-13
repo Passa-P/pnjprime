@@ -46,10 +46,7 @@ export default function NotificationPopover({
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
-      if (
-        popoverRef.current &&
-        !popoverRef.current.contains(event.target)
-      ) {
+      if (popoverRef.current && !popoverRef.current.contains(event.target)) {
         onClose?.();
       }
     };
@@ -71,11 +68,7 @@ export default function NotificationPopover({
     <section ref={popoverRef} className={styles.popover}>
       <div className={styles.header}>
         <div className={styles.heading}>
-          {isMessages ? (
-            <MessageSquare size={18} />
-          ) : (
-            <Bell size={18} />
-          )}
+          {isMessages ? <MessageSquare size={18} /> : <Bell size={18} />}
           <h3>{isMessages ? 'Pesan' : 'Notifikasi'}</h3>
         </div>
 
@@ -101,9 +94,7 @@ export default function NotificationPopover({
             <div className={styles.itemContent}>
               <div className={styles.itemTitle}>
                 <strong>{item.title}</strong>
-                {item.isNew && (
-                  <span className={styles.badge}>Baru</span>
-                )}
+                {item.isNew && <span className={styles.badge}>Baru</span>}
               </div>
 
               <p>{item.description}</p>
@@ -113,11 +104,7 @@ export default function NotificationPopover({
         ))}
       </div>
 
-      <button
-        type="button"
-        className={styles.footerButton}
-        onClick={onClose}
-      >
+      <button type="button" className={styles.footerButton} onClick={onClose}>
         <CheckCheck size={16} />
         Tutup
       </button>

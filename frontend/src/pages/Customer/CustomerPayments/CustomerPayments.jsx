@@ -126,11 +126,6 @@ export default function CustomerPayments() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <h2>Pembayaran & Tagihan</h2>
-        <p>Kelola dan selesaikan semua tagihan pembayaran</p>
-      </div>
-
       <div className={styles.statGrid}>
         <StatCard
           title="Menunggu Pembayaran"

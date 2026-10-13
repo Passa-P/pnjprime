@@ -172,11 +172,6 @@ export default function CustomerOrders() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <h2>Pesanan Saya & Riwayat Pesanan</h2>
-        <p>Lihat dan kelola semua pesanan yang telah anda buat</p>
-      </div>
-
       <div className={styles.statGrid}>
         <StatCard
           title="Total Pesanan"

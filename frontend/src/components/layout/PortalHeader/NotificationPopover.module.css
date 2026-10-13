@@ -6,9 +6,9 @@
   width: 340px;
   max-width: calc(100vw - 32px);
   overflow: hidden;
-  border: 1px solid #b7e5dd;
+  border: 1px solid #00FFE7;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--color-white);
   box-shadow: 0 12px 35px rgba(20, 50, 45, 0.14);
 }
 
@@ -16,21 +16,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px;
-  border-bottom: 1px solid #edf0f2;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .heading {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: var(--color-primary, #008577);
+  color: var(--color-primary);
 }
 
 .heading h3 {
   margin: 0;
-  color: #1f2937;
-  font-size: 15px;
+  color: var(--color-title);
+  font-family: var(--font-sf);
 }
 
 .closeButton {
@@ -42,8 +42,12 @@
   border: none;
   border-radius: 7px;
   background: transparent;
-  color: #64748b;
+  color: var(--color-subtitle);
   cursor: pointer;
+}
+
+.closeButton:hover {
+  background-color: var(--color-border);
 }
 
 .list {
@@ -54,24 +58,24 @@
 .item {
   display: flex;
   gap: 10px;
-  padding: 15px 16px;
-  border-bottom: 1px solid #f0f2f4;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .statusDot {
   width: 8px;
   height: 8px;
   flex-shrink: 0;
-  margin-top: 6px;
+  margin-top: 5px;
   border-radius: 50%;
 }
 
 .newDot {
-  background: var(--color-primary, #008577);
+  background: var(--color-primary);
 }
 
 .readDot {
-  background: #cbd5e1;
+  background: var(--color-grey);
 }
 
 .itemContent {
@@ -87,29 +91,29 @@
 }
 
 .itemTitle strong {
-  color: #1f2937;
+  color: var(--color-title);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .badge {
   flex-shrink: 0;
-  padding: 3px 7px;
+  padding: 3px 8px;
   border-radius: 20px;
-  background: #fff4b8;
-  color: #8a6b00;
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
   font-size: 10px;
   font-weight: 600;
 }
 
 .itemContent p {
   margin: 6px 0;
-  color: #64748b;
   font-size: 12px;
   line-height: 1.5;
 }
 
 .itemContent small {
-  color: #94a3b8;
+  color: var(--color-subtitle);
   font-size: 11px;
 }
 
@@ -121,11 +125,16 @@
   width: 100%;
   padding: 12px;
   border: none;
-  background: #f7fcfb;
-  color: var(--color-primary, #008577);
+  background: var(--color-light-surface);
+  color: var(--color-primary);
   font-size: 12px;
   font-weight: 600;
+  font-family: var(--font-sf);
   cursor: pointer;
+}
+
+.footerButton:hover {
+  background-color: var(--color-border);
 }
 
 @media (max-width: 420px) {

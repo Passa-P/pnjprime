@@ -34,7 +34,7 @@ import Support from '@/pages/Support/Support';
 
 import CustomerDashboard from '@/pages/Customer/CustomerDashboard/CustomerDashboard';
 import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
-import CustomerPayments from '@/pages/Customer/CustomerPayments';
+import CustomerPayments from '@/pages/Customer/CustomerPayments/CustomerPayments';
 
 import NotFound from '@/pages/NotFound/NotFound';
 

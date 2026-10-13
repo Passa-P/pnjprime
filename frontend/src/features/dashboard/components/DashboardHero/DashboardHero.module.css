@@ -115,8 +115,8 @@
 .illustrationWrapper {
   position: absolute;
   right: 40px;
-  top: -66px;
-  width: 290px;
+  top: -54px;
+  width: 280px;
   pointer-events: none;
   z-index: 2;
   display: flex;

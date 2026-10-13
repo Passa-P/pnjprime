@@ -4,21 +4,17 @@
   justify-content: space-between;
   gap: 24px;
   width: 100%;
-  padding: 4px 0 28px;
+  padding: 32px 24px 32px 24px;
   box-sizing: border-box;
 }
 
 .pageInfo h1 {
   margin: 0;
-  color: #171717;
   font-size: 24px;
-  font-weight: 700;
 }
 
 .pageInfo p {
   margin: 8px 0 0;
-  color: #718096;
-  font-size: 14px;
 }
 
 .actions {
@@ -41,24 +37,24 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #252525;
+  color: var(--color-title);
   cursor: pointer;
 }
 
 .iconButton:hover,
 .profileButton:hover {
-  background: #f4f7f6;
+  background: var(--color-light-surface);
 }
 
 .notificationDot {
   position: absolute;
   top: 5px;
-  right: 3px;
-  width: 7px;
-  height: 7px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
   border: 1px solid white;
   border-radius: 50%;
-  background: #ef4444;
+  background: var(--color-error);
 }
 
 .profileButton {
@@ -80,7 +76,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--color-primary, #008577);
+  background: var(--color-primary);
   color: white;
   font-size: 17px;
   font-weight: 700;
@@ -93,13 +89,13 @@
 }
 
 .profileText strong {
-  color: #171717;
+  color: var(--color-title);
   font-size: 13px;
   font-weight: 600;
 }
 
 .profileText small {
-  color: #718096;
+  color: var(--color-subtitle);
   font-size: 12px;
 }
 
