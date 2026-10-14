@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import { ChevronRight } from 'lucide-react';
-import ProductCard from '@/features/product/components/ProductCard/ProductCard';
+import ProductCard from '@/features/product/components/shared/ProductCard/ProductCard';
 import styles from './ProductCatalog.module.css';
 
 const products = [
@@ -104,7 +104,7 @@ export default function ProductCatalog() {
           <ProductCard key={item.id} item={item} />
         ))}
       </div>
-      <Link to={ROUTES.PRODUCT} className={styles.linkText}>
+      <Link to={ROUTES.PRODUCT_CATALOG} className={styles.linkText}>
         <span>Lihat lebih banyak</span>
         <ChevronRight size={16} strokeWidth={2} />
       </Link>

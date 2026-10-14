@@ -23,7 +23,7 @@ const SERVICES = [
     title: 'Produk',
     description: 'Cari dan temukan produk',
     icon: PackageSearch,
-    route: ROUTES.PRODUCT,
+    route: ROUTES.PRODUCT_CATALOG,
   },
   {
     id: 'service',
@@ -37,7 +37,7 @@ const SERVICES = [
     title: 'Pengujian',
     description: 'Lihat produk pengujian',
     icon: FlaskConical,
-    route: ROUTES.PRODUCT,
+    route: ROUTES.PRODUCT_BOOKING_CATALOG,
   },
   {
     id: 'history',

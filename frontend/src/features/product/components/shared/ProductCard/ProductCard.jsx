@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, generatePath } from 'react-router-dom';
 import { PackageSearch, MapPin } from 'lucide-react';
 
 import Card from '@/components/ui/Card/Card';
@@ -9,9 +9,12 @@ export default function ProductCard({ item }) {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate(ROUTES.PRODUCT_DETAIL.replace(':id', item.id), {
-      state: { offeringsType: item.offeringsType },
-    });
+    const detailRoute =
+      item.offeringsType === 'booking'
+        ? ROUTES.PRODUCT_BOOKING_DETAIL
+        : ROUTES.PRODUCT_DETAIL;
+
+    navigate(detailRoute.replace(':id', item.id));
   };
 
   return (

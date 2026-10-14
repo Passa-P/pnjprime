@@ -27,7 +27,7 @@ const LAYANAN_ITEMS = [
     title: 'Produk',
     subtitle: 'Katalog produk dan inovasi',
     icon: PackageSearch,
-    path: ROUTES.PRODUCT,
+    path: ROUTES.PRODUCT_CATALOG,
   },
   {
     id: 'jasa',
@@ -41,7 +41,7 @@ const LAYANAN_ITEMS = [
     title: 'Produk Pengujian',
     subtitle: 'Layanan uji laboratorium ahli',
     icon: FlaskConical,
-    path: '#',
+    path: ROUTES.PRODUCT_BOOKING_CATALOG,
   },
 ];
 
@@ -89,9 +89,10 @@ export default function Header() {
               className={`${styles.dropdownTrigger} ${
                 isLayananOpen ? styles.dropdownOpen : ''
               } ${
-                location.pathname.startsWith(ROUTES.PRODUCT) ||
+                location.pathname.startsWith(ROUTES.PRODUCT_CATALOG) ||
                 location.pathname.startsWith(ROUTES.ROOM) ||
-                location.pathname.startsWith(ROUTES.SERVICE) 
+                location.pathname.startsWith(ROUTES.SERVICE) ||
+                location.pathname.startsWith(ROUTES.PRODUCT_BOOKING_CATALOG)
                   ? styles.dropdownActive
                   : ''
               }`}

@@ -1,13 +1,4 @@
-import { useEffect, useState } from 'react';
-
-import ProductCard from '../ProductCard/ProductCard';
-import ProductFilterBar from '../ProductFilterBar/ProductFilterBar';
-import usePagination from '@/hooks/usePagination';
-import Pagination from '@/components/ui/Pagination/Pagination';
-
-import styles from './ProductCatalog.module.css';
-
-const mockProducts = [
+const purchaseProducts = [
   {
     id: 1,
     offeringsType: 'purchase',
@@ -24,7 +15,7 @@ const mockProducts = [
   },
   {
     id: 2,
-    offeringsType: 'booking',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -52,7 +43,7 @@ const mockProducts = [
   },
   {
     id: 4,
-    offeringsType: 'booking',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -80,7 +71,7 @@ const mockProducts = [
   },
   {
     id: 6,
-    offeringsType: 'booking',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -108,7 +99,7 @@ const mockProducts = [
   },
   {
     id: 8,
-    offeringsType: 'booking',
+    offeringsType: 'purchase',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -150,41 +141,4 @@ const mockProducts = [
   },
 ];
 
-export default function ProductCatalog() {
-  const [selectedFilters, setSelectedFilters] = useState([]);
-
-  const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
-    usePagination(mockProducts, 9);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [currentPage]);
-
-  return (
-    <section className={styles.catalogContainer}>
-      <ProductFilterBar
-        totalProducts={totalItems}
-        selectedFilters={selectedFilters}
-        onFilterChange={setSelectedFilters}
-      />
-
-      <div className={styles.productGrid}>
-        {paginatedData.map((item) => (
-          <ProductCard key={item.id} item={item} />
-        ))}
-      </div>
-
-      {totalPages > 1 && (
-        <div className={styles.paginationWrapper}>
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={totalItems}
-            itemsPerPage={9}
-            onPageChange={onPageChange}
-          />
-        </div>
-      )}
-    </section>
-  );
-}
+export default purchaseProducts;

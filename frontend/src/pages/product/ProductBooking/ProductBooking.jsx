@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import Stepper from '@/components/ui/Stepper/Stepper';
-import ProductBookingSummary from '@/features/product/components/ProductBookingSummary/ProductBookingSummary';
-import BookingStep1Form from '@/features/product/components/BookingStep1Form/BookingStep1Form';
-import BookingStep2Document from '@/features/product/components/BookingStep2Document/BookingStep2Document';
-import BookingStep3Review from '@/features/product/components/BookingStep3Review/BookingStep3Review';
+import ProductBookingSummary from '@/features/product/components/booking/ProductBookingSummary/ProductBookingSummary';
+import BookingStep1Form from '@/features/product/components/booking/BookingStep1Form/BookingStep1Form';
+import BookingStep2Document from '@/features/product/components/booking/BookingStep2Document/BookingStep2Document';
+import BookingStep3Review from '@/features/product/components/booking/BookingStep3Review/BookingStep3Review';
 import styles from './ProductBooking.module.css';
 
 const STEP_LABELS = ['Detail Booking', 'Dokumen', 'Review'];

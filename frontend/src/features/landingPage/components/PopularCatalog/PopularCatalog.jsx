@@ -1,4 +1,4 @@
-import ProductCard from '@/features/product/components/ProductCard/ProductCard';
+import ProductCard from '@/features/product/components/shared/ProductCard/ProductCard';
 import RoomCard from '@/features/room/components/RoomCard/RoomCard';
 import styles from './PopularCatalog.module.css';
 
@@ -97,7 +97,8 @@ export default function PopularCatalog() {
 
       <div className={styles.productGrid}>
         {products.map((item) =>
-          item.offeringsType === 'purchase' || item.offeringsType === 'booking' ? (
+          item.offeringsType === 'purchase' ||
+          item.offeringsType === 'booking' ? (
             <ProductCard key={item.id} item={item} />
           ) : (
             <RoomCard key={item.id} item={item} />

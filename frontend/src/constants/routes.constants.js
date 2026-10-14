@@ -6,10 +6,13 @@ export const ROUTES = {
   REGISTER_SSO: '/register/sso',
   REGISTER_EXTERNAL: '/register/external',
 
-  PRODUCT: '/produk',
+  PRODUCT_CATALOG: '/produk',
   PRODUCT_DETAIL: '/produk/:id',
   PRODUCT_ORDER: '/produk/:id/pemesanan',
-  PRODUCT_BOOKING: '/produk/:id/penyewaan',
+  
+  PRODUCT_BOOKING_CATALOG: '/produk-pengujian',
+  PRODUCT_BOOKING_DETAIL: '/produk-pengujian/:id',
+  PRODUCT_BOOKING: '/produk-pengujian/:id/penyewaan',
 
   ROOM: '/ruangan',
   ROOM_DETAIL: '/ruangan/:id',

@@ -1,8 +1,8 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 
-import ProductDetailSummary from '@/features/product/components/ProductDetailSummary/ProductDetailSummary';
-import ProductDetailTabs from '@/features/product/components/ProductDetailTabs/ProductDetailTabs';
+import ProductDetailSummary from '@/features/product/components/shared/ProductDetailSummary/ProductDetailSummary';
+import ProductDetailTabs from '@/features/product/components/shared/ProductDetailTabs/ProductDetailTabs';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
 
 import styles from './ProductDetail.module.css';
@@ -162,9 +162,13 @@ const mockProduct = {
 export default function ProductDetail() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { state } = useLocation();
+  const { pathname } = useLocation();
 
-  const offeringsType = state?.offeringsType || 'purchase';
+  const offeringsType = pathname.startsWith(
+    `${ROUTES.PRODUCT_BOOKING_CATALOG}/`
+  )
+    ? 'booking'
+    : 'purchase';
 
   const handleOrder = () => {
     const productId = id || mockProduct.id;

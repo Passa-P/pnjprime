@@ -52,7 +52,7 @@ export default function Sidebar() {
 
         <Button
           variant="outlineYellowDarkText"
-          onClick={() => navigate(ROUTES.PRODUCT)}
+          onClick={() => navigate(ROUTES.PRODUCT_CATALOG)}
         >
           Produk Unggulan <ArrowRight size={18} />
         </Button>

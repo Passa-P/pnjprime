@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Stepper from '@/components/ui/Stepper/Stepper';
-import ProductOrderSummary from '@/features/product/components/ProductOrderSummary/ProductOrderSummary';
-import OrderStep1Form from '@/features/product/components/OrderStep1Form/OrderStep1Form';
-import OrderStep2Payment from '@/features/product/components/OrderStep2Payment/OrderStep2Payment';
-import OrderStep3Success from '@/features/product/components/OrderStep3Success/OrderStep3Success';
+import ProductOrderSummary from '@/features/product/components/purchase/ProductOrderSummary/ProductOrderSummary';
+import OrderStep1Form from '@/features/product/components/purchase/OrderStep1Form/OrderStep1Form';
+import OrderStep2Payment from '@/features/product/components/purchase/OrderStep2Payment/OrderStep2Payment';
+import OrderStep3Success from '@/features/product/components/purchase/OrderStep3Success/OrderStep3Success';
 import styles from './ProductOrder.module.css';
 
 const STEP_LABELS = ['Data Pesanan', 'Pembayaran', 'Selesai'];
