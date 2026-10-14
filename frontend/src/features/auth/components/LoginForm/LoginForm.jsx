@@ -3,18 +3,27 @@ import { ROUTES } from '@/constants/routes.constants';
 import { Mail, Lock, UserRound, ArrowRight } from 'lucide-react';
 import styles from './LoginForm.module.css';
 
+import useAuth from '@/features/auth/hooks/useAuth';
 import Input from '@/components/ui/Input/Input';
 import Checkbox from '@/components/ui/Checkbox/Checkbox';
 import Button from '@/components/ui/Button/Button';
 
 export default function LoginForm() {
   const navigate = useNavigate();
+  const { login } = useAuth();
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    login();
+    navigate(ROUTES.HOME);
+  };
 
   return (
     <div className={styles.container}>
       <h1>Masuk</h1>
 
-      <div className={styles.formContent}>
+      <form onSubmit={handleSubmit} className={styles.formContent}>
         <Input
           label="Email atau Username"
           placeholder="Masukkan email atau username"
@@ -59,7 +68,7 @@ export default function LoginForm() {
           </div>
           Masuk dengan SSO PNJ
         </Button>
-      </div>
+      </form>
 
       <div className={styles.footerText}>
         <span>Belum memiliki akun? </span>

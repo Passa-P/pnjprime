@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Mail, Lock } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
+import { ROUTES } from '@/constants/routes.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 import Card from '@/components/ui/Card/Card';
 import Input from '@/components/ui/Input/Input';
 import Button from '@/components/ui/Button/Button';
@@ -8,6 +11,8 @@ import ssoBgImage from '@/assets/images/sso-bg.jpeg';
 import styles from './SsoLoginForm.module.css';
 
 export default function SsoLoginForm() {
+  const navigate = useNavigate();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     identifier: '',
     password: '',
@@ -20,9 +25,11 @@ export default function SsoLoginForm() {
     }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Integration logic SSO nantinya di sini
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    login();
+    navigate(ROUTES.HOME);
   };
 
   return (
@@ -32,7 +39,7 @@ export default function SsoLoginForm() {
     >
       <div className={styles.overlay} />
 
-      <Card variant='noBorder' className={styles.ssoCard}>
+      <Card variant="noBorder" className={styles.ssoCard}>
         <div className={styles.cardHeader}>
           <h1 className={`yellow ${styles.title}`}>SSO</h1>
           <p className={styles.subtitle}>Single Sign On</p>

@@ -1,12 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { UserRound, ArrowLeft, LogOut } from 'lucide-react';
+import { UserRound, ArrowLeft, LayoutDashboard, LogOut } from 'lucide-react';
+
 import { ROUTES } from '@/constants/routes.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 import styles from './ProfilePopover.module.css';
 
-export default function ProfilePopover({ onClose }) {
+export default function ProfilePopover({ onClose, variant = 'portal' }) {
   const popoverRef = useRef(null);
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  const isPortal = variant === 'portal';
+
+  const destination = isPortal ? ROUTES.HOME : ROUTES.DASHBOARD;
+  const destinationLabel = isPortal ? 'Beranda' : 'Dashboard';
+  const DestinationIcon = isPortal ? ArrowLeft : LayoutDashboard;
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
@@ -29,8 +38,9 @@ export default function ProfilePopover({ onClose }) {
   }, [onClose]);
 
   const handleLogout = () => {
+    logout();
     onClose?.();
-    navigate(ROUTES.LOGIN);
+    navigate(ROUTES.LOGIN, { replace: true });
   };
 
   return (
@@ -41,16 +51,16 @@ export default function ProfilePopover({ onClose }) {
         </div>
 
         <div>
-          <strong>Putrangr</strong>
-          <p>putrangr@example.com</p>
-          <span>External User</span>
+          <strong>{user?.name ?? 'Pengguna'}</strong>
+          <p>{user?.email ?? 'Email belum tersedia'}</p>
+          <span>{user?.role ?? 'User'}</span>
         </div>
       </div>
 
       <div className={styles.menu}>
-        <Link to="/" className={styles.menuItem} onClick={onClose}>
-          <ArrowLeft size={17} />
-          <span>Beranda</span>
+        <Link to={destination} className={styles.menuItem} onClick={onClose}>
+          <DestinationIcon size={17} />
+          <span>{destinationLabel}</span>
         </Link>
 
         <Link to="/profile" className={styles.menuItem} onClick={onClose}>

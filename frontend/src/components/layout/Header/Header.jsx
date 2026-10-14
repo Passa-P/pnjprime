@@ -8,10 +8,13 @@ import {
   PackageSearch,
   Bookmark,
   FlaskConical,
+  UserRound,
 } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 import logoImage from '@/assets/images/logo.png';
+import ProfilePopover from '../PortalHeader/ProfilePopover';
 import styles from './Header.module.css';
 
 const LAYANAN_ITEMS = [
@@ -48,6 +51,12 @@ const LAYANAN_ITEMS = [
 export default function Header() {
   const location = useLocation();
   const [isLayananOpen, setIsLayananOpen] = useState(false);
+  const [activePopover, setActivePopover] = useState(null);
+  const { user, isAuthenticated } = useAuth();
+
+  const togglePopover = (name) => {
+    setActivePopover((current) => (current === name ? null : name));
+  };
 
   return (
     <header className={styles.header}>
@@ -171,28 +180,56 @@ export default function Header() {
           >
             Bantuan & Support
           </Link>
-          <div className={styles.authLinks}>
-            <Link
-              to={ROUTES.REGISTER}
-              className={`${styles.navLink} ${
-                location.pathname === ROUTES.REGISTER ||
-                location.pathname === ROUTES.REGISTER_EXTERNAL
-                  ? styles.active
-                  : ''
-              }`}
-            >
-              Daftar
-            </Link>
-            <span className={styles.divider}>|</span>
-            <Link
-              to={ROUTES.LOGIN}
-              className={`${styles.navLink} ${
-                location.pathname === ROUTES.LOGIN ? styles.active : ''
-              }`}
-            >
-              Masuk
-            </Link>
-          </div>
+          {isAuthenticated ? (
+            <div className={styles.popoverAnchor}>
+              <button
+                type="button"
+                className={styles.profileButton}
+                aria-label="Profil pengguna"
+                aria-expanded={activePopover === 'profile'}
+                onClick={() => togglePopover('profile')}
+              >
+                <span className={styles.avatar}>
+                  <UserRound size={28} />
+                </span>
+
+                <span className={styles.profileText}>
+                  <strong>{user.name}</strong>
+                  <small>{user.role}</small>
+                </span>
+              </button>
+
+              {activePopover === 'profile' && (
+                <ProfilePopover
+                  variant="public"
+                  onClose={() => setActivePopover(null)}
+                />
+              )}
+            </div>
+          ) : (
+            <div className={styles.authLinks}>
+              <Link
+                to={ROUTES.REGISTER}
+                className={`${styles.navLink} ${
+                  location.pathname === ROUTES.REGISTER ||
+                  location.pathname === ROUTES.REGISTER_EXTERNAL
+                    ? styles.active
+                    : ''
+                }`}
+              >
+                Daftar
+              </Link>
+              <span className={styles.divider}>|</span>
+              <Link
+                to={ROUTES.LOGIN}
+                className={`${styles.navLink} ${
+                  location.pathname === ROUTES.LOGIN ? styles.active : ''
+                }`}
+              >
+                Masuk
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </header>

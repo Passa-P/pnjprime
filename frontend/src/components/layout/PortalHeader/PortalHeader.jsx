@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Bell, MessageCircleMore } from 'lucide-react';
+import { Bell, MessageCircleMore, UserRound } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
 import NotificationPopover from './NotificationPopover';
@@ -103,7 +103,9 @@ export default function PortalHeader() {
             aria-expanded={activePopover === 'profile'}
             onClick={() => togglePopover('profile')}
           >
-            <span className={styles.avatar}>P</span>
+            <span className={styles.avatar}>
+              <UserRound size={34} />
+            </span>
             <span className={styles.profileText}>
               <strong>Putrangr</strong>
               <small>User</small>
@@ -111,7 +113,10 @@ export default function PortalHeader() {
           </button>
 
           {activePopover === 'profile' && (
-            <ProfilePopover onClose={() => setActivePopover(null)} />
+            <ProfilePopover
+              variant="portal"
+              onClose={() => setActivePopover(null)}
+            />
           )}
         </div>
       </div>

@@ -217,6 +217,7 @@
 }
 
 .authLinks {
+  min-width: 126.64px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -224,4 +225,50 @@
 
 .divider {
   color: #899099;
+}
+
+.popoverAnchor {
+  position: relative;
+}
+
+.profileButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.avatar {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: white;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.profileText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profileText strong {
+  color: var(--color-title);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profileText small {
+  color: var(--color-subtitle);
+  font-size: 11px;
 }
