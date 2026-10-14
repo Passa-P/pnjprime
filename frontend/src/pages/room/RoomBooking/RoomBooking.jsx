@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import useMultiStep from '@/hooks/useMultiStep';
+
 import Stepper from '@/components/ui/Stepper/Stepper';
 import RoomBookingSummary from '@/features/room/components/RoomBookingSummary/RoomBookingSummary';
 import BookingStep1Form from '@/features/room/components/BookingStep1Form/BookingStep1Form';
@@ -19,9 +21,8 @@ const mockRoomBooking = {
 };
 
 export default function RoomBooking() {
+  const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(4);
   const location = useLocation();
-
-  const [currentStep, setCurrentStep] = useState(location.state?.step || 1);
 
   const [bookingStatus, setBookingStatus] = useState(
     location.state?.bookingStatus || 'review'
@@ -54,22 +55,6 @@ export default function RoomBooking() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleNextStep = () => {
-    if (currentStep < 4) {
-      setCurrentStep((prev) => prev + 1);
-    }
-  };
-
-  const handlePrevStep = () => {
-    if (currentStep > 1) {
-      setCurrentStep((prev) => prev - 1);
-    }
-  };
-
-  const handleGoToStep = (step) => {
-    setCurrentStep(step);
-  };
-
   const handleSubmitBooking = () => {
     setFormData((prev) => ({
       ...prev,
@@ -77,7 +62,7 @@ export default function RoomBooking() {
       orderDate: new Date().toISOString(),
     }));
 
-    setBookingStatus('approved');
+    setBookingStatus('pending');
   };
 
   return (
@@ -94,7 +79,7 @@ export default function RoomBooking() {
               room={mockRoomBooking}
               formData={formData}
               onChange={handleFormChange}
-              onNext={handleNextStep}
+              onNext={nextStep}
             />
           )}
 
@@ -102,8 +87,8 @@ export default function RoomBooking() {
             <BookingStep2Document
               formData={formData}
               onChange={handleFormChange}
-              onPrev={handlePrevStep}
-              onNext={handleNextStep}
+              onPrev={prevStep}
+              onNext={nextStep}
             />
           )}
 
@@ -111,8 +96,8 @@ export default function RoomBooking() {
             <BookingStep3Addons
               formData={formData}
               onChange={handleFormChange}
-              onPrev={handlePrevStep}
-              onNext={handleNextStep}
+              onPrev={prevStep}
+              onNext={nextStep}
             />
           )}
 
@@ -121,8 +106,8 @@ export default function RoomBooking() {
               room={mockRoomBooking}
               formData={formData}
               bookingStatus={bookingStatus}
-              onGoToStep={handleGoToStep}
-              onPrev={handlePrevStep}
+              onGoToStep={goToStep}
+              onPrev={prevStep}
               onSubmit={handleSubmitBooking}
             />
           )}

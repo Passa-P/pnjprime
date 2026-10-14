@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import useMultiStep from '@/hooks/useMultiStep';
+import { ROUTES } from '@/constants/routes.constants';
+
 import Stepper from '@/components/ui/Stepper/Stepper';
 import ProductOrderSummary from '@/features/product/components/purchase/ProductOrderSummary/ProductOrderSummary';
 import OrderStep1Form from '@/features/product/components/purchase/OrderStep1Form/OrderStep1Form';
@@ -17,9 +20,11 @@ const mockProductOrder = {
 };
 
 export default function ProductOrder() {
-  const location = useLocation();
-  const [currentStep, setCurrentStep] = useState(location.state?.step || 1);
+  const navigate = useNavigate();
   const [promoCode, setPromoCode] = useState('');
+
+  const { currentStep, nextStep, prevStep, resetSteps } =
+    useMultiStep(3);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -40,10 +45,8 @@ export default function ProductOrder() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleNextStep = () => {
-    if (currentStep < 3) {
-      setCurrentStep((prev) => prev + 1);
-    }
+  const handleNewOrder = () => {
+    resetSteps();
   };
 
   return (
@@ -57,19 +60,16 @@ export default function ProductOrder() {
           )}
 
           {currentStep === 2 && (
-            <OrderStep2Payment
-              onBack={() => setCurrentStep(1)}
-              onNext={() => setCurrentStep(3)}
-            />
+            <OrderStep2Payment onBack={prevStep} onNext={nextStep} />
           )}
 
           {currentStep === 3 && (
             <OrderStep3Success
-              onCheckOrder={() => alert('Membuka halaman histori pesanan...')}
+              onCheckOrder={() => navigate(ROUTES.MY_ORDERS)}
               onCancelOrder={() =>
                 alert('Menampilkan modal konfirmasi pembatalan')
               }
-              onReorder={() => alert('Memproses pemesanan ulang...')}
+              onReorder={handleNewOrder}
             />
           )}
         </div>
@@ -85,7 +85,7 @@ export default function ProductOrder() {
             discount="Rp -15.000"
             total="Rp 550.000"
             showPromo={currentStep === 1}
-            onNext={currentStep === 1 ? handleNextStep : null}
+            onNext={currentStep === 1 ? nextStep : null}
           />
         </div>
       </div>

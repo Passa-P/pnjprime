@@ -1,4 +1,4 @@
-import { useNavigate, generatePath } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { PackageSearch, MapPin } from 'lucide-react';
 
 import Card from '@/components/ui/Card/Card';

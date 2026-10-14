@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import useMultiStep from '@/hooks/useMultiStep';
+
 import Stepper from '@/components/ui/Stepper/Stepper';
 import ProductBookingSummary from '@/features/product/components/booking/ProductBookingSummary/ProductBookingSummary';
 import BookingStep1Form from '@/features/product/components/booking/BookingStep1Form/BookingStep1Form';
@@ -16,7 +18,7 @@ const mockProductBooking = {
 };
 
 export default function ProductBooking() {
-  const [currentStep, setCurrentStep] = useState(1);
+  const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(3);
   const [bookingStatus, setBookingStatus] = useState('review'); // 'review' | 'pending' | 'approved'
 
   useEffect(() => {
@@ -44,22 +46,6 @@ export default function ProductBooking() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleNextStep = () => {
-    if (currentStep < 4) {
-      setCurrentStep((prev) => prev + 1);
-    }
-  };
-
-  const handlePrevStep = () => {
-    if (currentStep > 1) {
-      setCurrentStep((prev) => prev - 1);
-    }
-  };
-
-  const handleGoToStep = (step) => {
-    setCurrentStep(step);
-  };
-
   const handleSubmitBooking = () => {
     setFormData((prev) => ({
       ...prev,
@@ -84,7 +70,7 @@ export default function ProductBooking() {
               product={mockProductBooking}
               formData={formData}
               onChange={handleFormChange}
-              onNext={handleNextStep}
+              onNext={nextStep}
             />
           )}
 
@@ -92,8 +78,8 @@ export default function ProductBooking() {
             <BookingStep2Document
               formData={formData}
               onChange={handleFormChange}
-              onPrev={handlePrevStep}
-              onNext={handleNextStep}
+              onPrev={prevStep}
+              onNext={nextStep}
             />
           )}
 
@@ -102,8 +88,8 @@ export default function ProductBooking() {
               product={mockProductBooking}
               formData={formData}
               bookingStatus={bookingStatus}
-              onGoToStep={handleGoToStep}
-              onPrev={handlePrevStep}
+              onGoToStep={goToStep}
+              onPrev={prevStep}
               onSubmit={handleSubmitBooking}
             />
           )}
