@@ -17,6 +17,12 @@ export default function HeroBanner() {
     return () => clearInterval(timer);
   }, []);
 
+  const handleExplore = () => {
+    document.getElementById('popular-catalog')?.scrollIntoView({
+      behavior: 'smooth',
+    });
+  };
+
   return (
     <section className={styles.bannerContainer}>
       {/* Background Images */}
@@ -40,7 +46,9 @@ export default function HeroBanner() {
             Unggulan PNJ
           </p>
           <div>
-            <Button variant="circleHover">Jelajahi Sekarang</Button>
+            <Button variant="circleHover" onClick={handleExplore}>
+              Jelajahi Sekarang
+            </Button>
           </div>
         </div>
 

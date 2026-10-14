@@ -89,7 +89,7 @@ const products = [
 
 export default function PopularCatalog() {
   return (
-    <section className={styles.sectionContainer}>
+    <section id="popular-catalog" className={styles.sectionContainer}>
       <div className={styles.headerGroup}>
         <h2>Paling Sering Digunakan</h2>
         <p>Layanan yang paling banyak dipesan pengguna PNJ PRIME</p>
