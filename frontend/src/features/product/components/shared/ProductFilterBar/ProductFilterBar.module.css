@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 40px;
   flex-wrap: wrap;
 }
 
@@ -24,11 +24,11 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  flex-wrap: wrap;
+  flex: 1;
 }
 
 .searchContainer {
-  min-width: 415px;
+  flex: 1;
 }
 
 .totalText {
