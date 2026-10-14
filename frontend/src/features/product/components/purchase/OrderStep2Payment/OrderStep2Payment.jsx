@@ -6,7 +6,7 @@ import styles from './OrderStep2Payment.module.css';
 
 export default function OrderStep2Payment({
   vaDetails = {
-    bankName: 'Virtual Account Mandiri',
+    bankName: 'Nomor Rekening Mandiri',
     confirmTime: 'Konfirmasi Pesanan Dalam 24 jam',
     totalBill: 'Rp 550.000',
     deadline: '23:59:00',
@@ -50,20 +50,20 @@ export default function OrderStep2Payment({
       </div>
 
       {/* Box Total Tagihan & Timer */}
-      <div className={styles.billBox}>
-        <div>
+      <div className={styles.billGrid}>
+        <div className={styles.billCard}>
           <div className={styles.billMetaLabel}>Total Tagihan</div>
           <div className={styles.billAmount}>{vaDetails.totalBill}</div>
         </div>
-        <div className={styles.timerRight}>
-          <div className={styles.billMetaLabel}>Batas Waktu Pembayaran</div>
+        <div className={styles.statusCard}>
+          <div className={styles.billMetaLabel}>Status Pembayaran</div>
           <div className={styles.timerCount}>{vaDetails.deadline}</div>
         </div>
       </div>
 
       {/* Box Nomor VA */}
       <div className={styles.vaNumberSection}>
-        <label className={styles.sectionLabel}>Nomer Virtual Account</label>
+        <label className={styles.sectionLabel}>Nomer Rekening</label>
         <div className={styles.vaInputWrapper}>
           <span className={styles.vaNumberText}>{vaDetails.vaNumber}</span>
           <Button
@@ -81,8 +81,8 @@ export default function OrderStep2Payment({
       <div className={styles.instructionBox}>
         <span className={styles.instructionTitle}>Instruksi Singkat</span>
         <p className={styles.instructionText}>
-          Transfer melalui ATM atau m-Banking Mandiri menggunakan Nomer Virtual
-          Account di atas. Simpan Bukti transaksi anda.
+          Transfer melalui ATM, m-Banking, E-Wallet menggunakan Nomor Rekening
+          di atas. Simpan bukti transaksi Anda.
         </p>
       </div>
 

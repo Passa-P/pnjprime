@@ -442,7 +442,7 @@ export default function BookingStep4Review({
               </div>
 
               <div>
-                <h3 className={styles.bankTitle}>Virtual Account Mandiri</h3>
+                <h3 className={styles.bankTitle}>Nomor Rekening Mandiri</h3>
                 <p className={styles.bankSubtitle}>
                   Konfirmasi Pesanan Dalam 24 jam
                 </p>
@@ -456,15 +456,14 @@ export default function BookingStep4Review({
           </div>
 
           {/* Box Total Tagihan & Timer */}
-          <div className={styles.billBox}>
-            <div>
+          <div className={styles.billGrid}>
+            <div className={styles.billCard}>
               <div className={styles.billMetaLabel}>Total Tagihan</div>
               <div className={styles.billAmount}>
                 Rp {formData.totalPrice?.toLocaleString('id-ID')}
               </div>
             </div>
-
-            <div className={styles.timerRight}>
+            <div className={styles.statusCard}>
               <div className={styles.billMetaLabel}>Batas Waktu Pembayaran</div>
               <div className={styles.timerCount}>23:59:00</div>
             </div>
@@ -472,7 +471,7 @@ export default function BookingStep4Review({
 
           {/* Box Nomor VA */}
           <div className={styles.vaNumberSection}>
-            <label className={styles.sectionLabel}>Nomor Virtual Account</label>
+            <label className={styles.sectionLabel}>Nomor Rekening</label>
 
             <div className={styles.vaInputWrapper}>
               <span className={styles.vaNumberText}>8800 1223 7766 9890</span>
@@ -493,8 +492,8 @@ export default function BookingStep4Review({
             <span className={styles.instructionTitle}>Instruksi Singkat</span>
 
             <p className={styles.instructionText}>
-              Transfer melalui ATM atau m-Banking Mandiri menggunakan Nomor
-              Virtual Account di atas. Simpan bukti transaksi Anda.
+              Transfer melalui ATM, m-Banking, E-Wallet menggunakan Nomor
+              Rekening di atas. Simpan bukti transaksi Anda.
             </p>
           </div>
 
@@ -511,9 +510,7 @@ export default function BookingStep4Review({
               <span className={styles.paymentSummaryLabel}>
                 Metode Pembayaran
               </span>
-              <span className={styles.paymentSummaryValue}>
-                Transfer Bank Mandiri
-              </span>
+              <span className={styles.paymentSummaryValue}>Transfer Bank</span>
             </div>
 
             <div className={styles.paymentSummaryItem}>

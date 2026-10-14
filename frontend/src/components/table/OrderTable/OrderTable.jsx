@@ -1,4 +1,4 @@
-import { Calendar, Download } from 'lucide-react';
+import { Clock, Download } from 'lucide-react';
 
 import Badge from '@/components/ui/Badge/Badge';
 import Button from '@/components/ui/Button/Button';
@@ -33,7 +33,7 @@ export default function OrderTable({ data = [], onViewDetail }) {
                     <span className={styles.productTitle}>{row.title}</span>
                     <span className={styles.productLoc}>{row.location}</span>
                     <div className={styles.scheduleBadge}>
-                      <Calendar size={12} color="var(--color-blue)" />
+                      <Clock size={12} color="var(--color-blue)" />
                       <span>{row.schedule}</span>
                     </div>
                   </div>

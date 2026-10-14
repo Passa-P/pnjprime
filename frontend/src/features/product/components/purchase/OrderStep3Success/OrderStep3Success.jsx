@@ -22,7 +22,7 @@ export default function OrderStep3Success({
     orderId: 'BRG-2026-0081',
     orderDate: '20 Sep 2026',
     bookingNumber: 'BRG-2026-0081',
-    paymentMethod: 'Transfer Bank Mandiri',
+    paymentMethod: 'Transfer Bank',
     shippingMethod: 'Reguler - JNE (Estimasi 2-3 hari)',
     shippingEstDate: 'Tiba 23 - 24 Sep 2026',
     recipientName: 'Putrangr',
@@ -59,7 +59,7 @@ export default function OrderStep3Success({
         </p>
 
         <div className={styles.badgeLunas}>
-          <BadgeCheck size={14} /> Pembayaran Lunas (Transfer Bank Mandiri)
+          <BadgeCheck size={14} /> Pembayaran Lunas (Transfer Bank)
         </div>
 
         <div className={styles.gridSummaryContainer}>
