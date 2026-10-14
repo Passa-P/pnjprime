@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 import { TbShoppingBag } from 'react-icons/tb';
 
 import Card from '@/components/ui/Card/Card';
@@ -15,6 +18,20 @@ export default function ProductDetailSummary({
   onOrder,
 }) {
   const [quantity, setQuantity] = useState(1);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
+
+  const handleOrder = () => {
+    if (!isAuthenticated) {
+      navigate(ROUTES.LOGIN, {
+        state: { from: location },
+      });
+      return;
+    }
+
+    onOrder?.(quantity);
+  };
 
   return (
     <Card className={styles.summaryCard}>
@@ -47,9 +64,15 @@ export default function ProductDetailSummary({
       <Button
         variant="yellowDarkText"
         className={styles.buyButton}
-        onClick={onOrder}
+        onClick={handleOrder}
       >
-        {offeringsType === 'booking' ? 'Booking Sekarang' : 'Pesan Sekarang'}
+        {!isAuthenticated
+          ? offeringsType === 'booking'
+            ? 'Login untuk Booking'
+            : 'Login untuk Pesan'
+          : offeringsType === 'booking'
+            ? 'Booking Sekarang'
+            : 'Pesan Sekarang'}
       </Button>
     </Card>
   );

@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 
 import { ROUTES } from '@/constants/routes.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
@@ -12,7 +12,9 @@ import styles from './SsoLoginForm.module.css';
 
 export default function SsoLoginForm() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
+
   const [formData, setFormData] = useState({
     identifier: '',
     password: '',
@@ -29,7 +31,12 @@ export default function SsoLoginForm() {
     event.preventDefault();
 
     login();
-    navigate(ROUTES.HOME);
+
+    const redirectTo = location.state?.from
+      ? `${location.state.from.pathname}${location.state.from.search}${location.state.from.hash}`
+      : ROUTES.HOME;
+
+    navigate(redirectTo, { replace: true });
   };
 
   return (

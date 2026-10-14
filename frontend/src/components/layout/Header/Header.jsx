@@ -8,8 +8,8 @@ import {
   PackageSearch,
   Bookmark,
   FlaskConical,
-  UserRound,
 } from 'lucide-react';
+import { FaUser } from "react-icons/fa6";
 
 import { ROUTES } from '@/constants/routes.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
@@ -190,7 +190,7 @@ export default function Header() {
                 onClick={() => togglePopover('profile')}
               >
                 <span className={styles.avatar}>
-                  <UserRound size={28} />
+                  <FaUser size={24} />
                 </span>
 
                 <span className={styles.profileText}>

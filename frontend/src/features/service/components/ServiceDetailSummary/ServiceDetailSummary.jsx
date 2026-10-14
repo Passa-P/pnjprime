@@ -1,9 +1,28 @@
+import { useNavigate, useLocation } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 import { MessageCircleMore, Banknote, Tag } from 'lucide-react';
+
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import styles from './ServiceDetailSummary.module.css';
 
 export default function ServiceDetailSummary({ name, type, onOrder }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
+
+  const handleOrder = () => {
+    if (!isAuthenticated) {
+      navigate(ROUTES.LOGIN, {
+        state: { from: location },
+      });
+      return;
+    }
+
+    onOrder?.();
+  };
+
   return (
     <Card className={styles.summaryCard}>
       <h2 className={styles.title}>{name}</h2>
@@ -27,10 +46,16 @@ export default function ServiceDetailSummary({ name, type, onOrder }) {
       <Button
         variant="yellowDarkText"
         className={styles.buyButton}
-        onClick={onOrder}
+        onClick={handleOrder}
       >
-        <MessageCircleMore size={18} />
-        Konsultasi Sekarang
+        {isAuthenticated ? (
+          <>
+            <MessageCircleMore size={18} />
+            Konsultasi Sekarang
+          </>
+        ) : (
+          'Login untuk Konsultasi'
+        )}
       </Button>
     </Card>
   );

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import { Mail, Lock, UserRound, ArrowRight } from 'lucide-react';
 import styles from './LoginForm.module.css';
@@ -10,13 +10,19 @@ import Button from '@/components/ui/Button/Button';
 
 export default function LoginForm() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const handleSubmit = (event) => {
     event.preventDefault();
 
     login();
-    navigate(ROUTES.HOME);
+
+    const redirectTo = location.state?.from
+      ? `${location.state.from.pathname}${location.state.from.search}${location.state.from.hash}`
+      : ROUTES.HOME;
+
+    navigate(redirectTo, { replace: true });
   };
 
   return (
@@ -61,7 +67,11 @@ export default function LoginForm() {
         <Button
           variant="light-green"
           className={styles.actionBtnSso}
-          onClick={() => navigate(ROUTES.REGISTER_SSO)}
+          onClick={() =>
+            navigate(ROUTES.REGISTER_SSO, {
+              state: location.state,
+            })
+          }
         >
           <div className={styles.ssoIcon}>
             <UserRound size={16} />

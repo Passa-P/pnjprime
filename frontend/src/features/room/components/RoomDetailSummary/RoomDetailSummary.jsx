@@ -1,3 +1,6 @@
+import { useNavigate, useLocation } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 import { BuildingComplex, Tag, UserGroup, MapPin } from 'lucide-react';
 
 import Button from '@/components/ui/Button/Button';
@@ -12,6 +15,21 @@ export default function RoomDetailSummary({
   roomInfo,
   onBooking,
 }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
+
+  const handleBooking = () => {
+    if (!isAuthenticated) {
+      navigate(ROUTES.LOGIN, {
+        state: { from: location },
+      });
+      return;
+    }
+
+    onBooking?.();
+  };
+
   return (
     <div className={styles.summaryCard}>
       <Card>
@@ -23,15 +41,15 @@ export default function RoomDetailSummary({
         </div>
 
         <hr className={styles.divider} />
-        
+
         <div className={styles.priceTag}>{price}</div>
 
         <Button
           variant="yellowDarkText"
           className={styles.bookingButton}
-          onClick={onBooking}
+          onClick={handleBooking}
         >
-          Booking Sekarang
+          {isAuthenticated ? 'Booking Sekarang' : 'Login untuk Booking'}
         </Button>
       </Card>
 
