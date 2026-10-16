@@ -239,7 +239,7 @@ export default function BookingStep4Review({
           </div>
 
           {/* 4. Card Data Penagihan Opsional */}
-          <div className={styles.reviewCard}>
+          {/* <div className={styles.reviewCard}>
             <div className={styles.reviewCardHeaderBetween}>
               <div className={styles.headerTitleGroup}>
                 <div className={styles.iconBox}>
@@ -260,7 +260,7 @@ export default function BookingStep4Review({
                 <Plus size={16} /> Gunakan Data Penagihan Berbeda
               </Button>
             )}
-          </div>
+          </div> */}
 
           {/* 5. Syarat & Ketentuan */}
           <div className={styles.termsCard}>

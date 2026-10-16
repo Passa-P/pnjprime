@@ -1,3 +1,4 @@
+import { ArrowUp } from 'lucide-react';
 import styles from './Stepper.module.css';
 
 export default function Stepper({
@@ -7,32 +8,48 @@ export default function Stepper({
 }) {
   return (
     <div className={`${styles.stepperContainer} ${className}`}>
-      <div className={styles.labelTop}>
-        Langkah {currentStep} dari {steps.length}
-      </div>
-      <div
-        className={styles.stepsWrapper}
-        style={{
-          gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`,
-        }}
-      >
+      <div className={styles.stepsWrapper}>
         {steps.map((stepLabel, index) => {
           const stepNumber = index + 1;
-          const isActive = stepNumber <= currentStep;
+          const isCompleted = stepNumber < currentStep;
+          const isActive = stepNumber === currentStep;
+          const isPassed = stepNumber <= currentStep;
 
           return (
             <div key={stepNumber} className={styles.stepItem}>
+              {/* Line Connector */}
+              {index > 0 && (
+                <div
+                  className={`${styles.line} ${
+                    isPassed ? styles.activeLine : ''
+                  }`}
+                />
+              )}
+
+              {/* Circle Indicator */}
               <div
-                className={`${styles.progressBar} ${
-                  isActive ? styles.activeBar : ''
-                }`}
-              />
-              <span
-                className={`${styles.stepText} ${
-                  isActive ? styles.activeText : ''
+                className={`${styles.circle} ${
+                  isCompleted
+                    ? styles.completedCircle
+                    : isActive
+                    ? styles.activeCircle
+                    : styles.inactiveCircle
                 }`}
               >
-                {stepNumber}. {stepLabel}
+                {isCompleted ? (
+                  <ArrowUp size={16} />
+                ) : (
+                  <span>{stepNumber}</span>
+                )}
+              </div>
+
+              {/* Step Label */}
+              <span
+                className={`${styles.stepText} ${
+                  isPassed ? styles.activeText : ''
+                }`}
+              >
+                {stepLabel}
               </span>
             </div>
           );

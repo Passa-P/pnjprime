@@ -1,52 +1,98 @@
 .stepperContainer {
   display: flex;
-  flex-direction: column;
-  min-height: 105px;
-  gap: 8px;
+  align-items: center;
+  justify-content: center;
   background-color: var(--color-white);
-  border: 0.95px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: 19px;
-  padding: 24px 24px;
-}
-
-.labelTop {
-  font-family: var(--font-sf);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-title);
+  padding: 20px 48px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .stepsWrapper {
-  display: grid;
-  gap: 60px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  position: relative;
 }
 
 .stepItem {
+  position: relative;
   display: flex;
   flex-direction: column;
-  margin-top: 12px;
-  gap: 12px;
+  align-items: center;
+  flex: 1;
+  z-index: 1;
 }
 
-.progressBar {
-  height: 7px;
-  width: 100%;
-  background-color: #eeeeee;
-  border-radius: 99px;
+.line {
+  position: absolute;
+  top: 18px;
+  left: calc(-50% + 22px);
+  width: calc(100% - 44px);
+  height: 2px;
+  background-color: var(--color-border);
+  z-index: 0;
   transition: background-color 0.3s ease;
 }
 
-.activeBar {
-  background: linear-gradient(90deg, #00ffe7 0%, #00998b 100%);
+.activeLine {
+  background-color: var(--color-primary);
 }
 
-.stepText {
+/* Baseline Circle */
+.circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-sf);
-  font-size: 12px;
-  color: var(--color-subtitle);
+  font-size: 14px;
+  font-weight: 600;
+  background-color: var(--color-white);
+  transition: all 0.3s ease;
+  z-index: 1;
+}
+
+/* State 1: Completed Step */
+.completedCircle {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-light);
+}
+
+/* State 2: Active Step */
+.activeCircle {
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--color-white);
+  box-shadow: 0 0 0 4px var(--color-primary-light);
+}
+
+/* State 3: Inactive Step */
+.inactiveCircle {
+  border: 2px solid var(--color-border);
+  color: var(--color-hint);
+  background-color: var(--color-white);
+}
+
+/* Step Text */
+.stepText {
+  margin-top: 12px;
+  font-family: var(--font-sf);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-hint);
+  text-align: center;
+  white-space: nowrap;
 }
 
 .activeText {
   font-weight: 600;
-  color: var(--color-title);
+  color: var(--color-primary);
 }
