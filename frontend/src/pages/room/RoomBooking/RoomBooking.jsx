@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { Megaphone } from 'lucide-react';
 import useMultiStep from '@/hooks/useMultiStep';
 
 import Stepper from '@/components/ui/Stepper/Stepper';
@@ -24,10 +25,11 @@ export default function RoomBooking() {
   const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(4);
   const location = useLocation();
   const [paymentProof, setPaymentProof] = useState(null);
+  const [rejectReason, setRejectReason] = useState('Produk tidak relevan');
 
   const [bookingStatus, setBookingStatus] = useState(
-    location.state?.bookingStatus || 'review'
-  ); // 'review' | 'pending' | 'approved'
+    location.state?.bookingStatus || 'cancelled'
+  ); // 'review' | 'pending' | 'approved' | 'cancelled'
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -71,11 +73,24 @@ export default function RoomBooking() {
 
   return (
     <div className={styles.pageWrapper}>
+      {bookingStatus === 'cancelled' && (
+        <div className={styles.cancelledAlertBanner}>
+          <div className={styles.alertIconWrapper}>
+            <Megaphone size={18} />
+          </div>
+          <div className={styles.alertContent}>
+            <h4>Pesanan Ditolak Admin!</h4>
+            <p>Pesan : {rejectReason}</p>
+          </div>
+        </div>
+      )}
+
       <Stepper
         className={styles.stepperWrapper}
         steps={STEP_LABELS}
         currentStep={currentStep}
       />
+
       <div className={styles.checkoutGrid}>
         <div className={styles.leftColumn}>
           {currentStep === 1 && (

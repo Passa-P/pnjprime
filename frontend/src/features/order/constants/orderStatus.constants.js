@@ -1,0 +1,53 @@
+import { Clock, Check, X } from 'lucide-react';
+import { VscCircleFilled } from 'react-icons/vsc';
+
+export const ORDER_STATUS_CONFIG = {
+  pending: {
+    label: 'Menunggu Persetujuan',
+    variant: 'warning',
+    icon: Clock,
+    iconColor: '#E17100',
+  },
+  approved: {
+    label: 'Disetujui / Proses',
+    variant: 'success',
+    icon: VscCircleFilled,
+  },
+  completed: {
+    label: 'Selesai',
+    variant: 'muted',
+    icon: Check,
+  },
+  cancelled: {
+    label: 'Dibatalkan',
+    variant: 'danger',
+    icon: X,
+  },
+};
+
+export const PAYMENT_STATUS_CONFIG = {
+  unpaid: {
+    label: 'Belum Mulai',
+    variant: 'muted',
+  },
+  waiting: {
+    label: 'Menunggu Bayar',
+    variant: 'warning',
+    icon: Clock,
+    iconColor: '#E17100',
+  },
+  paid: {
+    label: 'Lunas',
+    variant: 'success',
+    icon: Check,
+  },
+  expired: {
+    label: 'Kadaluarsa',
+    variant: 'muted',
+  },
+  failed: {
+    label: 'Gagal',
+    variant: 'danger',
+    icon: X,
+  },
+};

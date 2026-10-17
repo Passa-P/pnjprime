@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Megaphone } from 'lucide-react';
 import useMultiStep from '@/hooks/useMultiStep';
 import { ROUTES } from '@/constants/routes.constants';
 
@@ -21,6 +22,7 @@ const mockProductOrder = {
 
 export default function ProductOrder() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [promoCode, setPromoCode] = useState('');
   const [paymentProof, setPaymentProof] = useState(null);
 
@@ -36,8 +38,11 @@ export default function ProductOrder() {
   });
 
   const { currentStep, nextStep, prevStep, resetSteps } = useMultiStep(3);
+  const [rejectReason, setRejectReason] = useState('Produk tidak relevan');
 
-  const [bookingStatus, setBookingStatus] = useState('pending'); // 'pending' | 'approved'
+  const [bookingStatus, setBookingStatus] = useState(
+    location.state?.bookingStatus || 'pending'
+  ); // 'pending' | 'approved'
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -55,6 +60,18 @@ export default function ProductOrder() {
     <div className={styles.pageWrapper}>
       <div className={styles.OrderGrid}>
         <div className={styles.leftColumn}>
+          {bookingStatus === 'cancelled' && (
+            <div className={styles.cancelledAlertBanner}>
+              <div className={styles.alertIconWrapper}>
+                <Megaphone size={18} />
+              </div>
+              <div className={styles.alertContent}>
+                <h4>Pesanan Ditolak Admin!</h4>
+                <p>Pesan : {rejectReason}</p>
+              </div>
+            </div>
+          )}
+
           <Stepper
             steps={STEP_LABELS}
             currentStep={currentStep}

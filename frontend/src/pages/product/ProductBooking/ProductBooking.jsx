@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Megaphone } from 'lucide-react';
 import useMultiStep from '@/hooks/useMultiStep';
 
 import Stepper from '@/components/ui/Stepper/Stepper';
@@ -18,8 +20,14 @@ const mockProductBooking = {
 };
 
 export default function ProductBooking() {
+  const location = useLocation();
+  const [paymentProof, setPaymentProof] = useState(null);
   const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(3);
-  const [bookingStatus, setBookingStatus] = useState('review'); // 'review' | 'pending' | 'approved'
+  const [rejectReason, setRejectReason] = useState('Produk tidak relevan');
+
+  const [bookingStatus, setBookingStatus] = useState(
+    location.state?.bookingStatus || 'review'
+  ); // 'review' | 'pending' | 'approved' | 'cancelled'
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -61,11 +69,24 @@ export default function ProductBooking() {
 
   return (
     <div className={styles.pageWrapper}>
+      {bookingStatus === 'cancelled' && (
+        <div className={styles.cancelledAlertBanner}>
+          <div className={styles.alertIconWrapper}>
+            <Megaphone size={18} />
+          </div>
+          <div className={styles.alertContent}>
+            <h4>Pesanan Ditolak Admin!</h4>
+            <p>Pesan : {rejectReason}</p>
+          </div>
+        </div>
+      )}
+
       <Stepper
         className={styles.stepperWrapper}
         steps={STEP_LABELS}
         currentStep={currentStep}
       />
+
       <div className={styles.checkoutGrid}>
         <div className={styles.leftColumn}>
           {currentStep === 1 && (
@@ -91,6 +112,8 @@ export default function ProductBooking() {
               product={mockProductBooking}
               formData={formData}
               bookingStatus={bookingStatus}
+              paymentProof={paymentProof}
+              onUploadProof={setPaymentProof}
               onGoToStep={goToStep}
               onPrev={prevStep}
               onSubmit={handleSubmitBooking}

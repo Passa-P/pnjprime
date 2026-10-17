@@ -12,7 +12,7 @@ import {
   ArrowLeft,
   Download,
 } from 'lucide-react';
-import { FaCircleCheck } from 'react-icons/fa6';
+import { FaCircleCheck, FaCircleXmark } from 'react-icons/fa6';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import Textarea from '@/components/ui/Textarea/Textarea';
@@ -51,18 +51,41 @@ export default function OrderStep3Success({
   return (
     <div className={styles.stepContainer}>
       <Card variant="softGradient" className={styles.heroCard}>
-        <div className={styles.successIconWrapper}>
-          <FaCircleCheck size={32} />
+        <div
+          className={
+            bookingStatus === 'cancelled'
+              ? styles.cancelledIconWrapper
+              : styles.successIconWrapper
+          }
+        >
+          {bookingStatus === 'cancelled' ? (
+            <FaCircleXmark size={32} />
+          ) : (
+            <FaCircleCheck size={32} />
+          )}
         </div>
-        <h2 className={styles.heroTitle}>Pesanan Berhasil Dibuat!</h2>
+
+        <h2 className={styles.heroTitle}>
+          {bookingStatus === 'cancelled'
+            ? 'Pesanan di Batalkan'
+            : 'Pesanan Berhasil Dibuat!'}
+        </h2>
+
         <p className={styles.heroSubtitle}>
-          Terima kasih atas pesanan Anda. Pembayaran telah dikonfirmasi dan
-          pesanan sedang diproses.
+          {bookingStatus === 'cancelled'
+            ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah di Batalkan.'
+            : 'Terima kasih atas pesanan Anda. Pembayaran telah dikonfirmasi dan pesanan sedang diproses.'}
         </p>
 
-        <div className={styles.badgeLunas}>
-          <BadgeCheck size={14} /> Pembayaran Lunas (Transfer Bank)
-        </div>
+        {bookingStatus === 'cancelled' ? (
+          <div className={styles.badgeCancelled}>
+            <XCircle size={14} /> Pesanan di Batalkan Admin
+          </div>
+        ) : (
+          <div className={styles.badgeLunas}>
+            <BadgeCheck size={14} /> Pembayaran Lunas (Transfer Bank)
+          </div>
+        )}
 
         <div className={styles.gridSummaryContainer}>
           <div className={styles.summaryGridBox}>
@@ -85,7 +108,11 @@ export default function OrderStep3Success({
 
             <div className={styles.summaryItem}>
               <span className={styles.summaryLabel}>STATUS PEMESANAN</span>
-              {bookingStatus === 'approved' ? (
+              {bookingStatus === 'cancelled' ? (
+                <div className={styles.statusApprovalBadge}>
+                  <XCircle size={14} /> Di Batalkan Admin
+                </div>
+              ) : bookingStatus === 'approved' ? (
                 <div className={styles.statusApprovalBadge}>
                   <CheckCircle2 size={14} /> Telah Disetujui Oleh Admin
                 </div>
@@ -206,7 +233,11 @@ export default function OrderStep3Success({
         )}
 
         <div className={styles.actionRow}>
-          {!isCanceling ? (
+          {bookingStatus === 'cancelled' ? (
+            <Button variant="outlineYellowDarkText">
+              <ArrowLeft size={16} /> Kembali
+            </Button>
+          ) : !isCanceling ? (
             <>
               <Button
                 variant="yellowDarkText"

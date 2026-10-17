@@ -368,6 +368,17 @@
   margin-bottom: 20px;
 }
 
+.cancelledIconWrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 16px;
+  background-color: var(--color-red-badge-surface);
+  color: var(--color-red-badge-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .badgeSuccess {
   background-color: var(--color-secondary);
   color: var(--color-title);
@@ -378,6 +389,19 @@
   padding: 6px 16px;
   border-radius: 20px;
   margin-bottom: 8px;
+}
+
+.badgeCancelled {
+  background-color: var(--color-red-badge-surface);
+  color: var(--color-red-badge-text);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 16px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .heroTitle {

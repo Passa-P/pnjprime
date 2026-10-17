@@ -1,58 +1,82 @@
 import { generatePath } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants.js';
 
-const getOrderStep = (row) => {
-  if (
-    row.offeringsType === 'purchase' &&
-    row.orderStatus === 'approved' &&
-    row.paymentStatusCode === 'paid'
-  ) {
-    return 3;
-  }
+const ORDER_FLOW_CONFIG = {
+  purchase: {
+    route: ROUTES.PRODUCT_ORDER,
+    stepMapping: {
+      pending: { waiting: 2, paid: 3 },
+      approved: { paid: 3 },
+      cancelled: { failed: 3 },
+    },
+    statusMapping: {
+      pending: { paid: 'pending' },
+      approved: { paid: 'approved' },
+      cancelled: { failed: 'cancelled' },
+    },
+  },
 
-  if (
-    row.offeringsType === 'room' &&
-    row.orderStatus === 'approved' &&
-    row.paymentStatusCode === 'waiting'
-  ) {
-    return 4;
-  }
+  booking: {
+    route: ROUTES.PRODUCT_BOOKING,
+    stepMapping: {
+      pending: { unpaid: 3 },
+      approved: { waiting: 3, paid: 3 },
+      cancelled: { unpaid: 3, waiting: 3, paid: 3 },
+    },
+    statusMapping: {
+      pending: { unpaid: 'review' },
+      approved: { waiting: 'approved', paid: 'approved' },
+      cancelled: {
+        unpaid: 'cancelled',
+        waiting: 'cancelled',
+        paid: 'cancelled',
+      },
+    },
+  },
 
-    if (
-    row.offeringsType === 'purchase' &&
-    row.orderStatus === 'pending' &&
-    row.paymentStatusCode === 'paid'
-  ) {
-    return 3;
-  }
-
-  return null;
+  room: {
+    route: ROUTES.ROOM_BOOKING,
+    stepMapping: {
+      pending: { unpaid: 4 },
+      approved: { waiting: 4, paid: 4 },
+      cancelled: { unpaid: 4, waiting: 4, paid: 4 },
+    },
+    statusMapping: {
+      pending: { unpaid: 'pending' },
+      approved: { waiting: 'approved', paid: 'approved' },
+      cancelled: {
+        unpaid: 'cancelled',
+        waiting: 'cancelled',
+        paid: 'cancelled',
+      },
+    },
+  },
 };
 
 export default function getOrderNavigation(row) {
-  const routeMap = {
-    purchase: ROUTES.PRODUCT_ORDER,
-    booking: ROUTES.PRODUCT_BOOKING,
-    room: ROUTES.ROOM_BOOKING,
-  };
+  const config = ORDER_FLOW_CONFIG[row.offeringsType];
 
-  const route = routeMap[row.offeringsType];
-  const step = getOrderStep(row);
-
-  if (!route || !step || !row.offeringId || !row.id) {
+  if (!config || !row.offeringId || !row.id) {
     return null;
   }
 
-  const pathname = generatePath(route, {
-    id: row.offeringId,
-  });
+  const currentStep = config.stepMapping[row.orderStatus]?.[row.paymentStatus];
+
+  if (!currentStep) {
+    return null;
+  }
+
+  const bookingStatus =
+    config.statusMapping[row.orderStatus]?.[row.paymentStatus];
 
   return {
-    pathname,
+    pathname: generatePath(config.route, {
+      id: row.offeringId,
+    }),
     state: {
-      orderId: row.Id,
-      step,
-      bookingStatus: row.orderStatus,
+      orderId: row.id,
+      currentStep,
+      bookingStatus,
     },
   };
 }

@@ -31,15 +31,34 @@
   flex-direction: column;
 }
 
-.placeholderStep {
-  padding: 60px 16px;
-  border: 1px dashed var(--color-hint);
-  border-radius: 16px;
-  font-family: var(--font-sf);
-  font-size: 14px;
-  color: var(--color-hint);
-  background-color: var(--color-white);
-  text-align: center;
+.cancelledAlertBanner {
+  width: 100%;
+  margin-bottom: 24px;
+  background-color: var(--color-red-badge-surface);
+  border: 1px solid var(--color-red-badge-border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.alertIconWrapper {
+  color: var(--color-red-badge-border);
+  height: 100%;
+  padding-top: 4px;
+}
+
+.alertContent h4 {
+  color: #d80000;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.alertContent p {
+  font-size: 13px;
+  color: #d80000;
+  margin: 0;
 }
 
 @media (max-width: 992px) {

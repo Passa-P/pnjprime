@@ -9,14 +9,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Megaphone,
+  XCircle,
   CheckCircle2,
   Clock,
   ClockFading,
   Copy,
   Landmark,
 } from 'lucide-react';
-import { FaCircleCheck } from 'react-icons/fa6';
+import { FaCircleCheck, FaCircleXmark } from 'react-icons/fa6';
 
+import FileDropzone from '@/components/ui/FileDropzone/FileDropzone';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import Checkbox from '@/components/ui/Checkbox/Checkbox';
@@ -26,7 +28,9 @@ import styles from './BookingStep3Review.module.css';
 export default function BookingStep3Review({
   product,
   formData = {},
-  bookingStatus = 'review', // 'review' | 'pending' | 'approved'
+  paymentProof,
+  onUploadProof,
+  bookingStatus = 'review', // 'review' | 'pending' | 'approved' | 'cancelled'
   onGoToStep,
   onPrev,
   onSubmit,
@@ -63,7 +67,7 @@ export default function BookingStep3Review({
 
   return (
     <div className={styles.stepContainer}>
-      {bookingStatus !== 'approved' && (
+      {['pending', 'review'].includes(bookingStatus) && (
         <Card variant="default" className={styles.formCard}>
           <div className={styles.formHeader}>
             <h2>Review & Konfirmasi</h2>
@@ -296,19 +300,43 @@ export default function BookingStep3Review({
       {/* 7. Hero Card Sukses setelah Submit */}
       {bookingStatus !== 'review' && (
         <Card variant="softGradient" className={styles.heroCard}>
-          <div className={styles.successIconWrapper}>
-            <FaCircleCheck size={32} />
+          <div
+            className={
+              bookingStatus === 'cancelled'
+                ? styles.cancelledIconWrapper
+                : styles.successIconWrapper
+            }
+          >
+            {bookingStatus === 'cancelled' ? (
+              <FaCircleXmark size={32} />
+            ) : (
+              <FaCircleCheck size={32} />
+            )}
           </div>
 
-          <div className={styles.badgeSuccess}>BOOKINGAN BERHASIL DIKIRIM</div>
+          {bookingStatus !== 'cancelled' && (
+            <div className={styles.badgeSuccess}>
+              BOOKINGAN BERHASIL DIKIRIM
+            </div>
+          )}
 
-          <h2 className={styles.heroTitle}>Pesanan Berhasil Dibuat!</h2>
+          <h2 className={styles.heroTitle}>
+            {bookingStatus === 'cancelled'
+              ? 'Pesanan di Batalkan'
+              : 'Pesanan Berhasil Dibuat!'}
+          </h2>
 
           <p className={styles.heroSubtitle}>
-            Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu
-            persetujuan serta konfirmasi dari admin untuk memastikan ketersedian
-            produk.
+            {bookingStatus === 'cancelled'
+              ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah di Batalkan.'
+              : 'Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu persetujuan serta konfirmasi dari admin untuk memastikan ketersedian produk.'}
           </p>
+
+          {bookingStatus == 'cancelled' && (
+            <div className={styles.badgeCancelled}>
+              <XCircle size={14} /> Pesanan di Batalkan Admin
+            </div>
+          )}
 
           <div className={styles.gridSummaryContainer}>
             <div className={styles.summaryGridBox}>
@@ -337,7 +365,11 @@ export default function BookingStep3Review({
 
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>STATUS PEMESANAN</span>
-                {bookingStatus === 'approved' ? (
+                {bookingStatus === 'cancelled' ? (
+                  <div className={styles.statusApprovalBadge}>
+                    <XCircle size={14} /> Di Batalkan Admin
+                  </div>
+                ) : bookingStatus === 'approved' ? (
                   <div className={styles.statusApprovalBadge}>
                     <CheckCircle2 size={14} /> Telah Disetujui Oleh Admin
                   </div>
@@ -453,6 +485,15 @@ export default function BookingStep3Review({
             </p>
           </div>
 
+          {/* Upload Bukti Pembayaran */}
+          <div className={styles.uploadSection}>
+            <FileDropzone
+              label="Upload Bukti Pembayaran"
+              file={paymentProof}
+              onFileChange={onUploadProof}
+            />
+          </div>
+
           {/* Mini Summary Box */}
           <div className={styles.miniSummaryGrid}>
             <div className={styles.paymentSummaryItem}>
@@ -490,6 +531,9 @@ export default function BookingStep3Review({
             >
               <ChevronLeft size={16} />
               Kembali
+            </Button>
+            <Button variant="yellowDarkText" disabled={!paymentProof}>
+              Konfirmasi Pesanan <ChevronRight size={16} />
             </Button>
           </div>
         </Card>
