@@ -51,10 +51,6 @@
   width: 100%;
 }
 
-.required {
-  color: var(--color-error);
-}
-
 .actionRow {
   margin-top: 48px;
 }

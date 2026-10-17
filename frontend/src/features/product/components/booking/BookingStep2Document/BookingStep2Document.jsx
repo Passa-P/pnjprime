@@ -1,8 +1,17 @@
-import { Building2, User, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Building2,
+  User,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  CreditCard,
+} from 'lucide-react';
 import { FaCircleCheck } from 'react-icons/fa6';
 import { IoInformationCircle } from 'react-icons/io5';
 
 import Card from '@/components/ui/Card/Card';
+import Input from '@/components/ui/Input/Input';
+import FileUpload from '@/components/ui/FileUpload/FileUpload';
 import Button from '@/components/ui/Button/Button';
 
 import styles from './BookingStep2Document.module.css';
@@ -152,6 +161,95 @@ export default function BookingStep2Document({
                 </label>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Section Form Upload New Document */}
+        {formData.bookingType && formData.useSavedData === false && (
+          <div className={styles.uploadSectionGroup}>
+            <h3 className={styles.sectionTitle}>Upload Dokumen</h3>
+
+            {/* Form Perusahaan / Lembaga */}
+            {formData.bookingType === 'company' && (
+              <Card variant="default" className={styles.docCard}>
+                <div className={styles.docHeader}>
+                  <FileText size={18} className={styles.docIconGreen} />
+                  <h4>NPWP Perusahaan</h4>
+                </div>
+                <div className={styles.docFormGrid}>
+                  <Input
+                    label="Nomor NPWP"
+                    required
+                    placeholder="Masukkan nomor NPWP"
+                    value={formData.companyNpwpNumber || ''}
+                    onChange={(e) =>
+                      onChange?.('companyNpwpNumber', e.target.value)
+                    }
+                  />
+                  <FileUpload
+                    label="Upload File NPWP"
+                    required
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    file={formData.companyNpwpFile}
+                    onChange={(file) => onChange?.('companyNpwpFile', file)}
+                    hint="Format: PDF, JPG, JPEG, PNG. Maks: 2MB"
+                  />
+                </div>
+              </Card>
+            )}
+
+            {/* Form Individu / Pribadi */}
+            {formData.bookingType === 'individual' && (
+              <>
+                <Card variant="default" className={styles.docCard}>
+                  <div className={styles.docHeader}>
+                    <CreditCard size={18} className={styles.docIconBlue} />
+                    <h4>KTP (Kartu Tanda Penduduk)</h4>
+                  </div>
+                  <div className={styles.docFormGrid}>
+                    <Input
+                      label="Nomor KTP"
+                      required
+                      placeholder="Masukkan 16 digit nomor KTP"
+                      value={formData.ktpNumber || ''}
+                      onChange={(e) => onChange?.('ktpNumber', e.target.value)}
+                    />
+                    <FileUpload
+                      label="Upload File KTP"
+                      required
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      file={formData.ktpFile}
+                      onChange={(file) => onChange?.('ktpFile', file)}
+                      hint="Format: PDF, JPG, JPEG, PNG. Maks: 2MB"
+                    />
+                  </div>
+                </Card>
+
+                <Card variant="default" className={styles.docCard}>
+                  <div className={styles.docHeader}>
+                    <FileText size={18} className={styles.docIconGreen} />
+                    <h4>NPWP Pribadi</h4>
+                  </div>
+                  <div className={styles.docFormGrid}>
+                    <Input
+                      label="Nomor NPWP"
+                      required
+                      placeholder="Masukkan nomor NPWP"
+                      value={formData.npwpNumber || ''}
+                      onChange={(e) => onChange?.('npwpNumber', e.target.value)}
+                    />
+                    <FileUpload
+                      label="Upload File NPWP"
+                      required
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      file={formData.npwpFile}
+                      onChange={(file) => onChange?.('npwpFile', file)}
+                      hint="Format: PDF, JPG, JPEG, PNG. Maks: 2MB"
+                    />
+                  </div>
+                </Card>
+              </>
+            )}
           </div>
         )}
 

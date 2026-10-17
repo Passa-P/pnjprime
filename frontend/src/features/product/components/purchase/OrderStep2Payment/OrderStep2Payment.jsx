@@ -91,9 +91,11 @@ export default function OrderStep2Payment({
 
       {/* Upload Bukti Pembayaran */}
       <div className={styles.uploadSection}>
-        <label className={styles.sectionTitle}>Upload Bukti Pembayaran</label>
-
-        <FileDropzone file={paymentProof} onFileChange={onUploadProof} />
+        <FileDropzone
+          label="Upload Bukti Pembayaran"
+          file={paymentProof}
+          onFileChange={onUploadProof}
+        />
       </div>
 
       {/* Mini Summary Box */}

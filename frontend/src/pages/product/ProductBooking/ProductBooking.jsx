@@ -38,6 +38,9 @@ export default function ProductBooking() {
     additionalRequests: '',
     bookingType: '',
     useSavedData: true,
+    ktpNumber: '',
+    npwpNumber: '',
+    companyNpwpNumber: '',
     selectedAddons: [],
     totalPrice: 1000,
   });

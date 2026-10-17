@@ -48,6 +48,9 @@ export default function RoomBooking() {
     additionalRequests: '',
     bookingType: '',
     useSavedData: true,
+    ktpNumber: '',
+    npwpNumber: '',
+    companyNpwpNumber: '',
     selectedAddons: [],
     totalPrice: 0,
   });

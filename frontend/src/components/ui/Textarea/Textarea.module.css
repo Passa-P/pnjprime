@@ -11,6 +11,10 @@
   color: #364153;
 }
 
+.required {
+  color: var(--color-error);
+}
+
 .textarea {
   width: 100%;
   padding: 12px;

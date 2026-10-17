@@ -11,6 +11,10 @@
   color: #364153;
 }
 
+.required {
+  color: var(--color-error);
+}
+
 .hiddenInput {
   display: none;
 }

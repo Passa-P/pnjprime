@@ -150,19 +150,29 @@ export default function BookingStep3Review({
                 </strong>
               </div>
 
-              <div className={styles.dataCol}>
-                <span className={styles.dataLabel}>Nomor KTP</span>
-                <strong className={styles.dataTitle}>5555555</strong>
-              </div>
+              {formData.bookingType !== 'company' && (
+                <>
+                  <div className={styles.dataCol}>
+                    <span className={styles.dataLabel}>Nomor KTP</span>
+                    <strong className={styles.dataTitle}>
+                      {formData.ktpNumber ?? ''}
+                    </strong>
+                  </div>
 
-              <div className={styles.dataCol}>
-                <span className={styles.dataLabel}>File KTP</span>
-                <span className={styles.statusAvailable}>Tersedia</span>
-              </div>
+                  <div className={styles.dataCol}>
+                    <span className={styles.dataLabel}>File KTP</span>
+                    <span className={styles.statusAvailable}>Tersedia</span>
+                  </div>
+                </>
+              )}
 
               <div className={styles.dataCol}>
                 <span className={styles.dataLabel}>Nomor NPWP</span>
-                <strong className={styles.dataTitle}>5555555</strong>
+                <strong className={styles.dataTitle}>
+                  {formData.bookingType === 'company'
+                    ? (formData.companyNpwpNumber ?? '')
+                    : (formData.npwpNumber ?? '')}
+                </strong>
               </div>
 
               <div className={styles.dataCol}>
@@ -456,9 +466,7 @@ export default function BookingStep3Review({
               <span className={styles.paymentSummaryLabel}>
                 Metode Pembayaran
               </span>
-              <span className={styles.paymentSummaryValue}>
-                Transfer Bank
-              </span>
+              <span className={styles.paymentSummaryValue}>Transfer Bank</span>
             </div>
 
             <div className={styles.paymentSummaryItem}>

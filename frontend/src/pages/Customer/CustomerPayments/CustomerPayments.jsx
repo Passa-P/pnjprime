@@ -1,5 +1,4 @@
 import { Clock, Check, X, CheckCheck } from 'lucide-react';
-import { VscCircleFilled } from 'react-icons/vsc';
 import { useNavigate } from 'react-router-dom';
 import getOrderNavigation from '@/features/order/utils/orderNavigation';
 

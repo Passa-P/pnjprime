@@ -7,6 +7,7 @@ export default function FileUpload({
   onChange,
   error,
   hint,
+  required = false,
 }) {
   const handleChange = (e) => {
     const selectedFile = e.target.files?.[0];
@@ -18,7 +19,12 @@ export default function FileUpload({
 
   return (
     <div className={styles.container}>
-      {label && <label className={styles.label}>{label}</label>}
+      {label && (
+        <label className={styles.label}>
+          {label}
+          {required && <span className={styles.required}> *</span>}
+        </label>
+      )}
 
       <div className={`${styles.fileRow} ${error ? styles.errorBorder : ''}`}>
         <label className={styles.chooseButton}>

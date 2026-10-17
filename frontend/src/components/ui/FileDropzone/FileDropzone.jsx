@@ -7,6 +7,8 @@ export default function FileDropzone({
   file,
   onFileChange,
   accept = '.jpg,.jpeg,.png,.pdf',
+  label,
+  required = false,
   hint = 'Supported formats: JPG, PNG, PDF (Max 5MB)',
   disabled = false,
 }) {
@@ -51,6 +53,12 @@ export default function FileDropzone({
 
   return (
     <div className={styles.container}>
+      {label && (
+        <label className={styles.label}>
+          {label}
+          {required && <span className={styles.required}> *</span>}
+        </label>
+      )}
       <div
         className={`${styles.dropzone} ${isDragging ? styles.dragActive : ''} ${disabled ? styles.disabled : ''}`}
         onDragOver={(event) => {

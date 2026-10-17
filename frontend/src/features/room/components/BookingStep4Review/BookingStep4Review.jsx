@@ -167,19 +167,29 @@ export default function BookingStep4Review({
                 </strong>
               </div>
 
-              <div className={styles.dataCol}>
-                <span className={styles.dataLabel}>Nomor KTP</span>
-                <strong className={styles.dataTitle}>5555555</strong>
-              </div>
+              {formData.bookingType !== 'company' && (
+                <>
+                  <div className={styles.dataCol}>
+                    <span className={styles.dataLabel}>Nomor KTP</span>
+                    <strong className={styles.dataTitle}>
+                      {formData.ktpNumber ?? ''}
+                    </strong>
+                  </div>
 
-              <div className={styles.dataCol}>
-                <span className={styles.dataLabel}>File KTP</span>
-                <span className={styles.statusAvailable}>Tersedia</span>
-              </div>
+                  <div className={styles.dataCol}>
+                    <span className={styles.dataLabel}>File KTP</span>
+                    <span className={styles.statusAvailable}>Tersedia</span>
+                  </div>
+                </>
+              )}
 
               <div className={styles.dataCol}>
                 <span className={styles.dataLabel}>Nomor NPWP</span>
-                <strong className={styles.dataTitle}>5555555</strong>
+                <strong className={styles.dataTitle}>
+                  {formData.bookingType === 'company'
+                    ? (formData.companyNpwpNumber ?? '')
+                    : (formData.npwpNumber ?? '')}
+                </strong>
               </div>
 
               <div className={styles.dataCol}>
@@ -502,11 +512,11 @@ export default function BookingStep4Review({
 
           {/* Upload Bukti Pembayaran */}
           <div className={styles.uploadSection}>
-            <label className={styles.sectionTitle}>
-              Upload Bukti Pembayaran
-            </label>
-
-            <FileDropzone file={paymentProof} onFileChange={onUploadProof} />
+            <FileDropzone
+              label="Upload Bukti Pembayaran"
+              file={paymentProof}
+              onFileChange={onUploadProof}
+            />
           </div>
 
           {/* Mini Summary Box */}
@@ -547,10 +557,7 @@ export default function BookingStep4Review({
               <ChevronLeft size={16} />
               Kembali
             </Button>
-            <Button
-              variant="yellowDarkText"
-              disabled={!paymentProof}
-            >
+            <Button variant="yellowDarkText" disabled={!paymentProof}>
               Konfirmasi Pesanan <ChevronRight size={16} />
             </Button>
           </div>

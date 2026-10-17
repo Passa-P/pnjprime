@@ -12,6 +12,7 @@ export default function Input({
   rightIcon,
   hint,
   error,
+  required = false,
 }) {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -26,7 +27,12 @@ export default function Input({
 
   return (
     <div className={styles.container}>
-      {label && <label className={styles.label}>{label}</label>}
+      {label && (
+        <label className={styles.label}>
+          {label}
+          {required && <span className={styles.required}> *</span>}
+        </label>
+      )}
 
       <div
         className={`${styles.inputWrapper} ${

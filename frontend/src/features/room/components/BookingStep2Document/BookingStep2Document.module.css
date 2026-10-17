@@ -191,6 +191,41 @@
   cursor: pointer;
 }
 
+.uploadSectionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.docCard {
+  gap: 16px;
+}
+
+.docHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.docHeader h4 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.docIconGreen {
+  color: var(--color-green);
+}
+
+.docIconBlue {
+  color: var(--color-blue);
+}
+
+.docFormGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .infoBanner {
   background-color: var(--color-yellow-badge-surface);
   border: 1px solid var(--color-yellow-badge-border);

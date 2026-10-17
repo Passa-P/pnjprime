@@ -12,12 +12,7 @@ const sessionOptions = [
   { value: 'full_day', label: 'Full Day (07:00 - 17:00)' },
 ];
 
-export default function BookingStep1Form({
-  room,
-  formData,
-  onChange,
-  onNext,
-}) {
+export default function BookingStep1Form({ room, formData, onChange, onNext }) {
   return (
     <div className={styles.stepContainer}>
       <Card variant="default" className={styles.formCard}>
@@ -37,11 +32,8 @@ export default function BookingStep1Form({
         <div className={styles.inputsGrid}>
           <div className={styles.fullRow}>
             <Input
-              label={
-                <>
-                  Nama Pemesan <span className={styles.required}>*</span>
-                </>
-              }
+              label="Nama Pemesan"
+              required={true}
               placeholder="Masukan nama"
               value={formData.fullName || ''}
               onChange={(e) => onChange('fullName', e.target.value)}
@@ -51,11 +43,8 @@ export default function BookingStep1Form({
           <div className={styles.fullRow}>
             <Input
               type="email"
-              label={
-                <>
-                  Email Pemesan <span className={styles.required}>*</span>
-                </>
-              }
+              label="Email Pemesan"
+              required={true}
               placeholder="Masukan Email"
               value={formData.email || ''}
               onChange={(e) => onChange('email', e.target.value)}
@@ -65,12 +54,8 @@ export default function BookingStep1Form({
           <div className={styles.fullRow}>
             <Input
               type="date"
-              label={
-                <>
-                  Tanggal Mulai Booking{' '}
-                  <span className={styles.required}>*</span>
-                </>
-              }
+              label="Tanggal Mulai Booking"
+              required={true}
               value={formData.bookingDate || ''}
               onChange={(e) => onChange('bookingDate', e.target.value)}
             />
@@ -79,11 +64,8 @@ export default function BookingStep1Form({
           <div className={styles.fullRow}>
             <Input
               type="time"
-              label={
-                <>
-                  Waktu Check-in <span className={styles.required}>*</span>
-                </>
-              }
+              label="Waktu Check-in"
+              required={true}
               value={formData.checkInTime || ''}
               onChange={(e) => onChange('checkInTime', e.target.value)}
             />
@@ -92,11 +74,8 @@ export default function BookingStep1Form({
           <div className={styles.fullRow}>
             <Input
               type="time"
-              label={
-                <>
-                  Waktu Check-out <span className={styles.required}>*</span>
-                </>
-              }
+              label="Waktu Check-out"
+              required={true}
               value={formData.checkOutTime || ''}
               onChange={(e) => onChange('checkOutTime', e.target.value)}
             />
@@ -104,11 +83,8 @@ export default function BookingStep1Form({
 
           <div className={styles.fullRow}>
             <Dropdown
-              label={
-                <>
-                  Pilih Sesi <span className={styles.required}>*</span>
-                </>
-              }
+              label="Pilih Sesi"
+              required={true}
               options={sessionOptions}
               value={formData.session || ''}
               placeholder="Pilih Sesi"
@@ -118,11 +94,8 @@ export default function BookingStep1Form({
 
           <div className={styles.fullRow}>
             <Textarea
-              label={
-                <>
-                  Tujuan Pemesanan <span className={styles.required}>*</span>
-                </>
-              }
+              label="Tujuan Pemesanan"
+              required={true}
               placeholder="Jelaskan tujuan pemesanan ruangan"
               value={formData.purpose || ''}
               onChange={(e) => onChange('purpose', e.target.value)}
@@ -132,11 +105,8 @@ export default function BookingStep1Form({
           <div className={styles.fullRow}>
             <Input
               type="number"
-              label={
-                <>
-                  Jumlah Peserta <span className={styles.required}>*</span>
-                </>
-              }
+              label="Jumlah Peserta"
+              required={true}
               placeholder="10"
               value={formData.participants || ''}
               onChange={(e) => onChange('participants', e.target.value)}

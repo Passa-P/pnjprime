@@ -9,10 +9,16 @@ export default function Textarea({
   hint,
   rows = 4,
   className = '',
+  required = false,
 }) {
   return (
     <div className={styles.container}>
-      {label && <label className={styles.label}>{label}</label>}
+      {label && (
+        <label className={styles.label}>
+          {label}
+          {required && <span className={styles.required}> *</span>}
+        </label>
+      )}
 
       <textarea
         className={`${styles.textarea} ${error ? styles.errorBorder : ''} ${className}`}
