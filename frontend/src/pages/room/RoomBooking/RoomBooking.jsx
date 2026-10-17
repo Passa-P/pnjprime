@@ -23,6 +23,7 @@ const mockRoomBooking = {
 export default function RoomBooking() {
   const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(4);
   const location = useLocation();
+  const [paymentProof, setPaymentProof] = useState(null);
 
   const [bookingStatus, setBookingStatus] = useState(
     location.state?.bookingStatus || 'review'
@@ -106,6 +107,8 @@ export default function RoomBooking() {
               room={mockRoomBooking}
               formData={formData}
               bookingStatus={bookingStatus}
+              paymentProof={paymentProof}
+              onUploadProof={setPaymentProof}
               onGoToStep={goToStep}
               onPrev={prevStep}
               onSubmit={handleSubmitBooking}

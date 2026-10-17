@@ -627,7 +627,7 @@
   gap: 6px;
 }
 
-.instructionTitle {
+.sectionTitle {
   font-size: 13px;
   font-weight: 600;
   color: var(--color-title);
@@ -637,6 +637,12 @@
   font-size: 13px;
   color: var(--color-subtitle);
   line-height: 1.5;
+}
+
+.uploadSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .miniSummaryGrid {
@@ -672,13 +678,6 @@
   align-items: center;
   justify-content: space-between;
   margin-top: 48px;
-}
-
-.nextBtn:disabled {
-  opacity: 0.4;
-  border: 1px solid var(--color-grey);
-  background-color: var(--color-grey);
-  cursor: not-allowed;
 }
 
 .backBtn {

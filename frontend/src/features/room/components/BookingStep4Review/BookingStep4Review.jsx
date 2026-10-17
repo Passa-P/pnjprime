@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { FaCircleCheck } from 'react-icons/fa6';
 
+import FileDropzone from '@/components/ui/FileDropzone/FileDropzone';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import Checkbox from '@/components/ui/Checkbox/Checkbox';
@@ -30,6 +31,8 @@ export default function BookingStep4Review({
     subName: 'PUT LT.3',
   },
   formData = {},
+  paymentProof,
+  onUploadProof,
   bookingStatus = 'review', // 'review' | 'pending' | 'approved'
   onGoToStep,
   onPrev,
@@ -489,12 +492,21 @@ export default function BookingStep4Review({
 
           {/* Instruksi Singkat */}
           <div className={styles.instructionBox}>
-            <span className={styles.instructionTitle}>Instruksi Singkat</span>
+            <span className={styles.sectionTitle}>Instruksi Singkat</span>
 
             <p className={styles.instructionText}>
               Transfer melalui ATM, m-Banking, E-Wallet menggunakan Nomor
               Rekening di atas. Simpan bukti transaksi Anda.
             </p>
+          </div>
+
+          {/* Upload Bukti Pembayaran */}
+          <div className={styles.uploadSection}>
+            <label className={styles.sectionTitle}>
+              Upload Bukti Pembayaran
+            </label>
+
+            <FileDropzone file={paymentProof} onFileChange={onUploadProof} />
           </div>
 
           {/* Mini Summary Box */}
@@ -534,6 +546,12 @@ export default function BookingStep4Review({
             >
               <ChevronLeft size={16} />
               Kembali
+            </Button>
+            <Button
+              variant="yellowDarkText"
+              disabled={!paymentProof}
+            >
+              Konfirmasi Pesanan <ChevronRight size={16} />
             </Button>
           </div>
         </Card>

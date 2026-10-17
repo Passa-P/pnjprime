@@ -10,8 +10,8 @@
 }
 
 .table th {
-  background-color: var(--color-primary-light);
-  color: var(--color-subtitle);
+  background-color: #2CB5A8;
+  color: var(--color-white);
   font-weight: 600;
   padding: 24px 60px 24px 20px;
   text-align: left;

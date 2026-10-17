@@ -4,6 +4,7 @@ import styles from './Stepper.module.css';
 export default function Stepper({
   steps = [],
   currentStep = 1,
+  completedStep = 0,
   className = '',
 }) {
   return (
@@ -11,7 +12,8 @@ export default function Stepper({
       <div className={styles.stepsWrapper}>
         {steps.map((stepLabel, index) => {
           const stepNumber = index + 1;
-          const isCompleted = stepNumber < currentStep;
+          const isCompleted =
+            stepNumber < currentStep || stepNumber <= completedStep;
           const isActive = stepNumber === currentStep;
           const isPassed = stepNumber <= currentStep;
 
@@ -32,8 +34,8 @@ export default function Stepper({
                   isCompleted
                     ? styles.completedCircle
                     : isActive
-                    ? styles.activeCircle
-                    : styles.inactiveCircle
+                      ? styles.activeCircle
+                      : styles.inactiveCircle
                 }`}
               >
                 {isCompleted ? (

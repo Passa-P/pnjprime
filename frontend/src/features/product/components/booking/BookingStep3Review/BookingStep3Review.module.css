@@ -620,13 +620,6 @@
   margin-top: 48px;
 }
 
-.nextBtn:disabled {
-  opacity: 0.4;
-  border: 1px solid var(--color-grey);
-  background-color: var(--color-grey);
-  cursor: not-allowed;
-}
-
 .backBtn {
   padding: 10px 24px;
   width: 180px;

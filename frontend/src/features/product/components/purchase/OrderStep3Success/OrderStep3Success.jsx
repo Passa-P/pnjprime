@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   ClockFading,
   ArrowLeft,
+  Download,
 } from 'lucide-react';
 import { FaCircleCheck } from 'react-icons/fa6';
 import Card from '@/components/ui/Card/Card';
@@ -31,7 +32,8 @@ export default function OrderStep3Success({
       'Jl. Merdeka No. 45, RT 03 / RW 05, Kel. Menteng, Kec. Menteng, Kota Jakarta Pusat, DKI Jakarta, 10310',
     notes: '-',
   },
-  bookingStatus = 'pending', // 'pending' | 'approved'
+  paymentProof,
+  bookingStatus,
   onCheckOrder,
   onCancelOrder,
 }) {
@@ -146,6 +148,35 @@ export default function OrderStep3Success({
           <div className={styles.labelHint}>Catatan:</div>
           <p className={styles.addressFull}>{orderDetails.notes}</p>
         </div>
+
+        {/* Section Bukti Pembayaran */}
+        {paymentProof && (
+          <div className={styles.proofSection}>
+            <span className={styles.labelHint}>Bukti Pembayaran</span>
+            <div className={styles.fileCard}>
+              <div className={styles.fileCardLeft}>
+                <div className={styles.extensionBadge}>
+                  {paymentProof.name.split('.').pop().toUpperCase()}
+                </div>
+                <div className={styles.fileDetails}>
+                  <span className={styles.fileName}>{paymentProof.name}</span>
+                  <span className={styles.fileSize}>
+                    {(paymentProof.size / 1024).toFixed(2)} KB
+                  </span>
+                </div>
+              </div>
+              <div className={styles.fileActions}>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  title="Download"
+                >
+                  <Download size={16} />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {!isCanceling ? (
           <div className={styles.submittedInfoCard}>

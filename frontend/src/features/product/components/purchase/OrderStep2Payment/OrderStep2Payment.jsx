@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Landmark, Clock, Copy, CheckCircle2, ArrowLeft } from 'lucide-react';
+import FileDropzone from '@/components/ui/FileDropzone/FileDropzone';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import styles from './OrderStep2Payment.module.css';
@@ -15,6 +16,8 @@ export default function OrderStep2Payment({
     paymentMethod: 'Tranfer Bank Mandiri',
     shippingMethod: 'Reguler JNE',
   },
+  paymentProof,
+  onUploadProof,
   onBack,
   onNext,
 }) {
@@ -79,11 +82,18 @@ export default function OrderStep2Payment({
 
       {/* Instruksi Singkat */}
       <div className={styles.instructionBox}>
-        <span className={styles.instructionTitle}>Instruksi Singkat</span>
+        <span className={styles.sectionTitle}>Instruksi Singkat</span>
         <p className={styles.instructionText}>
           Transfer melalui ATM, m-Banking, E-Wallet menggunakan Nomor Rekening
           di atas. Simpan bukti transaksi Anda.
         </p>
+      </div>
+
+      {/* Upload Bukti Pembayaran */}
+      <div className={styles.uploadSection}>
+        <label className={styles.sectionTitle}>Upload Bukti Pembayaran</label>
+
+        <FileDropzone file={paymentProof} onFileChange={onUploadProof} />
       </div>
 
       {/* Mini Summary Box */}
@@ -117,6 +127,7 @@ export default function OrderStep2Payment({
           variant="yellowDarkText"
           className={styles.confirmBtn}
           onClick={onNext}
+          disabled={!paymentProof}
         >
           Konfirmasi Pesanan <CheckCircle2 size={16} />
         </Button>

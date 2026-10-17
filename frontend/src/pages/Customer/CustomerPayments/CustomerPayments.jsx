@@ -25,12 +25,15 @@ const DUMMY_PAYMENTS = [
     image: roomImg,
     schedule: 'Kamis, 10 September 2026 - 11 September 2026 (07.00 - 15.00)',
     totalPrice: 'Rp 2.600.000',
-    statusVariant: 'success',
-    statusText: 'Disetujui / Proses',
-    statusIcon: VscCircleFilled,
-    paymentVariant: 'success',
-    paymentStatus: 'Lunas',
-    paymentIcon: Check,
+    statusVariant: 'warning',
+    statusText: 'Menunggu Persetujuan',
+    statusIcon: Clock,
+    statusIconColor: '#E17100',
+    paymentStatusCode: 'waiting',
+    paymentVariant: 'warning',
+    paymentStatus: 'Menunggu Bayar',
+    paymentIcon: Clock,
+    paymentIconColor: '#E17100',
     bankName: 'E-Wallet',
     accountNo: '8819-0812-3646',
     canDownload: true,
@@ -94,11 +97,15 @@ const DUMMY_PAYMENTS = [
     image: roomImg,
     schedule: 'Jumat, 11 September 2026 - Full Day (07.00 - 15.00)',
     totalPrice: 'Rp 1.300.000',
-    statusVariant: 'danger',
-    statusText: 'Dibatalkan',
-    statusIcon: X,
-    paymentVariant: 'danger',
-    paymentStatus: 'Gagal',
+    statusVariant: 'warning',
+    statusText: 'Menunggu Persetujuan',
+    statusIcon: Clock,
+    statusIconColor: '#E17100',
+    paymentStatusCode: 'waiting',
+    paymentVariant: 'warning',
+    paymentStatus: 'Menunggu Bayar',
+    paymentIcon: Clock,
+    paymentIconColor: '#E17100',
     bankName: 'E-Wallet',
     accountNo: '8819-0812-3654',
     canReorder: true,
@@ -149,6 +156,7 @@ export default function CustomerPayments() {
           title="Total Transaksi"
           count="Rp 1.300.000"
           subtext="Total yang perlu dilunasi"
+          // icon={Banknote}
           countVariant="currency"
         />
       </div>

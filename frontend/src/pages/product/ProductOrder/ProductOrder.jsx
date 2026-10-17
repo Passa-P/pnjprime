@@ -22,13 +22,7 @@ const mockProductOrder = {
 export default function ProductOrder() {
   const navigate = useNavigate();
   const [promoCode, setPromoCode] = useState('');
-
-  const { currentStep, nextStep, prevStep, resetSteps } =
-    useMultiStep(3);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [currentStep]);
+  const [paymentProof, setPaymentProof] = useState(null);
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -40,6 +34,14 @@ export default function ProductOrder() {
     postalCode: '',
     notes: '',
   });
+
+  const { currentStep, nextStep, prevStep, resetSteps } = useMultiStep(3);
+
+  const [bookingStatus, setBookingStatus] = useState('pending'); // 'pending' | 'approved'
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentStep]);
 
   const handleFormChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -53,18 +55,31 @@ export default function ProductOrder() {
     <div className={styles.pageWrapper}>
       <div className={styles.OrderGrid}>
         <div className={styles.leftColumn}>
-          <Stepper steps={STEP_LABELS} currentStep={currentStep} />
+          <Stepper
+            steps={STEP_LABELS}
+            currentStep={currentStep}
+            completedStep={
+              currentStep === 3 && bookingStatus === 'approved' ? 3 : 0
+            }
+          />
 
           {currentStep === 1 && (
             <OrderStep1Form formData={formData} onChange={handleFormChange} />
           )}
 
           {currentStep === 2 && (
-            <OrderStep2Payment onBack={prevStep} onNext={nextStep} />
+            <OrderStep2Payment
+              paymentProof={paymentProof}
+              onUploadProof={setPaymentProof}
+              onBack={prevStep}
+              onNext={nextStep}
+            />
           )}
 
           {currentStep === 3 && (
             <OrderStep3Success
+              paymentProof={paymentProof}
+              bookingStatus={bookingStatus}
               onCheckOrder={() => navigate(ROUTES.MY_ORDERS)}
               onCancelOrder={() =>
                 alert('Menampilkan modal konfirmasi pembatalan')

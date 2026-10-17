@@ -95,7 +95,7 @@
   font-family: var(--font-inter);
   font-size: 18px;
   font-weight: 700;
-  color: var(--color-green)
+  color: var(--color-green);
 }
 
 .timerRight {
@@ -151,7 +151,7 @@
   gap: 6px;
 }
 
-.instructionTitle {
+.sectionTitle {
   font-size: 13px;
   font-weight: 600;
   color: var(--color-title);
@@ -161,6 +161,137 @@
   font-size: 13px;
   color: var(--color-subtitle);
   line-height: 1.5;
+}
+
+/* Upload Section */
+.uploadSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dropzone {
+  border: 2px dashed var(--color-grey);
+  border-radius: 12px;
+  background-color: var(--color-light-surface);
+  padding: 32px 20px;
+  text-align: center;
+  transition: all 0.2s ease-in-out;
+  position: relative;
+}
+
+.dropzone:hover,
+.dragActive {
+  border-color: var(--color-primary);
+  background-color: #f0fdfa;
+}
+
+.fileInput {
+  display: none;
+}
+
+.dropzoneContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.uploadIconWrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  color: var(--color-hint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.dropzoneText {
+  color: var(--color-body);
+  margin-bottom: 4px;
+}
+
+/* Card File Uploaded */
+.fileCard {
+  width: 300px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--color-white);
+}
+
+.fileCardLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.extensionBadge {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: var(--color-light-surface);
+  color: var(--color-error);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fileDetails {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fileName {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-title);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.fileSize {
+  font-size: 11px;
+  color: var(--color-subtitle);
+}
+
+.fileActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.iconBtn {
+  background: var(--color-light-surface);
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-body);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.iconBtn:hover {
+  background-color: var(--color-grey);
+  color: var(--color-title);
 }
 
 /* Mini Info Summary Box */
