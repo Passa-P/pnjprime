@@ -2,7 +2,7 @@ import { generatePath } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants.js';
 
 const ORDER_FLOW_CONFIG = {
-  purchase: {
+  productOrder: {
     route: ROUTES.PRODUCT_ORDER,
     stepMapping: {
       pending: { waiting: 2, paid: 3 },
@@ -16,7 +16,7 @@ const ORDER_FLOW_CONFIG = {
     },
   },
 
-  booking: {
+  productBooking: {
     route: ROUTES.PRODUCT_BOOKING,
     stepMapping: {
       pending: { unpaid: 3 },
@@ -34,7 +34,7 @@ const ORDER_FLOW_CONFIG = {
     },
   },
 
-  room: {
+  roomBooking: {
     route: ROUTES.ROOM_BOOKING,
     stepMapping: {
       pending: { unpaid: 4 },

@@ -1,7 +1,7 @@
 const purchaseProducts = [
   {
     id: 1,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -15,7 +15,7 @@ const purchaseProducts = [
   },
   {
     id: 2,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -29,7 +29,7 @@ const purchaseProducts = [
   },
   {
     id: 3,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -43,7 +43,7 @@ const purchaseProducts = [
   },
   {
     id: 4,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -57,7 +57,7 @@ const purchaseProducts = [
   },
   {
     id: 5,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -71,7 +71,7 @@ const purchaseProducts = [
   },
   {
     id: 6,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -85,7 +85,7 @@ const purchaseProducts = [
   },
   {
     id: 7,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -99,7 +99,7 @@ const purchaseProducts = [
   },
   {
     id: 8,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -113,7 +113,7 @@ const purchaseProducts = [
   },
   {
     id: 9,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -127,7 +127,7 @@ const purchaseProducts = [
   },
   {
     id: 10,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',

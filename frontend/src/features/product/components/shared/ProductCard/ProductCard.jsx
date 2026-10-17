@@ -10,7 +10,7 @@ export default function ProductCard({ item }) {
 
   const handleClick = () => {
     const detailRoute =
-      item.offeringsType === 'booking'
+      item.offeringsType === 'productBooking'
         ? ROUTES.PRODUCT_BOOKING_DETAIL
         : ROUTES.PRODUCT_DETAIL;
 

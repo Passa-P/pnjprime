@@ -167,13 +167,13 @@ export default function ProductDetail() {
   const offeringsType = pathname.startsWith(
     `${ROUTES.PRODUCT_BOOKING_CATALOG}/`
   )
-    ? 'booking'
-    : 'purchase';
+    ? 'productBooking'
+    : 'productOrder';
 
   const handleOrder = () => {
     const productId = id || mockProduct.id;
 
-    if (offeringsType === 'booking') {
+    if (offeringsType === 'productBooking') {
       navigate(ROUTES.PRODUCT_BOOKING.replace(':id', productId));
     } else {
       navigate(ROUTES.PRODUCT_ORDER.replace(':id', productId));

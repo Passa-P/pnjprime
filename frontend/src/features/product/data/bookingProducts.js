@@ -1,7 +1,7 @@
 const bookingProducts = [
   {
     id: 1,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -15,7 +15,7 @@ const bookingProducts = [
   },
   {
     id: 2,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -29,7 +29,7 @@ const bookingProducts = [
   },
   {
     id: 3,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -43,7 +43,7 @@ const bookingProducts = [
   },
   {
     id: 4,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -57,7 +57,7 @@ const bookingProducts = [
   },
   {
     id: 5,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -71,7 +71,7 @@ const bookingProducts = [
   },
   {
     id: 6,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -85,7 +85,7 @@ const bookingProducts = [
   },
   {
     id: 7,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -99,7 +99,7 @@ const bookingProducts = [
   },
   {
     id: 8,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -113,7 +113,7 @@ const bookingProducts = [
   },
   {
     id: 9,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -127,7 +127,7 @@ const bookingProducts = [
   },
   {
     id: 10,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',

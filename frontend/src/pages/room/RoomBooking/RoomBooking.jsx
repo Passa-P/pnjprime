@@ -28,7 +28,7 @@ export default function RoomBooking() {
   const [rejectReason, setRejectReason] = useState('Produk tidak relevan');
 
   const [bookingStatus, setBookingStatus] = useState(
-    location.state?.bookingStatus || 'cancelled'
+    location.state?.bookingStatus || 'review'
   ); // 'review' | 'pending' | 'approved' | 'cancelled'
 
   useEffect(() => {

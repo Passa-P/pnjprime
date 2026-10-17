@@ -16,7 +16,7 @@ import styles from './CustomerOrders.module.css';
 const DUMMY_ORDERS = [
   {
     id: 1,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     offeringId: 1,
     bookingNo: 'BKG-2026-0081',
     title: 'Flipper Zero',
@@ -33,7 +33,7 @@ const DUMMY_ORDERS = [
   },
   {
     id: 2,
-    offeringsType: 'room',
+    offeringsType: 'roomBooking',
     offeringId: 2,
     bookingNo: 'BKG-2026-0082',
     title: 'Nama Ruangan',
@@ -50,7 +50,7 @@ const DUMMY_ORDERS = [
   },
   {
     id: 3,
-    offeringsType: 'room',
+    offeringsType: 'roomBooking',
     offeringId: 1,
     bookingNo: 'BKG-2026-0083',
     title: 'Nama Ruangan',
@@ -67,7 +67,7 @@ const DUMMY_ORDERS = [
   },
   {
     id: 4,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     offeringId: 2,
     bookingNo: 'BKG-2026-0084',
     title: 'Flipper Zero',
@@ -84,7 +84,7 @@ const DUMMY_ORDERS = [
   },
   {
     id: 5,
-    offeringsType: 'room',
+    offeringsType: 'roomBooking',
     offeringId: 3,
     bookingNo: 'BKG-2026-0084',
     title: 'Flipper Zero',
@@ -100,7 +100,7 @@ const DUMMY_ORDERS = [
   },
   {
     id: 6,
-    offeringsType: 'room',
+    offeringsType: 'roomBooking',
     offeringId: 4,
     bookingNo: 'BKG-2026-0084',
     title: 'Flipper Zero',
@@ -116,7 +116,7 @@ const DUMMY_ORDERS = [
   },
   {
     id: 7,
-    offeringsType: 'room',
+    offeringsType: 'roomBooking',
     offeringId: 5,
     bookingNo: 'BKG-2026-0084',
     title: 'Flipper Zero',

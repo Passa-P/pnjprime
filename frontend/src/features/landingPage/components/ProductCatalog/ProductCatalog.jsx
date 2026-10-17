@@ -7,7 +7,7 @@ import styles from './ProductCatalog.module.css';
 const products = [
   {
     id: 1,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -21,7 +21,7 @@ const products = [
   },
   {
     id: 2,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -35,7 +35,7 @@ const products = [
   },
   {
     id: 3,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -49,7 +49,7 @@ const products = [
   },
   {
     id: 4,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -63,7 +63,7 @@ const products = [
   },
   {
     id: 5,
-    offeringsType: 'purchase',
+    offeringsType: 'productOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -77,7 +77,7 @@ const products = [
   },
   {
     id: 6,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',

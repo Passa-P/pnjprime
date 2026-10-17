@@ -39,7 +39,7 @@ export default function ProductDetailSummary({
 
       <div className={styles.orderMeta}>
         <span>
-          {orders} {offeringsType === 'booking' ? 'Digunakan' : 'Dipesan'}
+          {orders} {offeringsType === 'productBooking' ? 'Digunakan' : 'Dipesan'}
         </span>
         <TbShoppingBag size={16} className={styles.iconMeta} />
       </div>
@@ -48,7 +48,7 @@ export default function ProductDetailSummary({
 
       <div className={styles.priceTag}>{price}</div>
 
-      {offeringsType === 'purchase' && (
+      {offeringsType === 'productOrder' && (
         <div className={styles.quantityRow}>
           <span className={styles.quantityLabel}>Kuantitas</span>
 
@@ -67,10 +67,10 @@ export default function ProductDetailSummary({
         onClick={handleOrder}
       >
         {!isAuthenticated
-          ? offeringsType === 'booking'
+          ? offeringsType === 'productBooking'
             ? 'Login untuk Booking'
             : 'Login untuk Pesan'
-          : offeringsType === 'booking'
+          : offeringsType === 'productBooking'
             ? 'Booking Sekarang'
             : 'Pesan Sekarang'}
       </Button>

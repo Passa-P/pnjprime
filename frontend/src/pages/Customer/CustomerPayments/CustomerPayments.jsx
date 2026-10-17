@@ -16,7 +16,7 @@ import styles from './CustomerPayments.module.css';
 const DUMMY_PAYMENTS = [
   {
     id: 1,
-    offeringsType: 'room',
+    offeringsType: 'roomBooking',
     offeringId: 1,
     bookingNo: 'BKG-2026-0081',
     title: 'Nama Ruangan',
@@ -33,7 +33,7 @@ const DUMMY_PAYMENTS = [
   },
   {
     id: 2,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     offeringId: 2,
     bookingNo: 'BKG-2026-0082',
     title: 'Flipper Zero',
@@ -50,7 +50,7 @@ const DUMMY_PAYMENTS = [
   },
   {
     id: 3,
-    offeringsType: 'booking',
+    offeringsType: 'productBooking',
     offeringId: 1,
     bookingNo: 'BKG-2026-0083',
     title: 'Flipper Zero',
@@ -67,7 +67,7 @@ const DUMMY_PAYMENTS = [
   },
   {
     id: 4,
-    offeringsType: 'room',
+    offeringsType: 'roomBooking',
     offeringId: 3,
     bookingNo: 'BKG-2026-0083',
     title: 'Nama Ruangan',

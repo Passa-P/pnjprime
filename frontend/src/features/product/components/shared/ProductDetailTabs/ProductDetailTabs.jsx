@@ -19,8 +19,8 @@ export default function ProductDetailTabs({
   const TAB_ITEMS = [
     { id: 'description', label: 'Deskripsi' },
     {
-      id: offeringsType === 'booking' ? 'availability' : 'specification',
-      label: offeringsType === 'booking' ? 'Ketersediaan' : 'Spesifikasi',
+      id: offeringsType === 'productBooking' ? 'availability' : 'specification',
+      label: offeringsType === 'productBooking' ? 'Ketersediaan' : 'Spesifikasi',
     },
     { id: 'reviews', label: 'Ulasan' },
   ];
@@ -52,7 +52,7 @@ export default function ProductDetailTabs({
         )}
 
         {/* Spesifikasi */}
-        {activeTab === 'specification' && offeringsType === 'purchase' && (
+        {activeTab === 'specification' && offeringsType === 'productOrder' && (
           <div>
             {specification.map((group, groupIndex) => (
               <div key={groupIndex} className={styles.specGroup}>
@@ -71,7 +71,7 @@ export default function ProductDetailTabs({
         )}
 
         {/* Ketersediaan */}
-        {activeTab === 'availability' && offeringsType === 'booking' && (
+        {activeTab === 'availability' && offeringsType === 'productBooking' && (
           <div className={styles.availabilityContent}>
             <Calendar mode="picker" availabilityData={availabilityData} />
           </div>
