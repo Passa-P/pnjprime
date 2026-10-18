@@ -1,6 +1,11 @@
 import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 
+import DashboardResolver from '@/pages/DashboardResolver';
+import FeaturePlaceholderPage from '@/pages/FeaturePlaceholderPage';
+
+import ProtectedRoute from '@/routes/ProtectedRoute';
+import { ROUTE_ACCESS } from '@/features/auth/constants/routeAccess.constants';
 import { ROUTES } from '@/constants/routes.constants';
 
 import LandingLayout from '@/layout/LandingLayout/LandingLayout';
@@ -34,7 +39,6 @@ import About from '@/pages/public/About/About';
 import Information from '@/pages/public/Information/Information';
 import Support from '@/pages/public/Support/Support';
 
-import CustomerDashboard from '@/pages/Customer/CustomerDashboard/CustomerDashboard';
 import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
 import CustomerPayments from '@/pages/Customer/CustomerPayments/CustomerPayments';
 
@@ -84,11 +88,162 @@ export default function AppRoutes() {
         <Route path={ROUTES.SUPPORT} element={<Support />} />
       </Route>
 
-      {/* Portal Routes (Terautentikasi) dengan PortalLayout */}
-      <Route element={<PortalLayout />}>
-        <Route path={ROUTES.DASHBOARD} element={<CustomerDashboard />} />
-        <Route path={ROUTES.MY_ORDERS} element={<CustomerOrders />} />
-        <Route path={ROUTES.PAYMENT} element={<CustomerPayments />} />
+      {/* Portal Routes: semua halaman terautentikasi*/}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<PortalLayout />}>
+          <Route path={ROUTES.DASHBOARD} element={<DashboardResolver />} />
+
+          {/* Customer */}
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.MY_ORDERS]} />
+            }
+          >
+            <Route path={ROUTES.MY_ORDERS} element={<CustomerOrders />} />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.PAYMENT]} />
+            }
+          >
+            <Route path={ROUTES.PAYMENT} element={<CustomerPayments />} />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.REFUNDS]} />
+            }
+          >
+            <Route
+              path={ROUTES.REFUNDS}
+              element={<FeaturePlaceholderPage title="Pengembalian Dana" />}
+            />
+          </Route>
+
+          {/* Admin RTPU */}
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUCT_MANAGEMENT]}
+              />
+            }
+          >
+            <Route
+              path={ROUTES.PRODUCT_MANAGEMENT}
+              element={<FeaturePlaceholderPage title="Manajemen Produk" />}
+            />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={ROUTE_ACCESS[ROUTES.ROOM_MANAGEMENT]}
+              />
+            }
+          >
+            <Route
+              path={ROUTES.ROOM_MANAGEMENT}
+              element={<FeaturePlaceholderPage title="Manajemen Ruangan" />}
+            />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={ROUTE_ACCESS[ROUTES.SERVICE_MANAGEMENT]}
+              />
+            }
+          >
+            <Route
+              path={ROUTES.SERVICE_MANAGEMENT}
+              element={<FeaturePlaceholderPage title="Manajemen Jasa" />}
+            />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={ROUTE_ACCESS[ROUTES.SERVICE_REQUESTS]}
+              />
+            }
+          >
+            <Route
+              path={ROUTES.SERVICE_REQUESTS}
+              element={<FeaturePlaceholderPage title="Pengajuan Jasa" />}
+            />
+          </Route>
+
+          {/* Admin P3M dan Pimpinan RTPU */}
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUCT_SUBMISSIONS]}
+              />
+            }
+          >
+            <Route
+              path={ROUTES.PRODUCT_SUBMISSIONS}
+              element={<FeaturePlaceholderPage title="Pengajuan Produk" />}
+            />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUCT_SUBMISSION_HISTORY]}
+              />
+            }
+          >
+            <Route
+              path={ROUTES.PRODUCT_SUBMISSION_HISTORY}
+              element={
+                <FeaturePlaceholderPage title="Riwayat Pengajuan Produk" />
+              }
+            />
+          </Route>
+
+          {/* Pimpinan RTPU dan Direktur */}
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUCT_MONITORING]}
+              />
+            }
+          >
+            <Route
+              path={ROUTES.PRODUCT_MONITORING}
+              element={<FeaturePlaceholderPage title="Monitoring Produk" />}
+            />
+          </Route>
+
+          {/* Super Admin */}
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={ROUTE_ACCESS[ROUTES.ACCOUNT_MANAGEMENT]}
+              />
+            }
+          >
+            <Route
+              path={ROUTES.ACCOUNT_MANAGEMENT}
+              element={<FeaturePlaceholderPage title="Manajemen Akun" />}
+            />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={ROUTE_ACCESS[ROUTES.ROLE_MANAGEMENT]}
+              />
+            }
+          >
+            <Route
+              path={ROUTES.ROLE_MANAGEMENT}
+              element={<FeaturePlaceholderPage title="Manajemen Role" />}
+            />
+          </Route>
+        </Route>
       </Route>
 
       {/* Fallback Route jika URL tidak valid */}

@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Bell, MessageCircleMore } from 'lucide-react';
-import { FaUser } from "react-icons/fa6";
+import { FaUser } from 'react-icons/fa6';
 
 import { ROUTES } from '@/constants/routes.constants';
+import { ROLE_LABELS } from '@/features/auth/constants/roles.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
+
 import NotificationPopover from './NotificationPopover';
 import ProfilePopover from './ProfilePopover';
 import styles from './PortalHeader.module.css';
@@ -25,15 +28,61 @@ const PAGE_INFO = [
     subtitle: 'Kelola dan selesaikan semua tagihan pembayaran',
   },
   {
-    path: '/pengembalian-dana',
+    path: ROUTES.REFUNDS,
     title: 'Pengembalian Dana',
     subtitle: 'Pantau status pengajuan pengembalian dana',
+  },
+  {
+    path: ROUTES.PRODUCT_MANAGEMENT,
+    title: 'Manajemen Produk',
+    subtitle: 'Kelola produk unggulan',
+  },
+  {
+    path: ROUTES.ROOM_MANAGEMENT,
+    title: 'Manajemen Ruangan',
+    subtitle: 'Kelola fasilitas ruangan',
+  },
+  {
+    path: ROUTES.SERVICE_MANAGEMENT,
+    title: 'Manajemen Jasa',
+    subtitle: 'Kelola pelayanan jasa',
+  },
+  {
+    path: ROUTES.SERVICE_REQUESTS,
+    title: 'Pengajuan Jasa',
+    subtitle: 'Kelola pengajuan pelayanan jasa',
+  },
+  {
+    path: ROUTES.PRODUCT_SUBMISSIONS,
+    title: 'Pengajuan Produk',
+    subtitle: 'Kelola proses pengajuan produk',
+  },
+  {
+    path: ROUTES.PRODUCT_SUBMISSION_HISTORY,
+    title: 'Riwayat Pengajuan Produk',
+    subtitle: 'Lihat riwayat pengajuan produk',
+  },
+  {
+    path: ROUTES.PRODUCT_MONITORING,
+    title: 'Monitoring Produk',
+    subtitle: 'Pantau perkembangan produk',
+  },
+  {
+    path: ROUTES.ACCOUNT_MANAGEMENT,
+    title: 'Manajemen Akun',
+    subtitle: 'Kelola akun pengguna',
+  },
+  {
+    path: ROUTES.ROLE_MANAGEMENT,
+    title: 'Manajemen Role',
+    subtitle: 'Kelola role dan hak akses pengguna',
   },
 ];
 
 export default function PortalHeader() {
   const location = useLocation();
   const [activePopover, setActivePopover] = useState(null);
+  const { user } = useAuth();
 
   const page = PAGE_INFO.find(
     (item) =>
@@ -107,9 +156,10 @@ export default function PortalHeader() {
             <span className={styles.avatar}>
               <FaUser size={28} />
             </span>
+
             <span className={styles.profileText}>
-              <strong>Putrangr</strong>
-              <small>User</small>
+              <strong>{user?.name}</strong>
+              <small>{ROLE_LABELS[user?.role] ?? 'User'}</small>
             </span>
           </button>
 

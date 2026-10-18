@@ -1,22 +1,35 @@
+import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { ROUTES } from '@/constants/routes.constants';
-import { Mail, Lock, UserRound, ArrowRight } from 'lucide-react';
-import styles from './LoginForm.module.css';
+import { Mail, Lock, UserRound, ArrowRight, AlertCircle } from 'lucide-react';
 
+import { ROUTES } from '@/constants/routes.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
+
 import Input from '@/components/ui/Input/Input';
 import Checkbox from '@/components/ui/Checkbox/Checkbox';
 import Button from '@/components/ui/Button/Button';
+
+import styles from './LoginForm.module.css';
 
 export default function LoginForm() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
 
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
   const handleSubmit = (event) => {
     event.preventDefault();
+    setError('');
 
-    login();
+    const result = login(identifier, password);
+
+    if (!result.success) {
+      setError(result.message);
+      return;
+    }
 
     const redirectTo = location.state?.from
       ? `${location.state.from.pathname}${location.state.from.search}${location.state.from.hash}`
@@ -34,6 +47,9 @@ export default function LoginForm() {
           label="Email atau Username"
           placeholder="Masukkan email atau username"
           leftIcon={<Mail />}
+          value={identifier}
+          onChange={(event) => setIdentifier(event.target.value)}
+          required
         />
 
         <Input
@@ -41,7 +57,17 @@ export default function LoginForm() {
           type="password"
           placeholder="Masukkan kata sandi"
           leftIcon={<Lock />}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
         />
+
+        {error && (
+          <div role="alert" className={styles.errorAlert}>
+            <AlertCircle size={17} />
+            <p>{error}</p>
+          </div>
+        )}
 
         <div className={styles.optionsRow}>
           <Checkbox id="remember" label="Ingat saya" />

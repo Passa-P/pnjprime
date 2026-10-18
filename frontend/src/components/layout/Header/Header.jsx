@@ -9,9 +9,10 @@ import {
   Bookmark,
   FlaskConical,
 } from 'lucide-react';
-import { FaUser } from "react-icons/fa6";
+import { FaUser } from 'react-icons/fa6';
 
 import { ROUTES } from '@/constants/routes.constants';
+import { ROLE_LABELS } from '@/features/auth/constants/roles.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
 import logoImage from '@/assets/images/logo.png';
 import ProfilePopover from '../PortalHeader/ProfilePopover';
@@ -195,7 +196,7 @@ export default function Header() {
 
                 <span className={styles.profileText}>
                   <strong>{user.name}</strong>
-                  <small>{user.role}</small>
+                  <small>{ROLE_LABELS[user.role] ?? 'User'}</small>
                 </span>
               </button>
 

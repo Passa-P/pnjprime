@@ -9,7 +9,7 @@ export const ROUTES = {
   PRODUCT_CATALOG: '/produk',
   PRODUCT_DETAIL: '/produk/:id',
   PRODUCT_ORDER: '/produk/:id/pemesanan',
-  
+
   PRODUCT_BOOKING_CATALOG: '/produk-pengujian',
   PRODUCT_BOOKING_DETAIL: '/produk-pengujian/:id',
   PRODUCT_BOOKING: '/produk-pengujian/:id/penyewaan',
@@ -29,6 +29,19 @@ export const ROUTES = {
   DASHBOARD: '/dashboard',
   MY_ORDERS: '/pesanan-saya',
   PAYMENT: '/pembayaran',
+  REFUNDS: '/pengembalian-dana',
+
+  PRODUCT_MANAGEMENT: '/manajemen-produk',
+  ROOM_MANAGEMENT: '/manajemen-ruangan',
+  SERVICE_MANAGEMENT: '/manajemen-jasa',
+  SERVICE_REQUESTS: '/pengajuan-jasa',
+
+  PRODUCT_SUBMISSIONS: '/pengajuan-produk',
+  PRODUCT_SUBMISSION_HISTORY: '/pengajuan-produk/riwayat',
+  PRODUCT_MONITORING: '/monitoring-produk',
+
+  ACCOUNT_MANAGEMENT: '/manajemen-akun',
+  ROLE_MANAGEMENT: '/manajemen-role',
 
   NOT_FOUND: '*',
 };

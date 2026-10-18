@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { UserRound, ArrowLeft, LayoutDashboard, LogOut } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
+import { ROLE_LABELS } from '@/features/auth/constants/roles.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
 import styles from './ProfilePopover.module.css';
 
@@ -53,7 +54,7 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
         <div>
           <strong>{user?.name ?? 'Pengguna'}</strong>
           <p>{user?.email ?? 'Email belum tersedia'}</p>
-          <span>{user?.role ?? 'User'}</span>
+          <span>{ROLE_LABELS[user?.role] ?? 'User'}</span>
         </div>
       </div>
 
