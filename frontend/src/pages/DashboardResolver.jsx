@@ -1,8 +1,8 @@
-
 import useAuth from '@/features/auth/hooks/useAuth';
 import { ROLES } from '@/features/auth/constants/roles.constants';
 
 import CustomerDashboard from '@/pages/Customer/CustomerDashboard/CustomerDashboard';
+import AdminRTPUDashboard from './admin-rtpu/AdminRTPUDashboard/AdminRTPUDashboard';
 
 function DashboardPlaceholder({ title, description }) {
   return (
@@ -21,12 +21,7 @@ export default function DashboardResolver() {
       return <CustomerDashboard />;
 
     case ROLES.ADMIN_RTPU:
-      return (
-        <DashboardPlaceholder
-          title="Dashboard Admin RTPU"
-          description="Kelola produk, ruangan, pelayanan jasa, dan pengajuan layanan."
-        />
-      );
+      return <AdminRTPUDashboard />;
 
     case ROLES.ADMIN_P3M:
       return (

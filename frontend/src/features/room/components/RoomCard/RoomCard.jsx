@@ -1,15 +1,26 @@
 import { useNavigate } from 'react-router-dom';
+import { Pencil, Trash2 } from 'lucide-react';
 
 import { Building2, UserGroup } from 'lucide-react';
 import Card from '@/components/ui/Card/Card';
 import { ROUTES } from '@/constants/routes.constants';
 import styles from './RoomCard.module.css';
 
-export default function RoomCard({ item }) {
+export default function RoomCard({ item, isAdmin = false, onEdit, onDelete }) {
   const navigate = useNavigate();
 
   const handleClick = () => {
     navigate(ROUTES.ROOM_DETAIL.replace(':id', item.id));
+  };
+
+  const handleEditClick = (e) => {
+    e.stopPropagation();
+    onEdit?.(item);
+  };
+
+  const handleDeleteClick = (e) => {
+    e.stopPropagation();
+    onDelete?.(item);
   };
 
   return (
@@ -21,6 +32,28 @@ export default function RoomCard({ item }) {
         <div className={styles.badgeWrapper}>
           <span className={styles.badgeType}>{item.type}</span>
         </div>
+
+        {/* Floating Action Buttons Mode Admin */}
+        {isAdmin && (
+          <div className={styles.adminActions}>
+            <button
+              type="button"
+              className={styles.editBtn}
+              onClick={handleEditClick}
+              title="Edit Produk"
+            >
+              <Pencil size={14} />
+            </button>
+            <button
+              type="button"
+              className={styles.deleteBtn}
+              onClick={handleDeleteClick}
+              title="Hapus Produk"
+            >
+              <Trash2 size={14} />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Room Info */}

@@ -1,0 +1,71 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 60px;
+}
+
+.subtextRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.noticeCard {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 24px;
+  color: var(--color-blue);
+}
+
+.noticeIcon {
+  color: var(--color-blue);
+  flex-shrink: 0;
+}
+
+.noticeText {
+  font-size: 14px;
+}
+
+.noticeText strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cardContainer {
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 24px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.paginationWrapper {
+  margin-top: 40px;
+}
+
+@media (max-width: 1024px) {
+  .statGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .statGrid {
+    grid-template-columns: 1fr;
+  }
+}

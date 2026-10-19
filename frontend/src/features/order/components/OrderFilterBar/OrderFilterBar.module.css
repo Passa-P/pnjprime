@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  margin-bottom: 40px;
+  margin-bottom: 24px;
 }
 
 .topRow {
@@ -19,14 +19,18 @@
   height: 41px;
 }
 
+.radioRow {
+  width: 100%;
+}
+
 .bottomRow {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr) auto;
-  gap: 14px;
+  display: flex;
   align-items: flex-end;
+  gap: 14px;
 }
 
 .filterGroup {
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
@@ -34,6 +38,7 @@
 .resetWrapper {
   display: flex;
   align-items: flex-end;
+  flex-shrink: 0;
 }
 
 .chipsRow {
