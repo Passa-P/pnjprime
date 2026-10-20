@@ -41,7 +41,10 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
   const handleLogout = () => {
     logout();
     onClose?.();
-    navigate(ROUTES.LOGIN, { replace: true });
+    navigate(ROUTES.LOGIN, {
+      replace: true,
+      state: null,
+    });
   };
 
   return (

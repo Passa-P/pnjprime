@@ -7,6 +7,7 @@ export default function RadioCard({
   selectedValue,
   hint,
   error,
+  variant = 'default',
   onChange,
 }) {
   return (
@@ -20,7 +21,13 @@ export default function RadioCard({
         return (
           <label
             key={option.value}
-            className={`${styles.card} ${selected ? styles.selected : ''}`}
+            className={`${styles.card} ${
+              selected
+                ? variant === 'secondary'
+                  ? styles.selectedSecondary
+                  : styles.selected
+                : ''
+            }`}
           >
             <input
               type="radio"

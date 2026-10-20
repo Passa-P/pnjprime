@@ -236,6 +236,7 @@ export default function OrderFilterBar({
             columns={3}
             options={radioOptions}
             selectedValue={selectedRadioValue}
+            variant="secondary"
             onChange={onRadioChange}
           />
         </div>

@@ -28,7 +28,7 @@ const offerings = [
   },
   {
     id: 2,
-    title: 'Produk',
+    title: 'Produk Unggulan',
     description: 'Alat dan berbagai produk hasil PNJ.',
     count: '99 alat uji',
     icon: (

@@ -3,6 +3,7 @@ import {
   Building2,
   PackageSearch,
   Bookmark,
+  Briefcase,
   FlaskConical,
   History,
 } from 'lucide-react';
@@ -20,10 +21,17 @@ const SERVICES = [
   },
   {
     id: 'product',
-    title: 'Produk',
+    title: 'Produk Unggulan',
     description: 'Cari dan temukan produk',
     icon: PackageSearch,
     route: ROUTES.PRODUCT_CATALOG,
+  },
+  {
+    id: 'testingProduct',
+    title: 'Produk Pengujian',
+    description: 'Lihat produk pengujian',
+    icon: FlaskConical,
+    route: ROUTES.PRODUCT_BOOKING_CATALOG,
   },
   {
     id: 'service',
@@ -33,11 +41,11 @@ const SERVICES = [
     route: ROUTES.SERVICE,
   },
   {
-    id: 'testing',
-    title: 'Pengujian',
-    description: 'Lihat produk pengujian',
-    icon: FlaskConical,
-    route: ROUTES.PRODUCT_BOOKING_CATALOG,
+    id: 'training',
+    title: 'Pelatihan',
+    description: 'Pusat pelatihan',
+    icon: Briefcase,
+    Rurl: 'https://lms-rtpu.pnj.ac.id/course',
   },
   {
     id: 'history',
@@ -65,7 +73,11 @@ export default function ServiceShortcut() {
             <div
               key={item.id}
               className={styles.shortcutCard}
-              onClick={() => navigate(item.route)}
+              onClick={() =>
+                item.Rurl
+                  ? window.open(item.Rurl, '_blank', 'noopener,noreferrer')
+                  : navigate(item.route)
+              }
             >
               <div className={styles.iconWrapper}>
                 <IconComponent size={20} />

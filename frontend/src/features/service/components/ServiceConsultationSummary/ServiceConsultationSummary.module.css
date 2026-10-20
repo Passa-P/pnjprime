@@ -102,7 +102,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background-color: #fffadc;
+  background-color: var(--color-secondary-light);
   color: #d3a200;
   font-size: 13px;
   font-weight: 700;

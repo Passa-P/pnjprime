@@ -28,7 +28,7 @@ const LAYANAN_ITEMS = [
   },
   {
     id: 'produk',
-    title: 'Produk',
+    title: 'Produk Unggulan',
     subtitle: 'Katalog produk dan inovasi',
     icon: PackageSearch,
     path: ROUTES.PRODUCT_CATALOG,
@@ -41,7 +41,7 @@ const LAYANAN_ITEMS = [
     path: ROUTES.SERVICE,
   },
   {
-    id: 'pengujian',
+    id: 'produkPengujian',
     title: 'Produk Pengujian',
     subtitle: 'Layanan uji laboratorium ahli',
     icon: FlaskConical,

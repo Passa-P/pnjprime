@@ -23,6 +23,20 @@
   background: #f0fdf4;
 }
 
+.selectedSecondary {
+  border-color: var(--color-secondary);
+  background: var(--color-secondary-light);
+}
+
+.selectedSecondary .radio {
+  border-color: var(--color-secondary);
+}
+
+.selectedSecondary .radioDot {
+  background: var(--color-secondary);
+  opacity: 1;
+}
+
 .content {
   display: flex;
   justify-content: space-between;
