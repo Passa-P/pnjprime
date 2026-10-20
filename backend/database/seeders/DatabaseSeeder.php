@@ -2,24 +2,25 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
+     * Urutan penting: tabel yang dirujuk (FK) harus di-seed terlebih dahulu.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            RoleSeeder::class,            // 1. Role (dirujuk oleh User & HakAkses)
+            ModulSeeder::class,           // 2. Modul (dirujuk oleh Fitur)
+            FiturSeeder::class,           // 3. Fitur (dirujuk oleh HakAkses)
+            HakAksesSeeder::class,        // 4. HakAkses (butuh Role & Fitur)
+            JenisJasaSeeder::class,       // 5. JenisJasa (dirujuk oleh Jasa)
+            PajakSeeder::class,           // 6. Pajak (dirujuk oleh PengajuanLayanan)
+            MetodePembayaranSeeder::class,// 7. MetodePembayaran (dirujuk oleh Pembayaran)
+            UserSeeder::class,            // 8. User default per role (butuh Role)
         ]);
     }
 }

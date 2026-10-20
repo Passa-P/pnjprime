@@ -1,0 +1,184 @@
+================================================================================
+          RANGKUMAN PROGRESS & ROADMAP BACKEND PNJ PRIME
+================================================================================
+Tanggal Diperbarui : 20 Oktober 2026
+Teknologi          : Laravel (PHP 8.3), MySQL, Laravel Sanctum (API Token Auth)
+Lokasi Proyek      : c:\xampp\htdocs\pnjprime\backend
+
+================================================================================
+BAGIAN 1: APA YANG SUDAH DIKERJAKAN (STATUS: SELESAI / 100% DONE)
+================================================================================
+
+1. DATABASE MIGRATIONS (19 TABEL)
+   Seluruh tabel database telah berhasil dibuat dan dimigrasikan:
+   - role                     : Pengelompokan level akun (Super Admin, Admin RTPU, dll)
+   - modul                    : Pengelompokan menu/modul sistem
+   - fitur                    : Fitur spesifik dalam setiap modul
+   - hak_akses                : Matriks izin (tambah, ubah, hapus) per role & fitur
+   - user                     : Tabel akun pengguna sistem
+   - jenis_jasa               : Kategori layanan jasa
+   - jasa                     : Master data jasa
+   - ruangan                  : Master data ruangan/fasilitas sewa
+   - produk                   : Master data produk bisnis
+   - media                    : Tabel relasi penyimpanan file/foto
+   - pengajuan_layanan        : Header transaksi permohonan layanan customer
+   - detail_produk            : Item produk dalam pengajuan layanan
+   - detail_ruangan           : Item sewa ruangan dalam pengajuan layanan
+   - detail_jasa              : Item jasa dalam pengajuan layanan
+   - pajak                    : Master tarif pajak (PPN 11%, dll)
+   - log_perubahan_pajak      : Riwayat audit trail jika ada penyesuaian pajak
+   - metode_pembayaran        : Master channel bayar (VA Mandiri, BNI, Transfer, Kasir)
+   - pembayaran               : Data tagihan, verifikasi, dan bukti bayar customer
+   - pengajuan_produk_unggulan: Modul riset & produk inovasi dari Admin P3M
+   - personal_access_tokens   : Tabel token API bawaan Laravel Sanctum
+
+2. ELOQUENT MODELS (19 MODEL)
+   Semua file model pada folder `app/Models/` telah dikonfigurasi dengan:
+   - Primary key non-konvensional (id_user, id_role, dll)
+   - Mass-assignment `$fillable`
+   - Data casting (password hash, boolean, decimal)
+   - Relasi ORM (hasMany, belongsTo, dsb)
+   
+   Model yang tersedia:
+   - User.php (Dilengkapi HasApiTokens, hasRole(), getPermissions())
+   - Role.php, Modul.php, Fitur.php, HakAkses.php
+   - Jasa.php, JenisJasa.php, Ruangan.php, Produk.php
+   - PengajuanLayanan.php, DetailProduk.php, DetailRuangan.php, DetailJasa.php
+   - Pembayaran.php, MetodePembayaran.php, Pajak.php, LogPerubahanPajak.php
+   - PengajuanProdukUnggulan.php, Media.php
+
+3. DATABASE SEEDERS & DATA AWAL (BERHASIL DIJALANKAN DENGAN DB:SEED)
+   - RoleSeeder:
+     1. Super Admin
+     2. Admin RTPU
+     3. Admin P3M
+     4. Pimpinan RTPU
+     5. Direktur
+     6. Customer
+   - ModulSeeder & FiturSeeder:
+     Menyediakan kode fitur lengkap untuk pemetaan izin sistem:
+     DASHBOARD_VIEW, USER_VIEW, USER_CREATE, USER_EDIT, USER_DELETE,
+     JASA_VIEW, JASA_CREATE, JASA_EDIT, JASA_DELETE,
+     RUANGAN_VIEW, RUANGAN_CREATE, RUANGAN_EDIT, RUANGAN_DELETE,
+     PRODUK_VIEW, PRODUK_CREATE, PRODUK_EDIT, PRODUK_DELETE,
+     LAYANAN_VIEW, LAYANAN_CREATE, LAYANAN_VERIFY,
+     BAYAR_VIEW, BAYAR_CREATE, BAYAR_VERIFY,
+     PROD_UNG_VIEW, PROD_UNG_CREATE, PROD_UNG_VERIFY.
+   - HakAksesSeeder:
+     Menghubungkan role dengan hak fitur sesuai dokumen use case UC-01 s/d UC-20.
+   - JenisJasaSeeder: Pelatihan, Konsultasi, Lab, Sertifikasi, Manufaktur, Desain.
+   - PajakSeeder: PPN 11% (UU HPP No. 7/2021) & Bebas PPN (0%).
+   - MetodePembayaranSeeder: VA Mandiri, VA BNI, Transfer Manual RTPU, Kasir Tunai.
+   - UserSeeder: 1 akun aktif default per role untuk keperluan login & pengujian.
+
+4. AUTENTIKASI API (LARAVEL SANCTUM) & KEAMANAN
+   - Laravel Sanctum terpasang dan siap digunakan untuk Token-based Authentication.
+   - Middleware `CheckRole` dibuat di `app/Http/Middleware/CheckRole.php` dan
+     didaftarkan sebagai alias `'role'` di `bootstrap/app.php`.
+   - Routing API di `routes/api.php` aktif dan terstruktur.
+
+5. IMPLEMENTASI FITUR AUTH (UC-01 & UC-02)
+   - POST /api/auth/login (UC-01):
+     * Validasi email & password
+     * Cek status aktif akun (menolak jika tidak aktif)
+     * Mengeluarkan Bearer Token Sanctum
+     * Mengembalikan data profil, role, serta matriks permission hak akses
+   - POST /api/auth/register (UC-02):
+     * Registrasi mandiri akun Customer dengan enkripsi password
+     * Otomatis terikat pada role Customer dan status aktif
+   - GET /api/auth/me:
+     * Mengambil info profil dan hak akses pengguna yang sedang login
+   - POST /api/auth/logout:
+     * Menghapus/mencabut token aktif pengguna
+
+
+================================================================================
+BAGIAN 2: DAFTAR AKUN DEFAULT UNTUK PENGUJIAN (TESTING)
+================================================================================
+Semua akun telah di-hash dan tersimpan di database:
+
+1. Super Admin   : superadmin@pnjprime.com    | Password: superadmin123
+2. Admin RTPU    : adminrtpu@pnjprime.com     | Password: adminrtpu123
+3. Admin P3M     : adminp3m@pnjprime.com      | Password: adminp3m123
+4. Pimpinan RTPU : pimpinanrtpu@pnjprime.com  | Password: pimpinan123
+5. Direktur      : direktur@pnjprime.com      | Password: direktur123
+6. Customer      : customer@demo.com          | Password: customer123
+
+
+================================================================================
+BAGIAN 3: APA YANG HARUS DIKERJAKAN SELANJUTNYA (ROADMAP / TO-DO)
+================================================================================
+
+Berikut tahapan backend yang perlu dibangun berdasarkan dokumen Use Case:
+
+[ ] TAHAP 1: MODUL KATALOG LAYANAN & FASILITAS (UC-13, UC-14, UC-15)
+    Aktor: Admin RTPU (Kelola) & Customer / Publik (Lihat)
+    Endpoint yang harus dibuat:
+    - CRUD Jasa (UC-13):
+      * GET    /api/jasa             (Publik & Customer bisa lihat daftar jasa)
+      * GET    /api/jasa/{id}        (Detail jasa)
+      * POST   /api/jasa             (Admin RTPU: Tambah jasa baru)
+      * PUT    /api/jasa/{id}        (Admin RTPU: Ubah data jasa)
+      * DELETE /api/jasa/{id}        (Admin RTPU: Hapus jasa)
+    - CRUD Ruangan (UC-14):
+      * GET    /api/ruangan          (Daftar ruangan & ketersediaan)
+      * GET    /api/ruangan/{id}     (Detail fasilitas ruangan)
+      * POST   /api/ruangan          (Admin RTPU: Tambah ruangan)
+      * PUT    /api/ruangan/{id}     (Admin RTPU: Ubah ruangan)
+      * DELETE /api/ruangan/{id}     (Admin RTPU: Hapus ruangan)
+    - CRUD Produk (UC-15):
+      * GET    /api/produk           (Daftar katalog produk & stok)
+      * GET    /api/produk/{id}      (Detail produk)
+      * POST   /api/produk           (Admin RTPU: Tambah produk)
+      * PUT    /api/produk/{id}      (Admin RTPU: Ubah produk & stok)
+      * DELETE /api/produk/{id}      (Admin RTPU: Hapus produk)
+
+[ ] TAHAP 2: MODUL PENGAJUAN LAYANAN (UC-03, UC-04, UC-05, UC-07, UC-08, UC-16)
+    Aktor: Customer (Mengajukan & Cek Status) & Admin RTPU (Verifikasi)
+    Fitur & Endpoint:
+    - POST   /api/pengajuan-layanan          (Customer: Buat pengajuan baru, hitung subtotal & pajak)
+    - GET    /api/pengajuan-layanan/my       (Customer: Riwayat pengajuan milik sendiri)
+    - GET    /api/pengajuan-layanan/{id}     (Detail pengajuan beserta rincian item layanan)
+    - GET    /api/admin/pengajuan-layanan    (Admin RTPU: List seluruh permohonan yang masuk)
+    - PATCH  /api/admin/pengajuan-layanan/{id}/verifikasi (Admin RTPU: Setujui / Tolak / Minta revisi)
+
+[ ] TAHAP 3: MODUL PEMBAYARAN & VERIFIKASI (UC-06, UC-17)
+    Aktor: Customer (Bayar & Upload Bukti) & Admin RTPU (Verifikasi Lunas)
+    Fitur & Endpoint:
+    - GET    /api/metode-pembayaran          (Daftar opsi pembayaran aktif)
+    - POST   /api/pembayaran/konfirmasi      (Customer: Upload bukti bayar & no transaksi)
+    - GET    /api/pembayaran/{id_pengajuan}  (Detail tagihan & invoice permohonan)
+    - GET    /api/admin/pembayaran           (Admin RTPU: Daftar transaksi yang perlu verifikasi)
+    - PATCH  /api/admin/pembayaran/{id}/verifikasi (Admin RTPU: Validasi pembayaran sah / lunas)
+
+[ ] TAHAP 4: MODUL PRODUK UNGGULAN P3M (UC-09, UC-10, UC-11, UC-12, UC-19)
+    Aktor: Admin P3M (Ajukan & Pantau) & Pimpinan RTPU (Verifikasi)
+    Fitur & Endpoint:
+    - GET    /api/p3m/produk-unggulan        (Admin P3M: List pengajuan produk riset)
+    - POST   /api/p3m/produk-unggulan        (Admin P3M: Mengajukan produk unggulan baru)
+    - GET    /api/p3m/produk-unggulan/{id}   (Detail riset / proposal produk unggulan)
+    - GET    /api/pimpinan/produk-unggulan   (Pimpinan RTPU: Daftar permohonan yang menunggu persetujuan)
+    - PATCH  /api/pimpinan/produk-unggulan/{id}/verifikasi (Pimpinan RTPU: Setujui / Tolak produk)
+
+[ ] TAHAP 5: MODUL MANAJEMEN PENGGUNA (UC-18)
+    Aktor: Super Admin
+    Fitur & Endpoint:
+    - GET    /api/admin/users                (List seluruh user sistem dengan filter role & status)
+    - POST   /api/admin/users                (Super Admin: Daftarkan akun pegawai/admin baru)
+    - PUT    /api/admin/users/{id}           (Super Admin: Edit role, profil, status aktif)
+    - DELETE /api/admin/users/{id}           (Super Admin: Nonaktifkan / hapus user)
+
+[ ] TAHAP 6: MODUL DASHBOARD, STATISTIK & LAPORAN (UC-20)
+    Aktor: Direktur, Pimpinan RTPU, Admin RTPU
+    Fitur & Endpoint:
+    - GET    /api/dashboard/summary          (Total transaksi, pendapatan, jumlah pengajuan)
+    - GET    /api/dashboard/laporan-layanan  (Rekap per periode untuk kebutuhan monitoring Direktur)
+
+[ ] TAHAP 7: SISTEM UPLOAD MEDIA (STORAGE & ASSETS)
+    - Konfigurasi `php artisan storage:link`
+    - Helper upload bukti bayar, foto KTP/NPWP, serta gambar katalog fasilitas & produk.
+
+================================================================================
+KETERANGAN
+File ini dapat dijadikan panduan checklist harian pengembangan backend PNJ PRIME.
+================================================================================
