@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants.js';
 
 import Card from '@/components/ui/Card/Card';
-import logo from '@/assets/images/logo-2.png';
+import logo from '@/assets/images/logo.png';
 import styles from './About.module.css';
 
 const About = () => {

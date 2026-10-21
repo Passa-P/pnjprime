@@ -73,45 +73,37 @@ export default function AdminRTPUDashboard() {
     <div className={styles.container}>
       <div className={styles.statGrid}>
         <StatCard
+          variant="primary"
           title="Total Produk Terdaftar"
           count={200}
-          subtext={
-            <span className={styles.subtextRow}>
-              <TrendingUp size={14} /> +15 Produk baru bulan ini
-            </span>
-          }
+          subtext="+15 Produk baru bulan ini"
           icon={Package}
+          subtextLeftIcon={TrendingUp}
         />
         <StatCard
           title="Produk Siap Jual"
           count={101}
-          subtext={
-            <span className={styles.subtextRow}>
-              <CheckCircle2 size={14} /> Produk Siap
-            </span>
-          }
+          subtext="Produk Siap"
           icon={PackageCheck}
+          iconVariant="green"
+          subtextLeftIcon={CheckCircle2}
         />
         <StatCard
           title="Stok Menipis"
           count={10}
-          subtext={
-            <span className={styles.subtextRow}>
-              <AlertCircle size={14} color="var(--color-red-badge-text)" />{' '}
-              Perlu restok
-            </span>
-          }
+          subtext="Perlu restok"
           icon={TriangleAlert}
+          iconVariant="orange"
+          subtextLeftIcon={AlertCircle}
+          subtextIconColor="#FF0000"
         />
         <StatCard
           title="Produk Habis"
           count={20}
-          subtext={
-            <span className={styles.subtextRow}>
-              <Frown size={14} /> Yah abis
-            </span>
-          }
+          subtext="Yah abis"
           icon={XCircle}
+          iconVariant="red"
+          subtextLeftIcon={Frown}
         />
       </div>
 

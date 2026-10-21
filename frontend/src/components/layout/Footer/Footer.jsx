@@ -7,7 +7,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { FaInstagram, FaYoutube, FaFacebookF } from 'react-icons/fa6';
-import logoImage from '@/assets/images/logo.png';
+import logoImage from '@/assets/images/logo-2.png';
 import livinLogo from '@/assets/images/livin-logo.png';
 import bcaLogo from '@/assets/images/bca-logo.png';
 import styles from './Footer.module.css';
@@ -21,7 +21,10 @@ export default function Footer() {
           <div className={styles.brandCol}>
             <div className={styles.logo}>
               <img src={logoImage} alt="Logo" className={styles.logoImage} />
-              <span>Politeknik Negeri Jakarta</span>
+              <div className={styles.logoText}>
+                <span className={styles.logoTitle}>PNJ PRIME</span>
+                <span>Politeknik Negeri Jakarta</span>
+              </div>
             </div>
             <p className={styles.description}>
               Platform terintegrasi untuk layanan Politeknik Negeri Jakarta

@@ -1,4 +1,5 @@
 import { Package, Clock, BadgeCheck, CheckCheck } from 'lucide-react';
+import { GoDotFill } from "react-icons/go";
 import { useNavigate } from 'react-router-dom';
 import getOrderNavigation from '@/features/order/utils/orderNavigation';
 
@@ -155,6 +156,7 @@ export default function CustomerOrders() {
     <div className={styles.container}>
       <div className={styles.statGrid}>
         <StatCard
+          variant="primary"
           title="Total Pesanan"
           count={4}
           subtext="Semua Pesanan"
@@ -165,18 +167,23 @@ export default function CustomerOrders() {
           count={1}
           subtext="Perlu konfirmasi"
           icon={Clock}
+          iconVariant="orange"
         />
         <StatCard
           title="Disetujui"
           count={1}
           subtext="Pesanan aktif"
           icon={BadgeCheck}
+          iconVariant="blue"
+          subtextRightIcon={GoDotFill}
+          subtextIconColor="#1B7EFF"
         />
         <StatCard
           title="Selesai"
           count={2}
           subtext="Telah selesai"
           icon={CheckCheck}
+          iconVariant="green"
         />
       </div>
 

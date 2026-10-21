@@ -5,40 +5,59 @@ export default function StatCard({
   count,
   subtext,
   icon: Icon,
-  countVariant = '',
+  variant = 'default', // 'primary' | 'default'
+  iconVariant, // 'blue' | 'orange' | 'green' | 'red' | 'cyan' | 'purple'
+  subtextLeftIcon: SubtextLeftIcon,
+  subtextRightIcon: SubtextRightIcon,
+  subtextIconColor,
 }) {
+  const isPrimary = variant === 'primary';
+
   return (
-    <div className={styles.card}>
+    <div
+      className={`${styles.card} ${isPrimary ? styles.primaryCard : styles.defaultCard}`}
+    >
       <div className={styles.info}>
-        <div>
-          <span className={styles.title}>{title}</span>
-          <h2 className={`${styles.count} ${styles[countVariant]}`}>{count}</h2>
+        <div className={styles.topSection}>
+          <div className={styles.headerGroup}>
+            <span className={styles.title}>{title}</span>
+            <h2 className={styles.count}>{count}</h2>
+          </div>
+
+          {Icon && (
+            <div
+              className={`${styles.iconBox} ${
+                isPrimary && !iconVariant
+                  ? styles.primaryIconBox
+                  : styles[iconVariant]
+              }`}
+            >
+              <Icon size={24} />
+            </div>
+          )}
         </div>
-        <div>
+
+        <div className={styles.bottomSection}>
           <hr className={styles.divider} />
-          <span className={styles.subtext}>{subtext}</span>
+          <div className={styles.subtextWrapper}>
+            {SubtextLeftIcon && (
+              <SubtextLeftIcon
+                size={14}
+                color={subtextIconColor || 'currentColor'}
+                className={styles.subtextIcon}
+              />
+            )}
+            <span className={styles.subtext}>{subtext}</span>
+            {SubtextRightIcon && (
+              <SubtextRightIcon
+                size={14}
+                color={subtextIconColor || 'currentColor'}
+                className={styles.subtextIcon}
+              />
+            )}
+          </div>
         </div>
       </div>
-      {Icon && (
-        <div className={styles.iconWrapper}>
-          <svg width="0" height="0">
-            <defs>
-              <linearGradient
-                id="iconGradient"
-                x1="00%"
-                y1="0%"
-                x2="80%"
-                y2="100%"
-              >
-                <stop offset="0%" stopColor="rgba(255, 255, 255, 1)" />
-                <stop offset="100%" stopColor="rgba(255, 255, 255, 0)" />
-              </linearGradient>
-            </defs>
-          </svg>
-
-          <Icon className={styles.icon} size={140} color="url(#iconGradient)" />
-        </div>
-      )}
     </div>
   );
 }

@@ -30,11 +30,22 @@
 
 .logo {
   display: flex;
-  flex-direction: column;
   gap: 12px;
+}
+
+.logoText {
+  display: flex;
+  flex-direction: column;
   font-size: 12px;
   font-family: var(--font-sf);
-  color: rgba(255, 255, 255, 0.5);;
+  color: rgba(255, 255, 255, 0.5);
+  gap: 6px;
+}
+
+.logoTitle {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .navCol {

@@ -1,4 +1,5 @@
 import { Clock, Check, X, CheckCheck } from 'lucide-react';
+import { PiMoneyWavy } from 'react-icons/pi';
 import { useNavigate } from 'react-router-dom';
 import getOrderNavigation from '@/features/order/utils/orderNavigation';
 
@@ -107,29 +108,34 @@ export default function CustomerPayments() {
     <div className={styles.container}>
       <div className={styles.statGrid}>
         <StatCard
+          variant="primary"
           title="Menunggu Pembayaran"
           count={1}
           subtext="Perlu segera dilunasi"
           icon={Clock}
+          iconVariant="orange"
         />
         <StatCard
           title="Sedang Diverifikasi"
           count={1}
           subtext="Konfirmasi Host to Host"
           icon={Clock}
+          iconVariant="orange"
         />
         <StatCard
           title="Pembayaran Berhasil"
           count={2}
           subtext="Berhasil e-Faktur terbit"
           icon={CheckCheck}
+          iconVariant="green"
         />
         <StatCard
           title="Total Transaksi"
           count="Rp 1.300.000"
           subtext="Total yang perlu dilunasi"
-          // icon={Banknote}
+          icon={PiMoneyWavy}
           countVariant="currency"
+          iconVariant="blue"
         />
       </div>
 
