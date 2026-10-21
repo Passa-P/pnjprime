@@ -28,7 +28,7 @@ export const SIDEBAR_NAVIGATION = {
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
     { label: 'Kelola Produk / Ruangan', path: ROUTES.PRODUCT_ROOM_MANAGEMENT, Icon: History },
     { label: 'Kelola Pelayanan Jasa', path: ROUTES.SERVICE_MANAGEMENT, Icon: ChartNetwork },
-    { label: 'List Pengajuan Pelayanan', path: ROUTES.SERVICE_REQUESTS, Icon: ClipboardCheck },
+    { label: 'List Pengajuan Pelayanan', path: ROUTES.ORDER_REQUESTS, Icon: ClipboardCheck },
   ],
 
   [ROLES.ADMIN_P3M]: [

@@ -43,6 +43,7 @@ import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
 import CustomerPayments from '@/pages/Customer/CustomerPayments/CustomerPayments';
 
 import ManageProductRoom from '@/pages/admin-rtpu/ManageProductRoom/ManageProductRoom';
+import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
 
 import NotFound from '@/pages/public/NotFound/NotFound';
 
@@ -153,13 +154,13 @@ export default function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.SERVICE_REQUESTS]}
+                allowedRoles={ROUTE_ACCESS[ROUTES.ORDER_REQUESTS]}
               />
             }
           >
             <Route
-              path={ROUTES.SERVICE_REQUESTS}
-              element={<FeaturePlaceholderPage title="Pengajuan Jasa" />}
+              path={ROUTES.ORDER_REQUESTS}
+              element={<OrderRequests />}
             />
           </Route>
 

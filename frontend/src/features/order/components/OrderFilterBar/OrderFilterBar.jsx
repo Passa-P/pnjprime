@@ -137,7 +137,9 @@ export default function OrderFilterBar({
 
   const handleReset = () => {
     setFilters(initialFilters);
+    setActiveCategory('all');
     onFilterChange?.(initialFilters);
+    onCategoryChange?.('all');
   };
 
   const handleCategoryClick = (categoryId) => {
@@ -188,6 +190,60 @@ export default function OrderFilterBar({
 
     return 'Status Produk';
   };
+
+  if (variant === 'adminApproval') {
+    return (
+      <div className={styles.filterWrapper}>
+        <div className={styles.topRow}>
+          <div className={styles.searchWrapper}>
+            <Input
+              type="search"
+              placeholder={searchPlaceholder}
+              value={filters.search}
+              onChange={(e) => handleFilterUpdate('search', e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className={styles.adminBottomRow}>
+          {categories.map((cat) => (
+            <ChipButton
+              key={cat.id}
+              label={cat.label}
+              isActive={activeCategory === cat.id}
+              onClick={() => handleCategoryClick(cat.id)}
+              className={styles.chipButton}
+            />
+          ))}
+
+          <div className={styles.dropdownItem}>
+            <Dropdown
+              value={filters.orderStatus}
+              options={orderStatusOptions}
+              onChange={(val) => handleFilterUpdate('orderStatus', val)}
+            />
+          </div>
+          <div className={styles.dropdownItem}>
+            <Dropdown
+              value={filters.paymentStatus}
+              options={paymentStatusOptions}
+              onChange={(val) => handleFilterUpdate('paymentStatus', val)}
+            />
+          </div>
+
+          <div className={styles.resetWrapper}>
+            <Button
+              variant="iconOnly"
+              title="Reset Filter"
+              onClick={handleReset}
+            >
+              <RotateCcw size={16} />
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.filterWrapper}>

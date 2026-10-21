@@ -7,12 +7,12 @@ const ORDER_FLOW_CONFIG = {
     stepMapping: {
       pending: { waiting: 2, paid: 3 },
       approved: { paid: 3 },
-      cancelled: { failed: 3 },
+      cancelled: { paid: 3, failed: 3 },
     },
     statusMapping: {
       pending: { paid: 'pending' },
       approved: { paid: 'approved' },
-      cancelled: { failed: 'cancelled' },
+      cancelled: { paid: 'cancelled', failed: 'cancelled' },
     },
   },
 
@@ -21,7 +21,7 @@ const ORDER_FLOW_CONFIG = {
     stepMapping: {
       pending: { unpaid: 3 },
       approved: { waiting: 3, paid: 3 },
-      cancelled: { unpaid: 3, waiting: 3, paid: 3 },
+      cancelled: { unpaid: 3, waiting: 3, paid: 3, expired: 4 },
     },
     statusMapping: {
       pending: { unpaid: 'review' },
@@ -30,6 +30,7 @@ const ORDER_FLOW_CONFIG = {
         unpaid: 'cancelled',
         waiting: 'cancelled',
         paid: 'cancelled',
+        expired: 'cancelled',
       },
     },
   },
@@ -39,7 +40,7 @@ const ORDER_FLOW_CONFIG = {
     stepMapping: {
       pending: { unpaid: 4 },
       approved: { waiting: 4, paid: 4 },
-      cancelled: { unpaid: 4, waiting: 4, paid: 4 },
+      cancelled: { unpaid: 4, waiting: 4, paid: 4, expired: 4 },
     },
     statusMapping: {
       pending: { unpaid: 'pending' },
@@ -48,6 +49,7 @@ const ORDER_FLOW_CONFIG = {
         unpaid: 'cancelled',
         waiting: 'cancelled',
         paid: 'cancelled',
+        expired: 'cancelled',
       },
     },
   },

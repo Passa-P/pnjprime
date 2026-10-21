@@ -46,3 +46,25 @@
   align-items: center;
   gap: 12px;
 }
+
+.adminBottomRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.chipButton {
+  height: 45px;
+  padding: 7px 20px;
+}
+
+.dropdownItem {
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .adminBottomRow {
+    flex-wrap: wrap;
+  }
+}

@@ -33,7 +33,7 @@ export const ROUTES = {
 
   PRODUCT_ROOM_MANAGEMENT: '/manajemen-produk-ruangan',
   SERVICE_MANAGEMENT: '/manajemen-jasa',
-  SERVICE_REQUESTS: '/pengajuan-jasa',
+  ORDER_REQUESTS: '/pengajuan-layanan',
 
   PRODUCT_SUBMISSIONS: '/pengajuan-produk',
   PRODUCT_SUBMISSION_HISTORY: '/pengajuan-produk/riwayat',
