@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock, UserRound, ArrowRight, AlertCircle } from 'lucide-react';
 
@@ -20,20 +20,36 @@ export default function LoginForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
+  const wasLogout =
+    location.state?.fromLogout === true ||
+    sessionStorage.getItem('logout_in_progress') === '1';
+
+  useEffect(() => {
+    sessionStorage.removeItem('logout_in_progress');
+  }, []);
+
   const handleSubmit = (event) => {
     event.preventDefault();
     setError('');
 
     const result = login(identifier, password);
-
     if (!result.success) {
       setError(result.message);
       return;
     }
 
-    const redirectTo = location.state?.from
-      ? `${location.state.from.pathname}${location.state.from.search}${location.state.from.hash}`
-      : ROUTES.HOME;
+    const from = location.state?.from;
+
+    const isValidFrom =
+      typeof from?.pathname === 'string' &&
+      from.pathname.startsWith('/') &&
+      !from.pathname.startsWith('//') &&
+      from.pathname !== ROUTES.LOGIN;
+
+    const redirectTo =
+      wasLogout || !isValidFrom
+        ? ROUTES.DASHBOARD
+        : `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`;
 
     navigate(redirectTo, { replace: true });
   };

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserRound, ArrowLeft, LayoutDashboard, LogOut } from 'lucide-react';
 
@@ -39,11 +40,15 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
   }, [onClose]);
 
   const handleLogout = () => {
-    logout();
     onClose?.();
+
+    sessionStorage.setItem('logout_in_progress', '1');
+
+    flushSync(() => logout());
+
     navigate(ROUTES.LOGIN, {
       replace: true,
-      state: null,
+      state: { fromLogout: true },
     });
   };
 

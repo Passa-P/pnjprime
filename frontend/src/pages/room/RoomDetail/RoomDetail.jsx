@@ -1,8 +1,8 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 
-import RoomDetailTabs from '@/features/room/components/RoomDetailTabs/RoomDetailTabs';
-import RoomDetailSummary from '@/features/room/components/RoomDetailSummary/RoomDetailSummary';
+import RoomDetailTabs from '@/features/room/components/shared/RoomDetailTabs/RoomDetailTabs';
+import RoomDetailSummary from '@/features/room/components/shared/RoomDetailSummary/RoomDetailSummary';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
 
 import styles from './RoomDetail.module.css';

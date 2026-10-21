@@ -4,6 +4,7 @@ import { Eye, EyeOff, Search } from 'lucide-react';
 
 export default function Input({
   label,
+  labelAction, 
   type = 'text',
   placeholder,
   value,
@@ -28,10 +29,15 @@ export default function Input({
   return (
     <div className={styles.container}>
       {label && (
-        <label className={styles.label}>
-          {label}
-          {required && <span className={styles.required}> *</span>}
-        </label>
+        <div className={styles.labelWrapper}>
+          <label className={styles.label}>
+            {label}
+            {required && <span className={styles.required}> *</span>}
+          </label>
+          {labelAction && (
+            <div className={styles.labelAction}>{labelAction}</div>
+          )}
+        </div>
       )}
 
       <div

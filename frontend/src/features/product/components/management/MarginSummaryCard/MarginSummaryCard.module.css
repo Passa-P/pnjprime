@@ -1,0 +1,79 @@
+.summaryCard {
+  background-color: var(--color-white);
+  box-shadow: 0px 2px 10px 0px rgba(0, 0, 0, 0.25);
+  border-radius: 16px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  gap: 20px;
+}
+
+.metricGroup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.iconWrapper {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-color: #83F7AE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 12px;
+  font-family: var(--font-sf);
+  color: var(--color-body);
+}
+
+.value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+.subtext {
+  font-size: 11px;
+  color: var(--color-blue);
+}
+
+.marginGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.marginLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.marginBadge {
+  background-color: #83F7AE;
+  color: var(--color-title);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 20px;
+}
+
+@media (max-width: 768px) {
+  .summaryCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

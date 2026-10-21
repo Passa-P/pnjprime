@@ -25,7 +25,13 @@ export default function ProductDetailSummary({
   const handleOrder = () => {
     if (!isAuthenticated) {
       navigate(ROUTES.LOGIN, {
-        state: { from: location },
+        state: {
+          from: {
+            pathname: location.pathname,
+            search: location.search,
+            hash: location.hash,
+          },
+        },
       });
       return;
     }
@@ -39,7 +45,8 @@ export default function ProductDetailSummary({
 
       <div className={styles.orderMeta}>
         <span>
-          {orders} {offeringsType === 'productBooking' ? 'Digunakan' : 'Dipesan'}
+          {orders}{' '}
+          {offeringsType === 'productBooking' ? 'Digunakan' : 'Dipesan'}
         </span>
         <TbShoppingBag size={16} className={styles.iconMeta} />
       </div>

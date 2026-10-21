@@ -111,7 +111,7 @@
 .progressTrack {
   flex: 1;
   height: 6px;
-  background-color: #f1f5f9;
+  background-color: var(--color-muted-surface);
   border-radius: 99px;
   overflow: hidden;
 }

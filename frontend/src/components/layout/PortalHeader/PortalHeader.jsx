@@ -33,14 +33,9 @@ const PAGE_INFO = [
     subtitle: 'Pantau status pengajuan pengembalian dana',
   },
   {
-    path: ROUTES.PRODUCT_MANAGEMENT,
-    title: 'Manajemen Produk',
-    subtitle: 'Kelola produk unggulan',
-  },
-  {
-    path: ROUTES.ROOM_MANAGEMENT,
-    title: 'Manajemen Ruangan',
-    subtitle: 'Kelola fasilitas ruangan',
+    path: ROUTES.PRODUCT_ROOM_MANAGEMENT,
+    title: 'Kelola Produk/Ruangan',
+    subtitle: 'Kelola dan tambah produk/ruangan',
   },
   {
     path: ROUTES.SERVICE_MANAGEMENT,

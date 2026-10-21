@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
   Package,
+  Building2,
+  Bookmark,
   PackageCheck,
   TriangleAlert,
   XCircle,
@@ -15,7 +17,7 @@ import StatCard from '@/components/ui/StatCard/StatCard';
 import Card from '@/components/ui/Card/Card';
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
 import ProductCard from '@/features/product/components/shared/ProductCard/ProductCard';
-import RoomCard from '@/features/room/components/RoomCard/RoomCard';
+import RoomCard from '@/features/room/components/shared/RoomCard/RoomCard';
 import Pagination from '@/components/ui/Pagination/Pagination';
 import usePagination from '@/hooks/usePagination';
 
@@ -30,16 +32,19 @@ const offerTypeOptions = [
     value: 'product',
     title: 'Produk',
     subtitle: 'Semua Produk Dijual, Disewakan',
+    icon: Package,
   },
   {
     value: 'room',
     title: 'Ruangan',
     subtitle: 'Semua Ruangan',
+    icon: Building2,
   },
   {
     value: 'service',
     title: 'Layanan Jasa',
     subtitle: 'Semua Layanan Jasa',
+    icon: Bookmark,
   },
 ];
 

@@ -27,7 +27,7 @@ import ProductOrder from '@/pages/product/ProductOrder/ProductOrder';
 import ProductBookingCatalog from '@/pages/product/ProductBookingCatalog/ProductBookingCatalog';
 import ProductBooking from '@/pages/product/ProductBooking/ProductBooking';
 
-import RoomCatalog from '@/features/room/components/RoomCatalog/RoomCatalog';
+import RoomCatalog from '@/features/room/components/shared/RoomCatalog/RoomCatalog';
 import RoomDetail from '@/pages/room/RoomDetail/RoomDetail';
 import RoomBooking from '@/pages/room/RoomBooking/RoomBooking';
 
@@ -41,6 +41,8 @@ import Support from '@/pages/public/Support/Support';
 
 import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
 import CustomerPayments from '@/pages/Customer/CustomerPayments/CustomerPayments';
+
+import ManageProductRoom from '@/pages/admin-rtpu/ManageProductRoom/ManageProductRoom';
 
 import NotFound from '@/pages/public/NotFound/NotFound';
 
@@ -125,26 +127,13 @@ export default function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUCT_MANAGEMENT]}
+                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUCT_ROOM_MANAGEMENT]}
               />
             }
           >
             <Route
-              path={ROUTES.PRODUCT_MANAGEMENT}
-              element={<FeaturePlaceholderPage title="Manajemen Produk" />}
-            />
-          </Route>
-
-          <Route
-            element={
-              <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.ROOM_MANAGEMENT]}
-              />
-            }
-          >
-            <Route
-              path={ROUTES.ROOM_MANAGEMENT}
-              element={<FeaturePlaceholderPage title="Manajemen Ruangan" />}
+              path={ROUTES.PRODUCT_ROOM_MANAGEMENT}
+              element={<ManageProductRoom />}
             />
           </Route>
 

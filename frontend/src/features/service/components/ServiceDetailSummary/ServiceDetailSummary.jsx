@@ -15,7 +15,13 @@ export default function ServiceDetailSummary({ name, type, onOrder }) {
   const handleOrder = () => {
     if (!isAuthenticated) {
       navigate(ROUTES.LOGIN, {
-        state: { from: location },
+        state: {
+          from: {
+            pathname: location.pathname,
+            search: location.search,
+            hash: location.hash,
+          },
+        },
       });
       return;
     }

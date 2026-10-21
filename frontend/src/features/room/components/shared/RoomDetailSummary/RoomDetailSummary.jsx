@@ -22,7 +22,13 @@ export default function RoomDetailSummary({
   const handleBooking = () => {
     if (!isAuthenticated) {
       navigate(ROUTES.LOGIN, {
-        state: { from: location },
+        state: {
+          from: {
+            pathname: location.pathname,
+            search: location.search,
+            hash: location.hash,
+          },
+        },
       });
       return;
     }

@@ -8,7 +8,15 @@ export default function ProtectedRoute({ allowedRoles }) {
   const location = useLocation();
 
   if (!isAuthenticated) {
-    return <Navigate to={ROUTES.LOGIN} replace state={{ from: location }} />;
+    const isLoggingOut = sessionStorage.getItem('logout_in_progress') === '1';
+
+    return (
+      <Navigate
+        to={ROUTES.LOGIN}
+        replace
+        state={isLoggingOut ? { fromLogout: true } : { from: location }}
+      />
+    );
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {

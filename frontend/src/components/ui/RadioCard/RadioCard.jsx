@@ -17,6 +17,7 @@ export default function RadioCard({
     >
       {options.map((option) => {
         const selected = selectedValue === option.value;
+        const IconComponent = option.icon; 
 
         return (
           <label
@@ -42,6 +43,13 @@ export default function RadioCard({
                 <span className={styles.radio}>
                   <span className={styles.radioDot} />
                 </span>
+
+                {IconComponent && (
+                  <div className={styles.iconBox}>
+                    <IconComponent size={20} />
+                  </div>
+                )}
+
                 <div>
                   <span className={styles.title}>{option.title}</span>
                   {option.subtitle && (

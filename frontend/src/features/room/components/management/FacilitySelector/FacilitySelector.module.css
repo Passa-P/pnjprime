@@ -1,0 +1,144 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sf);
+  gap: 8px;
+  width: 100%;
+}
+
+.mainLabel {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-title);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background-color: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.leftHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nameInput {
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: var(--font-sf);
+  color: var(--color-title);
+  width: 100%;
+  outline: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.nameInput:hover,
+.nameInput:focus {
+  border-color: var(--color-border);
+  background-color: var(--color-light-surface);
+}
+
+.rightHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.removeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--color-subtitle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.removeBtn:hover {
+  background-color: var(--color-red-badge-surface);
+  color: var(--color-red-badge-text);
+}
+
+.priceInputWrapper {
+  width: 100%;
+}
+
+.priceInput {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: var(--font-sf);
+  outline: none;
+}
+
+.priceInput:focus {
+  border-color: var(--color-primary);
+}
+
+.addCardBtn {
+  border: 1px dashed var(--color-border);
+  border-radius: 14px;
+  background-color: var(--color-light-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 109px;
+  cursor: pointer;
+}
+
+.addCardBtn:hover {
+  background-color: var(--color-muted-surface);
+  border-color: var(--color-grey);
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

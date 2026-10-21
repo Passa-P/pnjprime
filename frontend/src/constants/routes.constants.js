@@ -31,8 +31,7 @@ export const ROUTES = {
   PAYMENT: '/pembayaran',
   REFUNDS: '/pengembalian-dana',
 
-  PRODUCT_MANAGEMENT: '/manajemen-produk',
-  ROOM_MANAGEMENT: '/manajemen-ruangan',
+  PRODUCT_ROOM_MANAGEMENT: '/manajemen-produk-ruangan',
   SERVICE_MANAGEMENT: '/manajemen-jasa',
   SERVICE_REQUESTS: '/pengajuan-jasa',
 

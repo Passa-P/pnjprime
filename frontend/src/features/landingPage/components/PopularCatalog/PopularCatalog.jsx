@@ -1,5 +1,5 @@
 import ProductCard from '@/features/product/components/shared/ProductCard/ProductCard';
-import RoomCard from '@/features/room/components/RoomCard/RoomCard';
+import RoomCard from '@/features/room/components/shared/RoomCard/RoomCard';
 import styles from './PopularCatalog.module.css';
 
 const products = [

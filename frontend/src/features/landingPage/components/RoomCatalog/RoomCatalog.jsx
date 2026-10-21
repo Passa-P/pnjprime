@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import { ChevronRight } from 'lucide-react';
-import RoomCard from '@/features/room/components/RoomCard/RoomCard';
+import RoomCard from '@/features/room/components/shared/RoomCard/RoomCard';
 import styles from './RoomCatalog.module.css';
 
 const rooms = [

@@ -4,11 +4,11 @@ import { Megaphone } from 'lucide-react';
 import useMultiStep from '@/hooks/useMultiStep';
 
 import Stepper from '@/components/ui/Stepper/Stepper';
-import RoomBookingSummary from '@/features/room/components/RoomBookingSummary/RoomBookingSummary';
-import BookingStep1Form from '@/features/room/components/BookingStep1Form/BookingStep1Form';
-import BookingStep2Document from '@/features/room/components/BookingStep2Document/BookingStep2Document';
-import BookingStep3Addons from '@/features/room/components/BookingStep3Addons/BookingStep3Addons';
-import BookingStep4Review from '@/features/room/components/BookingStep4Review/BookingStep4Review';
+import RoomBookingSummary from '@/features/room/components/booking/RoomBookingSummary/RoomBookingSummary';
+import BookingStep1Form from '@/features/room/components/booking/BookingStep1Form/BookingStep1Form';
+import BookingStep2Document from '@/features/room/components/booking/BookingStep2Document/BookingStep2Document';
+import BookingStep3Addons  from '@/features/room/components/booking/BookingStep3Addons/BookingStep3Addons';
+import BookingStep4Review from '@/features/room/components/booking/BookingStep4Review/BookingStep4Review';
 import styles from './RoomBooking.module.css';
 
 const STEP_LABELS = ['Detail Booking', 'Dokumen', 'Add-ons', 'Review'];

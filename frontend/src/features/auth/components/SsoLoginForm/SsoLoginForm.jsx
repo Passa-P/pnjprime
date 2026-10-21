@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock } from 'lucide-react';
+import { Mail, Lock, AlertCircle } from 'lucide-react'; 
 
 import { ROUTES } from '@/constants/routes.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
@@ -20,6 +20,16 @@ export default function SsoLoginForm() {
     password: '',
   });
 
+  const [error, setError] = useState('');
+
+  const wasLogout =
+    location.state?.fromLogout === true ||
+    sessionStorage.getItem('logout_in_progress') === '1';
+
+  useEffect(() => {
+    sessionStorage.removeItem('logout_in_progress');
+  }, []);
+
   const handleChange = (field, value) => {
     setFormData((prev) => ({
       ...prev,
@@ -29,12 +39,26 @@ export default function SsoLoginForm() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    setError('');
 
-    login();
+    const result = login(formData.identifier, formData.password);
+    if (!result.success) {
+      setError(result.message);
+      return;
+    }
 
-    const redirectTo = location.state?.from
-      ? `${location.state.from.pathname}${location.state.from.search}${location.state.from.hash}`
-      : ROUTES.HOME;
+    const from = location.state?.from;
+
+    const isValidFrom =
+      typeof from?.pathname === 'string' &&
+      from.pathname.startsWith('/') &&
+      !from.pathname.startsWith('//') &&
+      from.pathname !== ROUTES.LOGIN;
+
+    const redirectTo =
+      wasLogout || !isValidFrom
+        ? ROUTES.DASHBOARD
+        : `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`;
 
     navigate(redirectTo, { replace: true });
   };
@@ -69,6 +93,13 @@ export default function SsoLoginForm() {
             onChange={(e) => handleChange('password', e.target.value)}
             leftIcon={<Lock size={18} />}
           />
+
+          {error && (
+            <div role="alert" className={styles.errorAlert}>
+              <AlertCircle size={17} />
+              <p>{error}</p>
+            </div>
+          )}
 
           <Button
             type="submit"

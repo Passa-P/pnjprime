@@ -2,6 +2,12 @@
   width: 100%;
 }
 
+.labelWrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .label {
   display: block;
   margin-bottom: 8px;
@@ -10,6 +16,15 @@
   font-family: var(--font-sf);
   color: #364153;
 }
+
+.labelAction {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-blue);
+  cursor: pointer;
+}
+
 
 .required {
   color: var(--color-error);

@@ -79,6 +79,26 @@
   opacity: 1;
 }
 
+.iconBox {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: var(--color-muted-surface);
+  color: var(--color-title);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.selected .iconBox {
+  background-color: rgba(167, 255, 248, 0.25);
+}
+
+.selectedSecondary .iconBox {
+  background-color: rgba(255, 222, 32, 0.5);
+}
+
 .title {
   font-size: 14px;
   font-weight: 500;
