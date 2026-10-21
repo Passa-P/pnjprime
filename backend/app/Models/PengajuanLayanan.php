@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class PengajuanLayanan extends Model
+{
+    protected $table = 'pengajuan_layanan';
+    protected $primaryKey = 'id_pengajuan';
+
+    protected $fillable = [
+        'id_user',
+        'id_pajak',
+        'tanggal_pengajuan',
+        'jenis_pengajuan',
+        'status_pengajuan',
+        'keterangan',
+        'tanggal_verifikasi',
+        'catatan_verifikasi',
+        'nominal_pajak',
+        'persentase_pajak',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal_pengajuan'  => 'date',
+            'tanggal_verifikasi' => 'date',
+            'nominal_pajak'      => 'decimal:2',
+            'persentase_pajak'   => 'decimal:2',
+        ];
+    }
+
+    // Relasi: PengajuanLayanan milik satu User
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
+    }
+
+    // Relasi: PengajuanLayanan menggunakan satu Pajak
+    public function pajak()
+    {
+        return $this->belongsTo(Pajak::class, 'id_pajak', 'id_pajak');
+    }
+
+    // Relasi: PengajuanLayanan memiliki banyak DetailProduk
+    public function detailProduks()
+    {
+        return $this->hasMany(DetailProduk::class, 'id_pengajuan', 'id_pengajuan');
+    }
+
+    // Relasi: PengajuanLayanan memiliki banyak DetailRuangan
+    public function detailRuangans()
+    {
+        return $this->hasMany(DetailRuangan::class, 'id_pengajuan', 'id_pengajuan');
+    }
+
+    // Relasi: PengajuanLayanan memiliki banyak DetailJasa
+    public function detailJasas()
+    {
+        return $this->hasMany(DetailJasa::class, 'id_pengajuan', 'id_pengajuan');
+    }
+
+    // Relasi: PengajuanLayanan memiliki satu Pembayaran
+    public function pembayaran()
+    {
+        return $this->hasOne(Pembayaran::class, 'id_pengajuan', 'id_pengajuan');
+    }
+}

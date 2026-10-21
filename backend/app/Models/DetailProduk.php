@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class DetailProduk extends Model
+{
+    protected $table = 'detail_produk';
+    protected $primaryKey = 'id_detail_produk';
+
+    protected $fillable = [
+        'id_pengajuan',
+        'id_produk',
+        'jumlah',
+        'harga_saat_pesan',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'jumlah'          => 'integer',
+            'harga_saat_pesan' => 'decimal:2',
+        ];
+    }
+
+    // Relasi: DetailProduk milik satu PengajuanLayanan
+    public function pengajuanLayanan()
+    {
+        return $this->belongsTo(PengajuanLayanan::class, 'id_pengajuan', 'id_pengajuan');
+    }
+
+    // Relasi: DetailProduk merujuk ke satu Produk
+    public function produk()
+    {
+        return $this->belongsTo(Produk::class, 'id_produk', 'id_produk');
+    }
+}
