@@ -1,0 +1,33 @@
+.formColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.sectionSubTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+.subtext {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-subtitle);
+  margin: 2px 0 0 0;
+}
+
+.twoColumnRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .twoColumnRow {
+    grid-template-columns: 1fr;
+  }
+}

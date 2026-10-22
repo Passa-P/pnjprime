@@ -85,7 +85,7 @@ export default function ManageProductRoom() {
   };
 
   const handleRandomizeRoomCode = () => {
-    setRoomForm((prev) => ({ ...prev, code: generateRoomCode }));
+    setRoomForm((prev) => ({ ...prev, code: generateRoomCode() }));
   };
 
   const handleAddFacility = () => {

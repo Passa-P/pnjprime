@@ -1,8 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
-import ServiceConsultationForm from '@/features/service/components/ServiceConsultationForm/ServiceConsultationForm';
-import ServiceConsultationSummary from '@/features/service/components/ServiceConsultationSummary/ServiceConsultationSummary';
+import ServiceConsultationForm from '@/features/service/components/consultation/ServiceConsultationForm/ServiceConsultationForm';
+import ServiceConsultationSummary from '@/features/service/components/consultation/ServiceConsultationSummary/ServiceConsultationSummary';
 import styles from './ServiceConsultation.module.css';
 
 export default function ServiceConsultation() {

@@ -39,8 +39,8 @@ const PAGE_INFO = [
   },
   {
     path: ROUTES.SERVICE_MANAGEMENT,
-    title: 'Manajemen Jasa',
-    subtitle: 'Kelola pelayanan jasa',
+    title: 'Kelola Pelayanan jasa',
+    subtitle: 'Kelola dan tambah jasa',
   },
   {
     path: ROUTES.ORDER_REQUESTS,

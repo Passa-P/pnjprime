@@ -5,7 +5,7 @@ import ServiceFilterBar from '../ServiceFilterBar/ServiceFilterBar';
 import usePagination from '@/hooks/usePagination';
 import Pagination from '@/components/ui/Pagination/Pagination';
 
-import mockServices from '../../data/mockServices';
+import mockServices from '../../../data/mockServices';
 
 import styles from './ServiceCatalog.module.css';
 

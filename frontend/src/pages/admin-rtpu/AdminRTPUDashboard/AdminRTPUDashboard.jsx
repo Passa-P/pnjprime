@@ -25,7 +25,7 @@ import bookingProducts from '@/features/product/data/bookingProducts';
 import mockRooms from '@/features/room/data/mockRooms';
 import mockServices from '@/features/service/data/mockServices';
 import styles from './AdminRTPUDashboard.module.css';
-import ServiceCard from '@/features/service/components/ServiceCard/ServiceCard';
+import ServiceCard from '@/features/service/components/shared/ServiceCard/ServiceCard';
 
 const offerTypeOptions = [
   {

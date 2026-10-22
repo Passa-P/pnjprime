@@ -31,7 +31,7 @@ import RoomCatalog from '@/features/room/components/shared/RoomCatalog/RoomCatal
 import RoomDetail from '@/pages/room/RoomDetail/RoomDetail';
 import RoomBooking from '@/pages/room/RoomBooking/RoomBooking';
 
-import ServiceCatalog from '@/features/service/components/ServiceCatalog/ServiceCatalog';
+import ServiceCatalog from '@/features/service/components/shared/ServiceCatalog/ServiceCatalog';
 import ServiceDetail from '@/pages/service/ServiceDetail/ServiceDetail';
 import ServiceConsultation from '@/pages/service/ServiceConsultation/ServiceConsultation';
 
@@ -43,6 +43,7 @@ import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
 import CustomerPayments from '@/pages/Customer/CustomerPayments/CustomerPayments';
 
 import ManageProductRoom from '@/pages/admin-rtpu/ManageProductRoom/ManageProductRoom';
+import ManageService from '@/pages/admin-rtpu/ManageService/ManageService';
 import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
 
 import NotFound from '@/pages/public/NotFound/NotFound';
@@ -161,7 +162,7 @@ export default function AppRoutes() {
           >
             <Route
               path={ROUTES.SERVICE_MANAGEMENT}
-              element={<FeaturePlaceholderPage title="Manajemen Jasa" />}
+              element={<ManageService />}
             />
           </Route>
 

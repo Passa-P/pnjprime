@@ -2,7 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { ROUTES } from '@/constants/routes.constants.js';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
-import ServiceDetailSummary from '@/features/service/components/ServiceDetailSummary/ServiceDetailSummary';
+import ServiceDetailSummary from '@/features/service/components/shared/ServiceDetailSummary/ServiceDetailSummary';
 
 import styles from './ServiceDetail.module.css';
 

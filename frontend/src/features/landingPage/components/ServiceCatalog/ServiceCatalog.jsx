@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import { ChevronRight } from 'lucide-react';
-import ServiceCard from '@/features/service/components/ServiceCard/ServiceCard';
+import ServiceCard from '@/features/service/components/shared/ServiceCard/ServiceCard';
 import styles from './ServiceCatalog.module.css';
 
 const services = [
