@@ -8,6 +8,11 @@
   justify-content: space-between;
   transition: all 0.2s ease;
   font-family: var(--font-sf);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;   
 }
 
 .primaryCard {
@@ -29,6 +34,7 @@
   justify-content: space-between;
   height: 100%;
   width: 100%;
+  min-width: 0;  
 }
 
 .topSection {
@@ -36,12 +42,24 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;  
 }
 
 .headerGroup {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;   
+  flex: 1 1 0;    
+  overflow: hidden;
+}
+
+.headerGroup .count {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  margin: 0;
+  color: inherit;
 }
 
 .title {
@@ -58,6 +76,9 @@
   line-height: 1;
   margin: 0;
   color: inherit;
+  display: block;      
+  width: 100%;       
+  white-space: nowrap; 
 }
 
 .divider {

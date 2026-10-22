@@ -43,9 +43,9 @@ const PAGE_INFO = [
     subtitle: 'Kelola pelayanan jasa',
   },
   {
-    path: ROUTES.SERVICE_REQUESTS,
-    title: 'Pengajuan Jasa',
-    subtitle: 'Kelola pengajuan pelayanan jasa',
+    path: ROUTES.ORDER_REQUESTS,
+    title: 'List Pengajuan Layanan',
+    subtitle: 'Kelola dan verifikasi pengajuan layanan',
   },
   {
     path: ROUTES.PRODUCT_SUBMISSIONS,

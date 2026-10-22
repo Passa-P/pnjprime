@@ -52,6 +52,8 @@ export default function AppRoutes() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    document.getElementById('portal-scroll-container')?.scrollTo(0, 0);
   }, [pathname]);
 
   return (
@@ -70,12 +72,21 @@ export default function AppRoutes() {
         <Route path={ROUTES.REGISTER_SSO} element={<SsoLoginForm />} />
         <Route path={ROUTES.REGISTER_EXTERNAL} element={<RegisterExternal />} />
 
-        <Route path={ROUTES.PRODUCT_CATALOG} element={<ProductPurchaseCatalog />} />
+        <Route
+          path={ROUTES.PRODUCT_CATALOG}
+          element={<ProductPurchaseCatalog />}
+        />
         <Route path={ROUTES.PRODUCT_DETAIL} element={<ProductDetail />} />
         <Route path={ROUTES.PRODUCT_ORDER} element={<ProductOrder />} />
 
-        <Route path={ROUTES.PRODUCT_BOOKING_CATALOG} element={<ProductBookingCatalog />} />
-        <Route path={ROUTES.PRODUCT_BOOKING_DETAIL} element={<ProductDetail />} />
+        <Route
+          path={ROUTES.PRODUCT_BOOKING_CATALOG}
+          element={<ProductBookingCatalog />}
+        />
+        <Route
+          path={ROUTES.PRODUCT_BOOKING_DETAIL}
+          element={<ProductDetail />}
+        />
         <Route path={ROUTES.PRODUCT_BOOKING} element={<ProductBooking />} />
 
         <Route path={ROUTES.ROOM} element={<RoomCatalog />} />
@@ -84,7 +95,10 @@ export default function AppRoutes() {
 
         <Route path={ROUTES.SERVICE} element={<ServiceCatalog />} />
         <Route path={ROUTES.SERVICE_DETAIL} element={<ServiceDetail />} />
-        <Route path={ROUTES.SERVICE_CONSULTATION} element={<ServiceConsultation />} />
+        <Route
+          path={ROUTES.SERVICE_CONSULTATION}
+          element={<ServiceConsultation />}
+        />
 
         <Route path={ROUTES.ABOUT} element={<About />} />
         <Route path={ROUTES.INFO} element={<Information />} />
@@ -158,10 +172,7 @@ export default function AppRoutes() {
               />
             }
           >
-            <Route
-              path={ROUTES.ORDER_REQUESTS}
-              element={<OrderRequests />}
-            />
+            <Route path={ROUTES.ORDER_REQUESTS} element={<OrderRequests />} />
           </Route>
 
           {/* Admin P3M dan Pimpinan RTPU */}

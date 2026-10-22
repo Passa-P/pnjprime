@@ -18,7 +18,7 @@ export default function PortalLayout() {
 
       {/* Right Main Area */}
       <div className={styles.mainWrapper}>
-        <div className={styles.portalContainer}>
+        <div id="portal-scroll-container" className={styles.portalContainer}>
           <PortalHeader />
           <main className={styles.content}>
             <Outlet />

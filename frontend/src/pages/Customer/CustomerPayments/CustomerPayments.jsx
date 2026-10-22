@@ -146,15 +146,15 @@ export default function CustomerPayments() {
           showCategories={true}
         />
         <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          itemsPerPage={9}
-          onPageChange={onPageChange}
-          className={styles.paginationWrapper}
-        />
       </div>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        itemsPerPage={9}
+        onPageChange={onPageChange}
+        className={styles.paginationWrapper}
+      />
     </div>
   );
 }

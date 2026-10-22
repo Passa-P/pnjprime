@@ -1,5 +1,5 @@
 import { Package, Clock, BadgeCheck, CheckCheck } from 'lucide-react';
-import { GoDotFill } from "react-icons/go";
+import { GoDotFill } from 'react-icons/go';
 import { useNavigate } from 'react-router-dom';
 import getOrderNavigation from '@/features/order/utils/orderNavigation';
 
@@ -194,15 +194,15 @@ export default function CustomerOrders() {
           onCreateClick={handleCreateOrder}
         />
         <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          itemsPerPage={5}
-          onPageChange={onPageChange}
-          className={styles.paginationWrapper}
-        />
       </div>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        itemsPerPage={5}
+        onPageChange={onPageChange}
+        className={styles.paginationWrapper}
+      />
     </div>
   );
 }

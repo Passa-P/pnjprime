@@ -1,3 +1,4 @@
+import { useFitText } from '@/hooks/useFitText';
 import styles from './StatCard.module.css';
 
 export default function StatCard({
@@ -13,6 +14,8 @@ export default function StatCard({
 }) {
   const isPrimary = variant === 'primary';
 
+  const { ref: countRef } = useFitText({ min: 18, max: 36, deps: count });
+
   return (
     <div
       className={`${styles.card} ${isPrimary ? styles.primaryCard : styles.defaultCard}`}
@@ -21,7 +24,9 @@ export default function StatCard({
         <div className={styles.topSection}>
           <div className={styles.headerGroup}>
             <span className={styles.title}>{title}</span>
-            <h2 className={styles.count}>{count}</h2>
+            <h2 ref={countRef} className={styles.count}>
+              {count}
+            </h2>
           </div>
 
           {Icon && (

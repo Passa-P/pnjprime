@@ -2,16 +2,19 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import { AlertCircle, Megaphone } from 'lucide-react';
 
+import useAuth from '@/features/auth/hooks/useAuth';
 import Card from '@/components/ui/Card/Card';
 import DashboardHero from '@/features/dashboard/components/DashboardHero/DashboardHero';
 import ServiceShortcut from '@/features/dashboard/components/ServiceShortcut/ServiceShortcut';
 import styles from './CustomerDashboard.module.css';
 
 export default function CustomerDashboard() {
+  const { user } = useAuth();
+  
   return (
     <div className={styles.dashboardWrapper}>
       <DashboardHero
-        userName="Putrangr"
+        userName={user?.name ?? 'Customer PNJ'}
         dateText="Senin, 7 September 2026"
         completionPercentage={80}
         accountStatus="Terverifikasi"

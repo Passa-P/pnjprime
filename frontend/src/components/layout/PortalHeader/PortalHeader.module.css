@@ -85,13 +85,13 @@
 .profileText {
   display: flex;
   flex-direction: column;
+  font-family: var(--font-sf);
   gap: 3px;
 }
 
 .profileText strong {
   color: var(--color-title);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
 }
 
 .profileText small {

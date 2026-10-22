@@ -106,16 +106,15 @@ export default function OrderRequests() {
         <OrderFilterBar variant="adminApproval" categories={adminCategories} />
 
         <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
-
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          itemsPerPage={5}
-          onPageChange={onPageChange}
-          className={styles.paginationWrapper}
-        />
       </div>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        itemsPerPage={5}
+        onPageChange={onPageChange}
+        className={styles.paginationWrapper}
+      />
     </div>
   );
 }

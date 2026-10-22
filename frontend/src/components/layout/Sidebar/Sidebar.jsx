@@ -1,7 +1,9 @@
 import { NavLink, useNavigate } from 'react-router-dom';
+import { flushSync } from 'react-dom';
+import { LogOut, UserRound } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
-import { ROLES } from '@/features/auth/constants/roles.constants';
+import { ROLES, ROLE_LABELS } from '@/features/auth/constants/roles.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
 import { SIDEBAR_NAVIGATION } from '@/features/navigation/constants/sidebarNavigation.constants';
 
@@ -11,7 +13,18 @@ import logo from '@/assets/images/logo.png';
 
 export default function Sidebar() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    sessionStorage.setItem('logout_in_progress', '1');
+
+    flushSync(() => logout());
+
+    navigate(ROUTES.LOGIN, {
+      replace: true,
+      state: { fromLogout: true },
+    });
+  };
 
   const menuItems = SIDEBAR_NAVIGATION[user?.role] ?? [];
   const isCustomer = user?.role === ROLES.CUSTOMER;
@@ -54,6 +67,39 @@ export default function Sidebar() {
             onClick={() => navigate(ROUTES.PRODUCT_CATALOG)}
           >
             Produk Unggulan
+          </Button>
+        </div>
+      )}
+
+      {!isCustomer && (
+        <div className={styles.profileCard}>
+          <div className={styles.profileInfo}>
+            {user?.avatar ? (
+              <img
+                src={user.avatar}
+                alt="Profile"
+                className={styles.avatarImg}
+              />
+            ) : (
+              <div className={styles.avatarFallback}>
+                <UserRound size={20} />
+              </div>
+            )}
+            <div className={styles.userMeta}>
+              <span className={styles.userName}>{user?.name ?? 'Urname'}</span>
+              <span className={styles.userRole}>
+                {ROLE_LABELS[user?.role] ?? 'Admin'}
+              </span>
+            </div>
+          </div>
+
+          <Button
+            variant="yellowDarkText"
+            className={styles.logoutBtn}
+            onClick={handleLogout}
+          >
+            <LogOut size={16} />
+            Logout
           </Button>
         </div>
       )}

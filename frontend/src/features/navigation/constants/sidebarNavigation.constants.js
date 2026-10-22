@@ -21,7 +21,7 @@ export const SIDEBAR_NAVIGATION = {
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
     { label: 'Pesanan Saya', path: ROUTES.MY_ORDERS, Icon: History },
     { label: 'Pembayaran', path: ROUTES.PAYMENT, Icon: CreditCard },
-    { label: 'Pengembalian Dana', path: ROUTES.REFUNDS, Icon: Wallet },
+    // { label: 'Pengembalian Dana', path: ROUTES.REFUNDS, Icon: Wallet },
   ],
 
   [ROLES.ADMIN_RTPU]: [
