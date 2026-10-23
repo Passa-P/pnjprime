@@ -25,7 +25,10 @@ class CheckRole
             ], 403);
         }
 
-        if (!in_array($user->role->nama_role, $roles)) {
+        $normalizedRoles = array_map(fn($r) => strtolower(trim($r)), $roles);
+        $userRole = strtolower(trim($user->role->nama_role ?? ''));
+
+        if (!in_array($userRole, $normalizedRoles)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Akses ditolak. Anda tidak memiliki izin untuk mengakses resource ini.',

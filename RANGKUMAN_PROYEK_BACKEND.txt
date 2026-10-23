@@ -151,32 +151,47 @@ Berikut tahapan backend yang perlu dibangun berdasarkan dokumen Use Case:
     - GET    /api/admin/pembayaran           (Admin RTPU: Daftar transaksi yang perlu verifikasi)
     - PATCH  /api/admin/pembayaran/{id}/verifikasi (Admin RTPU: Validasi pembayaran sah / lunas)
 
-[ ] TAHAP 4: MODUL PRODUK UNGGULAN P3M (UC-09, UC-10, UC-11, UC-12, UC-19)
+[x] TAHAP 4: MODUL PRODUK UNGGULAN P3M (UC-09, UC-10, UC-11, UC-12, UC-19) [STATUS: SELESAI]
     Aktor: Admin P3M (Ajukan & Pantau) & Pimpinan RTPU (Verifikasi)
-    Fitur & Endpoint:
-    - GET    /api/p3m/produk-unggulan        (Admin P3M: List pengajuan produk riset)
-    - POST   /api/p3m/produk-unggulan        (Admin P3M: Mengajukan produk unggulan baru)
-    - GET    /api/p3m/produk-unggulan/{id}   (Detail riset / proposal produk unggulan)
-    - GET    /api/pimpinan/produk-unggulan   (Pimpinan RTPU: Daftar permohonan yang menunggu persetujuan)
-    - PATCH  /api/pimpinan/produk-unggulan/{id}/verifikasi (Pimpinan RTPU: Setujui / Tolak produk)
+    Controller: app/Http/Controllers/Api/ProdukUnggulanController.php
+    Fitur & Endpoint yang sudah aktif dan teruji:
+    - GET    /api/p3m/produk-unggulan              (Admin P3M: List pengajuan riset + filter & search)
+    - POST   /api/p3m/produk-unggulan              (Admin P3M: Mengajukan produk unggulan baru + upload file)
+    - GET    /api/p3m/produk-unggulan/{id}         (Detail riset / proposal produk unggulan)
+    - PUT    /api/p3m/produk-unggulan/{id}         (Admin P3M: Edit pengajuan draft / revisi)
+    - DELETE /api/p3m/produk-unggulan/{id}         (Admin P3M: Hapus pengajuan)
+    - GET    /api/pimpinan/produk-unggulan         (Pimpinan RTPU: Daftar permohonan yang menunggu persetujuan)
+    - PATCH  /api/pimpinan/produk-unggulan/{id}/verifikasi (Pimpinan RTPU: Setujui / Tolak / Minta revisi)
 
-[ ] TAHAP 5: MODUL MANAJEMEN PENGGUNA (UC-18)
+[x] TAHAP 5: MODUL MANAJEMEN PENGGUNA (UC-18) [STATUS: SELESAI]
     Aktor: Super Admin
-    Fitur & Endpoint:
-    - GET    /api/admin/users                (List seluruh user sistem dengan filter role & status)
-    - POST   /api/admin/users                (Super Admin: Daftarkan akun pegawai/admin baru)
-    - PUT    /api/admin/users/{id}           (Super Admin: Edit role, profil, status aktif)
-    - DELETE /api/admin/users/{id}           (Super Admin: Nonaktifkan / hapus user)
+    Controller: app/Http/Controllers/Api/UserController.php
+    Fitur & Endpoint yang sudah aktif dan teruji:
+    - GET    /api/admin/roles                      (Daftar master role untuk form user)
+    - GET    /api/admin/users                      (List seluruh user + filter role, status & search)
+    - POST   /api/admin/users                      (Super Admin: Daftarkan akun pegawai/admin baru)
+    - GET    /api/admin/users/{id}                 (Detail profil akun & matriks izin hak akses)
+    - PUT    /api/admin/users/{id}                 (Super Admin: Edit role, profil, status aktif)
+    - PATCH  /api/admin/users/{id}/toggle-status   (Ubah cepat status aktif/nonaktif akun)
+    - DELETE /api/admin/users/{id}                 (Super Admin: Nonaktifkan / hapus user dengan proteksi self-delete)
 
-[ ] TAHAP 6: MODUL DASHBOARD, STATISTIK & LAPORAN (UC-20)
-    Aktor: Direktur, Pimpinan RTPU, Admin RTPU
-    Fitur & Endpoint:
-    - GET    /api/dashboard/summary          (Total transaksi, pendapatan, jumlah pengajuan)
-    - GET    /api/dashboard/laporan-layanan  (Rekap per periode untuk kebutuhan monitoring Direktur)
+[x] TAHAP 6: MODUL DASHBOARD, STATISTIK & LAPORAN (UC-20) [STATUS: SELESAI]
+    Aktor: Direktur, Pimpinan RTPU, Admin RTPU, Super Admin
+    Controller: app/Http/Controllers/Api/DashboardController.php
+    Fitur & Endpoint yang sudah aktif dan teruji:
+    - GET    /api/dashboard/summary          (Total pendapatan, transaksi layanan, riset, katalog, customer)
+    - GET    /api/dashboard/laporan-layanan  (Tren pendapatan & transaksi 12 bulan, breakdown jenis & status)
+    - GET    /api/dashboard/recent-activities (Aktivitas transaksi pengajuan & riset produk unggulan terbaru)
 
-[ ] TAHAP 7: SISTEM UPLOAD MEDIA (STORAGE & ASSETS)
-    - Konfigurasi `php artisan storage:link`
-    - Helper upload bukti bayar, foto KTP/NPWP, serta gambar katalog fasilitas & produk.
+[x] TAHAP 7: SISTEM UPLOAD MEDIA (STORAGE & ASSETS) [STATUS: SELESAI]
+    Controller: app/Http/Controllers/Api/MediaController.php
+    Konfigurasi:
+    - Storage Symlink `php artisan storage:link` aktif ke public/storage
+    - Mendukung upload multi-kategori: 'katalog', 'bukti_bayar', 'identitas', 'dokumen'
+    Fitur & Endpoint yang sudah aktif dan teruji:
+    - POST   /api/media/upload               (Upload file foto/dokumen + auto attach ke tabel master media)
+    - GET    /api/media                      (Ambil daftar berkas media terdaftar + filter id_produk/ruangan/jasa)
+    - DELETE /api/media/{id}                 (Hapus berkas dari database & fisik disk storage)
 
 ================================================================================
 KETERANGAN
