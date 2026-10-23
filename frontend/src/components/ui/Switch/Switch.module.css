@@ -23,6 +23,14 @@
   box-sizing: border-box;
 }
 
+.editVariant {
+  border-color: #9200a9 !important;
+}
+
+.editVariant:focus-within {
+  box-shadow: 0 0 0 2px rgba(146, 0, 169, 0.2);
+}
+
 .statusText {
   font-size: 14px;
   font-family: var(--font-sf);

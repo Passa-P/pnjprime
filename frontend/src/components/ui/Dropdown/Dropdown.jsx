@@ -9,6 +9,7 @@ export default function Dropdown({
   hint,
   error,
   required = false,
+  variant = 'default',
 }) {
   return (
     <div className={styles.container}>
@@ -19,19 +20,22 @@ export default function Dropdown({
         </label>
       )}
 
-      <select
-        className={`${styles.select} ${error ? styles.errorBorder : ''}`}
-        value={value}
-        onChange={(e) => onChange?.(e.target.value)}
-      >
-        {placeholder && <option value="">{placeholder}</option>}
+      <div className={styles.selectWrapper}>
+        <select
+          className={`${styles.select} ${error ? styles.errorBorder : ''} 
+          ${variant === 'edit' ? styles.editVariant : ''}`}
+          value={value}
+          onChange={(e) => onChange?.(e.target.value)}
+        >
+          {placeholder && <option value="">{placeholder}</option>}
 
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {error ? (
         <span className={styles.error}>{error}</span>

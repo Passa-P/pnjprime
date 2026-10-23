@@ -1,11 +1,21 @@
 import styles from './Switch.module.css';
 
-export default function Switch({ label, checked, onChange, disabled = false }) {
+export default function Switch({
+  label,
+  checked,
+  onChange,
+  disabled = false,
+  variant = 'default',
+}) {
   return (
     <div className={styles.container}>
       {label && <label className={styles.label}>{label}</label>}
 
-      <div className={styles.inputWrapper}>
+      <div
+        className={`${styles.inputWrapper} ${
+          variant === 'edit' ? styles.editVariant : ''
+        }`}
+      >
         <span className={styles.statusText}>
           {checked ? 'Aktif' : 'Nonaktif'}
         </span>

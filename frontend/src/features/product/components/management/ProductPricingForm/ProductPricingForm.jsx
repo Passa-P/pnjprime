@@ -17,7 +17,11 @@ const rentDurationOptions = [
   { value: '30', label: '30 Hari' },
 ];
 
-export default function ProductPricingForm({ productForm, setProductForm }) {
+export default function ProductPricingForm({
+  productForm,
+  setProductForm,
+  variant = 'default',
+}) {
   return (
     <>
       <div className={styles.sectionSubTitle}>
@@ -30,6 +34,7 @@ export default function ProductPricingForm({ productForm, setProductForm }) {
           label="Harga Jual"
           placeholder="Rp xxx.xxx.xxx"
           value={formatRupiah(productForm.sellPrice)}
+          variant={variant}
           onChange={(e) =>
             setProductForm({
               ...productForm,
@@ -41,6 +46,7 @@ export default function ProductPricingForm({ productForm, setProductForm }) {
           label="Harga Modal (COGS)"
           placeholder="Rp xxx.xxx.xxx"
           value={formatRupiah(productForm.cogs)}
+          variant={variant}
           onChange={(e) =>
             setProductForm({
               ...productForm,
@@ -52,6 +58,7 @@ export default function ProductPricingForm({ productForm, setProductForm }) {
           type="number"
           label="Jumlah Stok"
           value={productForm.stock}
+          variant={variant}
           onChange={(e) =>
             setProductForm({ ...productForm, stock: e.target.value })
           }
@@ -60,6 +67,7 @@ export default function ProductPricingForm({ productForm, setProductForm }) {
           type="number"
           label="Batas Alarm Minim Stok (Alert)"
           value={productForm.alertStock}
+          variant={variant}
           onChange={(e) =>
             setProductForm({ ...productForm, alertStock: e.target.value })
           }
@@ -76,6 +84,7 @@ export default function ProductPricingForm({ productForm, setProductForm }) {
           label="Harga Sewa"
           placeholder="Rp xxx.xxx.xxx"
           value={formatRupiah(productForm.rentPrice)}
+          variant={variant}
           onChange={(e) =>
             setProductForm({
               ...productForm,
@@ -87,18 +96,21 @@ export default function ProductPricingForm({ productForm, setProductForm }) {
           label="Durasi Sewa"
           value={productForm.rentDuration}
           options={rentDurationOptions}
+          variant={variant}
           onChange={(val) =>
             setProductForm({ ...productForm, rentDuration: val })
           }
         />
       </div>
 
-      <MarginSummaryCard
-        totalRevenue="Rp 10.800.456"
-        totalProfit="Rp 8.765.662"
-        marginPercentage="47.7%"
-        subtext="Bulan ini terjual 38 produk"
-      />
+      {variant !== 'edit' && (
+        <MarginSummaryCard
+          totalRevenue="Rp 10.800.456"
+          totalProfit="Rp 8.765.662"
+          marginPercentage="47.7%"
+          subtext="Bulan ini terjual 38 produk"
+        />
+      )}
     </>
   );
 }

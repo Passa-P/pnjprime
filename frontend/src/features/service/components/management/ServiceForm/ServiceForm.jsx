@@ -33,7 +33,11 @@ const departmentOptions = [
   { value: 'administrasi_niaga', label: 'Administrasi Niaga' },
 ];
 
-export default function ServiceForm({ serviceForm, setServiceForm }) {
+export default function ServiceForm({
+  serviceForm,
+  setServiceForm,
+  variant = 'default',
+}) {
   return (
     <div className={styles.formColumn}>
       <div className={styles.sectionSubTitle}>
@@ -46,6 +50,7 @@ export default function ServiceForm({ serviceForm, setServiceForm }) {
           label="Nama pelayanan jasa"
           placeholder="Masukkan nama lengkap produk"
           value={serviceForm.name}
+          variant={variant}
           onChange={(e) =>
             setServiceForm({ ...serviceForm, name: e.target.value })
           }
@@ -54,6 +59,7 @@ export default function ServiceForm({ serviceForm, setServiceForm }) {
           label="Jenis Jasa"
           value={serviceForm.type}
           options={serviceTypeOptions}
+          variant={variant}
           onChange={(val) => setServiceForm({ ...serviceForm, type: val })}
         />
       </div>
@@ -63,6 +69,7 @@ export default function ServiceForm({ serviceForm, setServiceForm }) {
           label="Prodi / Jurusan"
           value={serviceForm.department}
           options={departmentOptions}
+          variant={variant}
           onChange={(val) =>
             setServiceForm({ ...serviceForm, department: val })
           }
@@ -70,6 +77,7 @@ export default function ServiceForm({ serviceForm, setServiceForm }) {
         <Switch
           label="Status"
           checked={serviceForm.isActive}
+          variant={variant}
           onChange={(val) => setServiceForm({ ...serviceForm, isActive: val })}
         />
       </div>
@@ -78,6 +86,7 @@ export default function ServiceForm({ serviceForm, setServiceForm }) {
         label="Deskripsi"
         placeholder="Tulis Deskripsi Tentang Produk"
         value={serviceForm.description}
+        variant={variant}
         onChange={(e) =>
           setServiceForm({ ...serviceForm, description: e.target.value })
         }
@@ -95,6 +104,7 @@ export default function ServiceForm({ serviceForm, setServiceForm }) {
         label="Tarif Dasar"
         placeholder="Rp xxx.xxx"
         value={formatRupiah(serviceForm.baseRate)}
+        variant={variant}
         onChange={(e) =>
           setServiceForm({
             ...serviceForm,

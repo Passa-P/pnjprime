@@ -414,6 +414,12 @@
   width: 260px;
 }
 
+.adminActionGroup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 @media (max-width: 640px) {
   .twoColGrid {
     grid-template-columns: 1fr;

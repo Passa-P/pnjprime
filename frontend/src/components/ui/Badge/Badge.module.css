@@ -38,3 +38,20 @@
   color: #334155;
   border: 1px solid #cbd5e1;
 }
+
+.large {
+  font-family: var(--font-inter);
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  border-radius: 12px;
+  display: inline-flex;
+  padding: 12px 24px;
+  gap: 8px;
+}
+
+.successBorderless {
+  background-color: var(--color-green-badge-surface);
+  color: var(--color-primary-dark);
+  border: none;
+}

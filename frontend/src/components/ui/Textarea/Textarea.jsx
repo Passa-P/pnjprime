@@ -10,6 +10,7 @@ export default function Textarea({
   rows = 4,
   className = '',
   required = false,
+  variant = 'default',
 }) {
   return (
     <div className={styles.container}>
@@ -21,7 +22,8 @@ export default function Textarea({
       )}
 
       <textarea
-        className={`${styles.textarea} ${error ? styles.errorBorder : ''} ${className}`}
+        className={`${styles.textarea} ${error ? styles.errorBorder : ''} 
+        ${variant === 'edit' ? styles.editVariant : ''} ${className}`}
         placeholder={placeholder}
         value={value}
         onChange={onChange}

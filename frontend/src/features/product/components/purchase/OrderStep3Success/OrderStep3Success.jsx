@@ -11,11 +11,13 @@ import {
   ClockFading,
   ArrowLeft,
   Download,
+  Send,
 } from 'lucide-react';
 import { FaCircleCheck, FaCircleXmark } from 'react-icons/fa6';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import Textarea from '@/components/ui/Textarea/Textarea';
+import Badge from '@/components/ui/Badge/Badge';
 import styles from './OrderStep3Success.module.css';
 
 export default function OrderStep3Success({
@@ -36,6 +38,9 @@ export default function OrderStep3Success({
   bookingStatus,
   onCheckOrder,
   onCancelOrder,
+  isAdmin = false,
+  onApproveOrder,
+  onRejectOrder,
 }) {
   const [isCanceling, setIsCanceling] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
@@ -233,7 +238,42 @@ export default function OrderStep3Success({
         )}
 
         <div className={styles.actionRow}>
-          {bookingStatus === 'cancelled' ? (
+          {isAdmin && bookingStatus === 'pending' ? (
+            <>
+              <Button
+                variant="outlineYellowDarkText"
+                onClick={() => navigate(-1)}
+              >
+                <ArrowLeft size={16} /> Kembali
+              </Button>
+
+              <div className={styles.adminActionGroup}>
+                <Button variant="red" onClick={onRejectOrder}>
+                  Tolak Pesanan <Send size={16} />
+                </Button>
+                <Button variant="yellowDarkText" onClick={onApproveOrder}>
+                  Setujui Pesanan <CircleCheck size={16} />
+                </Button>
+              </div>
+            </>
+          ) : isAdmin && bookingStatus === 'approved' ? (
+            <>
+              <Button
+                variant="outlineYellowDarkText"
+                onClick={() => navigate(-1)}
+              >
+                <ArrowLeft size={16} /> Kembali
+              </Button>
+
+              <Badge
+                variant="successBorderless"
+                size="large"
+                icon={CheckCircle2}
+              >
+                Pesanan Disetujui
+              </Badge>
+            </>
+          ) : bookingStatus === 'cancelled' ? (
             <Button variant="outlineYellowDarkText">
               <ArrowLeft size={16} /> Kembali
             </Button>

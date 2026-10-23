@@ -41,7 +41,10 @@ export default function ProductIdentityForm({
   activeTab,
   setActiveTab,
   onRandomizeSku,
+  variant = 'default',
 }) {
+  const isEdit = variant === 'edit';
+
   return (
     <div className={styles.formColumn}>
       <div className={styles.sectionSubTitle}>
@@ -54,14 +57,19 @@ export default function ProductIdentityForm({
           label="Nama lengkap produk"
           placeholder="Masukkan nama lengkap produk"
           value={productForm.name}
+          variant={variant}
           onChange={(e) =>
             setProductForm({ ...productForm, name: e.target.value })
           }
         />
         <Input
           label="Kode SKU produk"
-          labelAction={<span onClick={onRandomizeSku}>Acak SKU</span>}
+          labelAction={
+            !isEdit ? <span onClick={onRandomizeSku}>Acak SKU</span> : null
+          }
           value={productForm.sku}
+          disabled={isEdit}
+          variant={variant}
           onChange={(e) =>
             setProductForm({ ...productForm, sku: e.target.value })
           }
@@ -73,12 +81,14 @@ export default function ProductIdentityForm({
           label="Jenis Produk"
           value={productForm.type}
           options={productTypeOptions}
+          variant={variant}
           onChange={(val) => setProductForm({ ...productForm, type: val })}
         />
         <Dropdown
           label="Prodi / Jurusan"
           value={productForm.department}
           options={departmentOptions}
+          variant={variant}
           onChange={(val) =>
             setProductForm({ ...productForm, department: val })
           }
@@ -99,6 +109,7 @@ export default function ProductIdentityForm({
               ? productForm.description
               : productForm.specification
           }
+          variant={variant}
           onChange={(e) =>
             setProductForm({
               ...productForm,

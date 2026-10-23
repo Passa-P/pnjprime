@@ -79,6 +79,7 @@ export default function getOrderNavigation(row) {
       orderId: row.id,
       currentStep,
       bookingStatus,
+      isAdmin: true,
     },
   };
 }

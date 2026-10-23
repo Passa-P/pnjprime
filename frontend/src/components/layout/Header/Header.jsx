@@ -151,8 +151,13 @@ export default function Header() {
             Informasi
           </Link>
 
-          <a href="#" className={styles.navLink}>
-            Panduan
+          <a
+            href="https://lms-rtpu.pnj.ac.id/course"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.navLink}
+          >
+            Pelatihan
           </a>
         </nav>
 

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { ImagePlus, Plus, X } from 'lucide-react';
 import styles from './MultiImageUploader.module.css';
 
@@ -7,8 +7,10 @@ export default function MultiImageUploader({
   onChange,
   maxImages = 5,
   label = 'Upload Foto Produk & Video',
+  variant = 'default',
 }) {
   const fileInputRef = useRef(null);
+  const [selectedPreviewIndex, setSelectedPreviewIndex] = useState(0);
 
   const handleFileSelect = (e) => {
     const files = Array.from(e.target.files);
@@ -22,11 +24,16 @@ export default function MultiImageUploader({
   const handleRemoveImage = (indexToRemove) => {
     const updatedImages = images.filter((_, index) => index !== indexToRemove);
     onChange?.(updatedImages);
+    if (selectedPreviewIndex >= updatedImages.length) {
+      setSelectedPreviewIndex(Math.max(0, updatedImages.length - 1));
+    }
   };
 
   const handleMainZoneClick = () => {
     fileInputRef.current?.click();
   };
+
+  const currentMainImage = images[selectedPreviewIndex] || images[0];
 
   return (
     <div className={styles.uploaderContainer}>
@@ -44,27 +51,58 @@ export default function MultiImageUploader({
         className={styles.hiddenInput}
       />
 
-      {/* Main Dropzone */}
-      <div className={styles.mainDropzone} onClick={handleMainZoneClick}>
-        <div className={styles.iconWrapper}>
-          <ImagePlus size={32} color="var(--color-blue)" />
+      {/* Main Dropzone / Preview Display */}
+      {currentMainImage ? (
+        <div
+          className={`${styles.mainPreviewBox} ${
+            variant === 'edit' ? styles.editVariant : ''
+          }`}
+          onClick={handleMainZoneClick}
+        >
+          <img
+            src={currentMainImage}
+            alt="Main Preview"
+            className={styles.mainPreviewImg}
+          />
         </div>
-        <p className={styles.dropzoneText}>Seret & Lepas Foto / Video</p>
-        <span className={styles.dropzoneSubtext}>
-          atau klik untuk meramban berkas direktori
-        </span>
-        <span className={styles.aspectBadge}>Rekomendasi rasio 1:1</span>
-      </div>
+      ) : (
+        <div
+          className={`${styles.mainDropzone} ${
+            variant === 'edit' ? styles.editVariant : ''
+          }`}
+          onClick={handleMainZoneClick}
+        >
+          <div className={styles.iconWrapper}>
+            <ImagePlus size={32} color="var(--color-blue)" />
+          </div>
+          <p className={styles.dropzoneText}>Seret & Lepas Foto / Video</p>
+          <span className={styles.dropzoneSubtext}>
+            atau klik untuk meramban berkas direktori
+          </span>
+          <span className={styles.aspectBadge}>Rekomendasi rasio 1:1</span>
+        </div>
+      )}
 
       {/* Grid Thumbnail Slots */}
       <div className={styles.slotsGrid}>
         {Array.from({ length: maxImages }).map((_, index) => {
           const imgUrl = images[index];
           const isFirstSlot = index === 0;
+          const isSelected = index === selectedPreviewIndex;
 
           if (imgUrl) {
             return (
-              <div key={index} className={styles.thumbnailCard}>
+              <div
+                key={index}
+                className={`${styles.thumbnailCard} ${
+                  isSelected
+                    ? variant === 'edit'
+                      ? styles.selectedSlotEdit
+                      : styles.selectedSlotDefault
+                    : ''
+                }`}
+                onClick={() => setSelectedPreviewIndex(index)}
+              >
                 <img
                   src={imgUrl}
                   alt={`Upload ${index + 1}`}
@@ -89,7 +127,9 @@ export default function MultiImageUploader({
             <button
               key={index}
               type="button"
-              className={styles.emptySlot}
+              className={`${styles.emptySlot} ${
+                variant === 'edit' ? styles.editVariant : ''
+              }`}
               onClick={handleMainZoneClick}
             >
               <Plus size={16} />

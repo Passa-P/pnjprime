@@ -18,14 +18,17 @@ import Card from '@/components/ui/Card/Card';
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
 import ProductCard from '@/features/product/components/shared/ProductCard/ProductCard';
 import RoomCard from '@/features/room/components/shared/RoomCard/RoomCard';
+import ServiceCard from '@/features/service/components/shared/ServiceCard/ServiceCard';
 import Pagination from '@/components/ui/Pagination/Pagination';
 import usePagination from '@/hooks/usePagination';
+import EditProductModal from '@/features/product/components/management/EditProductModal/EditProductModal';
+import EditRoomModal from '@/features/room/components/management/EditRoomModal/EditRoomModal';
+import EditServiceModal from '@/features/service/components/management/EditServiceModal/EditServiceModal';
 
 import bookingProducts from '@/features/product/data/bookingProducts';
 import mockRooms from '@/features/room/data/mockRooms';
 import mockServices from '@/features/service/data/mockServices';
 import styles from './AdminRTPUDashboard.module.css';
-import ServiceCard from '@/features/service/components/shared/ServiceCard/ServiceCard';
 
 const offerTypeOptions = [
   {
@@ -50,6 +53,9 @@ const offerTypeOptions = [
 
 export default function AdminRTPUDashboard() {
   const [selectedOfferType, setSelectedOfferType] = useState('product');
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [editingRoom, setEditingRoom] = useState(null);
+  const [editingService, setEditingService] = useState(null);
 
   const catalogData = {
     product: bookingProducts,
@@ -58,6 +64,18 @@ export default function AdminRTPUDashboard() {
   };
 
   const selectedData = catalogData[selectedOfferType] ?? [];
+
+  const handleSaveProduct = (updatedProduct) => {
+    console.log('Product Updated:', updatedProduct);
+  };
+
+  const handleSaveRoom = (updatedRoom) => {
+    console.log('Room Updated:', updatedRoom);
+  };
+
+  const handleSaveService = (updatedService) => {
+    console.log('Service Updated:', updatedService);
+  };
 
   const [filters, setFilters] = useState({
     search: '',
@@ -136,29 +154,50 @@ export default function AdminRTPUDashboard() {
                 key={item.id}
                 item={item}
                 isAdmin={true}
-                onEdit={(prod) => console.log('Edit', prod)}
-                onDelete={(prod) => console.log('Delete', prod)}
+                onEdit={(room) => setEditingRoom(room)}
+                onDelete={(prod) => console.log('Delete Room', prod)}
               />
             ) : selectedOfferType === 'service' ? (
               <ServiceCard
                 key={item.id}
                 item={item}
                 isAdmin={true}
-                onEdit={(prod) => console.log('Edit', prod)}
-                onDelete={(prod) => console.log('Delete', prod)}
+                onEdit={(service) => setEditingService(service)}
+                onDelete={(prod) => console.log('Delete Service', prod)}
               />
             ) : (
               <ProductCard
                 key={item.id}
                 item={item}
                 isAdmin={true}
-                onEdit={(prod) => console.log('Edit', prod)}
-                onDelete={(prod) => console.log('Delete', prod)}
+                onEdit={(prod) => setEditingProduct(prod)}
+                onDelete={(prod) => console.log('Delete Product', prod)}
               />
             )
           )}
         </div>
       </div>
+
+      {editingProduct && (
+        <EditProductModal
+          onClose={() => setEditingProduct(null)}
+          onSave={handleSaveProduct}
+        />
+      )}
+
+      {editingRoom && (
+        <EditRoomModal
+          onClose={() => setEditingRoom(null)}
+          onSave={handleSaveRoom}
+        />
+      )}
+
+      {editingService && (
+        <EditServiceModal
+          onClose={() => setEditingService(null)}
+          onSave={handleSaveService}
+        />
+      )}
 
       {totalPages > 1 && (
         <Pagination

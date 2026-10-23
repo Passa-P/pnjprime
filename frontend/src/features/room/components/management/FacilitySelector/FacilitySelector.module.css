@@ -18,6 +18,10 @@
   gap: 16px;
 }
 
+.twoColumnGrid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .card {
   border: 1px solid var(--color-border);
   border-radius: 14px;
@@ -27,6 +31,14 @@
   flex-direction: column;
   gap: 16px;
   position: relative;
+}
+
+.editVariant {
+  border-color: #9200a9 !important;
+}
+
+.editVariant:focus-within {
+  box-shadow: 0 0 0 2px rgba(146, 0, 169, 0.2);
 }
 
 .cardHeader {
@@ -132,13 +144,15 @@
 }
 
 @media (max-width: 1024px) {
-  .grid {
+  .grid,
+  .twoColumnGrid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 640px) {
-  .grid {
+  .grid,
+  .twoColumnGrid {
     grid-template-columns: 1fr;
   }
 }

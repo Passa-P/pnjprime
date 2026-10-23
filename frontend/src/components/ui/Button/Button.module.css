@@ -170,6 +170,18 @@
   background-color: var(--color-blue-surface);
 }
 
+/* Variant Red */
+.red {
+  background-color: #D80000;
+  border: 1px solid #D80000;
+  color: var(--color-white);
+}
+
+.red:hover {
+  background-color: #b30000;
+  border-color: #b30000;
+}
+
 /* Variant Icon Only */
 .iconOnly {
   padding: 8px;

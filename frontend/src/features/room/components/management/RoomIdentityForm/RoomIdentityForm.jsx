@@ -46,7 +46,10 @@ export default function RoomIdentityForm({
   roomForm,
   setRoomForm,
   onRandomizeCode,
+  variant = 'default',
 }) {
+  const isEdit = variant === 'edit';
+
   return (
     <div className={styles.formColumn}>
       <div className={styles.sectionSubTitle}>
@@ -59,12 +62,17 @@ export default function RoomIdentityForm({
           label="Nama lengkap Ruangan"
           placeholder="Masukkan nama Ruangan"
           value={roomForm.name}
+          variant={variant}
           onChange={(e) => setRoomForm({ ...roomForm, name: e.target.value })}
         />
         <Input
           label="Kode Ruangan"
-          labelAction={<span onClick={onRandomizeCode}>Acak Kode</span>}
+          labelAction={
+            !isEdit && <span onClick={onRandomizeCode}>Acak Kode</span>
+          }
           value={roomForm.code}
+          disabled={isEdit}
+          variant={variant}
           onChange={(e) => setRoomForm({ ...roomForm, code: e.target.value })}
         />
       </div>
@@ -74,12 +82,14 @@ export default function RoomIdentityForm({
           label="Gedung / Lokasi"
           value={roomForm.location}
           options={buildingOptions}
+          variant={variant}
           onChange={(val) => setRoomForm({ ...roomForm, location: val })}
         />
         <Dropdown
           label="Jenis / Tipe Ruangan"
           value={roomForm.type}
           options={roomTypeOptions}
+          variant={variant}
           onChange={(val) => setRoomForm({ ...roomForm, type: val })}
         />
       </div>
@@ -89,6 +99,7 @@ export default function RoomIdentityForm({
           label="Format penataan ruangan"
           value={roomForm.layout}
           options={roomLayoutOptions}
+          variant={variant}
           onChange={(val) => setRoomForm({ ...roomForm, layout: val })}
         />
         <Input
@@ -96,6 +107,7 @@ export default function RoomIdentityForm({
           label="Kapasitas ruangan"
           value={roomForm.capacity}
           rightIcon={<span style={{ fontSize: 12 }}>org</span>}
+          variant={variant}
           onChange={(e) =>
             setRoomForm({ ...roomForm, capacity: e.target.value })
           }
@@ -106,6 +118,7 @@ export default function RoomIdentityForm({
         label="Deskripsi"
         placeholder="Tulis Deskripsi Tentang Ruangan"
         value={roomForm.description}
+        variant={variant}
         onChange={(e) =>
           setRoomForm({ ...roomForm, description: e.target.value })
         }

@@ -8,6 +8,7 @@ export default function FacilitySelector({
   onChange,
   onAddFacility,
   onRemoveFacility,
+  variant = 'default',
 }) {
   const handleToggle = (id) => {
     const updated = facilities.map((f) =>
@@ -39,13 +40,19 @@ export default function FacilitySelector({
   return (
     <div className={styles.wrapper}>
       <label className={styles.mainLabel}>Fasilitas & Perlengkapan</label>
-      <div className={styles.grid}>
+      <div
+        className={`${styles.grid} ${
+          variant === 'edit' ? styles.twoColumnGrid : ''
+        }`}
+      >
         {facilities.map((item) => (
           <div
             key={item.id}
-            className={`${styles.card} ${item.checked ? styles.activeCard : ''}`}
+            className={`${styles.card} ${item.checked ? styles.activeCard : ''} ${
+              variant === 'edit' ? styles.editVariant : ''
+            }`}
           >
-            <div className={styles.cardHeader}> 
+            <div className={styles.cardHeader}>
               <div className={styles.leftHeader}>
                 <input
                   type="checkbox"

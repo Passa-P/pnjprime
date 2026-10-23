@@ -56,3 +56,11 @@
   font-family: var(--font-sf);
   color: var(--color-subtitle);
 }
+
+.editVariant {
+  border-color: #9200a9 !important;
+}
+
+.editVariant:focus-within {
+  box-shadow: 0 0 0 2px rgba(146, 0, 169, 0.2);
+}

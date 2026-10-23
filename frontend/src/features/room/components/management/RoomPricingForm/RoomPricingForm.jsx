@@ -26,6 +26,7 @@ export default function RoomPricingForm({
   setFacilities,
   onAddFacility,
   onRemoveFacility,
+  variant = 'default',
 }) {
   return (
     <>
@@ -39,6 +40,7 @@ export default function RoomPricingForm({
           label="Tarif Sewa Publik (Per jam)"
           placeholder="Rp xxx.xxx.xxx"
           value={formatRupiah(roomForm.publicRate)}
+          variant={variant}
           onChange={(e) =>
             setRoomForm({
               ...roomForm,
@@ -50,6 +52,7 @@ export default function RoomPricingForm({
           label="Tarif Internal / Sivitas"
           placeholder="Rp xxx.xxx.xxx"
           value={formatRupiah(roomForm.internalRate)}
+          variant={variant}
           onChange={(e) =>
             setRoomForm({
               ...roomForm,
@@ -61,6 +64,7 @@ export default function RoomPricingForm({
           label="Durasi Sewa"
           value={roomForm.duration}
           options={durationOptions}
+          variant={variant}
           onChange={(val) => setRoomForm({ ...roomForm, duration: val })}
         />
       </div>
@@ -70,14 +74,17 @@ export default function RoomPricingForm({
         onChange={setFacilities}
         onAddFacility={onAddFacility}
         onRemoveFacility={onRemoveFacility}
+        variant={variant}
       />
 
-      <MarginSummaryCard
-        totalRevenue="Rp 10.800.456"
-        totalProfit="Rp 8.765.662"
-        marginPercentage="47.7%"
-        subtext="Bulan ini telah di booking 38 kali"
-      />
+      {variant !== 'edit' && (
+        <MarginSummaryCard
+          totalRevenue="Rp 10.800.456"
+          totalProfit="Rp 8.765.662"
+          marginPercentage="47.7%"
+          subtext="Bulan ini telah di booking 38 kali"
+        />
+      )}
     </>
   );
 }

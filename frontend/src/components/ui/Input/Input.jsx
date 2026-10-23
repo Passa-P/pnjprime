@@ -4,7 +4,7 @@ import { Eye, EyeOff, Search } from 'lucide-react';
 
 export default function Input({
   label,
-  labelAction, 
+  labelAction,
   type = 'text',
   placeholder,
   value,
@@ -14,6 +14,8 @@ export default function Input({
   hint,
   error,
   required = false,
+  disabled = false,
+  variant = 'default',
 }) {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -43,7 +45,9 @@ export default function Input({
       <div
         className={`${styles.inputWrapper} ${
           type === 'search' ? styles.searchWrapper : ''
-        } ${error ? styles.errorBorder : ''}`}
+        } ${error ? styles.errorBorder : ''} ${
+          variant === 'edit' ? styles.editVariant : '' 
+        } ${disabled ? styles.disabledWrapper : ''}`} 
       >
         {renderLeftIcon() && (
           <span className={styles.leftIcon}>{renderLeftIcon()}</span>
@@ -54,6 +58,7 @@ export default function Input({
           placeholder={placeholder}
           value={value}
           onChange={onChange}
+          disabled={disabled}
           className={styles.input}
         />
 

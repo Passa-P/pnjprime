@@ -23,6 +23,7 @@ const mockProductOrder = {
 export default function ProductOrder() {
   const navigate = useNavigate();
   const location = useLocation();
+  const isAdmin = location.state?.isAdmin ?? false;
   const [promoCode, setPromoCode] = useState('');
   const [paymentProof, setPaymentProof] = useState(null);
 
@@ -102,6 +103,9 @@ export default function ProductOrder() {
                 alert('Menampilkan modal konfirmasi pembatalan')
               }
               onReorder={handleNewOrder}
+              isAdmin={isAdmin}
+              onApproveOrder={() => alert('Pesanan Disetujui')}
+              onRejectOrder={() => alert('Pesanan Ditolak')}
             />
           )}
         </div>
