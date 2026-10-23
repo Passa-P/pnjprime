@@ -4,8 +4,14 @@ import useAuth from '@/features/auth/hooks/useAuth';
 import { ROUTES } from '@/constants/routes.constants';
 
 export default function ProtectedRoute({ allowedRoles }) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
+
+  // Tunggu sampai session selesai di-restore dari localStorage
+  // sebelum memutuskan redirect — mencegah flash redirect ke /login
+  if (isLoading) {
+    return null; // atau komponen loading/spinner global
+  }
 
   if (!isAuthenticated) {
     const isLoggingOut = sessionStorage.getItem('logout_in_progress') === '1';

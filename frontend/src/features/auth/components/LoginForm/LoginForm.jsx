@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, UserRound, ArrowRight, AlertCircle } from 'lucide-react';
+import { Mail, Lock, UserRound, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
@@ -19,6 +19,7 @@ export default function LoginForm() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const wasLogout =
     location.state?.fromLogout === true ||
@@ -28,30 +29,36 @@ export default function LoginForm() {
     sessionStorage.removeItem('logout_in_progress');
   }, []);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+    setIsSubmitting(true);
 
-    const result = login(identifier, password);
-    if (!result.success) {
-      setError(result.message);
-      return;
+    try {
+      const result = await login(identifier, password);
+
+      if (!result.success) {
+        setError(result.message);
+        return;
+      }
+
+      const from = location.state?.from;
+
+      const isValidFrom =
+        typeof from?.pathname === 'string' &&
+        from.pathname.startsWith('/') &&
+        !from.pathname.startsWith('//') &&
+        from.pathname !== ROUTES.LOGIN;
+
+      const redirectTo =
+        wasLogout || !isValidFrom
+          ? ROUTES.DASHBOARD
+          : `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`;
+
+      navigate(redirectTo, { replace: true });
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const from = location.state?.from;
-
-    const isValidFrom =
-      typeof from?.pathname === 'string' &&
-      from.pathname.startsWith('/') &&
-      !from.pathname.startsWith('//') &&
-      from.pathname !== ROUTES.LOGIN;
-
-    const redirectTo =
-      wasLogout || !isValidFrom
-        ? ROUTES.DASHBOARD
-        : `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`;
-
-    navigate(redirectTo, { replace: true });
   };
 
   return (
@@ -60,11 +67,13 @@ export default function LoginForm() {
 
       <form onSubmit={handleSubmit} className={styles.formContent}>
         <Input
-          label="Email atau Username"
-          placeholder="Masukkan email atau username"
+          label="Email"
+          type="email"
+          placeholder="Masukkan email"
           leftIcon={<Mail />}
           value={identifier}
           onChange={(event) => setIdentifier(event.target.value)}
+          disabled={isSubmitting}
           required
         />
 
@@ -75,6 +84,7 @@ export default function LoginForm() {
           leftIcon={<Lock />}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
+          disabled={isSubmitting}
           required
         />
 
@@ -98,8 +108,16 @@ export default function LoginForm() {
           type="submit"
           className={styles.actionBtn}
           icon="arrow"
+          disabled={isSubmitting}
         >
-          Masuk
+          {isSubmitting ? (
+            <>
+              <Loader2 size={16} className={styles.spinnerIcon} />
+              Memproses...
+            </>
+          ) : (
+            'Masuk'
+          )}
         </Button>
 
         <div className={styles.separator}>
@@ -109,6 +127,7 @@ export default function LoginForm() {
         <Button
           variant="light-green"
           className={styles.actionBtnSso}
+          disabled={isSubmitting}
           onClick={() =>
             navigate(ROUTES.REGISTER_SSO, {
               state: location.state,
