@@ -22,7 +22,7 @@ export default function ImageGallery({ images = [], badges = [] }) {
           </div>
         )}
 
-        <img src={selectedImage} alt="Product" className={styles.mainImage} />
+        <img src={selectedImage} alt="Produk" className={styles.mainImage} />
       </div>
 
       {images.length > 1 && (

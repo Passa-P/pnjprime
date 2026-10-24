@@ -2,8 +2,8 @@ import { generatePath } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants.js';
 
 const ORDER_FLOW_CONFIG = {
-  productOrder: {
-    route: ROUTES.PRODUCT_ORDER,
+  produkOrder: {
+    route: ROUTES.PRODUK_ORDER,
     stepMapping: {
       pending: { waiting: 2, paid: 3 },
       approved: { paid: 3 },
@@ -16,8 +16,8 @@ const ORDER_FLOW_CONFIG = {
     },
   },
 
-  productBooking: {
-    route: ROUTES.PRODUCT_BOOKING,
+  produkBooking: {
+    route: ROUTES.PRODUK_BOOKING,
     stepMapping: {
       pending: { unpaid: 3 },
       approved: { waiting: 3, paid: 3 },
@@ -35,8 +35,8 @@ const ORDER_FLOW_CONFIG = {
     },
   },
 
-  roomBooking: {
-    route: ROUTES.ROOM_BOOKING,
+  ruanganBooking: {
+    route: ROUTES.RUANGAN_BOOKING,
     stepMapping: {
       pending: { unpaid: 4 },
       approved: { waiting: 4, paid: 4 },
@@ -56,9 +56,9 @@ const ORDER_FLOW_CONFIG = {
 };
 
 export default function getOrderNavigation(row) {
-  const config = ORDER_FLOW_CONFIG[row.offeringsType];
+  const config = ORDER_FLOW_CONFIG[row.layananType];
 
-  if (!config || !row.offeringId || !row.id) {
+  if (!config || !row.layananId || !row.id) {
     return null;
   }
 
@@ -73,7 +73,7 @@ export default function getOrderNavigation(row) {
 
   return {
     pathname: generatePath(config.route, {
-      id: row.offeringId,
+      id: row.layananId,
     }),
     state: {
       orderId: row.id,

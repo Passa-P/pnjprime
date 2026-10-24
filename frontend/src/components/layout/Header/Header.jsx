@@ -24,28 +24,28 @@ const LAYANAN_ITEMS = [
     title: 'Peminjaman Ruangan',
     subtitle: 'Peminjaman fasilitas ruangan',
     icon: Building2,
-    path: ROUTES.ROOM,
+    path: ROUTES.RUANGAN,
   },
   {
     id: 'produk',
     title: 'Produk Unggulan',
     subtitle: 'Katalog produk dan inovasi',
     icon: PackageSearch,
-    path: ROUTES.PRODUCT_CATALOG,
+    path: ROUTES.PRODUK_CATALOG,
   },
   {
     id: 'jasa',
     title: 'Pelayanan Jasa',
     subtitle: 'Pendampingan layanan jasa',
     icon: Bookmark,
-    path: ROUTES.SERVICE,
+    path: ROUTES.JASA,
   },
   {
     id: 'produkPengujian',
     title: 'Produk Pengujian',
     subtitle: 'Layanan uji laboratorium ahli',
     icon: FlaskConical,
-    path: ROUTES.PRODUCT_BOOKING_CATALOG,
+    path: ROUTES.PRODUK_BOOKING_CATALOG,
   },
 ];
 
@@ -99,10 +99,10 @@ export default function Header() {
               className={`${styles.dropdownTrigger} ${
                 isLayananOpen ? styles.dropdownOpen : ''
               } ${
-                location.pathname.startsWith(ROUTES.PRODUCT_CATALOG) ||
-                location.pathname.startsWith(ROUTES.ROOM) ||
-                location.pathname.startsWith(ROUTES.SERVICE) ||
-                location.pathname.startsWith(ROUTES.PRODUCT_BOOKING_CATALOG)
+                location.pathname.startsWith(ROUTES.PRODUK_CATALOG) ||
+                location.pathname.startsWith(ROUTES.RUANGAN) ||
+                location.pathname.startsWith(ROUTES.JASA) ||
+                location.pathname.startsWith(ROUTES.PRODUK_BOOKING_CATALOG)
                   ? styles.dropdownActive
                   : ''
               }`}

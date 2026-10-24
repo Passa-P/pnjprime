@@ -36,56 +36,56 @@ const defaultPaymentStatusOptions = [
   { value: 'expired', label: 'Kadaluarsa' },
 ];
 
-const defaultProductCategoryOptions = [
+const defaultProdukCategoryOptions = [
   { value: 'all', label: 'Semua Kategori Produk' },
   { value: 'lab', label: 'Peralatan Laboratorium' },
-  { value: 'room', label: 'Ruang Rapat & Aula' },
+  { value: 'ruangan', label: 'Ruang Rapat & Aula' },
 ];
 
-const defaultProductTypeOptions = [
+const defaultProdukTypeOptions = [
   { value: 'all', label: 'Semua Jenis Produk' },
   { value: 'sell', label: 'Dijual' },
   { value: 'rent', label: 'Disewakan' },
 ];
 
-const defaultProductStatusOptions = [
+const defaultProdukStatusOptions = [
   { value: 'all', label: 'Semua Status Produk' },
   { value: 'ready', label: 'Siap Jual' },
   { value: 'warning', label: 'Stok Menipis' },
   { value: 'empty', label: 'Habis' },
 ];
 
-const defaultRoomCategoryOptions = [
+const defaultRuanganCategoryOptions = [
   { value: 'all', label: 'Semua Kategori Ruangan' },
   { value: 'meeting', label: 'Ruang Rapat' },
   { value: 'hall', label: 'Aula' },
 ];
 
-const defaultRoomTypeOptions = [
+const defaultRuanganTypeOptions = [
   { value: 'all', label: 'Semua Jenis Ruangan' },
   { value: 'indoor', label: 'Indoor' },
   { value: 'outdoor', label: 'Outdoor' },
 ];
 
-const defaultRoomStatusOptions = [
+const defaultRuanganStatusOptions = [
   { value: 'all', label: 'Semua Status' },
   { value: 'available', label: 'Tersedia' },
   { value: 'unavailable', label: 'Tidak Tersedia' },
 ];
 
-const defaultServiceCategoryOptions = [
+const defaultJasaCategoryOptions = [
   { value: 'all', label: 'Semua Kategori Jasa' },
   { value: 'consultation', label: 'Konsultasi' },
   { value: 'testing', label: 'Pengujian' },
 ];
 
-const defaultServiceTypeOptions = [
+const defaultJasaTypeOptions = [
   { value: 'all', label: 'Semua Jenis Jasa' },
   { value: 'onsite', label: 'Di Tempat' },
   { value: 'online', label: 'Online' },
 ];
 
-const defaultServiceStatusOptions = [
+const defaultJasaStatusOptions = [
   { value: 'all', label: 'Semua Status' },
   { value: 'active', label: 'Aktif' },
   { value: 'inactive', label: 'Tidak Aktif' },
@@ -93,8 +93,8 @@ const defaultServiceStatusOptions = [
 
 const defaultCategories = [
   { id: 'all', label: 'Semua' },
-  { id: 'room', label: 'Ruangan' },
-  { id: 'product', label: 'Produk' },
+  { id: 'ruangan', label: 'Ruangan' },
+  { id: 'produk', label: 'Produk' },
 ];
 
 export default function OrderFilterBar({
@@ -112,15 +112,15 @@ export default function OrderFilterBar({
   categories = defaultCategories,
   orderStatusOptions = defaultOrderStatusOptions,
   paymentStatusOptions = defaultPaymentStatusOptions,
-  productCategoryOptions = defaultProductCategoryOptions,
-  productTypeOptions = defaultProductTypeOptions,
-  productStatusOptions = defaultProductStatusOptions,
-  roomCategoryOptions = defaultRoomCategoryOptions,
-  roomTypeOptions = defaultRoomTypeOptions,
-  roomStatusOptions = defaultRoomStatusOptions,
-  serviceCategoryOptions = defaultServiceCategoryOptions,
-  serviceTypeOptions = defaultServiceTypeOptions,
-  serviceStatusOptions = defaultServiceStatusOptions,
+  produkCategoryOptions = defaultProdukCategoryOptions,
+  produkTypeOptions = defaultProdukTypeOptions,
+  produkStatusOptions = defaultProdukStatusOptions,
+  ruanganCategoryOptions = defaultRuanganCategoryOptions,
+  ruanganTypeOptions = defaultRuanganTypeOptions,
+  ruanganStatusOptions = defaultRuanganStatusOptions,
+  jasaCategoryOptions = defaultJasaCategoryOptions,
+  jasaTypeOptions = defaultJasaTypeOptions,
+  jasaStatusOptions = defaultJasaStatusOptions,
   onCreateClick,
   onFilterChange,
   onCategoryChange,
@@ -149,44 +149,44 @@ export default function OrderFilterBar({
 
   // Catalog filter options
   const getCategoryOptions = () => {
-    if (selectedRadioValue === 'room') return roomCategoryOptions;
-    if (selectedRadioValue === 'service') return serviceCategoryOptions;
+    if (selectedRadioValue === 'ruangan') return ruanganCategoryOptions;
+    if (selectedRadioValue === 'jasa') return jasaCategoryOptions;
 
-    return productCategoryOptions;
+    return produkCategoryOptions;
   };
 
   const getTypeOptions = () => {
-    if (selectedRadioValue === 'room') return roomTypeOptions;
-    if (selectedRadioValue === 'service') return serviceTypeOptions;
+    if (selectedRadioValue === 'ruangan') return ruanganTypeOptions;
+    if (selectedRadioValue === 'jasa') return jasaTypeOptions;
 
-    return productTypeOptions;
+    return produkTypeOptions;
   };
 
   const getStatusOptions = () => {
-    if (selectedRadioValue === 'room') return roomStatusOptions;
-    if (selectedRadioValue === 'service') return serviceStatusOptions;
+    if (selectedRadioValue === 'ruangan') return ruanganStatusOptions;
+    if (selectedRadioValue === 'jasa') return jasaStatusOptions;
 
-    return productStatusOptions;
+    return produkStatusOptions;
   };
 
   // Catalog filter labels
   const getCategoryLabel = () => {
-    if (selectedRadioValue === 'room') return 'Kategori Ruangan';
-    if (selectedRadioValue === 'service') return 'Kategori Jasa';
+    if (selectedRadioValue === 'ruangan') return 'Kategori Ruangan';
+    if (selectedRadioValue === 'jasa') return 'Kategori Jasa';
 
     return 'Kategori Produk';
   };
 
   const getTypeLabel = () => {
-    if (selectedRadioValue === 'room') return 'Jenis Ruangan';
-    if (selectedRadioValue === 'service') return 'Jenis Jasa';
+    if (selectedRadioValue === 'ruangan') return 'Jenis Ruangan';
+    if (selectedRadioValue === 'jasa') return 'Jenis Jasa';
 
     return 'Jenis Produk';
   };
 
   const getStatusLabel = () => {
-    if (selectedRadioValue === 'room') return 'Status Ruangan';
-    if (selectedRadioValue === 'service') return 'Status Jasa';
+    if (selectedRadioValue === 'ruangan') return 'Status Ruangan';
+    if (selectedRadioValue === 'jasa') return 'Status Jasa';
 
     return 'Status Produk';
   };

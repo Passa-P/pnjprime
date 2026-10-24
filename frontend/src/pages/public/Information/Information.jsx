@@ -84,7 +84,7 @@ export default function Information() {
 
       <InfoFilterBar />
 
-      <div className={styles.productGrid}>
+      <div className={styles.produkGrid}>
         {paginatedData.map((info) => (
           <InfoCard key={info.id} info={info} />
         ))}

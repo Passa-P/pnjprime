@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, UserRound, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
+import {
+  Mail,
+  Lock,
+  UserRound,
+  ArrowRight,
+  AlertCircle,
+  Loader2,
+} from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
@@ -68,7 +75,9 @@ export default function LoginForm() {
       <form onSubmit={handleSubmit} className={styles.formContent}>
         <Input
           label="Email"
+          name="username"
           type="email"
+          autoComplete="username"
           placeholder="Masukkan email"
           leftIcon={<Mail />}
           value={identifier}
@@ -79,8 +88,10 @@ export default function LoginForm() {
 
         <Input
           label="Kata Sandi"
+          name="password"
           type="password"
           placeholder="Masukkan kata sandi"
+          autoComplete="current-password"
           leftIcon={<Lock />}
           value={password}
           onChange={(event) => setPassword(event.target.value)}

@@ -5,7 +5,7 @@ import { AlertCircle, Megaphone } from 'lucide-react';
 import useAuth from '@/features/auth/hooks/useAuth';
 import Card from '@/components/ui/Card/Card';
 import DashboardHero from '@/features/dashboard/components/DashboardHero/DashboardHero';
-import ServiceShortcut from '@/features/dashboard/components/ServiceShortcut/ServiceShortcut';
+import LayananShortcut from '@/features/dashboard/components/LayananShortcut/LayananShortcut';
 import styles from './CustomerDashboard.module.css';
 
 export default function CustomerDashboard() {
@@ -49,7 +49,7 @@ export default function CustomerDashboard() {
       </Card>
 
       {/* Jelajahi Layanan */}
-      <ServiceShortcut />
+      <LayananShortcut />
     </div>
   );
 }

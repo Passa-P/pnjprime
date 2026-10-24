@@ -57,14 +57,14 @@ export default function Sidebar() {
         <div className={styles.bottomActions}>
           <Button
             variant="yellowDarkText"
-            onClick={() => navigate(ROUTES.ROOM)}
+            onClick={() => navigate(ROUTES.RUANGAN)}
           >
             Cari Ruangan
           </Button>
 
           <Button
             variant="outlineYellowDarkText"
-            onClick={() => navigate(ROUTES.PRODUCT_CATALOG)}
+            onClick={() => navigate(ROUTES.PRODUK_CATALOG)}
           >
             Produk Unggulan
           </Button>

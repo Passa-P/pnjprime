@@ -9,20 +9,20 @@ import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilt
 import OrderTable from '@/components/table/OrderTable/OrderTable';
 import usePagination from '@/hooks/usePagination';
 
-import roomImg from '@/assets/images/room-image.png';
-import productImg from '@/assets/images/product-image.png';
+import ruanganImg from '@/assets/images/ruangan-image.png';
+import produkImg from '@/assets/images/produk-image.png';
 
 import styles from './CustomerOrders.module.css';
 
 const DUMMY_ORDERS = [
   {
     id: 1,
-    offeringsType: 'productOrder',
-    offeringId: 1,
+    layananType: 'produkOrder',
+    layananId: 1,
     bookingNo: 'BKG-2026-0081',
     title: 'Flipper Zero',
     location: 'Gedung PUT 301',
-    image: productImg,
+    image: produkImg,
     schedule: 'Dipesan 20 September 2026',
     totalPrice: 'Rp 550.000',
     orderStatus: 'approved',
@@ -34,12 +34,12 @@ const DUMMY_ORDERS = [
   },
   {
     id: 2,
-    offeringsType: 'roomBooking',
-    offeringId: 2,
+    layananType: 'ruanganBooking',
+    layananId: 2,
     bookingNo: 'BKG-2026-0082',
     title: 'Nama Ruangan',
     location: 'Gedung PUT 213 - Lt2',
-    image: roomImg,
+    image: ruanganImg,
     schedule: 'Jumat, 11 September 2026 - Full Day (07.00 - 15.00)',
     totalPrice: 'Rp 1.300.000',
     orderStatus: 'approved',
@@ -51,12 +51,12 @@ const DUMMY_ORDERS = [
   },
   {
     id: 3,
-    offeringsType: 'roomBooking',
-    offeringId: 1,
+    layananType: 'ruanganBooking',
+    layananId: 1,
     bookingNo: 'BKG-2026-0083',
     title: 'Nama Ruangan',
     location: 'Gedung PUT 213 - Lt2',
-    image: roomImg,
+    image: ruanganImg,
     schedule: 'Jumat, 11 September 2026 - Full Day (07.00 - 15.00)',
     totalPrice: 'Rp 1.300.000',
     orderStatus: 'completed',
@@ -68,12 +68,12 @@ const DUMMY_ORDERS = [
   },
   {
     id: 4,
-    offeringsType: 'productOrder',
-    offeringId: 2,
+    layananType: 'produkOrder',
+    layananId: 2,
     bookingNo: 'BKG-2026-0084',
     title: 'Flipper Zero',
     location: 'Gedung PUT 301',
-    image: productImg,
+    image: produkImg,
     schedule: 'Dipesan 20 September 2026',
     totalPrice: 'Rp 550.000',
     orderStatus: 'cancelled',
@@ -85,12 +85,12 @@ const DUMMY_ORDERS = [
   },
   {
     id: 5,
-    offeringsType: 'roomBooking',
-    offeringId: 3,
+    layananType: 'ruanganBooking',
+    layananId: 3,
     bookingNo: 'BKG-2026-0084',
     title: 'Flipper Zero',
     location: 'Gedung PUT 301',
-    image: productImg,
+    image: produkImg,
     schedule: 'Dipesan 20 September 2026',
     totalPrice: 'Rp 550.000',
     orderStatus: 'completed',
@@ -101,12 +101,12 @@ const DUMMY_ORDERS = [
   },
   {
     id: 6,
-    offeringsType: 'roomBooking',
-    offeringId: 4,
+    layananType: 'ruanganBooking',
+    layananId: 4,
     bookingNo: 'BKG-2026-0084',
     title: 'Flipper Zero',
     location: 'Gedung PUT 301',
-    image: productImg,
+    image: produkImg,
     schedule: 'Dipesan 20 September 2026',
     totalPrice: 'Rp 550.000',
     orderStatus: 'completed',
@@ -117,12 +117,12 @@ const DUMMY_ORDERS = [
   },
   {
     id: 7,
-    offeringsType: 'roomBooking',
-    offeringId: 5,
+    layananType: 'ruanganBooking',
+    layananId: 5,
     bookingNo: 'BKG-2026-0084',
     title: 'Flipper Zero',
     location: 'Gedung PUT 301',
-    image: productImg,
+    image: produkImg,
     schedule: 'Dipesan 20 September 2026',
     totalPrice: 'Rp 550.000',
     orderStatus: 'completed',

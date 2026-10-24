@@ -32,15 +32,15 @@ export default function OrderTable({ data = [], onViewDetail }) {
               <tr key={row.id}>
                 <td className={styles.bold}>{row.bookingNo}</td>
                 <td>
-                  <div className={styles.productCell}>
+                  <div className={styles.produkCell}>
                     <img
                       src={row.image}
                       alt={row.title}
                       className={styles.thumb}
                     />
-                    <div className={styles.productDetails}>
-                      <span className={styles.productTitle}>{row.title}</span>
-                      <span className={styles.productLoc}>{row.location}</span>
+                    <div className={styles.produkDetails}>
+                      <span className={styles.produkTitle}>{row.title}</span>
+                      <span className={styles.produkLoc}>{row.location}</span>
                       <div className={styles.scheduleBadge}>
                         <Clock size={12} color="var(--color-blue)" />
                         <span>{row.schedule}</span>

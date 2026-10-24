@@ -26,26 +26,26 @@ export const SIDEBAR_NAVIGATION = {
 
   [ROLES.ADMIN_RTPU]: [
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
-    { label: 'Kelola Produk / Ruangan', path: ROUTES.PRODUCT_ROOM_MANAGEMENT, Icon: History },
-    { label: 'Kelola Pelayanan Jasa', path: ROUTES.SERVICE_MANAGEMENT, Icon: ChartNetwork },
+    { label: 'Kelola Produk / Ruangan', path: ROUTES.PRODUK_RUANGAN_MANAGEMENT, Icon: History },
+    { label: 'Kelola Pelayanan Jasa', path: ROUTES.JASA_MANAGEMENT, Icon: ChartNetwork },
     { label: 'List Pengajuan Pelayanan', path: ROUTES.ORDER_REQUESTS, Icon: ClipboardCheck },
   ],
 
   [ROLES.ADMIN_P3M]: [
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
-    { label: 'Pengajuan Produk', path: ROUTES.PRODUCT_SUBMISSIONS, Icon: FilePlus },
-    { label: 'Riwayat Pengajuan', path: ROUTES.PRODUCT_SUBMISSION_HISTORY, Icon: FileClock },
+    { label: 'Pengajuan Produk', path: ROUTES.PRODUK_SUBMISSIONS, Icon: FilePlus },
+    { label: 'Riwayat Pengajuan', path: ROUTES.PRODUK_SUBMISSION_HISTORY, Icon: FileClock },
   ],
 
   [ROLES.PIMPINAN_RTPU]: [
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
-    { label: 'Persetujuan Produk', path: ROUTES.PRODUCT_SUBMISSIONS, Icon: ClipboardCheck },
-    { label: 'Monitoring Produk', path: ROUTES.PRODUCT_MONITORING, Icon: ChartNoAxesCombined },
+    { label: 'Persetujuan Produk', path: ROUTES.PRODUK_SUBMISSIONS, Icon: ClipboardCheck },
+    { label: 'Monitoring Produk', path: ROUTES.PRODUK_MONITORING, Icon: ChartNoAxesCombined },
   ],
 
   [ROLES.DIREKTUR]: [
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
-    { label: 'Monitoring Produk', path: ROUTES.PRODUCT_MONITORING, Icon: ChartNoAxesCombined },
+    { label: 'Monitoring Produk', path: ROUTES.PRODUK_MONITORING, Icon: ChartNoAxesCombined },
   ],
 
   [ROLES.SUPER_ADMIN]: [

@@ -1,19 +1,19 @@
 import HeroBanner from '@/features/LandingPage/components/HeroBanner/HeroBanner';
-import OfferingsShortcut from '@/features/landingPage/components/OfferingsShortcut/OfferingsShortcut';
+import LayananShortcut from '@/features/landingPage/components/LayananShortcut/LayananShortcut';
 import PopularCatalog from '@/features/landingPage/components/PopularCatalog/PopularCatalog';
-import ProductCatalog from '@/features/LandingPage/components/ProductCatalog/ProductCatalog';
-import RoomCatalog from '@/features/LandingPage/components/RoomCatalog/RoomCatalog';
-import ServiceCatalog from '@/features/landingPage/components/ServiceCatalog/ServiceCatalog';
+import ProdukCatalog from '@/features/landingPage/components/ProdukCatalog/ProdukCatalog';
+import RuanganCatalog from '@/features/landingPage/components/RuanganCatalog/RuanganCatalog';
+import JasaCatalog from '@/features/landingPage/components/JasaCatalog/JasaCatalog';
 
 export default function LandingPage() {
   return (
     <div>
       <HeroBanner />
-      <OfferingsShortcut />
+      <LayananShortcut />
       <PopularCatalog />
-      <RoomCatalog />
-      <ProductCatalog />
-      <ServiceCatalog />
+      <RuanganCatalog />
+      <ProdukCatalog />
+      <JasaCatalog />
     </div>
   );
 }

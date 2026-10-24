@@ -6,21 +6,21 @@ export const ROUTES = {
   REGISTER_SSO: '/register/sso',
   REGISTER_EXTERNAL: '/register/external',
 
-  PRODUCT_CATALOG: '/produk',
-  PRODUCT_DETAIL: '/produk/:id',
-  PRODUCT_ORDER: '/produk/:id/pemesanan',
+  PRODUK_CATALOG: '/produk',
+  PRODUK_DETAIL: '/produk/:id',
+  PRODUK_ORDER: '/produk/:id/pemesanan',
 
-  PRODUCT_BOOKING_CATALOG: '/produk-pengujian',
-  PRODUCT_BOOKING_DETAIL: '/produk-pengujian/:id',
-  PRODUCT_BOOKING: '/produk-pengujian/:id/penyewaan',
+  PRODUK_BOOKING_CATALOG: '/produk-pengujian',
+  PRODUK_BOOKING_DETAIL: '/produk-pengujian/:id',
+  PRODUK_BOOKING: '/produk-pengujian/:id/penyewaan',
 
-  ROOM: '/ruangan',
-  ROOM_DETAIL: '/ruangan/:id',
-  ROOM_BOOKING: '/ruangan/:id/penyewaan',
+  RUANGAN: '/ruangan',
+  RUANGAN_DETAIL: '/ruangan/:id',
+  RUANGAN_BOOKING: '/ruangan/:id/penyewaan',
 
-  SERVICE: '/jasa',
-  SERVICE_DETAIL: '/jasa/:id',
-  SERVICE_CONSULTATION: '/jasa/:id/konsultasi',
+  JASA: '/jasa',
+  JASA_DETAIL: '/jasa/:id',
+  JASA_CONSULTATION: '/jasa/:id/konsultasi',
 
   INFO: '/informasi',
   ABOUT: '/tentang-kami',
@@ -31,13 +31,13 @@ export const ROUTES = {
   PAYMENT: '/pembayaran',
   REFUNDS: '/pengembalian-dana',
 
-  PRODUCT_ROOM_MANAGEMENT: '/manajemen-produk-ruangan',
-  SERVICE_MANAGEMENT: '/manajemen-jasa',
+  PRODUK_RUANGAN_MANAGEMENT: '/manajemen-produk-ruangan',
+  JASA_MANAGEMENT: '/manajemen-jasa',
   ORDER_REQUESTS: '/pengajuan-layanan',
 
-  PRODUCT_SUBMISSIONS: '/pengajuan-produk',
-  PRODUCT_SUBMISSION_HISTORY: '/pengajuan-produk/riwayat',
-  PRODUCT_MONITORING: '/monitoring-produk',
+  PRODUK_SUBMISSIONS: '/pengajuan-produk',
+  PRODUK_SUBMISSION_HISTORY: '/pengajuan-produk/riwayat',
+  PRODUK_MONITORING: '/monitoring-produk',
 
   ACCOUNT_MANAGEMENT: '/manajemen-akun',
   ROLE_MANAGEMENT: '/manajemen-role',

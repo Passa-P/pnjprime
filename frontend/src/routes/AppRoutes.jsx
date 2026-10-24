@@ -20,20 +20,20 @@ import RegisterSelection from '@/features/auth/components/RegisterSelection/Regi
 import RegisterExternal from '@/pages/public/RegisterExternal/RegisterExternal';
 import SsoLoginForm from '@/features/auth/components/SsoLoginForm/SsoLoginForm';
 
-import ProductPurchaseCatalog from '@/pages/product/ProductPurchaseCatalog/ProductPurchaseCatalog';
-import ProductDetail from '@/pages/product/ProductDetail/ProductDetail';
-import ProductOrder from '@/pages/product/ProductOrder/ProductOrder';
+import ProdukPurchaseCatalog from '@/pages/produk/ProdukPurchaseCatalog/ProdukPurchaseCatalog';
+import ProdukDetail from '@/pages/produk/ProdukDetail/ProdukDetail';
+import ProdukOrder from '@/pages/produk/ProdukOrder/ProdukOrder';
 
-import ProductBookingCatalog from '@/pages/product/ProductBookingCatalog/ProductBookingCatalog';
-import ProductBooking from '@/pages/product/ProductBooking/ProductBooking';
+import ProdukBookingCatalog from '@/pages/produk/ProdukBookingCatalog/ProdukBookingCatalog';
+import ProdukBooking from '@/pages/produk/ProdukBooking/ProdukBooking';
 
-import RoomCatalog from '@/features/room/components/shared/RoomCatalog/RoomCatalog';
-import RoomDetail from '@/pages/room/RoomDetail/RoomDetail';
-import RoomBooking from '@/pages/room/RoomBooking/RoomBooking';
+import RuanganCatalog from '@/features/ruangan/components/shared/RuanganCatalog/RuanganCatalog';
+import RuanganDetail from '@/pages/ruangan/RuanganDetail/RuanganDetail';
+import RuanganBooking from '@/pages/ruangan/RuanganBooking/RuanganBooking';
 
-import ServiceCatalog from '@/features/service/components/shared/ServiceCatalog/ServiceCatalog';
-import ServiceDetail from '@/pages/service/ServiceDetail/ServiceDetail';
-import ServiceConsultation from '@/pages/service/ServiceConsultation/ServiceConsultation';
+import JasaCatalog from '@/features/jasa/components/shared/JasaCatalog/JasaCatalog';
+import JasaDetail from '@/pages/jasa/JasaDetail/JasaDetail';
+import JasaConsultation from '@/pages/jasa/JasaConsultation/JasaConsultation';
 
 import About from '@/pages/public/About/About';
 import Information from '@/pages/public/Information/Information';
@@ -42,8 +42,8 @@ import Support from '@/pages/public/Support/Support';
 import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
 import CustomerPayments from '@/pages/Customer/CustomerPayments/CustomerPayments';
 
-import ManageProductRoom from '@/pages/admin-rtpu/ManageProductRoom/ManageProductRoom';
-import ManageService from '@/pages/admin-rtpu/ManageService/ManageService';
+import ManageProdukRuangan from '@/pages/admin-rtpu/ManageProdukRuangan/ManageProdukRuangan';
+import ManageJasa from '@/pages/admin-rtpu/ManageJasa/ManageJasa';
 import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
 
 import NotFound from '@/pages/public/NotFound/NotFound';
@@ -74,32 +74,29 @@ export default function AppRoutes() {
         <Route path={ROUTES.REGISTER_EXTERNAL} element={<RegisterExternal />} />
 
         <Route
-          path={ROUTES.PRODUCT_CATALOG}
-          element={<ProductPurchaseCatalog />}
+          path={ROUTES.PRODUK_CATALOG}
+          element={<ProdukPurchaseCatalog />}
         />
-        <Route path={ROUTES.PRODUCT_DETAIL} element={<ProductDetail />} />
-        <Route path={ROUTES.PRODUCT_ORDER} element={<ProductOrder />} />
+        <Route path={ROUTES.PRODUK_DETAIL} element={<ProdukDetail />} />
+        <Route path={ROUTES.PRODUK_ORDER} element={<ProdukOrder />} />
 
         <Route
-          path={ROUTES.PRODUCT_BOOKING_CATALOG}
-          element={<ProductBookingCatalog />}
+          path={ROUTES.PRODUK_BOOKING_CATALOG}
+          element={<ProdukBookingCatalog />}
         />
         <Route
-          path={ROUTES.PRODUCT_BOOKING_DETAIL}
-          element={<ProductDetail />}
+          path={ROUTES.PRODUK_BOOKING_DETAIL}
+          element={<ProdukDetail />}
         />
-        <Route path={ROUTES.PRODUCT_BOOKING} element={<ProductBooking />} />
+        <Route path={ROUTES.PRODUK_BOOKING} element={<ProdukBooking />} />
 
-        <Route path={ROUTES.ROOM} element={<RoomCatalog />} />
-        <Route path={ROUTES.ROOM_DETAIL} element={<RoomDetail />} />
-        <Route path={ROUTES.ROOM_BOOKING} element={<RoomBooking />} />
+        <Route path={ROUTES.RUANGAN} element={<RuanganCatalog />} />
+        <Route path={ROUTES.RUANGAN_DETAIL} element={<RuanganDetail />} />
+        <Route path={ROUTES.RUANGAN_BOOKING} element={<RuanganBooking />} />
 
-        <Route path={ROUTES.SERVICE} element={<ServiceCatalog />} />
-        <Route path={ROUTES.SERVICE_DETAIL} element={<ServiceDetail />} />
-        <Route
-          path={ROUTES.SERVICE_CONSULTATION}
-          element={<ServiceConsultation />}
-        />
+        <Route path={ROUTES.JASA} element={<JasaCatalog />} />
+        <Route path={ROUTES.JASA_DETAIL} element={<JasaDetail />} />
+        <Route path={ROUTES.JASA_CONSULTATION} element={<JasaConsultation />} />
 
         <Route path={ROUTES.ABOUT} element={<About />} />
         <Route path={ROUTES.INFO} element={<Information />} />
@@ -143,27 +140,24 @@ export default function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUCT_ROOM_MANAGEMENT]}
+                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_RUANGAN_MANAGEMENT]}
               />
             }
           >
             <Route
-              path={ROUTES.PRODUCT_ROOM_MANAGEMENT}
-              element={<ManageProductRoom />}
+              path={ROUTES.PRODUK_RUANGAN_MANAGEMENT}
+              element={<ManageProdukRuangan />}
             />
           </Route>
 
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.SERVICE_MANAGEMENT]}
+                allowedRoles={ROUTE_ACCESS[ROUTES.JASA_MANAGEMENT]}
               />
             }
           >
-            <Route
-              path={ROUTES.SERVICE_MANAGEMENT}
-              element={<ManageService />}
-            />
+            <Route path={ROUTES.JASA_MANAGEMENT} element={<ManageJasa />} />
           </Route>
 
           <Route
@@ -180,12 +174,12 @@ export default function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUCT_SUBMISSIONS]}
+                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_SUBMISSIONS]}
               />
             }
           >
             <Route
-              path={ROUTES.PRODUCT_SUBMISSIONS}
+              path={ROUTES.PRODUK_SUBMISSIONS}
               element={<FeaturePlaceholderPage title="Pengajuan Produk" />}
             />
           </Route>
@@ -193,12 +187,12 @@ export default function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUCT_SUBMISSION_HISTORY]}
+                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_SUBMISSION_HISTORY]}
               />
             }
           >
             <Route
-              path={ROUTES.PRODUCT_SUBMISSION_HISTORY}
+              path={ROUTES.PRODUK_SUBMISSION_HISTORY}
               element={
                 <FeaturePlaceholderPage title="Riwayat Pengajuan Produk" />
               }
@@ -209,12 +203,12 @@ export default function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUCT_MONITORING]}
+                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_MONITORING]}
               />
             }
           >
             <Route
-              path={ROUTES.PRODUCT_MONITORING}
+              path={ROUTES.PRODUK_MONITORING}
               element={<FeaturePlaceholderPage title="Monitoring Produk" />}
             />
           </Route>

@@ -33,12 +33,12 @@ const PAGE_INFO = [
     subtitle: 'Pantau status pengajuan pengembalian dana',
   },
   {
-    path: ROUTES.PRODUCT_ROOM_MANAGEMENT,
+    path: ROUTES.PRODUK_RUANGAN_MANAGEMENT,
     title: 'Kelola Produk/Ruangan',
     subtitle: 'Kelola dan tambah produk/ruangan',
   },
   {
-    path: ROUTES.SERVICE_MANAGEMENT,
+    path: ROUTES.JASA_MANAGEMENT,
     title: 'Kelola Pelayanan jasa',
     subtitle: 'Kelola dan tambah jasa',
   },
@@ -48,17 +48,17 @@ const PAGE_INFO = [
     subtitle: 'Kelola dan verifikasi pengajuan layanan',
   },
   {
-    path: ROUTES.PRODUCT_SUBMISSIONS,
+    path: ROUTES.PRODUK_SUBMISSIONS,
     title: 'Pengajuan Produk',
     subtitle: 'Kelola proses pengajuan produk',
   },
   {
-    path: ROUTES.PRODUCT_SUBMISSION_HISTORY,
+    path: ROUTES.PRODUK_SUBMISSION_HISTORY,
     title: 'Riwayat Pengajuan Produk',
     subtitle: 'Lihat riwayat pengajuan produk',
   },
   {
-    path: ROUTES.PRODUCT_MONITORING,
+    path: ROUTES.PRODUK_MONITORING,
     title: 'Monitoring Produk',
     subtitle: 'Pantau perkembangan produk',
   },

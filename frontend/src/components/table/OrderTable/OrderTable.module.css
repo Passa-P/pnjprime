@@ -39,7 +39,7 @@
   font-weight: 700;
 }
 
-.productCell {
+.produkCell {
   display: flex;
   gap: 12px;
   align-items: flex-start;
@@ -53,17 +53,17 @@
   border: 1px solid var(--color-border);
 }
 
-.productDetails {
+.produkDetails {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.productTitle {
+.produkTitle {
   font-weight: 600;
 }
 
-.productLoc {
+.produkLoc {
   font-size: 11px;
   color: var(--color-subtitle);
 }

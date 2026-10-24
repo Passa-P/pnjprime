@@ -48,7 +48,7 @@ export default function Footer() {
             <h4 className={styles.colTitle}>Layanan Kami</h4>
             <ul className={styles.linkList}>
               <li>
-                <a href="#" className={styles.OfferingsLink}>
+                <a href="#" className={styles.LayananLink}>
                   <div className={styles.iconWrapper}>
                     <Building2 size={18} />
                   </div>
@@ -56,7 +56,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#" className={styles.OfferingsLink}>
+                <a href="#" className={styles.LayananLink}>
                   <div className={styles.iconWrapper}>
                     <PackageSearch size={18} />
                   </div>
@@ -64,7 +64,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#" className={styles.OfferingsLink}>
+                <a href="#" className={styles.LayananLink}>
                   <div className={styles.iconWrapper}>
                     <FileCheck size={18} />
                   </div>

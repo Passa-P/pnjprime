@@ -16,35 +16,35 @@ import {
 import StatCard from '@/components/ui/StatCard/StatCard';
 import Card from '@/components/ui/Card/Card';
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
-import ProductCard from '@/features/product/components/shared/ProductCard/ProductCard';
-import RoomCard from '@/features/room/components/shared/RoomCard/RoomCard';
-import ServiceCard from '@/features/service/components/shared/ServiceCard/ServiceCard';
+import ProdukCard from '@/features/produk/components/shared/ProdukCard/ProdukCard';
+import RuanganCard from '@/features/ruangan/components/shared/RuanganCard/RuanganCard';
+import JasaCard from '@/features/jasa/components/shared/JasaCard/JasaCard';
 import Pagination from '@/components/ui/Pagination/Pagination';
 import usePagination from '@/hooks/usePagination';
-import EditProductModal from '@/features/product/components/management/EditProductModal/EditProductModal';
-import EditRoomModal from '@/features/room/components/management/EditRoomModal/EditRoomModal';
-import EditServiceModal from '@/features/service/components/management/EditServiceModal/EditServiceModal';
+import EditProdukModal from '@/features/produk/components/management/EditProdukModal/EditProdukModal';
+import EditRuanganModal from '@/features/ruangan/components/management/EditRuanganModal/EditRuanganModal';
+import EditJasaModal from '@/features/jasa/components/management/EditJasaModal/EditJasaModal';
 
-import bookingProducts from '@/features/product/data/bookingProducts';
-import mockRooms from '@/features/room/data/mockRooms';
-import mockServices from '@/features/service/data/mockServices';
+import bookingProduk from '@/features/produk/data/bookingProduk';
+import mockRuangan from '@/features/ruangan/data/mockRuangan';
+import mockJasa from '@/features/jasa/data/mockJasa';
 import styles from './AdminRTPUDashboard.module.css';
 
 const offerTypeOptions = [
   {
-    value: 'product',
+    value: 'produk',
     title: 'Produk',
     subtitle: 'Semua Produk Dijual, Disewakan',
     icon: Package,
   },
   {
-    value: 'room',
+    value: 'ruangan',
     title: 'Ruangan',
     subtitle: 'Semua Ruangan',
     icon: Building2,
   },
   {
-    value: 'service',
+    value: 'jasa',
     title: 'Layanan Jasa',
     subtitle: 'Semua Layanan Jasa',
     icon: Bookmark,
@@ -52,29 +52,29 @@ const offerTypeOptions = [
 ];
 
 export default function AdminRTPUDashboard() {
-  const [selectedOfferType, setSelectedOfferType] = useState('product');
-  const [editingProduct, setEditingProduct] = useState(null);
-  const [editingRoom, setEditingRoom] = useState(null);
-  const [editingService, setEditingService] = useState(null);
+  const [selectedOfferType, setSelectedOfferType] = useState('produk');
+  const [editingProduk, setEditingProduk] = useState(null);
+  const [editingRuangan, setEditingRuangan] = useState(null);
+  const [editingJasa, setEditingJasa] = useState(null);
 
   const catalogData = {
-    product: bookingProducts,
-    room: mockRooms,
-    service: mockServices,
+    produk: bookingProduk,
+    ruangan: mockRuangan,
+    jasa: mockJasa,
   };
 
   const selectedData = catalogData[selectedOfferType] ?? [];
 
-  const handleSaveProduct = (updatedProduct) => {
-    console.log('Product Updated:', updatedProduct);
+  const handleSaveProduk = (updatedProduk) => {
+    console.log('Produk Updated:', updatedProduk);
   };
 
-  const handleSaveRoom = (updatedRoom) => {
-    console.log('Room Updated:', updatedRoom);
+  const handleSaveRuangan = (updatedRuangan) => {
+    console.log('Ruangan Updated:', updatedRuangan);
   };
 
-  const handleSaveService = (updatedService) => {
-    console.log('Service Updated:', updatedService);
+  const handleSaveJasa = (updatedJasa) => {
+    console.log('Jasa Updated:', updatedJasa);
   };
 
   const [filters, setFilters] = useState({
@@ -147,55 +147,55 @@ export default function AdminRTPUDashboard() {
           onFilterChange={setFilters}
         />
 
-        <div className={styles.productGrid}>
+        <div className={styles.produkGrid}>
           {paginatedData.map((item) =>
-            selectedOfferType === 'room' ? (
-              <RoomCard
+            selectedOfferType === 'ruangan' ? (
+              <RuanganCard
                 key={item.id}
                 item={item}
                 isAdmin={true}
-                onEdit={(room) => setEditingRoom(room)}
-                onDelete={(prod) => console.log('Delete Room', prod)}
+                onEdit={(ruangan) => setEditingRuangan(ruangan)}
+                onDelete={(prod) => console.log('Delete Ruangan', prod)}
               />
-            ) : selectedOfferType === 'service' ? (
-              <ServiceCard
+            ) : selectedOfferType === 'jasa' ? (
+              <JasaCard
                 key={item.id}
                 item={item}
                 isAdmin={true}
-                onEdit={(service) => setEditingService(service)}
-                onDelete={(prod) => console.log('Delete Service', prod)}
+                onEdit={(jasa) => setEditingJasa(jasa)}
+                onDelete={(prod) => console.log('Delete Jasa', prod)}
               />
             ) : (
-              <ProductCard
+              <ProdukCard
                 key={item.id}
                 item={item}
                 isAdmin={true}
-                onEdit={(prod) => setEditingProduct(prod)}
-                onDelete={(prod) => console.log('Delete Product', prod)}
+                onEdit={(prod) => setEditingProduk(prod)}
+                onDelete={(prod) => console.log('Delete Produk', prod)}
               />
             )
           )}
         </div>
       </div>
 
-      {editingProduct && (
-        <EditProductModal
-          onClose={() => setEditingProduct(null)}
-          onSave={handleSaveProduct}
+      {editingProduk && (
+        <EditProdukModal
+          onClose={() => setEditingProduk(null)}
+          onSave={handleSaveProduk}
         />
       )}
 
-      {editingRoom && (
-        <EditRoomModal
-          onClose={() => setEditingRoom(null)}
-          onSave={handleSaveRoom}
+      {editingRuangan && (
+        <EditRuanganModal
+          onClose={() => setEditingRuangan(null)}
+          onSave={handleSaveRuangan}
         />
       )}
 
-      {editingService && (
-        <EditServiceModal
-          onClose={() => setEditingService(null)}
-          onSave={handleSaveService}
+      {editingJasa && (
+        <EditJasaModal
+          onClose={() => setEditingJasa(null)}
+          onSave={handleSaveJasa}
         />
       )}
 

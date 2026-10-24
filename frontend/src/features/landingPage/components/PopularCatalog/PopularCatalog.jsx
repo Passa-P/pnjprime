@@ -1,11 +1,11 @@
-import ProductCard from '@/features/product/components/shared/ProductCard/ProductCard';
-import RoomCard from '@/features/room/components/shared/RoomCard/RoomCard';
+import ProdukCard from '@/features/produk/components/shared/ProdukCard/ProdukCard';
+import RuanganCard from '@/features/ruangan/components/shared/RuanganCard/RuanganCard';
 import styles from './PopularCatalog.module.css';
 
-const products = [
+const produk = [
   {
     id: 1,
-    offeringsType: 'productOrder',
+    layananType: 'produkOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -15,11 +15,11 @@ const products = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/product-image.png',
+    image: '/src/assets/images/produk-image.png',
   },
   {
     id: 2,
-    offeringsType: 'roomBooking',
+    layananType: 'ruanganBooking',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -28,11 +28,11 @@ const products = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/room-image.png',
+    image: '/src/assets/images/ruangan-image.png',
   },
   {
     id: 3,
-    offeringsType: 'productBooking',
+    layananType: 'produkBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -42,11 +42,11 @@ const products = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/product-image.png',
+    image: '/src/assets/images/produk-image.png',
   },
   {
     id: 4,
-    offeringsType: 'productOrder',
+    layananType: 'produkOrder',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -56,11 +56,11 @@ const products = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/product-image.png',
+    image: '/src/assets/images/produk-image.png',
   },
   {
     id: 5,
-    offeringsType: 'roomBooking',
+    layananType: 'ruanganBooking',
     type: 'Jenis Ruangan',
     name: 'Nama Ruang',
     category: 'Nama Ruang',
@@ -69,11 +69,11 @@ const products = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/room-image.png',
+    image: '/src/assets/images/ruangan-image.png',
   },
   {
     id: 6,
-    offeringsType: 'productBooking',
+    layananType: 'produkBooking',
     type: 'Jenis Produk',
     department: 'Jurusan',
     name: 'Nama Produk',
@@ -83,7 +83,7 @@ const products = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/product-image.png',
+    image: '/src/assets/images/produk-image.png',
   },
 ];
 
@@ -95,13 +95,13 @@ export default function PopularCatalog() {
         <p>Layanan yang paling banyak dipesan pengguna PNJ PRIME</p>
       </div>
 
-      <div className={styles.productGrid}>
-        {products.map((item) =>
-          item.offeringsType === 'productOrder' ||
-          item.offeringsType === 'productBooking' ? (
-            <ProductCard key={item.id} item={item} />
+      <div className={styles.produkGrid}>
+        {produk.map((item) =>
+          item.layananType === 'produkOrder' ||
+          item.layananType === 'produkBooking' ? (
+            <ProdukCard key={item.id} item={item} />
           ) : (
-            <RoomCard key={item.id} item={item} />
+            <RuanganCard key={item.id} item={item} />
           )
         )}
       </div>
