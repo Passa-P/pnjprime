@@ -8,7 +8,7 @@ import {
   ClipboardCheck,
   FilePlus,
   FileClock,
-  ChartNoAxesCombined,
+  View,
   Users,
   ShieldCheck,
 } from 'lucide-react';
@@ -40,12 +40,11 @@ export const SIDEBAR_NAVIGATION = {
   [ROLES.PIMPINAN_RTPU]: [
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
     { label: 'Persetujuan Produk', path: ROUTES.PRODUK_SUBMISSIONS, Icon: ClipboardCheck },
-    { label: 'Monitoring Produk', path: ROUTES.PRODUK_MONITORING, Icon: ChartNoAxesCombined },
+    { label: 'Monitoring Produk', path: ROUTES.MONITORING, Icon: View },
   ],
 
   [ROLES.DIREKTUR]: [
-    { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
-    { label: 'Monitoring Produk', path: ROUTES.PRODUK_MONITORING, Icon: ChartNoAxesCombined },
+    { label: 'Pemantauan', path: ROUTES.MONITORING, Icon: View },
   ],
 
   [ROLES.SUPER_ADMIN]: [

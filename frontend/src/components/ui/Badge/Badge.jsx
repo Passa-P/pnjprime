@@ -2,6 +2,7 @@ import styles from './Badge.module.css';
 
 export default function Badge({
   children,
+  hint,
   variant = 'default',
   size = 'normal',
   icon: Icon,
@@ -10,19 +11,23 @@ export default function Badge({
   const isLarge = size === 'large';
 
   return (
-    <span
-      className={`${styles.badge} ${styles[variant] || styles.default} ${
-        styles[size] || ''
-      }`}
-    >
-      {Icon && (
-        <Icon
-          size={isLarge ? 16 : 12}
-          color={iconColor || ''}
-          className={styles.icon}
-        />
-      )}
-      {children}
-    </span>
+    <div className={styles.badgeWrapper}>
+      <span
+        className={`${styles.badge} ${styles[variant] || styles.default} ${
+          styles[size] || ''
+        }`}
+      >
+        {Icon && (
+          <Icon
+            size={isLarge ? 16 : 12}
+            color={iconColor || ''}
+            className={styles.icon}
+          />
+        )}
+        {children}
+      </span>
+
+      {hint && <span className={styles.hint}>{hint}</span>}
+    </div>
   );
 }

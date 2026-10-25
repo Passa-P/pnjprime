@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
+import { ROLES } from '@/features/auth/constants/roles.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
 
 import Input from '@/components/ui/Input/Input';
@@ -21,12 +22,15 @@ import styles from './LoginForm.module.css';
 export default function LoginForm() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, user } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const defaultDestination =
+    user?.role === ROLES.DIREKTUR ? ROUTES.MONITORING : ROUTES.DASHBOARD;
 
   const wasLogout =
     location.state?.fromLogout === true ||
@@ -59,7 +63,7 @@ export default function LoginForm() {
 
       const redirectTo =
         wasLogout || !isValidFrom
-          ? ROUTES.DASHBOARD
+          ? defaultDestination
           : `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`;
 
       navigate(redirectTo, { replace: true });

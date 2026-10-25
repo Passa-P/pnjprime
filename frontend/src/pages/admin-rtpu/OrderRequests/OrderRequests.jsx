@@ -96,7 +96,10 @@ export default function OrderRequests() {
     if (!destination) return;
 
     navigate(destination.pathname, {
-      state: destination.state,
+      state: {
+        ...destination.state,
+        isAdmin: true,
+      },
     });
   };
 

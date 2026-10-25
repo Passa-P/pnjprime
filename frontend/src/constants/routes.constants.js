@@ -37,7 +37,7 @@ export const ROUTES = {
 
   PRODUK_SUBMISSIONS: '/pengajuan-produk',
   PRODUK_SUBMISSION_HISTORY: '/pengajuan-produk/riwayat',
-  PRODUK_MONITORING: '/monitoring-produk',
+  MONITORING: '/monitoring-produk',
 
   ACCOUNT_MANAGEMENT: '/manajemen-akun',
   ROLE_MANAGEMENT: '/manajemen-role',

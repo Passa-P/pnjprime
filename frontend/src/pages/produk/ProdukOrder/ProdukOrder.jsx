@@ -24,6 +24,7 @@ export default function ProdukOrder() {
   const navigate = useNavigate();
   const location = useLocation();
   const isAdmin = location.state?.isAdmin ?? false;
+  const isDirektur = location.state?.isDirektur ?? false;
   const [promoCode, setPromoCode] = useState('');
   const [paymentProof, setPaymentProof] = useState(null);
 
@@ -104,6 +105,7 @@ export default function ProdukOrder() {
               }
               onReorder={handleNewOrder}
               isAdmin={isAdmin}
+              isDirektur={isDirektur}
               onApproveOrder={() => alert('Pesanan Disetujui')}
               onRejectOrder={() => alert('Pesanan Ditolak')}
             />

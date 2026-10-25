@@ -1,0 +1,89 @@
+.card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-subtitle);
+  letter-spacing: 0.5px;
+}
+
+.value {
+  font-size: 22px;
+  font-weight: 700;
+  font-family: var(--font-inter);
+  color: var(--color-title);
+  margin: 4px 0 0;
+}
+
+.iconBox {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: #fefce8;
+  color: var(--color-title);
+  border: 1px solid #fef08a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chartWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.svgChart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.dot {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dotActive {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  fill: var(--color-secondary);
+}
+
+.tooltipRect {
+  fill: var(--color-title);
+  opacity: 0.8;
+}
+
+.tooltipText {
+  fill: var(--color-white);
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.labelsRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.label {
+  font-size: 11px;
+  color: var(--color-subtitle);
+}

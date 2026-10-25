@@ -46,6 +46,8 @@ import ManageProdukRuangan from '@/pages/admin-rtpu/ManageProdukRuangan/ManagePr
 import ManageJasa from '@/pages/admin-rtpu/ManageJasa/ManageJasa';
 import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
 
+import Monitoring from '@/pages/direktur/Monitoring/Monitoring';
+
 import NotFound from '@/pages/public/NotFound/NotFound';
 
 export default function AppRoutes() {
@@ -84,10 +86,7 @@ export default function AppRoutes() {
           path={ROUTES.PRODUK_BOOKING_CATALOG}
           element={<ProdukBookingCatalog />}
         />
-        <Route
-          path={ROUTES.PRODUK_BOOKING_DETAIL}
-          element={<ProdukDetail />}
-        />
+        <Route path={ROUTES.PRODUK_BOOKING_DETAIL} element={<ProdukDetail />} />
         <Route path={ROUTES.PRODUK_BOOKING} element={<ProdukBooking />} />
 
         <Route path={ROUTES.RUANGAN} element={<RuanganCatalog />} />
@@ -202,15 +201,10 @@ export default function AppRoutes() {
           {/* Pimpinan RTPU dan Direktur */}
           <Route
             element={
-              <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_MONITORING]}
-              />
+              <ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.MONITORING]} />
             }
           >
-            <Route
-              path={ROUTES.PRODUK_MONITORING}
-              element={<FeaturePlaceholderPage title="Monitoring Produk" />}
-            />
+            <Route path={ROUTES.MONITORING} element={<Monitoring />} />
           </Route>
 
           {/* Super Admin */}

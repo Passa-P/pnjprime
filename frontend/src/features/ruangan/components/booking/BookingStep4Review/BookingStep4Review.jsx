@@ -35,6 +35,7 @@ export default function BookingStep4Review({
   paymentProof,
   onUploadProof,
   bookingStatus = 'review', // 'review' | 'pending' | 'approved' | 'cancelled'
+  isDirektur = false,
   onGoToStep,
   onPrev,
   onSubmit,
@@ -355,109 +356,132 @@ export default function BookingStep4Review({
 
       {/* 7. Hero Card Sukses setelah Submit */}
       {bookingStatus !== 'review' && (
-        <Card variant="softGradient" className={styles.heroCard}>
-          <div
-            className={
-              bookingStatus === 'cancelled'
-                ? styles.cancelledIconWrapper
-                : styles.successIconWrapper
-            }
-          >
-            {bookingStatus === 'cancelled' ? (
-              <FaCircleXmark size={32} />
-            ) : (
-              <FaCircleCheck size={32} />
+        <>
+          <Card variant="softGradient" className={styles.heroCard}>
+            <div
+              className={
+                bookingStatus === 'cancelled'
+                  ? styles.cancelledIconWrapper
+                  : styles.successIconWrapper
+              }
+            >
+              {bookingStatus === 'cancelled' ? (
+                <FaCircleXmark size={32} />
+              ) : (
+                <FaCircleCheck size={32} />
+              )}
+            </div>
+
+            {bookingStatus !== 'cancelled' && (
+              <div className={styles.badgeSuccess}>
+                BOOKINGAN BERHASIL DIKIRIM
+              </div>
             )}
-          </div>
 
-          {bookingStatus !== 'cancelled' && (
-            <div className={styles.badgeSuccess}>
-              BOOKINGAN BERHASIL DIKIRIM
-            </div>
-          )}
+            <h2 className={styles.heroTitle}>
+              {bookingStatus === 'cancelled'
+                ? 'Pesanan di Batalkan'
+                : 'Pesanan Berhasil Dibuat!'}
+            </h2>
 
-          <h2 className={styles.heroTitle}>
-            {bookingStatus === 'cancelled'
-              ? 'Pesanan di Batalkan'
-              : 'Pesanan Berhasil Dibuat!'}
-          </h2>
+            <p className={styles.heroSubtitle}>
+              {bookingStatus === 'cancelled'
+                ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah di Batalkan.'
+                : 'Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu persetujuan serta konfirmasi dari admin untuk memastikan ketersedian ruangan.'}
+            </p>
 
-          <p className={styles.heroSubtitle}>
-            {bookingStatus === 'cancelled'
-              ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah di Batalkan.'
-              : 'Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu persetujuan serta konfirmasi dari admin untuk memastikan ketersedian ruangan.'}
-          </p>
+            {bookingStatus == 'cancelled' && (
+              <div className={styles.badgeCancelled}>
+                <XCircle size={14} /> Pesanan di Batalkan Admin
+              </div>
+            )}
 
-          {bookingStatus == 'cancelled' && (
-            <div className={styles.badgeCancelled}>
-              <XCircle size={14} /> Pesanan di Batalkan Admin
-            </div>
-          )}
+            <div className={styles.gridSummaryContainer}>
+              <div className={styles.summaryGridBox}>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>NOMOR BOOKINGAN</span>
+                  {bookingStatus === 'approved' ? (
+                    <div className={styles.copyRow}>
+                      <strong className={styles.summaryValueTitle}>
+                        {formData.bookingNumber}
+                      </strong>
+                      <button
+                        type="button"
+                        className={styles.copyBtnInline}
+                        onClick={() => handleCopy('BKG-2026-0081')}
+                      >
+                        <Copy size={14} />{' '}
+                        {copiedText === 'BKG-2026-0081' ? 'Tersalin' : 'Salin'}
+                      </button>
+                    </div>
+                  ) : (
+                    <span className={styles.summaryValueTitle}>
+                      Akan muncul setelah pembayaran!
+                    </span>
+                  )}
+                </div>
 
-          <div className={styles.gridSummaryContainer}>
-            <div className={styles.summaryGridBox}>
-              <div className={styles.summaryItem}>
-                <span className={styles.summaryLabel}>NOMOR BOOKINGAN</span>
-                {bookingStatus === 'approved' ? (
-                  <div className={styles.copyRow}>
-                    <strong className={styles.summaryValueTitle}>
-                      {formData.bookingNumber}
-                    </strong>
-                    <button
-                      type="button"
-                      className={styles.copyBtnInline}
-                      onClick={() => handleCopy('BKG-2026-0081')}
-                    >
-                      <Copy size={14} />{' '}
-                      {copiedText === 'BKG-2026-0081' ? 'Tersalin' : 'Salin'}
-                    </button>
-                  </div>
-                ) : (
-                  <span className={styles.summaryValueTitle}>
-                    Akan muncul setelah pembayaran!
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>STATUS PEMESANAN</span>
+                  {bookingStatus === 'cancelled' ? (
+                    <div className={styles.statusApprovalBadge}>
+                      <XCircle size={14} /> Di Batalkan Admin
+                    </div>
+                  ) : bookingStatus === 'approved' ? (
+                    <div className={styles.statusApprovalBadge}>
+                      <CheckCircle2 size={14} /> Telah Disetujui Oleh Admin
+                    </div>
+                  ) : (
+                    <div className={styles.statusApprovalBadge}>
+                      <ClockFading size={16} /> Menunggu Konfirmasi
+                    </div>
+                  )}
+                </div>
+
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>RUANGAN TERPILIH</span>
+                  <strong className={styles.summaryValueTitle}>
+                    {ruangan.name}
+                  </strong>
+                  <span className={styles.summaryValueSub}>
+                    {ruangan.subName}
                   </span>
-                )}
-              </div>
+                </div>
 
-              <div className={styles.summaryItem}>
-                <span className={styles.summaryLabel}>STATUS PEMESANAN</span>
-                {bookingStatus === 'cancelled' ? (
-                  <div className={styles.statusApprovalBadge}>
-                    <XCircle size={14} /> Di Batalkan Admin
-                  </div>
-                ) : bookingStatus === 'approved' ? (
-                  <div className={styles.statusApprovalBadge}>
-                    <CheckCircle2 size={14} /> Telah Disetujui Oleh Admin
-                  </div>
-                ) : (
-                  <div className={styles.statusApprovalBadge}>
-                    <ClockFading size={16} /> Menunggu Konfirmasi
-                  </div>
-                )}
-              </div>
-
-              <div className={styles.summaryItem}>
-                <span className={styles.summaryLabel}>RUANGAN TERPILIH</span>
-                <strong className={styles.summaryValueTitle}>
-                  {ruangan.name}
-                </strong>
-                <span className={styles.summaryValueSub}>{ruangan.subName}</span>
-              </div>
-
-              <div className={styles.summaryItem}>
-                <span className={styles.summaryLabel}>
-                  JADWAL & TOTAL BIAYA
-                </span>
-                <strong className={styles.summaryValueTitle}>
-                  {formattedDateShort}, {checkIn} - {checkOut} WIB
-                </strong>
-                <span className={styles.summaryPriceText}>
-                  Total: Rp {formData.totalPrice?.toLocaleString('id-ID')}
-                </span>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>
+                    JADWAL & TOTAL BIAYA
+                  </span>
+                  <strong className={styles.summaryValueTitle}>
+                    {formattedDateShort}, {checkIn} - {checkOut} WIB
+                  </strong>
+                  <span className={styles.summaryPriceText}>
+                    Total: Rp {formData.totalPrice?.toLocaleString('id-ID')}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        </Card>
+          </Card>
+
+          {/* Action Buttons */}
+          {isDirektur && (
+            <div className={styles.navigationRow}>
+              <Button
+                variant="outlineYellowDarkText"
+                className={styles.backBtn}
+                onClick={onPrev}
+              >
+                <ChevronLeft size={16} />
+                Kembali
+              </Button>
+
+              <Button variant="yellowDarkText" disabled={!paymentProof}>
+                Menunggu Persetujuan Admin RTPU
+                <ChevronRight size={16} />
+              </Button>
+            </div>
+          )}
+        </>
       )}
 
       {/* 8. Card Pembayaran Virtual Account */}

@@ -1,5 +1,8 @@
-import useAuth from '@/features/auth/hooks/useAuth';
+import { Navigate } from 'react-router-dom';
+
+import { ROUTES } from '@/constants/routes.constants';
 import { ROLES } from '@/features/auth/constants/roles.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 
 import CustomerDashboard from '@/pages/Customer/CustomerDashboard/CustomerDashboard';
 import AdminRTPUDashboard from './admin-rtpu/AdminRTPUDashboard/AdminRTPUDashboard';
@@ -40,12 +43,7 @@ export default function DashboardResolver() {
       );
 
     case ROLES.DIREKTUR:
-      return (
-        <DashboardPlaceholder
-          title="Dashboard Direktur"
-          description="Pantau riwayat dan perkembangan produk."
-        />
-      );
+      return <Navigate to={ROUTES.MONITORING} replace />;
 
     case ROLES.SUPER_ADMIN:
       return (

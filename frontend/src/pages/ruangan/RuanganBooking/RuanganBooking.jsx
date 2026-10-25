@@ -24,6 +24,7 @@ const mockRuanganBooking = {
 export default function RuanganBooking() {
   const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(4);
   const location = useLocation();
+  const isDirektur = location.state?.isDirektur ?? false;
   const [paymentProof, setPaymentProof] = useState(null);
   const [rejectReason, setRejectReason] = useState('Produk tidak relevan');
 
@@ -126,6 +127,7 @@ export default function RuanganBooking() {
               formData={formData}
               bookingStatus={bookingStatus}
               paymentProof={paymentProof}
+              isDirektur={isDirektur}
               onUploadProof={setPaymentProof}
               onGoToStep={goToStep}
               onPrev={prevStep}

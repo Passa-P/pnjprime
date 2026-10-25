@@ -39,6 +39,7 @@ export default function OrderStep3Success({
   onCheckOrder,
   onCancelOrder,
   isAdmin = false,
+  isDirektur = false,
   onApproveOrder,
   onRejectOrder,
 }) {
@@ -238,43 +239,46 @@ export default function OrderStep3Success({
         )}
 
         <div className={styles.actionRow}>
+          {(isAdmin || isDirektur) && (
+            <Button
+              variant="outlineYellowDarkText"
+              onClick={() => navigate(-1)}
+            >
+              <ArrowLeft size={16} /> Kembali
+            </Button>
+          )}
+
           {isAdmin && bookingStatus === 'pending' ? (
-            <>
-              <Button
-                variant="outlineYellowDarkText"
-                onClick={() => navigate(-1)}
-              >
-                <ArrowLeft size={16} /> Kembali
+            <div className={styles.adminActionGroup}>
+              <Button variant="red" onClick={onRejectOrder}>
+                Tolak Pesanan <Send size={16} />
               </Button>
-
-              <div className={styles.adminActionGroup}>
-                <Button variant="red" onClick={onRejectOrder}>
-                  Tolak Pesanan <Send size={16} />
-                </Button>
-                <Button variant="yellowDarkText" onClick={onApproveOrder}>
-                  Setujui Pesanan <CircleCheck size={16} />
-                </Button>
-              </div>
-            </>
+              <Button variant="yellowDarkText" onClick={onApproveOrder}>
+                Setujui Pesanan <CircleCheck size={16} />
+              </Button>
+            </div>
           ) : isAdmin && bookingStatus === 'approved' ? (
-            <>
-              <Button
-                variant="outlineYellowDarkText"
-                onClick={() => navigate(-1)}
-              >
-                <ArrowLeft size={16} /> Kembali
-              </Button>
-
-              <Badge
-                variant="successBorderless"
-                size="large"
-                icon={CheckCircle2}
-              >
-                Pesanan Disetujui
-              </Badge>
-            </>
+            <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
+              Pesanan Disetujui
+            </Badge>
+          ) : isDirektur && bookingStatus === 'approved' ? (
+            <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
+              Pesanan Disetujui Admin RTPU
+            </Badge>
+          ) : isDirektur && bookingStatus === 'pending' ? (
+            <Badge
+              variant="muted"
+              size="large"
+              hint="Anda tidak dapat menyetujui pesanan ini"
+              icon={CheckCircle2}
+            >
+              Menunggu Persetujuan Admin RTPU
+            </Badge>
           ) : bookingStatus === 'cancelled' ? (
-            <Button variant="outlineYellowDarkText">
+            <Button
+              variant="outlineYellowDarkText"
+              onClick={() => navigate(-1)}
+            >
               <ArrowLeft size={16} /> Kembali
             </Button>
           ) : !isCanceling ? (
