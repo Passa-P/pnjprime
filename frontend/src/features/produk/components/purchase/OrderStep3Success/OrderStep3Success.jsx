@@ -26,8 +26,7 @@ export default function OrderStep3Success({
     orderDate: '20 Sep 2026',
     bookingNumber: 'BRG-2026-0081',
     paymentMethod: 'Transfer Bank',
-    shippingMethod: 'Reguler - JNE (Estimasi 2-3 hari)',
-    shippingEstDate: 'Tiba 23 - 24 Sep 2026',
+    shippingMethod: 'Reguler - JNE',
     recipientName: 'Putrangr',
     recipientPhone: '0821-1123-9989',
     shippingAddress:
@@ -132,7 +131,7 @@ export default function OrderStep3Success({
         </div>
       </Card>
 
-      <Card variant="default" className={styles.detailCard}>
+      <Card variant="noBorder" className={styles.detailCard}>
         <div className={styles.gridHeader}>
           <div>
             <div className={styles.labelHint}>Nomor Pesanan</div>
@@ -144,7 +143,7 @@ export default function OrderStep3Success({
           </div>
         </div>
 
-        <div className={styles.twoColGrid}>
+        <div className={styles.gridHeader}>
           <div className={styles.metaItem}>
             <div className={styles.labelHint}>Metode Pembayaran</div>
             <div className={styles.metaTitleRow}>
@@ -162,9 +161,6 @@ export default function OrderStep3Success({
               <Truck size={17} className={styles.metaIcon} />{' '}
               {orderDetails.shippingMethod}
             </div>
-            <span className={styles.labelHint}>
-              {orderDetails.shippingEstDate}
-            </span>
           </div>
         </div>
 
@@ -219,8 +215,9 @@ export default function OrderStep3Success({
             <div className={styles.submittedInfoText}>
               <h4>Informasi</h4>
               <p>
-                Pembayaran berhasil, pesanan sedang menunggu persetujuan dan
-                segera diproses.
+                {bookingStatus === 'approved'
+                  ? 'Pesanan telah disetujui admin, cek pesanan segera.'
+                  : ' Pembayaran berhasil, pesanan sedang menunggu persetujuan dan segera diproses.'}
               </p>
             </div>
           </div>

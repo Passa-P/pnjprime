@@ -32,6 +32,17 @@
   min-width: 415px;
 }
 
+.resetWrapper {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.resetButton {
+  height: 41px;
+  width: 41px;
+}
+
 .totalText {
   font-family: var(--font-sf);
   font-weight: 500;

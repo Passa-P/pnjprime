@@ -13,6 +13,81 @@
   color: var(--color-title);
 }
 
+/* Styling Kategori Radio Button */
+.categorySection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.categoryLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-sf);
+  color: #364153;
+}
+
+.radioGroup {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.radioOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.radioOption input[type='radio'] {
+  display: none;
+}
+
+.customRadio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  box-sizing: border-box;
+  display: inline-block;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.radioOption input[type='radio']:checked + .customRadio {
+  border-color: var(--color-blue);
+}
+
+.radioOption input[type='radio']:checked + .customRadio::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-blue);
+}
+
+.radioText {
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--font-sf);
+  color: var(--color-body);
+  transition: color 0.2s ease;
+}
+
+.radioOption input[type='radio']:checked ~ .radioText {
+  color: var(--color-blue);
+  font-weight: 600;
+}
+
 .twoColumnRow {
   display: grid;
   grid-template-columns: 1fr 1fr;

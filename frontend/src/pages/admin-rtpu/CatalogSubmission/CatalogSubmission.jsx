@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Package, Building2, Send, ArrowLeft } from 'lucide-react';
+import { Package, Building2, Bookmark, Send, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -15,8 +15,9 @@ import ProdukIdentityForm from '@/features/produk/components/management/ProdukId
 import ProdukPricingForm from '@/features/produk/components/management/ProdukPricingForm/ProdukPricingForm';
 import RuanganIdentityForm from '@/features/ruangan/components/management/RuanganIdentityForm/RuanganIdentityForm';
 import RuanganPricingForm from '@/features/ruangan/components/management/RuanganPricingForm/RuanganPricingForm';
+import JasaForm from '@/features/jasa/components/management/JasaForm/JasaForm';
 
-import styles from './ManageProdukRuangan.module.css';
+import styles from './CatalogSubmission.module.css';
 
 const layananTypeOptions = [
   {
@@ -30,6 +31,12 @@ const layananTypeOptions = [
     icon: Building2,
     title: 'Tambah Ruangan',
     subtitle: 'Tambah Ruangan Baru',
+  },
+  {
+    value: 'jasa',
+    icon: Bookmark,
+    title: 'Tambah Pelayanan Jasa',
+    subtitle: 'Tambah Jasa Baru',
   },
 ];
 
@@ -47,15 +54,16 @@ const initialFacilities = [
   { id: 5, name: 'Snack', price: '', qty: 1, checked: true },
 ];
 
-export default function ManageProdukRuangan() {
+export default function CatalogSubmission() {
   const navigate = useNavigate();
   const [layananType, setLayananType] = useState('produk');
   const [images, setImages] = useState([]);
   const [activeTab, setActiveTab] = useState('desc');
 
   const [produkForm, setProdukForm] = useState({
+    category: 'featured', // 'featured' | 'testing'
     name: '',
-    sku: 'SKU-9523',
+    sku: 'PRD-9523',
     type: '',
     department: '',
     description: '',
@@ -63,7 +71,7 @@ export default function ManageProdukRuangan() {
     sellPrice: '',
     cogs: '',
     stock: '50',
-    alertStock: '5',
+    alertStock: '10',
     rentPrice: '',
     rentDuration: '',
   });
@@ -79,6 +87,15 @@ export default function ManageProdukRuangan() {
     publicRate: '',
     internalRate: '',
     duration: '',
+  });
+
+  const [jasaForm, setJasaForm] = useState({
+    name: '',
+    type: '',
+    department: '',
+    isActive: true,
+    description: '',
+    baseRate: '',
   });
 
   const [facilities, setFacilities] = useState(initialFacilities);
@@ -105,12 +122,14 @@ export default function ManageProdukRuangan() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.cardContainer}>
+      <div className={styles.transparentContainer}>
         <div className={styles.sectionHeader}>
           <h2>
             {layananType === 'produk'
-              ? 'Tambah Produk (Katalog)'
-              : 'Tambah Ruangan'}
+              ? 'Tambah Produk'
+              : layananType === 'ruangan'
+                ? 'Tambah Ruangan'
+                : 'Tambah Pelayanan Jasa'}
           </h2>
           <p>Lengkapi rincian komoditas, rincian stok, harga jual</p>
         </div>
@@ -118,7 +137,7 @@ export default function ManageProdukRuangan() {
         <RadioCard
           name="layananTypeSelect"
           variant="secondary"
-          columns={2}
+          columns={3}
           options={layananTypeOptions}
           selectedValue={layananType}
           onChange={setLayananType}
@@ -131,45 +150,53 @@ export default function ManageProdukRuangan() {
             label={
               layananType === 'produk'
                 ? 'Upload Foto Produk & Video'
-                : 'Upload Foto Ruangan & Video'
+                : layananType === 'ruangan'
+                  ? 'Upload Foto Ruangan & Video'
+                  : 'Upload Foto Jasa & Video'
             }
           />
 
-          {layananType === 'produk' ? (
-            <ProdukIdentityForm
-              produkForm={produkForm}
-              setProdukForm={setProdukForm}
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              onRandomizeSku={handleRandomizeSku}
-            />
-          ) : (
-            <RuanganIdentityForm
-              ruanganForm={ruanganForm}
-              setRuanganForm={setRuanganForm}
-              onRandomizeCode={handleRandomizeRuanganCode}
-            />
-          )}
+          <div className={styles.cardContainer}>
+            {layananType === 'produk' ? (
+              <ProdukIdentityForm
+                produkForm={produkForm}
+                setProdukForm={setProdukForm}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                onRandomizeSku={handleRandomizeSku}
+              />
+            ) : layananType === 'ruangan' ? (
+              <RuanganIdentityForm
+                ruanganForm={ruanganForm}
+                setRuanganForm={setRuanganForm}
+                onRandomizeCode={handleRandomizeRuanganCode}
+              />
+            ) : (
+              <JasaForm jasaForm={jasaForm} setJasaForm={setJasaForm} />
+            )}
+          </div>
         </div>
       </div>
 
-      <div className={styles.cardContainer}>
-        {layananType === 'produk' ? (
-          <ProdukPricingForm
-            produkForm={produkForm}
-            setProdukForm={setProdukForm}
-          />
-        ) : (
-          <RuanganPricingForm
-            ruanganForm={ruanganForm}
-            setRuanganForm={setRuanganForm}
-            facilities={facilities}
-            setFacilities={setFacilities}
-            onAddFacility={handleAddFacility}
-            onRemoveFacility={handleRemoveFacility}
-          />
-        )}
-      </div>
+      {layananType !== 'jasa' && (
+        <div className={styles.cardContainer}>
+          {layananType === 'produk' ? (
+            <ProdukPricingForm
+              produkForm={produkForm}
+              setProdukForm={setProdukForm}
+            />
+          ) : (
+            <RuanganPricingForm
+              ruanganForm={ruanganForm}
+              setRuanganForm={setRuanganForm}
+              facilities={facilities}
+              setFacilities={setFacilities}
+              onAddFacility={handleAddFacility}
+              onRemoveFacility={handleRemoveFacility}
+            />
+          )}
+        </div>
+      )}
 
       <div className={styles.actionRow}>
         <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
@@ -180,7 +207,9 @@ export default function ManageProdukRuangan() {
           <Send size={16} />
           {layananType === 'produk'
             ? 'Simpan & Terbitkan Produk'
-            : 'Simpan & Terbitkan Ruangan'}
+            : layananType === 'ruangan'
+              ? 'Simpan & Terbitkan Ruangan'
+              : 'Simpan & Ajukan Jasa'}
         </Button>
       </div>
     </div>

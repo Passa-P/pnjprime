@@ -11,7 +11,7 @@ export default function ContactForm() {
   };
 
   return (
-    <Card variant="default" className={styles.card}>
+    <Card variant="noBorder" className={styles.card}>
       <h1 className={styles.formTitle}>Kirim Pesan kepada Kami</h1>
       <form onSubmit={handleSubmit} className={styles.form}>
         <Input label="Nama Lengkap" placeholder="Nama Anda" name="fullName" />

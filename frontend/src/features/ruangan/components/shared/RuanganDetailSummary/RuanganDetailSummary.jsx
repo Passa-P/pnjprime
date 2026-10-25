@@ -38,7 +38,7 @@ export default function RuanganDetailSummary({
 
   return (
     <div className={styles.summaryCard}>
-      <Card>
+      <Card variant="noBorder">
         <h2>{name}</h2>
 
         <div className={styles.durationMeta}>
@@ -73,7 +73,9 @@ export default function RuanganDetailSummary({
                 </div>
                 <div className={styles.infoText}>
                   <span className={styles.infoLabel}>FASILITAS</span>
-                  <span className={styles.infoValue}>{ruanganInfo.facility}</span>
+                  <span className={styles.infoValue}>
+                    {ruanganInfo.facility}
+                  </span>
                 </div>
               </div>
             )}
@@ -97,7 +99,9 @@ export default function RuanganDetailSummary({
                 </div>
                 <div className={styles.infoText}>
                   <span className={styles.infoLabel}>KAPASITAS</span>
-                  <span className={styles.infoValue}>{ruanganInfo.capacity}</span>
+                  <span className={styles.infoValue}>
+                    {ruanganInfo.capacity}
+                  </span>
                 </div>
               </div>
             )}
@@ -109,7 +113,9 @@ export default function RuanganDetailSummary({
                 </div>
                 <div className={styles.infoText}>
                   <span className={styles.infoLabel}>LOKASI</span>
-                  <span className={styles.infoValue}>{ruanganInfo.location}</span>
+                  <span className={styles.infoValue}>
+                    {ruanganInfo.location}
+                  </span>
                 </div>
               </div>
             )}

@@ -72,12 +72,13 @@ export default function EditJasaModal({ onClose, onSave }) {
                 label="Upload Foto Layanan & Video"
                 variant="edit"
               />
-
-              <JasaForm
-                jasaForm={jasaForm}
-                setJasaForm={setJasaForm}
-                variant="edit"
-              />
+              <div className={styles.cardContainerBorder}>
+                <JasaForm
+                  jasaForm={jasaForm}
+                  setJasaForm={setJasaForm}
+                  variant="edit"
+                />
+              </div>
             </div>
           </div>
 

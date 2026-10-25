@@ -30,7 +30,7 @@ const STEPS = [
 export default function JasaConsultationSummary() {
   return (
     <div className={styles.summaryContainer}>
-      <Card className={styles.infoCard}>
+      <Card className={styles.infoCard} variant="noBoder">
         <div className={styles.imageWrapper}>
           <img src={jasaImg} alt="Nama Jasa" className={styles.image} />
         </div>
@@ -43,13 +43,20 @@ export default function JasaConsultationSummary() {
             <span className={styles.typeText}>Jenis Jasa</span>
           </div>
           <p className={styles.jasaDesc}>
-            Layanan manufaktur aditif menggunakan ARBURG Freeformer 750-3X untuk menghasilkan komponen tiga dimensi dengan teknologi Additive Freeforming (AKF) berbasis material pellet. Teknologi ini memungkinkan pembuatan prototipe, komponen fungsional, dan produk dengan geometri kompleks secara presisi. Material yang tersedia meliputi PLLA, TPU, dan ABS, dengan pilihan material disesuaikan dengan kebutuhan aplikasi dan karakteristik komponen yang diinginkan.
+            Layanan manufaktur aditif menggunakan ARBURG Freeformer 750-3X untuk
+            menghasilkan komponen tiga dimensi dengan teknologi Additive
+            Freeforming (AKF) berbasis material pellet. Teknologi ini
+            memungkinkan pembuatan prototipe, komponen fungsional, dan produk
+            dengan geometri kompleks secara presisi. Material yang tersedia
+            meliputi PLLA, TPU, dan ABS, dengan pilihan material disesuaikan
+            dengan kebutuhan aplikasi dan karakteristik komponen yang
+            diinginkan.
           </p>
         </div>
       </Card>
 
       <div className={styles.stickyTrack}>
-        <Card className={styles.stepsCard}>
+        <Card className={styles.stepsCard} variant="noBorder">
           <span className={styles.stepsHeader}>PROSES SELANJUTNYA</span>
           <div className={styles.stepsList}>
             {STEPS.map((item) => (

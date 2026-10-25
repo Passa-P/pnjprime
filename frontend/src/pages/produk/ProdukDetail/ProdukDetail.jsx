@@ -5,6 +5,9 @@ import ProdukDetailSummary from '@/features/produk/components/shared/ProdukDetai
 import ProdukDetailTabs from '@/features/produk/components/shared/ProdukDetailTabs/ProdukDetailTabs';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
 
+import purchaseProduk from '@/features/produk/data/purchaseProduk';
+import bookingProduk from '@/features/produk/data/bookingProduk';
+
 import styles from './ProdukDetail.module.css';
 
 const produkImages = [
@@ -164,11 +167,14 @@ export default function ProdukDetail() {
   const { id } = useParams();
   const { pathname } = useLocation();
 
-  const layananType = pathname.startsWith(
-    `${ROUTES.PRODUK_BOOKING_CATALOG}/`
-  )
+  const layananType = pathname.startsWith(`${ROUTES.PRODUK_BOOKING_CATALOG}/`)
     ? 'produkBooking'
     : 'produkOrder';
+
+  const produkList =
+    layananType === 'produkBooking' ? bookingProduk : purchaseProduk;
+
+  const selectedProduk = produkList.find((produk) => String(produk.id) === id);
 
   const handleOrder = () => {
     const produkId = id || mockProduk.id;
@@ -187,6 +193,11 @@ export default function ProdukDetail() {
           <ImageGallery
             images={produkImages}
             badges={['Jenis Produk', 'Jurusan']}
+            availabilityStatus={
+              layananType === 'produkOrder'
+                ? selectedProduk?.availabilityStatus
+                : null
+            }
           />
 
           <div className={styles.tabSection}>
@@ -205,6 +216,7 @@ export default function ProdukDetail() {
             name={mockProduk.name}
             orders={mockProduk.orders}
             price={mockProduk.price}
+            stock={selectedProduk.stock}
             layananType={layananType}
             onOrder={handleOrder}
           />

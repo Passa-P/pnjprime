@@ -39,7 +39,7 @@ export default function JasaCard({
 
         <div className={styles.badgeWrapper}>
           <span className={styles.badgeType}>{item.type}</span>
-          <span className={styles.badgeDept}>{item.status}</span>
+          <span className={styles.badgeDept}>{item.department}</span>
         </div>
 
         {/* Floating Action Buttons Mode Admin */}

@@ -14,8 +14,12 @@ const tabItems = [
 
 const produkTypeOptions = [
   { value: '', label: 'Pilih Jenis Produk' },
-  { value: 'sale', label: 'Produk Dijual' },
-  { value: 'rental', label: 'Produk Disewakan' },
+  { value: 'alat', label: 'Alat dan Peralatan' },
+  { value: 'elektronik', label: 'Elektronik' },
+  { value: 'mesin', label: 'Mesin dan Teknologi' },
+  { value: 'material', label: 'Material dan Bahan' },
+  { value: 'prototipe', label: 'Prototipe dan Hasil Inovasi' },
+  { value: 'lainnya', label: 'Lainnya' },
 ];
 
 const departmentOptions = [
@@ -35,6 +39,11 @@ const departmentOptions = [
   { value: 'administrasi_niaga', label: 'Administrasi Niaga' },
 ];
 
+const produkStatusOptions = [
+  { value: 'ready', label: 'Ready Stok' },
+  { value: 'po', label: 'Pre-Order (PO)' },
+];
+
 export default function ProdukIdentityForm({
   produkForm,
   setProdukForm,
@@ -52,6 +61,43 @@ export default function ProdukIdentityForm({
         <span>Identitas & Pengelompokan Produk</span>
       </div>
 
+      {/* 1. Kategori Produk Radio Selection */}
+      <div className={styles.categorySection}>
+        <span className={styles.categoryLabel}>Kategori Produk</span>
+        <div className={styles.radioGroup}>
+          <label className={styles.radioOption}>
+            <input
+              type="radio"
+              name="produkCategory"
+              value="featured"
+              checked={produkForm.category === 'featured'}
+              onChange={() =>
+                setProdukForm((prev) => ({ ...prev, category: 'featured' }))
+              }
+            />
+            <span className={styles.customRadio} />
+            <span className={styles.radioText}>Produk Unggulan</span>
+          </label>
+
+          <label className={styles.radioOption}>
+            <input
+              type="radio"
+              name="produkCategory"
+              value="testing"
+              checked={produkForm.category === 'testing'}
+              onChange={() =>
+                setProdukForm((prev) => ({ ...prev, category: 'testing' }))
+              }
+            />
+            <span className={styles.customRadio} />
+            <span className={styles.radioText}>
+              Produk Pengujian (Disewakan)
+            </span>
+          </label>
+        </div>
+      </div>
+
+      {/* 2. Nama & SKU Produk */}
       <div className={styles.twoColumnRow}>
         <Input
           label="Nama lengkap produk"
@@ -76,6 +122,7 @@ export default function ProdukIdentityForm({
         />
       </div>
 
+      {/* 3. Jenis & Jurusan */}
       <div className={styles.twoColumnRow}>
         <Dropdown
           label="Jenis Produk"
@@ -89,12 +136,34 @@ export default function ProdukIdentityForm({
           value={produkForm.department}
           options={departmentOptions}
           variant={variant}
-          onChange={(val) =>
-            setProdukForm({ ...produkForm, department: val })
-          }
+          onChange={(val) => setProdukForm({ ...produkForm, department: val })}
         />
       </div>
 
+      {/* 4. Status Produk & Durasi PO */}
+      {produkForm.category === 'featured' && (
+        <div className={styles.twoColumnRow}>
+          <Dropdown
+            label="Status Produk"
+            value={produkForm.status || 'ready'}
+            options={produkStatusOptions}
+            variant={variant}
+            onChange={(val) => setProdukForm({ ...produkForm, status: val })}
+          />
+          <Input
+            label="Durasi PO (Jika Produk PO)"
+            placeholder="7 Hari"
+            type="number"
+            value={produkForm.poDuration || ''}
+            variant={variant}
+            onChange={(e) =>
+              setProdukForm({ ...produkForm, poDuration: e.target.value })
+            }
+          />
+        </div>
+      )}
+
+      {/* 5. Tabs & Textarea */}
       <div>
         <Tabs items={tabItems} activeTab={activeTab} onChange={setActiveTab} />
 

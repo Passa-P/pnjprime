@@ -22,7 +22,7 @@ export default function RuanganBookingSummary({
   const totalBooking = ruanganPrice + addonTotal;
 
   return (
-    <Card className={styles.summaryCard}>
+    <Card className={styles.summaryCard} variant="noBorder">
       <h3>Rincian Bookingan</h3>
       <hr className={styles.divider} />
 

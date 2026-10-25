@@ -1,6 +1,7 @@
 
 import {
   LayoutDashboard,
+  Package,
   History,
   CreditCard,
   Wallet,
@@ -25,10 +26,9 @@ export const SIDEBAR_NAVIGATION = {
   ],
 
   [ROLES.ADMIN_RTPU]: [
-    { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
-    { label: 'Kelola Produk / Ruangan', path: ROUTES.PRODUK_RUANGAN_MANAGEMENT, Icon: History },
-    { label: 'Kelola Pelayanan Jasa', path: ROUTES.JASA_MANAGEMENT, Icon: ChartNetwork },
-    { label: 'List Pengajuan Pelayanan', path: ROUTES.ORDER_REQUESTS, Icon: ClipboardCheck },
+    { label: 'Kelola Katalog', path: ROUTES.CATALOG_MANAGEMENT, Icon: LayoutDashboard },
+    { label: 'Pengajuan Katalog', path: ROUTES.CATALOG_SUBMISSION, Icon: Package },
+    { label: 'List Pengajuan Layanan', path: ROUTES.ORDER_REQUESTS, Icon: ClipboardCheck },
   ],
 
   [ROLES.ADMIN_P3M]: [
@@ -40,7 +40,7 @@ export const SIDEBAR_NAVIGATION = {
   [ROLES.PIMPINAN_RTPU]: [
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
     { label: 'Persetujuan Produk', path: ROUTES.PRODUK_SUBMISSIONS, Icon: ClipboardCheck },
-    { label: 'Monitoring Produk', path: ROUTES.MONITORING, Icon: View },
+    { label: 'Pemantauan', path: ROUTES.MONITORING, Icon: View },
   ],
 
   [ROLES.DIREKTUR]: [

@@ -19,7 +19,7 @@
   overflow-y: auto;
   background: var(--color-white);
   border-radius: 24px;
-  padding: 32px;
+  padding: 40px 60px;
   border: 1px solid #9200a9;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 }
@@ -54,7 +54,6 @@
 }
 
 .cardContainer {
-  padding: 24px 32px 32px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -64,6 +63,7 @@
   background-color: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: 20px;
+  box-shadow: 10px 10px 60px 0px rgba(0, 0, 0, 0.08);
   padding: 24px 32px 32px;
   display: flex;
   flex-direction: column;

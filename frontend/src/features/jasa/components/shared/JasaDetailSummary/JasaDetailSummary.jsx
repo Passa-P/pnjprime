@@ -1,13 +1,13 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
-import { MessageCircleMore, Banknote, Tag } from 'lucide-react';
+import { MessageCircleMore, Banknote, Tag, GraduationCap } from 'lucide-react';
 
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import styles from './JasaDetailSummary.module.css';
 
-export default function JasaDetailSummary({ name, type, onOrder }) {
+export default function JasaDetailSummary({ name, type, department, onOrder }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated } = useAuth();
@@ -30,7 +30,7 @@ export default function JasaDetailSummary({ name, type, onOrder }) {
   };
 
   return (
-    <Card className={styles.summaryCard}>
+    <Card className={styles.summaryCard} variant="noBorder">
       <h2 className={styles.title}>{name}</h2>
 
       <hr className={styles.divider} />
@@ -40,6 +40,13 @@ export default function JasaDetailSummary({ name, type, onOrder }) {
           <Tag size={16} />
         </div>
         <span className={styles.infoText}>{type}</span>
+      </div>
+
+      <div className={styles.infoRow}>
+        <div className={styles.iconBox}>
+          <GraduationCap size={16} />
+        </div>
+        <span className={styles.infoText}>{department}</span>
       </div>
 
       <div className={styles.priceNoticeBox}>

@@ -2,6 +2,7 @@
   position: relative;
   min-height: 680px;
   overflow: hidden;
+  box-shadow: 15px 15px 60px 0px rgba(0, 0, 0, 0.3);
   background-image: var(--sso-bg-image);
   background-size: cover;
   background-position: center;

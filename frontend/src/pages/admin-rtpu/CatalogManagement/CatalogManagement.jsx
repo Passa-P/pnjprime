@@ -28,7 +28,7 @@ import EditJasaModal from '@/features/jasa/components/management/EditJasaModal/E
 import bookingProduk from '@/features/produk/data/bookingProduk';
 import mockRuangan from '@/features/ruangan/data/mockRuangan';
 import mockJasa from '@/features/jasa/data/mockJasa';
-import styles from './AdminRTPUDashboard.module.css';
+import styles from './CatalogManagement.module.css';
 
 const offerTypeOptions = [
   {
@@ -51,7 +51,7 @@ const offerTypeOptions = [
   },
 ];
 
-export default function AdminRTPUDashboard() {
+export default function CatalogManagement() {
   const [selectedOfferType, setSelectedOfferType] = useState('produk');
   const [editingProduk, setEditingProduk] = useState(null);
   const [editingRuangan, setEditingRuangan] = useState(null);
@@ -79,9 +79,11 @@ export default function AdminRTPUDashboard() {
 
   const [filters, setFilters] = useState({
     search: '',
-    orderStatus: 'all',
-    paymentStatus: 'all',
+    category: 'all',
     status: 'all',
+    jurusan: 'all',
+    type: 'all',
+    capacity: 'all',
   });
 
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
@@ -92,15 +94,15 @@ export default function AdminRTPUDashboard() {
       <div className={styles.statGrid}>
         <StatCard
           variant="primary"
-          title="Total Produk Terdaftar"
-          count={200}
-          subtext="+15 Produk baru bulan ini"
+          title="Total Katalog Terdaftar"
+          count={45}
+          subtext="+16 Produk baru bulan ini"
           icon={Package}
           subtextLeftIcon={TrendingUp}
         />
         <StatCard
-          title="Produk Siap Jual"
-          count={101}
+          title="Katalog Siap Jual"
+          count={45}
           subtext="Produk Siap"
           icon={PackageCheck}
           iconVariant="green"
@@ -116,8 +118,8 @@ export default function AdminRTPUDashboard() {
           subtextIconColor="#FF0000"
         />
         <StatCard
-          title="Produk Habis"
-          count={20}
+          title="Katalog Habis"
+          count={0}
           subtext="Yah abis"
           icon={XCircle}
           iconVariant="red"

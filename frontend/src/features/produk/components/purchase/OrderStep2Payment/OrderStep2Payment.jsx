@@ -33,7 +33,7 @@ export default function OrderStep2Payment({
   };
 
   return (
-    <Card variant="default" className={styles.mainCard}>
+    <Card variant="noBorder" className={styles.mainCard}>
       {/* Header VA Info */}
       <div className={styles.vaHeader}>
         <div className={styles.bankMeta}>

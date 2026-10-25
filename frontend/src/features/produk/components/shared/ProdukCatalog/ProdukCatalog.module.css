@@ -5,6 +5,26 @@
   padding: 0 24px;
 }
 
+.backBtn {
+  background: none;
+  border: none;
+  color: var(--color-body);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-sf);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin-bottom: 24px;
+  transition: color 0.2s ease;
+}
+
+.backBtn:hover {
+  color: var(--color-secondary-dark);
+}
+
 .produkGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

@@ -9,13 +9,15 @@ import Card from '@/components/ui/Card/Card';
 import styles from './BookingStep1Form.module.css';
 
 const sessionOptions = [
+  { value: 'morning', label: 'Sesi Pagi (07:00 - 12:00)' },
+  { value: 'afternoon', label: 'Sesi Siang (13:00 - 17:00)' },
   { value: 'full_day', label: 'Full Day (07:00 - 17:00)' },
 ];
 
 export default function BookingStep1Form({ ruangan, formData, onChange, onNext }) {
   return (
     <div className={styles.stepContainer}>
-      <Card variant="default" className={styles.formCard}>
+      <Card variant="noBorder" className={styles.formCard}>
         <div className={styles.formHeader}>
           <h2>Detail Booking</h2>
           <p>Pilih tanggal, sesi, dan informasi pemesanan Anda</p>

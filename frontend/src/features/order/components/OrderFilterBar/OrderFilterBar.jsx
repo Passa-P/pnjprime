@@ -13,13 +13,15 @@ const initialFilters = {
   category: 'all',
   type: 'all',
   status: 'all',
+  jurusan: 'all',
+  capacity: 'all',
   orderStatus: 'all',
   paymentStatus: 'all',
   startDate: '',
   endDate: '',
 };
 
-const defaultOrderStatusOptions = [
+const orderStatusOptions = [
   { value: 'all', label: 'Semua Status' },
   { value: 'waiting', label: 'Menunggu Persetujuan' },
   { value: 'approved', label: 'Disetujui / Proses' },
@@ -28,7 +30,7 @@ const defaultOrderStatusOptions = [
   { value: 'done', label: 'Selesai' },
 ];
 
-const defaultPaymentStatusOptions = [
+const paymentStatusOptions = [
   { value: 'all', label: 'Semua Status' },
   { value: 'waiting', label: 'Menunggu Pembayaran' },
   { value: 'paid', label: 'Lunas' },
@@ -36,65 +38,60 @@ const defaultPaymentStatusOptions = [
   { value: 'expired', label: 'Kadaluarsa' },
 ];
 
-const defaultProdukCategoryOptions = [
+const produkCategoryOptions = [
   { value: 'all', label: 'Semua Kategori Produk' },
   { value: 'lab', label: 'Peralatan Laboratorium' },
   { value: 'ruangan', label: 'Ruang Rapat & Aula' },
 ];
 
-const defaultProdukTypeOptions = [
+const produkTypeOptions = [
   { value: 'all', label: 'Semua Jenis Produk' },
   { value: 'sell', label: 'Dijual' },
   { value: 'rent', label: 'Disewakan' },
 ];
 
-const defaultProdukStatusOptions = [
+const catalogJurusanOptions = [
+  { value: 'all', label: 'Semua Jurusan' },
+  { value: 'informatika', label: 'Teknik Informatika' },
+  { value: 'sipil', label: 'Teknik Sipil' },
+  { value: 'elektro', label: 'Teknik Elektro' },
+  { value: 'mesin', label: 'Teknik Mesin' },
+  { value: 'tmj', label: 'Teknik Multimedia Jaringan' },
+];
+
+const produkStatusOptions = [
   { value: 'all', label: 'Semua Status Produk' },
   { value: 'ready', label: 'Siap Jual' },
   { value: 'warning', label: 'Stok Menipis' },
   { value: 'empty', label: 'Habis' },
 ];
 
-const defaultRuanganCategoryOptions = [
-  { value: 'all', label: 'Semua Kategori Ruangan' },
+const ruanganTypeOptions = [
+  { value: 'all', label: 'Semua Jenis Ruangan' },
   { value: 'meeting', label: 'Ruang Rapat' },
   { value: 'hall', label: 'Aula' },
 ];
 
-const defaultRuanganTypeOptions = [
-  { value: 'all', label: 'Semua Jenis Ruangan' },
-  { value: 'indoor', label: 'Indoor' },
-  { value: 'outdoor', label: 'Outdoor' },
+const roomCapacityOptions = [
+  { value: 'all', label: 'Semua Kapasitas' },
+  { value: '1-10', label: '1–10 Orang' },
+  { value: '11-20', label: '11–20 Orang' },
+  { value: '21-50', label: '21–50 Orang' },
+  { value: '51+', label: 'Lebih dari 50 Orang' },
 ];
 
-const defaultRuanganStatusOptions = [
-  { value: 'all', label: 'Semua Status' },
-  { value: 'available', label: 'Tersedia' },
-  { value: 'unavailable', label: 'Tidak Tersedia' },
-];
-
-const defaultJasaCategoryOptions = [
-  { value: 'all', label: 'Semua Kategori Jasa' },
+const jasaCategoryOptions = [
+  { value: 'all', label: 'Semua Jenis Jasa' },
   { value: 'consultation', label: 'Konsultasi' },
   { value: 'testing', label: 'Pengujian' },
 ];
 
-const defaultJasaTypeOptions = [
-  { value: 'all', label: 'Semua Jenis Jasa' },
-  { value: 'onsite', label: 'Di Tempat' },
-  { value: 'online', label: 'Online' },
-];
-
-const defaultJasaStatusOptions = [
-  { value: 'all', label: 'Semua Status' },
-  { value: 'active', label: 'Aktif' },
-  { value: 'inactive', label: 'Tidak Aktif' },
-];
-
-const defaultCategories = [
+const categories = [
   { id: 'all', label: 'Semua' },
   { id: 'ruangan', label: 'Ruangan' },
   { id: 'produk', label: 'Produk' },
+  { id: 'produk-pengujian', label: 'Produk Pengujian' },
+  { id: 'jasa', label: 'Layanan Jasa' },
 ];
 
 export default function OrderFilterBar({
@@ -108,19 +105,9 @@ export default function OrderFilterBar({
   radioOptions = [],
   selectedRadioValue,
   onRadioChange,
+  totalCatalog,
+  totalSubmission,
   searchPlaceholder = 'Cari nomor booking, ruangan, produk',
-  categories = defaultCategories,
-  orderStatusOptions = defaultOrderStatusOptions,
-  paymentStatusOptions = defaultPaymentStatusOptions,
-  produkCategoryOptions = defaultProdukCategoryOptions,
-  produkTypeOptions = defaultProdukTypeOptions,
-  produkStatusOptions = defaultProdukStatusOptions,
-  ruanganCategoryOptions = defaultRuanganCategoryOptions,
-  ruanganTypeOptions = defaultRuanganTypeOptions,
-  ruanganStatusOptions = defaultRuanganStatusOptions,
-  jasaCategoryOptions = defaultJasaCategoryOptions,
-  jasaTypeOptions = defaultJasaTypeOptions,
-  jasaStatusOptions = defaultJasaStatusOptions,
   onCreateClick,
   onFilterChange,
   onCategoryChange,
@@ -147,48 +134,63 @@ export default function OrderFilterBar({
     onCategoryChange?.(categoryId);
   };
 
-  // Catalog filter options
-  const getCategoryOptions = () => {
-    if (selectedRadioValue === 'ruangan') return ruanganCategoryOptions;
-    if (selectedRadioValue === 'jasa') return jasaCategoryOptions;
+  const getCatalogFilters = () => {
+    switch (selectedRadioValue) {
+      case 'produk':
+        return [
+          {
+            key: 'category',
+            label: 'Kategori Produk',
+            options: produkCategoryOptions,
+          },
+          {
+            key: 'status',
+            label: 'Status Produk',
+            options: produkStatusOptions,
+          },
+          {
+            key: 'jurusan',
+            label: 'Jurusan',
+            options: catalogJurusanOptions,
+          },
+          {
+            key: 'type',
+            label: 'Jenis Produk',
+            options: produkTypeOptions,
+          },
+        ];
 
-    return produkCategoryOptions;
-  };
+      case 'ruangan':
+        return [
+          {
+            key: 'type',
+            label: 'Jenis Ruangan',
+            options: ruanganTypeOptions,
+          },
+          {
+            key: 'capacity',
+            label: 'Kapasitas',
+            options: roomCapacityOptions,
+          },
+        ];
 
-  const getTypeOptions = () => {
-    if (selectedRadioValue === 'ruangan') return ruanganTypeOptions;
-    if (selectedRadioValue === 'jasa') return jasaTypeOptions;
+      case 'jasa':
+        return [
+          {
+            key: 'jurusan',
+            label: 'Jurusan',
+            options: catalogJurusanOptions,
+          },
+          {
+            key: 'type',
+            label: 'Jenis Jasa',
+            options: jasaCategoryOptions,
+          },
+        ];
 
-    return produkTypeOptions;
-  };
-
-  const getStatusOptions = () => {
-    if (selectedRadioValue === 'ruangan') return ruanganStatusOptions;
-    if (selectedRadioValue === 'jasa') return jasaStatusOptions;
-
-    return produkStatusOptions;
-  };
-
-  // Catalog filter labels
-  const getCategoryLabel = () => {
-    if (selectedRadioValue === 'ruangan') return 'Kategori Ruangan';
-    if (selectedRadioValue === 'jasa') return 'Kategori Jasa';
-
-    return 'Kategori Produk';
-  };
-
-  const getTypeLabel = () => {
-    if (selectedRadioValue === 'ruangan') return 'Jenis Ruangan';
-    if (selectedRadioValue === 'jasa') return 'Jenis Jasa';
-
-    return 'Jenis Produk';
-  };
-
-  const getStatusLabel = () => {
-    if (selectedRadioValue === 'ruangan') return 'Status Ruangan';
-    if (selectedRadioValue === 'jasa') return 'Status Jasa';
-
-    return 'Status Produk';
+      default:
+        return [];
+    }
   };
 
   if (variant === 'adminApproval') {
@@ -203,6 +205,21 @@ export default function OrderFilterBar({
               onChange={(e) => handleFilterUpdate('search', e.target.value)}
             />
           </div>
+
+          <div className={styles.resetWrapper}>
+            <Button
+              variant="iconOnly"
+              title="Reset Filter"
+              onClick={handleReset}
+              className={styles.resetBox}
+            >
+              <RotateCcw size={16} />
+            </Button>
+          </div>
+
+          {totalSubmission != null && (
+            <span className={styles.totalCatalog}>{totalSubmission} katalog</span>
+          )}
         </div>
 
         <div className={styles.adminBottomRow}>
@@ -229,16 +246,6 @@ export default function OrderFilterBar({
               options={paymentStatusOptions}
               onChange={(val) => handleFilterUpdate('paymentStatus', val)}
             />
-          </div>
-
-          <div className={styles.resetWrapper}>
-            <Button
-              variant="iconOnly"
-              title="Reset Filter"
-              onClick={handleReset}
-            >
-              <RotateCcw size={16} />
-            </Button>
           </div>
         </div>
       </div>
@@ -280,8 +287,13 @@ export default function OrderFilterBar({
               label={cat.label}
               isActive={activeCategory === cat.id}
               onClick={() => handleCategoryClick(cat.id)}
+              className={styles.chipButton}
             />
           ))}
+
+          {totalCatalog != null && (
+            <span className={styles.totalCatalog}>{totalCatalog} katalog</span>
+          )}
         </div>
       )}
 
@@ -301,37 +313,24 @@ export default function OrderFilterBar({
       {showDropdowns && (
         <div className={styles.bottomRow}>
           {variant === 'catalog' ? (
-            <>
-              {/* Dropdown 1: Kategori */}
-              <div className={styles.filterGroup}>
-                <Dropdown
-                  label={getCategoryLabel()}
-                  value={filters.category}
-                  options={getCategoryOptions()}
-                  onChange={(val) => handleFilterUpdate('category', val)}
-                />
-              </div>
-
-              {/* Dropdown 2: Jenis */}
-              <div className={styles.filterGroup}>
-                <Dropdown
-                  label={getTypeLabel()}
-                  value={filters.type}
-                  options={getTypeOptions()}
-                  onChange={(val) => handleFilterUpdate('type', val)}
-                />
-              </div>
-
-              {/* Dropdown 3: Status */}
-              <div className={styles.filterGroup}>
-                <Dropdown
-                  label={getStatusLabel()}
-                  value={filters.status}
-                  options={getStatusOptions()}
-                  onChange={(val) => handleFilterUpdate('status', val)}
-                />
-              </div>
-            </>
+            <div
+              className={`${styles.catalogFilterGroup} ${
+                selectedRadioValue === 'produk'
+                  ? styles.fullWidth
+                  : styles.withMinWidth
+              }`}
+            >
+              {getCatalogFilters().map((filter) => (
+                <div className={styles.filterGroup} key={filter.key}>
+                  <Dropdown
+                    label={filter.label}
+                    value={filters[filter.key]}
+                    options={filter.options}
+                    onChange={(val) => handleFilterUpdate(filter.key, val)}
+                  />
+                </div>
+              ))}
+            </div>
           ) : (
             <>
               {/* Dropdown 1: Status Pesanan */}
@@ -359,6 +358,7 @@ export default function OrderFilterBar({
                   label="Dari Tanggal"
                   type="date"
                   value={filters.startDate}
+                  customInputWrapper={styles.inputWrapper}
                   onChange={(e) =>
                     handleFilterUpdate('startDate', e.target.value)
                   }
@@ -370,6 +370,7 @@ export default function OrderFilterBar({
                   label="Sampai Tanggal"
                   type="date"
                   value={filters.endDate}
+                  customInputWrapper={styles.inputWrapper}
                   onChange={(e) =>
                     handleFilterUpdate('endDate', e.target.value)
                   }
@@ -383,6 +384,7 @@ export default function OrderFilterBar({
               variant="iconOnly"
               title="Reset Filter"
               onClick={handleReset}
+              className={styles.resetBox}
             >
               <RotateCcw size={16} />
             </Button>

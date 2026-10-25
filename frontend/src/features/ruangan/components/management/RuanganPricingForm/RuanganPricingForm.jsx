@@ -77,14 +77,14 @@ export default function RuanganPricingForm({
         variant={variant}
       />
 
-      {variant !== 'edit' && (
+      {/* {variant !== 'edit' && (
         <MarginSummaryCard
           totalRevenue="Rp 10.800.456"
           totalProfit="Rp 8.765.662"
           marginPercentage="47.7%"
           subtext="Bulan ini telah di booking 38 kali"
         />
-      )}
+      )} */}
     </>
   );
 }

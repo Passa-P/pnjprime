@@ -26,10 +26,10 @@ export default function RuanganBooking() {
   const location = useLocation();
   const isDirektur = location.state?.isDirektur ?? false;
   const [paymentProof, setPaymentProof] = useState(null);
-  const [rejectReason, setRejectReason] = useState('Produk tidak relevan');
+  const [rejectReason, setRejectReason] = useState('Ruangan tidak tersedia');
 
   const [bookingStatus, setBookingStatus] = useState(
-    location.state?.bookingStatus || 'review'
+    location.state?.bookingStatus || 'approved'
   ); // 'review' | 'pending' | 'approved' | 'cancelled'
 
   useEffect(() => {
@@ -90,6 +90,12 @@ export default function RuanganBooking() {
         className={styles.stepperWrapper}
         steps={STEP_LABELS}
         currentStep={currentStep}
+        completedStep={
+          currentStep === 4 &&
+          (bookingStatus === 'approved' || bookingStatus === 'cancelled')
+            ? 4
+            : 0
+        }
       />
 
       <div className={styles.checkoutGrid}>

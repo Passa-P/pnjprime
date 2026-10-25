@@ -98,12 +98,13 @@ export default function EditRuanganModal({ onClose, onSave }) {
                 label="Upload Foto Ruangan & Video"
                 variant="edit"
               />
-
-              <RuanganIdentityForm
-                ruanganForm={ruanganForm}
-                setRuanganForm={setRuanganForm}
-                variant="edit"
-              />
+              <div className={styles.cardContainerBorder}>
+                <RuanganIdentityForm
+                  ruanganForm={ruanganForm}
+                  setRuanganForm={setRuanganForm}
+                  variant="edit"
+                />
+              </div>
             </div>
           </div>
 

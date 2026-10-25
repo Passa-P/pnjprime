@@ -33,7 +33,7 @@
   z-index: 2;
 }
 
-.badge {
+.badge, .badgeSecondary, .badgeAvailability {
   padding: 6px 14px;
   width: fit-content;
 
@@ -50,6 +50,14 @@
 .badgeSecondary {
   background: var(--color-primary-light);
   border-color: rgba(0, 121, 107, 0.5);
+}
+
+.badgeAvailability {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  border: 1px solid #e17100;
+  background-color: #ffefde;
 }
 
 .thumbnailContainer {

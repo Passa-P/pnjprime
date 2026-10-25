@@ -12,12 +12,13 @@ export default function ProdukCard({
   onDelete,
 }) {
   const navigate = useNavigate();
+  const isPurchase = item.layananType === 'produkOrder';
+  const availabilityStatus = item.availabilityStatus;
 
   const handleClick = () => {
-    const detailRoute =
-      item.layananType === 'produkBooking'
-        ? ROUTES.PRODUK_BOOKING_DETAIL
-        : ROUTES.PRODUK_DETAIL;
+    const detailRoute = !isPurchase
+      ? ROUTES.PRODUK_BOOKING_DETAIL
+      : ROUTES.PRODUK_DETAIL;
 
     navigate(detailRoute.replace(':id', item.id));
   };
@@ -33,11 +34,7 @@ export default function ProdukCard({
   };
 
   return (
-    <Card
-      variant="default"
-      className={styles.produkCard}
-      onClick={handleClick}
-    >
+    <Card variant="default" className={styles.produkCard} onClick={handleClick}>
       {/* Image & Badges */}
       <div className={styles.imageWrapper}>
         <img src={item.image} alt={item.name} className={styles.produkImage} />
@@ -46,6 +43,12 @@ export default function ProdukCard({
           <span className={styles.badgeType}>{item.type}</span>
           <span className={styles.badgeDept}>{item.department}</span>
         </div>
+
+        {isPurchase && availabilityStatus && (
+          <span className={styles.badgeAvailability}>
+            {availabilityStatus === 'ready' ? 'Ready' : 'Pre-Order'}
+          </span>
+        )}
 
         {/* Floating Action Buttons Mode Admin */}
         {isAdmin && (

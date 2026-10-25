@@ -121,7 +121,7 @@ export default function BookingStep3Addons({
 
   return (
     <div className={styles.stepContainer}>
-      <Card variant="default" className={styles.formCard}>
+      <Card variant="noBorder" className={styles.formCard}>
         <div className={styles.formHeader}>
           <h2>Pilih Add-ons</h2>
           <p>Lengkapi booking Anda dengan add-ons tambahan</p>
@@ -129,7 +129,7 @@ export default function BookingStep3Addons({
 
         <div className={styles.sectionGroup}>
           <h3 className={styles.sectionTitle}>
-            Add-ons Opsional ({MOCK_ADDONS.length})
+            Add-ons Opsional ({selectedAddons.length})
           </h3>
 
           {/* Grid Addons */}
@@ -196,7 +196,7 @@ export default function BookingStep3Addons({
             <span className={styles.infoBannerHeader}>Catatan:</span>
             <ul className={styles.infoList}>
               <li>Add-ons opsional dapat dilewati jika tidak diperlukan</li>
-              <li>Pastikan jumlah tidak melebihi stock yang tersedia</li>
+              <li>Pastikan jumlah tidak melebihi stok yang tersedia</li>
             </ul>
           </div>
         </div>

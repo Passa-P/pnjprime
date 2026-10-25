@@ -33,19 +33,19 @@ const PAGE_INFO = [
     subtitle: 'Pantau status pengajuan pengembalian dana',
   },
   {
-    path: ROUTES.PRODUK_RUANGAN_MANAGEMENT,
-    title: 'Kelola Produk/Ruangan',
-    subtitle: 'Kelola dan tambah produk/ruangan',
+    path: ROUTES.CATALOG_MANAGEMENT,
+    title: 'Daftar Semua Katalog',
+    subtitle: 'Lihat dan kelola semua katalog',
   },
   {
-    path: ROUTES.JASA_MANAGEMENT,
-    title: 'Kelola Pelayanan jasa',
-    subtitle: 'Kelola dan tambah jasa',
+    path: ROUTES.CATALOG_SUBMISSION,
+    title: 'Pengajuan  Katalog Produk / Ruangan / Jasa',
+    subtitle: 'Ajukan katalog terbaru',
   },
   {
     path: ROUTES.ORDER_REQUESTS,
-    title: 'List Pengajuan Layanan',
-    subtitle: 'Kelola dan verifikasi pengajuan layanan',
+    title: 'List Pengajuan Layanan (Katalog)',
+    subtitle: 'Verifikasi semua pengajuan layanan',
   },
   {
     path: ROUTES.PRODUK_SUBMISSIONS,
@@ -58,9 +58,9 @@ const PAGE_INFO = [
     subtitle: 'Lihat riwayat pengajuan produk',
   },
   {
-    path: ROUTES.PRODUK_MONITORING,
-    title: 'Monitoring Produk',
-    subtitle: 'Pantau perkembangan produk',
+    path: ROUTES.MONITORING,
+    title: 'Pemantauan Riwayat Produk',
+    subtitle: 'Pantau dan kelola semua produk dan ruangan',
   },
   {
     path: ROUTES.ACCOUNT_MANAGEMENT,

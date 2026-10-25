@@ -15,10 +15,12 @@ export default function EditProdukModal({ onClose, onSave }) {
   const [activeTab, setActiveTab] = useState('desc');
 
   const [produkForm, setProdukForm] = useState({
+    category: '',
     name: '',
     sku: '',
     type: '',
     department: '',
+    poDuration: '',
     description: '',
     specification: '',
     sellPrice: '',
@@ -31,10 +33,12 @@ export default function EditProdukModal({ onClose, onSave }) {
 
   useEffect(() => {
     setProdukForm({
+      category: initialEditProdukData.category,
       name: initialEditProdukData.name,
       sku: initialEditProdukData.sku,
       type: initialEditProdukData.type,
       department: initialEditProdukData.department,
+      poDuration: initialEditProdukData.poDuration,
       description: initialEditProdukData.description,
       specification: initialEditProdukData.specification,
       sellPrice: initialEditProdukData.sellPrice,
@@ -87,14 +91,15 @@ export default function EditProdukModal({ onClose, onSave }) {
                 label="Upload Foto Produk & Video"
                 variant="edit"
               />
-
-              <ProdukIdentityForm
-                produkForm={produkForm}
-                setProdukForm={setProdukForm}
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                variant="edit"
-              />
+              <div className={styles.cardContainerBorder}>
+                <ProdukIdentityForm
+                  produkForm={produkForm}
+                  setProdukForm={setProdukForm}
+                  activeTab={activeTab}
+                  setActiveTab={setActiveTab}
+                  variant="edit"
+                />
+              </div>
             </div>
           </div>
 

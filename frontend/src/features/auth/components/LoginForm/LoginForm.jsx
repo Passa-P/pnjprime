@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
-import { ROLES } from '@/features/auth/constants/roles.constants';
+import { getRoleHome } from '@/features/auth/utils/getRoleHome';
 import useAuth from '@/features/auth/hooks/useAuth';
 
 import Input from '@/components/ui/Input/Input';
@@ -22,15 +22,12 @@ import styles from './LoginForm.module.css';
 export default function LoginForm() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, user } = useAuth();
+  const { login } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const defaultDestination =
-    user?.role === ROLES.DIREKTUR ? ROUTES.MONITORING : ROUTES.DASHBOARD;
 
   const wasLogout =
     location.state?.fromLogout === true ||
@@ -60,6 +57,8 @@ export default function LoginForm() {
         from.pathname.startsWith('/') &&
         !from.pathname.startsWith('//') &&
         from.pathname !== ROUTES.LOGIN;
+
+      const defaultDestination = getRoleHome(result.user.role).route;
 
       const redirectTo =
         wasLogout || !isValidFrom

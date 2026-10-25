@@ -12,7 +12,7 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
   return (
     <form className={styles.formContainer} onSubmit={onSubmit}>
       {/* Section 1: Informasi Institusi & PIC */}
-      <Card className={styles.sectionCard}>
+      <Card className={styles.sectionCard} variant="noBorder">
         <div className={styles.sectionHeader}>
           <div className={styles.stepCircle}>1</div>
           <div>
@@ -22,6 +22,8 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
             </span>
           </div>
         </div>
+
+        <hr className={styles.divider} />
 
         <div className={styles.formGrid}>
           <Input
@@ -45,7 +47,7 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
       </Card>
 
       {/* Section 2: Detail Proyek */}
-      <Card className={styles.sectionCard}>
+      <Card className={styles.sectionCard} variant="noBorder">
         <div className={styles.sectionHeader}>
           <div className={styles.stepCircle}>2</div>
           <div>
@@ -55,6 +57,8 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
             </span>
           </div>
         </div>
+
+        <hr className={styles.divider} />
 
         <div className={styles.formGrid}>
           <div className={styles.fullWidth}>
@@ -86,7 +90,7 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
       </Card>
 
       {/* Section 3: Spesifikasi Teknis */}
-      <Card className={styles.sectionCard}>
+      <Card className={styles.sectionCard} variant="noBorder">
         <div className={styles.sectionHeader}>
           <div className={styles.stepCircle}>3</div>
           <div>
@@ -96,6 +100,8 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
             </span>
           </div>
         </div>
+
+        <hr className={styles.divider} />
 
         <div className={styles.formGrid}>
           <Dropdown
@@ -140,7 +146,7 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
       </Card>
 
       {/* Section 4: Timeline & Budget */}
-      <Card className={styles.sectionCard}>
+      <Card className={styles.sectionCard} variant="noBorder">
         <div className={styles.sectionHeader}>
           <div className={styles.stepCircle}>4</div>
           <div>
@@ -150,6 +156,8 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
             </span>
           </div>
         </div>
+
+        <hr className={styles.divider} />
 
         <div className={styles.formGrid}>
           <Input label="Deadline Kebutuhan" type="date" />
@@ -170,7 +178,7 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
       </Card>
 
       {/* Section 5: Preferensi Konsultasi */}
-      <Card className={styles.sectionCard}>
+      <Card className={styles.sectionCard} variant="noBorder">
         <div className={styles.sectionHeader}>
           <div className={styles.stepCircle}>5</div>
           <div>
@@ -180,6 +188,8 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
             </span>
           </div>
         </div>
+
+        <hr className={styles.divider} />
 
         <div className={styles.formGrid}>
           <div className={styles.fullWidth}>

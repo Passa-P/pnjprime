@@ -31,13 +31,13 @@ export const ROUTES = {
   PAYMENT: '/pembayaran',
   REFUNDS: '/pengembalian-dana',
 
-  PRODUK_RUANGAN_MANAGEMENT: '/manajemen-produk-ruangan',
-  JASA_MANAGEMENT: '/manajemen-jasa',
+  CATALOG_MANAGEMENT: '/kelola-katalog',
+  CATALOG_SUBMISSION: '/pengajuan-katalog',
   ORDER_REQUESTS: '/pengajuan-layanan',
 
   PRODUK_SUBMISSIONS: '/pengajuan-produk',
   PRODUK_SUBMISSION_HISTORY: '/pengajuan-produk/riwayat',
-  MONITORING: '/monitoring-produk',
+  MONITORING: '/pemantauan',
 
   ACCOUNT_MANAGEMENT: '/manajemen-akun',
   ROLE_MANAGEMENT: '/manajemen-role',

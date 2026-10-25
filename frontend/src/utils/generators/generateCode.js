@@ -1,5 +1,5 @@
 export function generateSku() {
-  return `SKU-${Math.floor(1000 + Math.random() * 9000)}`;
+  return `PRD-${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
 export function generateRuanganCode() {

@@ -1,16 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
+import { getRoleHome } from '@/features/auth/utils/getRoleHome';
 import {
   UserRound,
   ArrowLeft,
   LayoutDashboard,
   LogOut,
   View,
+  PackageSearch,
+  FileText,
 } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
-import { ROLES, ROLE_LABELS } from '@/features/auth/constants/roles.constants';
+import { ROLE_LABELS } from '@/features/auth/constants/roles.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
 import styles from './ProfilePopover.module.css';
 
@@ -20,25 +23,19 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
   const { user, logout } = useAuth();
 
   const isPortal = variant === 'portal';
-  const isDirector = user?.role === ROLES.DIREKTUR;
-
-  const destination = isPortal
-    ? ROUTES.HOME
-    : isDirector
-      ? ROUTES.MONITORING
-      : ROUTES.DASHBOARD;
-
-  const destinationLabel = isPortal
-    ? 'Beranda'
-    : isDirector
-      ? 'Monitoring'
-      : 'Dashboard';
+  const roleHome = getRoleHome(user?.role);
+  const destination = isPortal ? ROUTES.HOME : roleHome.route;
+  const destinationLabel = isPortal ? 'Beranda' : roleHome.label;
 
   const DestinationIcon = isPortal
     ? ArrowLeft
-    : isDirector
-      ? View
-      : LayoutDashboard;
+    : roleHome.route === ROUTES.CATALOG_MANAGEMENT
+      ? PackageSearch
+      : roleHome.route === ROUTES.MONITORING
+        ? View
+        : roleHome.route === ROUTES.PRODUK_SUBMISSIONS
+          ? FileText
+          : LayoutDashboard;
 
   useEffect(() => {
     const handleOutsideClick = (event) => {

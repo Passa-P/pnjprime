@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 
-import DashboardResolver from '@/pages/DashboardResolver';
 import FeaturePlaceholderPage from '@/pages/FeaturePlaceholderPage';
 
 import ProtectedRoute from '@/routes/ProtectedRoute';
 import { ROUTE_ACCESS } from '@/features/auth/constants/routeAccess.constants';
 import { ROUTES } from '@/constants/routes.constants';
+import { ROLES } from '@/features/auth/constants/roles.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 
 import LandingLayout from '@/layout/LandingLayout/LandingLayout';
 import MainLayout from '@/layout/MainLayout/MainLayout';
@@ -39,16 +40,38 @@ import About from '@/pages/public/About/About';
 import Information from '@/pages/public/Information/Information';
 import Support from '@/pages/public/Support/Support';
 
+import CustomerDashboard from '@/pages/customer/CustomerDashboard/CustomerDashboard';
 import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
 import CustomerPayments from '@/pages/Customer/CustomerPayments/CustomerPayments';
 
-import ManageProdukRuangan from '@/pages/admin-rtpu/ManageProdukRuangan/ManageProdukRuangan';
-import ManageJasa from '@/pages/admin-rtpu/ManageJasa/ManageJasa';
+import ManageCatalog from '@/pages/admin-rtpu/CatalogManagement/CatalogManagement';
+import ManageProdukRuangan from '@/pages/admin-rtpu/CatalogSubmission/CatalogSubmission';
 import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
 
 import Monitoring from '@/pages/direktur/Monitoring/Monitoring';
 
 import NotFound from '@/pages/public/NotFound/NotFound';
+
+function DashboardPage() {
+  const { user } = useAuth();
+
+  switch (user?.role) {
+    case ROLES.CUSTOMER:
+      return <CustomerDashboard />;
+
+    case ROLES.SUPER_ADMIN:
+      return <FeaturePlaceholderPage title="Dashboard" />;
+
+    case ROLES.ADMIN_P3M:
+      return <FeaturePlaceholderPage title="Dashboard Admin P3M" />;
+
+    case ROLES.PIMPINAN_RTPU:
+      return <FeaturePlaceholderPage title="Dashboard Pimpinan RTPU" />;
+
+    default:
+      return <FeaturePlaceholderPage title="Halaman Tidak Tersedia" />;
+  }
+}
 
 export default function AppRoutes() {
   const { pathname } = useLocation();
@@ -105,7 +128,7 @@ export default function AppRoutes() {
       {/* Portal Routes: semua halaman terautentikasi*/}
       <Route element={<ProtectedRoute />}>
         <Route element={<PortalLayout />}>
-          <Route path={ROUTES.DASHBOARD} element={<DashboardResolver />} />
+          <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
 
           {/* Customer */}
           <Route
@@ -139,24 +162,27 @@ export default function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_RUANGAN_MANAGEMENT]}
+                allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_MANAGEMENT]}
               />
             }
           >
             <Route
-              path={ROUTES.PRODUK_RUANGAN_MANAGEMENT}
-              element={<ManageProdukRuangan />}
+              path={ROUTES.CATALOG_MANAGEMENT}
+              element={<ManageCatalog />}
             />
           </Route>
 
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.JASA_MANAGEMENT]}
+                allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION]}
               />
             }
           >
-            <Route path={ROUTES.JASA_MANAGEMENT} element={<ManageJasa />} />
+            <Route
+              path={ROUTES.CATALOG_SUBMISSION}
+              element={<ManageProdukRuangan />}
+            />
           </Route>
 
           <Route

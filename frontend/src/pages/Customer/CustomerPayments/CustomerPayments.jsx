@@ -34,7 +34,7 @@ const DUMMY_PAYMENTS = [
   },
   {
     id: 2,
-    layananType: 'produkBooking',
+    layananType: 'produkOrder',
     layananId: 2,
     bookingNo: 'BKG-2026-0082',
     title: 'Flipper Zero',
@@ -42,7 +42,7 @@ const DUMMY_PAYMENTS = [
     image: produkImg,
     schedule: 'Dipesan 20 September 2026',
     totalPrice: 'Rp 1.300.000',
-    orderStatus: 'approved',
+    orderStatus: 'pending',
     paymentStatus: 'waiting',
     bankName: 'Transfer Bank',
     accountNo: '8819-0812-3649',
@@ -51,7 +51,7 @@ const DUMMY_PAYMENTS = [
   },
   {
     id: 3,
-    layananType: 'produkBooking',
+    layananType: 'produkOrder',
     layananId: 1,
     bookingNo: 'BKG-2026-0083',
     title: 'Flipper Zero',
@@ -59,11 +59,10 @@ const DUMMY_PAYMENTS = [
     image: produkImg,
     schedule: 'Dipesan 20 September 2026',
     totalPrice: 'Rp 1.300.000',
-    orderStatus: 'approved',
-    paymentStatus: 'waiting',
+    orderStatus: 'pending',
+    paymentStatus: 'paid',
     bankName: 'Transfer Bank',
     accountNo: '8819-0812-3652',
-    canPay: true,
     canViewDetail: true,
   },
   {
@@ -118,23 +117,22 @@ export default function CustomerPayments() {
         <StatCard
           title="Sedang Diverifikasi"
           count={1}
-          subtext="Konfirmasi Host to Host"
+          subtext="Perlu Konfirmasi"
           icon={Clock}
           iconVariant="orange"
         />
         <StatCard
           title="Pembayaran Berhasil"
           count={2}
-          subtext="Berhasil e-Faktur terbit"
+          subtext="Berhasil"
           icon={CheckCheck}
           iconVariant="green"
         />
         <StatCard
           title="Total Transaksi"
-          count="Rp 1.300.000"
-          subtext="Total yang perlu dilunasi"
+          count={0}
+          subtext="Pesanan Aktif"
           icon={PiMoneyWavy}
-          countVariant="currency"
           iconVariant="blue"
         />
       </div>
@@ -144,6 +142,7 @@ export default function CustomerPayments() {
           showCreateButton={false}
           showDropdowns={false}
           showCategories={true}
+          totalCatalog={totalItems}
         />
         <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
       </div>

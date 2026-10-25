@@ -4,14 +4,19 @@
   gap: 24px;
 }
 
+.transparentContainer,
 .cardContainer {
-  background-color: var(--color-white);
-  border: 1px solid var(--color-border);
   border-radius: 20px;
-  padding: 24px 32px 32px;
+  padding: 24px 28px 32px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.cardContainer {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  box-shadow: 10px 10px 60px 0px rgba(0, 0, 0, 0.08);
 }
 
 .sectionHeader h2 {
@@ -25,9 +30,10 @@
 }
 
 .mainGrid {
+  margin-top: 20px;
   display: grid;
   grid-template-columns: 360px 1fr;
-  gap: 120px;
+  gap: 100px;
   align-items: flex-start;
 }
 

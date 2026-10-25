@@ -38,7 +38,7 @@ export default function BookingStep2Document({
 
   return (
     <div className={styles.stepContainer}>
-      <Card variant="default" className={styles.formCard}>
+      <Card variant="noBorder" className={styles.formCard}>
         <div className={styles.formHeader}>
           <h2>Verifikasi Dokumen</h2>
           <p>Pilih tipe pemesanan dan lengkapi dokumen yang diperlukan</p>

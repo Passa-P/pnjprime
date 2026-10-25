@@ -18,6 +18,7 @@ export default function Input({
   disabled = false,
   autoComplete,
   variant = 'default',
+  customInputWrapper,
 }) {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -49,7 +50,7 @@ export default function Input({
           type === 'search' ? styles.searchWrapper : ''
         } ${error ? styles.errorBorder : ''} ${
           variant === 'edit' ? styles.editVariant : ''
-        } ${disabled ? styles.disabledWrapper : ''}`}
+        } ${disabled ? styles.disabledWrapper : ''} ${customInputWrapper}`}
       >
         {renderLeftIcon() && (
           <span className={styles.leftIcon}>{renderLeftIcon()}</span>

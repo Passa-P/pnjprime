@@ -28,14 +28,14 @@ const shippingOptions = [
   {
     value: 'regular',
     title: 'Reguler (JNE / JNT / SiCepat)',
-    subtitle: 'Estimasi Tiba: 2-3 Hari',
-    price: 'Rp 15.000',
   },
   {
     value: 'express',
     title: 'Express (Go-Send / GrabInstant)',
-    subtitle: 'Estimasi Tiba: Hari ini 2-5 Jam',
-    price: 'Rp 45.000',
+  },
+  {
+    value: 'pick-up',
+    title: 'PickUp Di Tempat (Ambil Di Tempat)',
   },
 ];
 
@@ -46,19 +46,14 @@ const paymentOptions = [
     subtitle: 'BCA, Mandiri, BNI, BRI (Verifikasi Otomatis)',
   },
   {
-    value: 'credit',
-    title: 'Kartu Kredit / Debit',
-    subtitle: 'Visa, Mastercard, JCB (Cicilan 0%)',
-  },
-  {
     value: 'ewallet',
     title: 'E-wallet',
     subtitle: 'GoPay, DANA, OVO, Shopeepay',
   },
   {
-    value: 'cod',
-    title: 'COD (Bayar di Tempat)',
-    subtitle: 'Bayar tunai saat kurir tiba di lokasi',
+    value: 'credit',
+    title: 'Kartu Kredit / Debit',
+    subtitle: 'Visa, Mastercard, JCB (Cicilan 0%)',
   },
 ];
 
@@ -66,7 +61,7 @@ export default function OrderStep1Form({ formData, onChange }) {
   return (
     <div className={styles.stepContainer}>
       {/* Detail Pesanan */}
-      <Card variant="default" className={styles.sectionCard}>
+      <Card variant="noBorder" className={styles.sectionCard}>
         <h2>Detail Pesanan</h2>
 
         <div className={styles.inputsGrid}>
@@ -136,8 +131,8 @@ export default function OrderStep1Form({ formData, onChange }) {
       </Card>
 
       {/* Pengiriman */}
-      <Card variant="default" className={styles.sectionCard}>
-        <h3>Pilih Metode Pengiriman</h3>
+      <Card variant="noBorder" className={styles.sectionCard}>
+        <h2>Pilih Metode Pengiriman</h2>
 
         <RadioCard
           name="shipping"
@@ -148,12 +143,11 @@ export default function OrderStep1Form({ formData, onChange }) {
       </Card>
 
       {/* Pembayaran */}
-      <Card variant="default" className={styles.sectionCard}>
-        <h3>Pilih Metode Pembayaran</h3>
+      <Card variant="noBorder" className={styles.sectionCard}>
+        <h2>Pilih Metode Pembayaran</h2>
 
         <RadioCard
           name="payment"
-          columns={2}
           options={paymentOptions}
           selectedValue={formData.paymentMethod}
           onChange={(value) => onChange('paymentMethod', value)}

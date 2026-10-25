@@ -25,7 +25,7 @@ const ACCOUNT_OPTIONS = [
 
 export default function AccountTypeCard({ selectedType, onSelect }) {
   return (
-    <Card variant="default" className={styles.typeCard}>
+    <Card variant="noBorder" className={styles.typeCard}>
       <div className={styles.cardHeader}>
         <h3>Pilih pendaftaran</h3>
         <p>

@@ -85,6 +85,12 @@ export default function ProdukBooking() {
         className={styles.stepperWrapper}
         steps={STEP_LABELS}
         currentStep={currentStep}
+        completedStep={
+          currentStep === 3 &&
+          (bookingStatus === 'approved' || bookingStatus === 'cancelled')
+            ? 3
+            : 0
+        }
       />
 
       <div className={styles.checkoutGrid}>

@@ -71,7 +71,8 @@
 }
 
 .badgeType,
-.badgeDept {
+.badgeDept, 
+.badgeAvailability {
   font-family: var(--font-sf);
   font-size: 11px;
   font-weight: 600;
@@ -86,6 +87,14 @@
 .badgeDept {
   background-color: rgba(230, 255, 253, 0.9);
   border-color: rgba(0, 121, 107, 0.5);
+}
+
+.badgeAvailability {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  border: 1px solid #e17100;
+  background-color: #ffefde;
 }
 
 .produkInfo {
@@ -153,9 +162,9 @@
 }
 
 .editBtn {
-  color: #9200A9;
-  border-color: #9200A9;
-  background-color: #FAD6FF;
+  color: #9200a9;
+  border-color: #9200a9;
+  background-color: #fad6ff;
 }
 
 .editBtn:hover {
@@ -164,9 +173,9 @@
 }
 
 .deleteBtn {
-  color: #FF0000;
-  border-color: #A90003;
-  background-color: #FFD6D7;
+  color: #ff0000;
+  border-color: #a90003;
+  background-color: #ffd6d7;
 }
 
 .deleteBtn:hover {

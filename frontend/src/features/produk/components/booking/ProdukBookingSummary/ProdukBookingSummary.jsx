@@ -2,9 +2,7 @@ import { Tag } from 'lucide-react';
 import styles from './ProdukBookingSummary.module.css';
 import Card from '@/components/ui/Card/Card';
 
-export default function ProdukBookingSummary({
-  produk,
-}) {
+export default function ProdukBookingSummary({ produk }) {
   if (!produk) return null;
 
   const produkPrice =
@@ -13,7 +11,7 @@ export default function ProdukBookingSummary({
       : Number(produk.price.replace(/\D/g, ''));
 
   return (
-    <Card className={styles.summaryCard}>
+    <Card className={styles.summaryCard} variant="noBorder">
       <h3>Rincian Bookingan</h3>
       <hr className={styles.divider} />
 

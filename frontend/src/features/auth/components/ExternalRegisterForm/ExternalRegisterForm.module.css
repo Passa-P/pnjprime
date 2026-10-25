@@ -1,7 +1,6 @@
 .formContainer {
   display: grid;
-  box-shadow: 0 0 0 0.1px rgba(226, 232, 240, 0.7);
-  border: 1px solid #e2e8f0;
+  box-shadow: 10px 10px 60px 0px rgba(0, 0, 0, 0.12);
   border-radius: 15px;
   padding: 50px 60px;
 }

@@ -7,6 +7,8 @@
 
 .infoCard {
   padding: 0;
+  background-color: var(--color-white);
+  box-shadow: 10px 10px 60px 0px rgba(0, 0, 0, 0.08);
 }
 
 .imageWrapper {

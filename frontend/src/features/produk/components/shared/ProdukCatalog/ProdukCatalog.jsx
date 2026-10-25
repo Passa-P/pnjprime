@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 
+import { ROUTES } from '@/constants/routes.constants';
 import ProdukCard from '@/features/produk/components/shared/ProdukCard/ProdukCard';
 import ProdukFilterBar from '@/features/produk/components/shared/ProdukFilterBar/ProdukFilterBar';
 import usePagination from '@/hooks/usePagination';
@@ -7,8 +10,17 @@ import Pagination from '@/components/ui/Pagination/Pagination';
 
 import styles from './ProdukCatalog.module.css';
 
-export default function ProdukCatalog({ produk }) {
+export default function ProdukCatalog({ produk, filterOptions }) {
+  const navigate = useNavigate();
   const [selectedFilters, setSelectedFilters] = useState([]);
+  const [activeChip, setActiveChip] = useState('Rekomendasi');
+  const [searchValue, setSearchValue] = useState('');
+
+  const handleReset = () => {
+    setSelectedFilters([]);
+    setActiveChip('Rekomendasi');
+    setSearchValue('');
+  };
 
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(produk, 9);
@@ -19,10 +31,25 @@ export default function ProdukCatalog({ produk }) {
 
   return (
     <section className={styles.catalogContainer}>
+      <button
+        type="button"
+        className={styles.backBtn}
+        onClick={() => navigate(ROUTES.HOME)}
+      >
+        <ArrowLeft size={16} />
+        Kembali ke beranda
+      </button>
+
       <ProdukFilterBar
         totalProduk={totalItems}
+        filterOptions={filterOptions}
         selectedFilters={selectedFilters}
         onFilterChange={setSelectedFilters}
+        activeChip={activeChip}
+        onChipChange={setActiveChip}
+        searchValue={searchValue}
+        onSearchChange={(value) => setSearchValue(value)}
+        onReset={handleReset}
       />
 
       <div className={styles.produkGrid}>

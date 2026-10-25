@@ -74,7 +74,7 @@ export default function ProdukPricingForm({
         />
       </div>
 
-      <div className={styles.sectionSubTitle} style={{ marginTop: 12 }}>
+      {/* <div className={styles.sectionSubTitle} style={{ marginTop: 12 }}>
         <PiMoneyWavy size={20} color="var(--color-secondary)    " />
         <span>Skema Harga Penyewaan</span>
       </div>
@@ -101,16 +101,16 @@ export default function ProdukPricingForm({
             setProdukForm({ ...produkForm, rentDuration: val })
           }
         />
-      </div>
+      </div> */}
 
-      {variant !== 'edit' && (
+      {/* {variant !== 'edit' && (
         <MarginSummaryCard
           totalRevenue="Rp 10.800.456"
           totalProfit="Rp 8.765.662"
           marginPercentage="47.7%"
           subtext="Bulan ini terjual 38 produk"
         />
-      )}
+      )} */}
     </>
   );
 }

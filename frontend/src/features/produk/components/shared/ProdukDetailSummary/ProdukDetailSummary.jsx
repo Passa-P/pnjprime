@@ -14,6 +14,7 @@ export default function ProdukDetailSummary({
   name,
   orders,
   price,
+  stock,
   layananType,
   onOrder,
 }) {
@@ -40,13 +41,12 @@ export default function ProdukDetailSummary({
   };
 
   return (
-    <Card className={styles.summaryCard}>
+    <Card className={styles.summaryCard} variant="noBorder">
       <h2>{name}</h2>
 
       <div className={styles.orderMeta}>
         <span>
-          {orders}{' '}
-          {layananType === 'produkBooking' ? 'Digunakan' : 'Dipesan'}
+          {orders} {layananType === 'produkBooking' ? 'Digunakan' : 'Dipesan'}
         </span>
         <TbShoppingBag size={16} className={styles.iconMeta} />
       </div>
@@ -56,16 +56,22 @@ export default function ProdukDetailSummary({
       <div className={styles.priceTag}>{price}</div>
 
       {layananType === 'produkOrder' && (
-        <div className={styles.quantityRow}>
-          <span className={styles.quantityLabel}>Kuantitas</span>
+        <>
+          <div className={styles.quantityRow}>
+            <span className={styles.quantityLabel}>Stok: {stock}</span>
+          </div>
 
-          <QuantitySelector
-            value={quantity}
-            min={1}
-            max={5}
-            onChange={setQuantity}
-          />
-        </div>
+          <div className={styles.quantityRow}>
+            <span className={styles.quantityLabel}>Kuantitas</span>
+
+            <QuantitySelector
+              value={quantity}
+              min={1}
+              max={5}
+              onChange={setQuantity}
+            />
+          </div>
+        </>
       )}
 
       <Button

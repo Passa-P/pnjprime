@@ -13,7 +13,7 @@
 }
 
 .formHeader h2 {
-  font-family: var(--font-sf);
+  font-family: var(--font-inter);
   font-size: 24px;
   font-weight: 700;
   color: var(--color-title);

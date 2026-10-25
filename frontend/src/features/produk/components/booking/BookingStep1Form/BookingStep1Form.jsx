@@ -10,7 +10,7 @@ import styles from './BookingStep1Form.module.css';
 export default function BookingStep1Form({ produk, formData, onChange, onNext }) {
   return (
     <div className={styles.stepContainer}>
-      <Card variant="default" className={styles.formCard}>
+      <Card variant="noBorder" className={styles.formCard}>
         <div className={styles.formHeader}>
           <h2>Detail Booking</h2>
           <p>Pilih tanggal, sesi, dan informasi pemesanan Anda</p>

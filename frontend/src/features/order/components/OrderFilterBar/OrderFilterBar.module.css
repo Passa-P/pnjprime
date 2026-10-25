@@ -9,10 +9,12 @@
   display: flex;
   gap: 16px;
   align-items: center;
+  margin-bottom: 4px;
 }
 
 .searchWrapper {
   flex: 1;
+  box-shadow: 1px 6px 16px 0px rgba(0, 0, 0, 0.08);
 }
 
 .buttonOrder {
@@ -29,10 +31,33 @@
   gap: 14px;
 }
 
+.catalogFilterGroup {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.catalogFilterGroup.fullWidth {
+  width: 100%;
+}
+
+.catalogFilterGroup .filterGroup {
+  flex: 1;
+}
+
+.catalogFilterGroup.withMinWidth .filterGroup {
+  min-width: 400px;
+}
+
 .filterGroup {
   flex: 1;
   display: flex;
   flex-direction: column;
+}
+
+.inputWrapper {
+  height: 45px;
 }
 
 .resetWrapper {
@@ -41,10 +66,23 @@
   flex-shrink: 0;
 }
 
+.resetBox {
+  height: 45px;
+  width: 45px;
+}
+
 .chipsRow {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.totalCatalog {
+  margin-left: 20px;
+  color: var(--color-blue);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .adminBottomRow {

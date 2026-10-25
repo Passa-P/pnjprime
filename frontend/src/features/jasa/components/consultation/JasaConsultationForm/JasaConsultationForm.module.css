@@ -44,6 +44,12 @@
   color: var(--color-subtitle);
 }
 
+.divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin-bottom: 20px;
+}
+
 .formGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;

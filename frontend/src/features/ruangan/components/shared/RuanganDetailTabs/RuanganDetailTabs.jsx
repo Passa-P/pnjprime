@@ -50,7 +50,7 @@ export default function RuanganDetailTabs({
         {activeTab === 'availability' && (
           <div className={styles.availabilityContent}>
             <Calendar
-              mode="picker"
+              mode="view"
               availabilityData={availabilityData}
             />
           </div>

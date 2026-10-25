@@ -1,27 +1,22 @@
-import { useState } from 'react';
-import styles from './RuanganFilterBar.module.css';
+import { RotateCcw } from 'lucide-react';
 
 import Input from '@/components/ui/Input/Input';
 import ChipButton from '@/components/ui/ChipButton/ChipButton';
 import FilterDropdown from '@/components/ui/FilterDropdown/FilterDropdown';
+import Button from '@/components/ui/Button/Button';
+import styles from './RuanganFilterBar.module.css';
 
 export default function RuanganFilterBar({
   totalRuangan = 0,
+  filterOptions = [],
   selectedFilters = [],
   onFilterChange,
-  searchValue,
+  activeChip,
+  onChipChange,
+  searchValue = '',
   onSearchChange,
+  onReset,
 }) {
-  const [activeChip, setActiveChip] = useState('Rekomendasi');
-
-  const filterOptions = [
-    { id: 'informatika', label: 'Teknik Informatika' },
-    { id: 'sipil', label: 'Teknik Sipil' },
-    { id: 'elektro', label: 'Teknik Elektro' },
-    { id: 'mesin', label: 'Teknik Mesin' },
-    { id: 'tmj', label: 'Teknik Multimedia Jaringan' },
-  ];
-
   return (
     <div className={styles.filterBarContainer}>
       <div className={styles.topRow}>
@@ -29,13 +24,13 @@ export default function RuanganFilterBar({
           <ChipButton
             label="Rekomendasi"
             isActive={activeChip === 'Rekomendasi'}
-            onClick={() => setActiveChip('Rekomendasi')}
+            onClick={() => onChipChange('Rekomendasi')}
           />
 
           <ChipButton
             label="Terbaru"
             isActive={activeChip === 'Terbaru'}
-            onClick={() => setActiveChip('Terbaru')}
+            onClick={() => onChipChange('Terbaru')}
           />
 
           <FilterDropdown
@@ -51,8 +46,19 @@ export default function RuanganFilterBar({
               type="search"
               placeholder="Cari produk atau jenis produk"
               value={searchValue}
-              onChange={onSearchChange}
+              onChange={(e) => onSearchChange(e.target.value)}
             />
+          </div>
+
+          <div className={styles.resetWrapper}>
+            <Button
+              variant="iconOnly"
+              title="Reset Filter"
+              onClick={onReset}
+              className={styles.resetButton}
+            >
+              <RotateCcw size={16} />
+            </Button>
           </div>
 
           <span className={styles.totalText}>{totalRuangan} Produk</span>

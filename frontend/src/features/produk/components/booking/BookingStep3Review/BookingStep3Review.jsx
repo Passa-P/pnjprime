@@ -68,7 +68,7 @@ export default function BookingStep3Review({
   return (
     <div className={styles.stepContainer}>
       {['pending', 'review'].includes(bookingStatus) && (
-        <Card variant="default" className={styles.formCard}>
+        <Card variant="noBorder" className={styles.formCard}>
           <div className={styles.formHeader}>
             <h2>Review & Konfirmasi</h2>
             <p>Periksa kembali detail booking Anda sebelum submit</p>
@@ -408,7 +408,7 @@ export default function BookingStep3Review({
 
       {/* 8. Card Pembayaran Virtual Account */}
       {bookingStatus === 'approved' && (
-        <Card variant="default" className={styles.paymentCard}>
+        <Card variant="noBorder" className={styles.paymentCard}>
           <div className={styles.submittedInfoCard}>
             <div className={styles.submittedInfoIconBox}>
               <Megaphone size={18} />

@@ -106,7 +106,11 @@ export default function OrderRequests() {
   return (
     <div className={styles.container}>
       <div className={styles.cardContainer}>
-        <OrderFilterBar variant="adminApproval" categories={adminCategories} />
+        <OrderFilterBar
+          variant="adminApproval"
+          categories={adminCategories}
+          totalSubmission={totalItems}
+        />
 
         <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
       </div>

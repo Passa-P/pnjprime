@@ -16,7 +16,7 @@ export default function ProdukOrderSummary({
   onNext,
 }) {
   return (
-    <Card className={styles.summaryCard}>
+    <Card className={styles.summaryCard} variant="noBorder">
       <h3>Rincian Pesanan</h3>
       <hr className={styles.divider} />
 
