@@ -50,6 +50,8 @@ import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
 
 import Monitoring from '@/pages/direktur/Monitoring/Monitoring';
 
+import SuperAdminDashboard from '@/pages/super-admin/SuperAdminDashboard/SuperAdminDashboard';
+
 import NotFound from '@/pages/public/NotFound/NotFound';
 
 function DashboardPage() {
@@ -60,7 +62,7 @@ function DashboardPage() {
       return <CustomerDashboard />;
 
     case ROLES.SUPER_ADMIN:
-      return <FeaturePlaceholderPage title="Dashboard" />;
+      return <SuperAdminDashboard />;
 
     case ROLES.ADMIN_P3M:
       return <FeaturePlaceholderPage title="Dashboard Admin P3M" />;
@@ -78,7 +80,6 @@ export default function AppRoutes() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-
     document.getElementById('portal-scroll-container')?.scrollTo(0, 0);
   }, [pathname]);
 
@@ -95,20 +96,15 @@ export default function AppRoutes() {
           <Route path={ROUTES.LOGIN} element={<LoginForm />} />
           <Route path={ROUTES.REGISTER} element={<RegisterSelection />} />
         </Route>
+
         <Route path={ROUTES.REGISTER_SSO} element={<SsoLoginForm />} />
         <Route path={ROUTES.REGISTER_EXTERNAL} element={<RegisterExternal />} />
 
-        <Route
-          path={ROUTES.PRODUK_CATALOG}
-          element={<ProdukPurchaseCatalog />}
-        />
+        <Route path={ROUTES.PRODUK_CATALOG} element={<ProdukPurchaseCatalog />} />
         <Route path={ROUTES.PRODUK_DETAIL} element={<ProdukDetail />} />
         <Route path={ROUTES.PRODUK_ORDER} element={<ProdukOrder />} />
 
-        <Route
-          path={ROUTES.PRODUK_BOOKING_CATALOG}
-          element={<ProdukBookingCatalog />}
-        />
+        <Route path={ROUTES.PRODUK_BOOKING_CATALOG} element={<ProdukBookingCatalog />} />
         <Route path={ROUTES.PRODUK_BOOKING_DETAIL} element={<ProdukDetail />} />
         <Route path={ROUTES.PRODUK_BOOKING} element={<ProdukBooking />} />
 
@@ -125,139 +121,70 @@ export default function AppRoutes() {
         <Route path={ROUTES.SUPPORT} element={<Support />} />
       </Route>
 
-      {/* Portal Routes: semua halaman terautentikasi*/}
+      {/* Portal Routes: semua halaman terautentikasi */}
       <Route element={<ProtectedRoute />}>
         <Route element={<PortalLayout />}>
           <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
 
           {/* Customer */}
-          <Route
-            element={
-              <ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.MY_ORDERS]} />
-            }
-          >
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.MY_ORDERS]} />}>
             <Route path={ROUTES.MY_ORDERS} element={<CustomerOrders />} />
           </Route>
 
-          <Route
-            element={
-              <ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.PAYMENT]} />
-            }
-          >
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.PAYMENT]} />}>
             <Route path={ROUTES.PAYMENT} element={<CustomerPayments />} />
           </Route>
 
-          <Route
-            element={
-              <ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.REFUNDS]} />
-            }
-          >
-            <Route
-              path={ROUTES.REFUNDS}
-              element={<FeaturePlaceholderPage title="Pengembalian Dana" />}
-            />
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.REFUNDS]} />}>
+            <Route path={ROUTES.REFUNDS} element={<FeaturePlaceholderPage title="Pengembalian Dana" />} />
           </Route>
 
           {/* Admin RTPU */}
-          <Route
-            element={
-              <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_MANAGEMENT]}
-              />
-            }
-          >
-            <Route
-              path={ROUTES.CATALOG_MANAGEMENT}
-              element={<ManageCatalog />}
-            />
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_MANAGEMENT]} />}>
+            <Route path={ROUTES.CATALOG_MANAGEMENT} element={<ManageCatalog />} />
           </Route>
 
-          <Route
-            element={
-              <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION]}
-              />
-            }
-          >
-            <Route
-              path={ROUTES.CATALOG_SUBMISSION}
-              element={<ManageProdukRuangan />}
-            />
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION]} />}>
+            <Route path={ROUTES.CATALOG_SUBMISSION} element={<ManageProdukRuangan />} />
           </Route>
 
-          <Route
-            element={
-              <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.ORDER_REQUESTS]}
-              />
-            }
-          >
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ORDER_REQUESTS]} />}>
             <Route path={ROUTES.ORDER_REQUESTS} element={<OrderRequests />} />
           </Route>
 
           {/* Admin P3M dan Pimpinan RTPU */}
-          <Route
-            element={
-              <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_SUBMISSIONS]}
-              />
-            }
-          >
-            <Route
-              path={ROUTES.PRODUK_SUBMISSIONS}
-              element={<FeaturePlaceholderPage title="Pengajuan Produk" />}
-            />
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_SUBMISSIONS]} />}>
+            <Route path={ROUTES.PRODUK_SUBMISSIONS} element={<FeaturePlaceholderPage title="Pengajuan Produk" />} />
           </Route>
 
-          <Route
-            element={
-              <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_SUBMISSION_HISTORY]}
-              />
-            }
-          >
-            <Route
-              path={ROUTES.PRODUK_SUBMISSION_HISTORY}
-              element={
-                <FeaturePlaceholderPage title="Riwayat Pengajuan Produk" />
-              }
-            />
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_SUBMISSION_HISTORY]} />}>
+            <Route path={ROUTES.PRODUK_SUBMISSION_HISTORY} element={<FeaturePlaceholderPage title="Riwayat Pengajuan Produk" />} />
           </Route>
 
           {/* Pimpinan RTPU dan Direktur */}
-          <Route
-            element={
-              <ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.MONITORING]} />
-            }
-          >
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.MONITORING]} />}>
             <Route path={ROUTES.MONITORING} element={<Monitoring />} />
           </Route>
 
           {/* Super Admin */}
-          <Route
-            element={
-              <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.ACCOUNT_MANAGEMENT]}
-              />
-            }
-          >
-            <Route
-              path={ROUTES.ACCOUNT_MANAGEMENT}
-              element={<FeaturePlaceholderPage title="Manajemen Akun" />}
-            />
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.USER_MANAGEMENT]} />}>
+            <Route path={ROUTES.USER_MANAGEMENT} element={<FeaturePlaceholderPage title="Manajemen Pengguna" />} />
           </Route>
 
-          <Route
-            element={
-              <ProtectedRoute
-                allowedRoles={ROUTE_ACCESS[ROUTES.ROLE_MANAGEMENT]}
-              />
-            }
-          >
-            <Route
-              path={ROUTES.ROLE_MANAGEMENT}
-              element={<FeaturePlaceholderPage title="Manajemen Role" />}
-            />
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ROLE_MANAGEMENT]} />}>
+            <Route path={ROUTES.ROLE_MANAGEMENT} element={<FeaturePlaceholderPage title="Manajemen Role" />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ACTIVITY_LOG]} />}>
+            <Route path={ROUTES.ACTIVITY_LOG} element={<FeaturePlaceholderPage title="Log Aktivitas" />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION_LIST]} />}>
+            <Route path={ROUTES.CATALOG_SUBMISSION_LIST} element={<FeaturePlaceholderPage title="List Pengajuan Katalog" />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_VERIFICATION_HISTORY]} />}>
+            <Route path={ROUTES.CATALOG_VERIFICATION_HISTORY} element={<FeaturePlaceholderPage title="Riwayat Verifikasi Katalog" />} />
           </Route>
         </Route>
       </Route>
@@ -269,3 +196,4 @@ export default function AppRoutes() {
     </Routes>
   );
 }
+

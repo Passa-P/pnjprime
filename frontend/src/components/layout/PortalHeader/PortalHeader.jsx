@@ -4,19 +4,25 @@ import { Bell, MessageCircleMore } from 'lucide-react';
 import { FaUser } from 'react-icons/fa6';
 
 import { ROUTES } from '@/constants/routes.constants';
-import { ROLE_LABELS } from '@/features/auth/constants/roles.constants';
+import { ROLES, ROLE_LABELS } from '@/features/auth/constants/roles.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
 
 import NotificationPopover from './NotificationPopover';
 import ProfilePopover from './ProfilePopover';
 import styles from './PortalHeader.module.css';
 
-const PAGE_INFO = [
-  {
-    path: ROUTES.DASHBOARD,
+const DASHBOARD_INFO = {
+  [ROLES.CUSTOMER]: {
     title: 'Dashboard',
     subtitle: 'Selamat datang di PNJ PRIME',
   },
+  [ROLES.SUPER_ADMIN]: {
+    title: 'Dashboard Super Admin',
+    subtitle: 'PSelamat datang kembali, lihat ringkasan sistem hari ini',
+  },
+};
+
+const PAGE_INFO = [
   {
     path: ROUTES.MY_ORDERS,
     title: 'Pesanan Saya & Riwayat Pesanan',
@@ -79,14 +85,20 @@ export default function PortalHeader() {
   const [activePopover, setActivePopover] = useState(null);
   const { user } = useAuth();
 
-  const page = PAGE_INFO.find(
-    (item) =>
-      location.pathname === item.path ||
-      location.pathname.startsWith(`${item.path}/`)
-  ) || {
-    title: 'PNJ PRIME',
-    subtitle: 'Layanan terpadu Politeknik Negeri Jakarta',
-  };
+  const page =
+    location.pathname === ROUTES.DASHBOARD
+      ? (DASHBOARD_INFO[user?.role] ?? {
+          title: 'Dashboard',
+          subtitle: 'Selamat datang di PNJ PRIME',
+        })
+      : PAGE_INFO.find(
+          (item) =>
+            location.pathname === item.path ||
+            location.pathname.startsWith(`${item.path}/`)
+        ) || {
+          title: 'PNJ PRIME',
+          subtitle: 'Layanan terpadu Politeknik Negeri Jakarta',
+        };
 
   const togglePopover = (name) => {
     setActivePopover((current) => (current === name ? null : name));

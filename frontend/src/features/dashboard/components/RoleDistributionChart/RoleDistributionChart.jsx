@@ -1,0 +1,68 @@
+import { useState } from 'react';
+import { MoreVertical } from 'lucide-react';
+import styles from './RoleDistributionChart.module.css';
+
+export default function RoleDistributionChart({ data = [] }) {
+  const [hoveredItem, setHoveredItem] = useState(null);
+  const radius = 60;
+  const circumference = 2 * Math.PI * radius;
+
+  let accumulatedOffset = 0;
+
+  return (
+    <div className={styles.card}>
+      <div className={styles.header}>
+        <h3>Distribusi Pengguna Berdasarkan Role</h3>
+        <button className={styles.iconBtn}>
+          <MoreVertical size={18} />
+        </button>
+      </div>
+
+      <div className={styles.chartContainer}>
+        <svg viewBox="0 0 160 160" className={styles.svgChart}>
+          {data.map((item, idx) => {
+            const strokeDasharray = `${(item.percentage / 100) * circumference} ${circumference}`;
+            const strokeDashoffset = -accumulatedOffset;
+            accumulatedOffset += (item.percentage / 100) * circumference;
+
+            return (
+              <circle
+                key={idx}
+                cx="80"
+                cy="80"
+                r={radius}
+                fill="none"
+                stroke={item.color}
+                strokeWidth="20"
+                strokeDasharray={strokeDasharray}
+                strokeDashoffset={strokeDashoffset}
+                className={styles.segment}
+                onMouseEnter={() => setHoveredItem(item)}
+                onMouseLeave={() => setHoveredItem(null)}
+              />
+            );
+          })}
+        </svg>
+
+        {hoveredItem && (
+          <div className={styles.tooltip}>
+            <strong>{hoveredItem.label}</strong>
+            <span>{hoveredItem.count} pengguna</span>
+          </div>
+        )}
+      </div>
+
+      <div className={styles.legendGrid}>
+        {data.map((item, idx) => (
+          <div key={idx} className={styles.legendItem}>
+            <span
+              className={styles.colorDot}
+              style={{ backgroundColor: item.color }}
+            />
+            <span className={styles.legendLabel}>{item.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

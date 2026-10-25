@@ -39,8 +39,11 @@ export const ROUTES = {
   PRODUK_SUBMISSION_HISTORY: '/pengajuan-produk/riwayat',
   MONITORING: '/pemantauan',
 
-  ACCOUNT_MANAGEMENT: '/manajemen-akun',
+  USER_MANAGEMENT: '/manajemen-pengguna',
   ROLE_MANAGEMENT: '/manajemen-role',
+  ACTIVITY_LOG: '/log-aktivitas',
+  CATALOG_SUBMISSION_LIST: '/list-pengajuan-katalog',
+  CATALOG_VERIFICATION_HISTORY: '/riwayat-verifikasi-katalog',
 
   NOT_FOUND: '*',
 };

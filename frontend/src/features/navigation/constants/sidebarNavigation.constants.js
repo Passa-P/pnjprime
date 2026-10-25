@@ -1,18 +1,16 @@
-
 import {
   LayoutDashboard,
   Package,
   History,
   CreditCard,
   Wallet,
-  ChartNetwork,
   ClipboardCheck,
   FilePlus,
   FileClock,
   View,
-  Users,
-  ShieldCheck,
+  UserCog,
 } from 'lucide-react';
+import { FaShieldAlt } from 'react-icons/fa';
 
 import { ROLES } from '@/features/auth/constants/roles.constants';
 import { ROUTES } from '@/constants/routes.constants';
@@ -26,20 +24,44 @@ export const SIDEBAR_NAVIGATION = {
   ],
 
   [ROLES.ADMIN_RTPU]: [
-    { label: 'Kelola Katalog', path: ROUTES.CATALOG_MANAGEMENT, Icon: LayoutDashboard },
-    { label: 'Pengajuan Katalog', path: ROUTES.CATALOG_SUBMISSION, Icon: Package },
-    { label: 'List Pengajuan Layanan', path: ROUTES.ORDER_REQUESTS, Icon: ClipboardCheck },
+    {
+      label: 'Kelola Katalog',
+      path: ROUTES.CATALOG_MANAGEMENT,
+      Icon: LayoutDashboard,
+    },
+    {
+      label: 'Pengajuan Katalog',
+      path: ROUTES.CATALOG_SUBMISSION,
+      Icon: Package,
+    },
+    {
+      label: 'List Pengajuan Layanan',
+      path: ROUTES.ORDER_REQUESTS,
+      Icon: ClipboardCheck,
+    },
   ],
 
   [ROLES.ADMIN_P3M]: [
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
-    { label: 'Pengajuan Produk', path: ROUTES.PRODUK_SUBMISSIONS, Icon: FilePlus },
-    { label: 'Riwayat Pengajuan', path: ROUTES.PRODUK_SUBMISSION_HISTORY, Icon: FileClock },
+    {
+      label: 'Pengajuan Produk',
+      path: ROUTES.PRODUK_SUBMISSIONS,
+      Icon: FilePlus,
+    },
+    {
+      label: 'Riwayat Pengajuan',
+      path: ROUTES.PRODUK_SUBMISSION_HISTORY,
+      Icon: FileClock,
+    },
   ],
 
   [ROLES.PIMPINAN_RTPU]: [
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
-    { label: 'Persetujuan Produk', path: ROUTES.PRODUK_SUBMISSIONS, Icon: ClipboardCheck },
+    {
+      label: 'Persetujuan Produk',
+      path: ROUTES.PRODUK_SUBMISSIONS,
+      Icon: ClipboardCheck,
+    },
     { label: 'Pemantauan', path: ROUTES.MONITORING, Icon: View },
   ],
 
@@ -49,7 +71,26 @@ export const SIDEBAR_NAVIGATION = {
 
   [ROLES.SUPER_ADMIN]: [
     { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
-    { label: 'Manajemen Akun', path: ROUTES.ACCOUNT_MANAGEMENT, Icon: Users },
-    { label: 'Manajemen Role', path: ROUTES.ROLE_MANAGEMENT, Icon: ShieldCheck },
+    {
+      label: 'Manajemen Pengguna',
+      path: ROUTES.USER_MANAGEMENT,
+      Icon: UserCog,
+    },
+    {
+      label: 'Manajemen Role',
+      path: ROUTES.ROLE_MANAGEMENT,
+      Icon: FaShieldAlt,
+    },
+    { label: 'Log Aktivitas', path: ROUTES.ACTIVITY_LOG, Icon: History },
+    {
+      label: 'List Pengajuan Katalog',
+      path: ROUTES.CATALOG_SUBMISSION_LIST,
+      Icon: Package,
+    },
+    {
+      label: 'Riwayat Verifikasi Katalog',
+      path: ROUTES.CATALOG_VERIFICATION_HISTORY,
+      Icon: History,
+    },
   ],
 };
