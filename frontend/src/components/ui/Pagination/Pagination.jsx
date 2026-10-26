@@ -4,10 +4,10 @@ import styles from './Pagination.module.css';
 export default function Pagination({
   currentPage,
   totalPages,
-  totalItems,
-  itemsPerPage,
+  totalItems = 0,
+  itemsPerPage = 10,
   onPageChange,
-  className,
+  className = '',
 }) {
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
 

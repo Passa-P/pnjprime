@@ -1,30 +1,38 @@
 
 import { useState } from 'react';
 
-export default function usePagination(data, itemsPerPage = 9) {
+export function usePagination(data, itemsPerPage = 9) {
   const [currentPage, setCurrentPage] = useState(1);
 
   const totalItems = data.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
-  const startIndex = (currentPage - 1) * itemsPerPage;
+  const safeCurrentPage = Math.max(
+    1,
+    Math.min(currentPage, Math.max(totalPages, 1))
+  );
+
+  const startIndex = (safeCurrentPage - 1) * itemsPerPage;
 
   const paginatedData = data.slice(
     startIndex,
-    startIndex + itemsPerPage,
+    startIndex + itemsPerPage
   );
 
   const handlePageChange = (page) => {
     setCurrentPage(
-      Math.max(1, Math.min(page, Math.max(totalPages, 1))),
+      Math.max(1, Math.min(page, Math.max(totalPages, 1)))
     );
   };
 
   return {
-    currentPage,
+    currentPage: safeCurrentPage,
     totalPages,
     totalItems,
     paginatedData,
+    setCurrentPage: handlePageChange,
     onPageChange: handlePageChange,
   };
 }
+
+export default usePagination;
