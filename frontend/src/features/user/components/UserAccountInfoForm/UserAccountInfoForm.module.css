@@ -1,0 +1,62 @@
+.card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 24px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--font-inter);
+  margin-bottom: 4px;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin-left: -32px;
+  margin-right: -32px;
+}
+
+.fullRow {
+  display: flex;
+  flex-direction: column;
+}
+
+.gridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.optionsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.switchGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.switchWrapper {
+  width: fit-content;
+}
+
+.checkboxGroup {
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .gridTwo {
+    grid-template-columns: 1fr;
+  }
+}

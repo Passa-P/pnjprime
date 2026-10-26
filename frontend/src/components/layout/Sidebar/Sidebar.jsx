@@ -37,10 +37,11 @@ export default function Sidebar() {
       </NavLink>
 
       <nav className={styles.navigation}>
-        {menuItems.map(({ label, path, Icon }) => (
+        {menuItems.map(({ label, path, Icon, end = true }) => (
           <NavLink
             key={path}
             to={path}
+            end={end}
             className={({ isActive }) =>
               `${styles.menuItem} ${isActive ? styles.active : ''}`
             }

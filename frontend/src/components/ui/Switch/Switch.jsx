@@ -6,9 +6,10 @@ export default function Switch({
   onChange,
   disabled = false,
   variant = 'default',
+  className
 }) {
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${className}`}>
       {label && <label className={styles.label}>{label}</label>}
 
       <div

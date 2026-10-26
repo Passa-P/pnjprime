@@ -18,6 +18,29 @@
   margin: 8px 0 0;
 }
 
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.breadcrumb a {
+  color: var(--color-subtitle);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-primary);
+}
+
+.breadcrumbActive {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
 .actions {
   display: flex;
   align-items: center;

@@ -75,6 +75,7 @@ export const SIDEBAR_NAVIGATION = {
       label: 'Manajemen Pengguna',
       path: ROUTES.USER_MANAGEMENT,
       Icon: UserCog,
+      end: false,
     },
     {
       label: 'Manajemen Role',

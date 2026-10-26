@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { Bell, MessageCircleMore } from 'lucide-react';
 import { FaUser } from 'react-icons/fa6';
 
@@ -74,6 +74,14 @@ const PAGE_INFO = [
     subtitle: 'Lihat & kelola pengguna',
   },
   {
+    path: ROUTES.USER_CREATE,
+    title: 'Tambah Pengguna Baru',
+    breadcrumb: [
+      { label: 'Manajemen Pengguna', path: ROUTES.USER_MANAGEMENT },
+      { label: 'Tambah Pengguna' },
+    ],
+  },
+  {
     path: ROUTES.ROLE_MANAGEMENT,
     title: 'Manajemen Role',
     subtitle: 'Kelola role dan hak akses pengguna',
@@ -91,14 +99,15 @@ export default function PortalHeader() {
           title: 'Dashboard',
           subtitle: 'Selamat datang di PNJ PRIME',
         })
-      : PAGE_INFO.find(
-          (item) =>
-            location.pathname === item.path ||
-            location.pathname.startsWith(`${item.path}/`)
+      : PAGE_INFO.find((item) => location.pathname === item.path) ||
+        PAGE_INFO.find((item) =>
+          location.pathname.startsWith(`${item.path}/`)
         ) || {
           title: 'PNJ PRIME',
           subtitle: 'Layanan terpadu Politeknik Negeri Jakarta',
         };
+
+  const isUserCreate = location.pathname === ROUTES.USER_CREATE;
 
   const togglePopover = (name) => {
     setActivePopover((current) => (current === name ? null : name));
@@ -107,8 +116,25 @@ export default function PortalHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.pageInfo}>
+        {page.breadcrumb && (
+          <div className={styles.breadcrumb}>
+            {page.breadcrumb.map((item, index) => (
+              <span key={item.label}>
+                {index > 0 && <span> / </span>}
+
+                {item.path ? (
+                  <Link to={item.path}>{item.label}</Link>
+                ) : (
+                  <span className={styles.breadcrumbActive}>{item.label}</span>
+                )}
+              </span>
+            ))}
+          </div>
+        )}
+
         <h1>{page.title}</h1>
-        <p>{page.subtitle}</p>
+
+        {!page.breadcrumb && page.subtitle && <p>{page.subtitle}</p>}
       </div>
 
       <div className={styles.actions}>

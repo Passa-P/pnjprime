@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
+import { ROUTES } from '@/constants/routes.constants';
 import UserFilterBar from '@/features/user/components/UserFilterBar/UserFilterBar';
 import UserTable from '@/features/user/components/UserTable/UserTable';
 import Pagination from '@/components/ui/Pagination/Pagination';
@@ -15,6 +17,7 @@ const initialFilters = {
 };
 
 export default function UserManagement() {
+  const navigate = useNavigate();
   const [users, setUsers] = useState(MOCK_USERS);
   const [filters, setFilters] = useState(initialFilters);
 
@@ -51,7 +54,7 @@ export default function UserManagement() {
           onFilterChange={handleFilterChange}
           onReset={handleResetFilters}
           totalUsers={filteredUsers.length}
-          onCreateClick={() => console.log('Tambah user baru')}
+          onCreateClick={() => navigate(ROUTES.USER_CREATE)}
         />
 
         <UserTable

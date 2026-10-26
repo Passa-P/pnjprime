@@ -7,6 +7,8 @@ export default function Dropdown({
   onChange,
   placeholder,
   hint,
+  hintIcon: HintIcon,
+  hintColor = 'var(--color-hint)',
   error,
   required = false,
   variant = 'default',
@@ -40,7 +42,12 @@ export default function Dropdown({
       {error ? (
         <span className={styles.error}>{error}</span>
       ) : (
-        hint && <span className={styles.hint}>{hint}</span>
+        hint && (
+          <div className={styles.hint} style={{ color: hintColor }}>
+            {HintIcon && <HintIcon size={14} />}
+            <span>{hint}</span>
+          </div>
+        )
       )}
     </div>
   );

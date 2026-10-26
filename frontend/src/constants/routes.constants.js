@@ -40,6 +40,7 @@ export const ROUTES = {
   MONITORING: '/pemantauan',
 
   USER_MANAGEMENT: '/manajemen-pengguna',
+  USER_CREATE: '/manajemen-pengguna/tambah-pengguna',
   ROLE_MANAGEMENT: '/manajemen-role',
   ACTIVITY_LOG: '/log-aktivitas',
   CATALOG_SUBMISSION_LIST: '/list-pengajuan-katalog',
