@@ -69,9 +69,9 @@ const PAGE_INFO = [
     subtitle: 'Pantau dan kelola semua produk dan ruangan',
   },
   {
-    path: ROUTES.ACCOUNT_MANAGEMENT,
-    title: 'Manajemen Akun',
-    subtitle: 'Kelola akun pengguna',
+    path: ROUTES.USER_MANAGEMENT,
+    title: 'Manajemen Pengguna',
+    subtitle: 'Lihat & kelola pengguna',
   },
   {
     path: ROUTES.ROLE_MANAGEMENT,

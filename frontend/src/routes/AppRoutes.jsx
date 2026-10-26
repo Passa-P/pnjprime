@@ -51,6 +51,7 @@ import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
 import Monitoring from '@/pages/direktur/Monitoring/Monitoring';
 
 import SuperAdminDashboard from '@/pages/super-admin/SuperAdminDashboard/SuperAdminDashboard';
+import UserManagement from '@/pages/super-admin/UserManagement/UserManagement';
 
 import NotFound from '@/pages/public/NotFound/NotFound';
 
@@ -168,7 +169,7 @@ export default function AppRoutes() {
 
           {/* Super Admin */}
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.USER_MANAGEMENT]} />}>
-            <Route path={ROUTES.USER_MANAGEMENT} element={<FeaturePlaceholderPage title="Manajemen Pengguna" />} />
+            <Route path={ROUTES.USER_MANAGEMENT} element={<UserManagement />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ROLE_MANAGEMENT]} />}>

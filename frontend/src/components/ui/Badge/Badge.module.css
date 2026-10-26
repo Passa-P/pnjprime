@@ -54,6 +54,42 @@
   border: 1px solid #cbd5e1;
 }
 
+.cyan {
+  background-color: #C5EAE6;
+  color: #0F9D96;
+  border: 1px solid #8DD3CC;
+}
+
+.green {
+  background-color: #C9EFEB;
+  color: #168B85;
+  border: 1px solid #8ADBD4;
+}
+
+.yellow {
+  background-color: #F9EDB5;
+  color: #967500;
+  border: 1px solid #EED66C;
+}
+
+.orange {
+  background-color: #FBE4B2;
+  color: #A65F00;
+  border: 1px solid #F4C66D;
+}
+
+.slate {
+  background-color: #D8E0E3;
+  color: #546E7A;
+  border: 1px solid #AABBC1;
+}
+
+.purple {
+  background-color: #E5D8F3;
+  color: #7E57C2;
+  border: 1px solid #C5A9E4;
+}
+
 .large {
   font-family: var(--font-inter);
   font-weight: 600;

@@ -1,0 +1,138 @@
+.tableResponsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  background-color: #2cb5a8;
+  color: var(--color-white);
+  font-weight: 600;
+  padding: 24px 20px;
+  text-align: left;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.table th:first-child {
+  padding-left: 24px;
+}
+
+.table th:last-child {
+  padding-right: 60px;
+}
+
+.right {
+  text-align: right !important;
+}
+
+.table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+  color: var(--color-title);
+}
+
+.table td:first-child {
+  padding-left: 24px;
+}
+
+.table td:last-child {
+  padding-right: 24px;
+}
+
+.bold {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.userCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.userName {
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+.userEmail {
+  font-size: 12px;
+  color: var(--color-subtitle);
+}
+
+.statusActive {
+  color: #2DBB4E;
+  font-weight: 600;
+}
+
+.statusInactive {
+  color: #FF1E38;
+  font-weight: 600;
+}
+
+.dateCell {
+  color: var(--color-subtitle);
+  white-space: nowrap;
+}
+
+.actionCell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.actionCell button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+}
+
+.actionCell button:hover {
+  opacity: 0.75;
+}
+
+.iconBtnBlue {
+  color: var(--color-blue);
+}
+
+.iconBtnPurple {
+  color: #9200A9;
+}
+
+.iconBtnRed {
+  color: #FF1E38;
+}
+
+.iconBtnGreen {
+  color: #2DBB4E;
+}
+
+.iconBtnDark {
+  color: #334155;
+}
