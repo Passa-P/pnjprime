@@ -87,6 +87,17 @@
   transform: translateY(-1px);
 }
 
+/* Variant Green Outline */
+.outlineGreen {
+  background-color: var(--color-white);
+  color: var(--color-primary-dark);
+  border: 1px solid var(--color-primary);
+}
+
+.outlineGreen:hover {
+  background-color: var(--color-primary-transparent);
+}
+
 /* Variant Light Green */
 .light-green {
   background-color: var(--color-primary-light);
@@ -170,6 +181,18 @@
   background-color: var(--color-blue-surface);
 }
 
+/* Variant Light Blue */
+.lightBlue {
+  background-color: #F1F7FF;
+  border: 1px solid var(--color-blue);
+  color: #1B7EFF;
+}
+
+.lightBlue:hover {
+  background-color: #ddebff;
+  border-color: var(--color-blue);
+}
+
 /* Variant Red */
 .red {
   background-color: #D80000;
@@ -180,6 +203,17 @@
 .red:hover {
   background-color: #b30000;
   border-color: #b30000;
+}
+
+/* Variant Red Outline */
+.outlineRed {
+  background-color: var(--color-white);
+  color: #D80000;
+  border: 1px solid #D80000;
+}
+
+.outlineRed:hover {
+  background-color: rgba(249, 60, 60, 0.1);
 }
 
 /* Variant Icon Only */

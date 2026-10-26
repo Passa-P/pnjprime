@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, Link, matchPath } from 'react-router-dom';
 import { Bell, MessageCircleMore } from 'lucide-react';
 import { FaUser } from 'react-icons/fa6';
 
@@ -82,6 +82,14 @@ const PAGE_INFO = [
     ],
   },
   {
+    path: ROUTES.USER_DETAIL,
+    title: 'Detail Pengguna',
+    breadcrumb: [
+      { label: 'Manajemen Pengguna', path: ROUTES.USER_MANAGEMENT },
+      { label: 'Detail Pengguna' },
+    ],
+  },
+  {
     path: ROUTES.ROLE_MANAGEMENT,
     title: 'Manajemen Role',
     subtitle: 'Kelola role dan hak akses pengguna',
@@ -99,15 +107,15 @@ export default function PortalHeader() {
           title: 'Dashboard',
           subtitle: 'Selamat datang di PNJ PRIME',
         })
-      : PAGE_INFO.find((item) => location.pathname === item.path) ||
+      : PAGE_INFO.find((item) =>
+          matchPath({ path: item.path, end: true }, location.pathname)
+        ) ||
         PAGE_INFO.find((item) =>
           location.pathname.startsWith(`${item.path}/`)
         ) || {
           title: 'PNJ PRIME',
           subtitle: 'Layanan terpadu Politeknik Negeri Jakarta',
         };
-
-  const isUserCreate = location.pathname === ROUTES.USER_CREATE;
 
   const togglePopover = (name) => {
     setActivePopover((current) => (current === name ? null : name));

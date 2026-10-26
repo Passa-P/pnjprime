@@ -1,14 +1,21 @@
+import { useNavigate } from 'react-router-dom';
 import { Eye, SquarePen, UserX, UserCheck, KeyRound } from 'lucide-react';
 import Badge from '@/components/ui/Badge/Badge';
+import { ROUTES } from '@/constants/routes.constants';
 import styles from './UserTable.module.css';
 
 export default function UserTable({
   users = [],
-  onViewDetail,
   onEdit,
   onToggleStatus,
   onResetPassword,
 }) {
+  const navigate = useNavigate();
+
+  const handleGoToDetail = (userId) => {
+    navigate(ROUTES.USER_DETAIL.replace(':id', userId));
+  };
+
   return (
     <div className={styles.tableResponsive}>
       <table className={styles.table}>
@@ -25,9 +32,17 @@ export default function UserTable({
         <tbody>
           {users.map((user) => (
             <tr key={user.id}>
-              <td className={styles.bold}>{user.id}</td>
+              <td
+                className={`${styles.bold} ${styles.clickable}`}
+                onClick={() => handleGoToDetail(user.id)}
+              >
+                {user.id}
+              </td>
               <td>
-                <div className={styles.userCell}>
+                <div
+                  className={`${styles.userCell} ${styles.clickable}`}
+                  onClick={() => handleGoToDetail(user.id)}
+                >
                   <img
                     src={user.avatar}
                     alt={user.name}
@@ -59,7 +74,7 @@ export default function UserTable({
                   <button
                     className={styles.iconBtnBlue}
                     title="Lihat Detail"
-                    onClick={() => onViewDetail?.(user)}
+                    onClick={() => handleGoToDetail(user.id)}
                   >
                     <Eye size={18} />
                   </button>

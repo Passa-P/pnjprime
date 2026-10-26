@@ -1,0 +1,63 @@
+import { ArrowLeft, KeyRound, SquarePen, UserX, UserCheck } from 'lucide-react';
+
+import Button from '@/components/ui/Button/Button';
+import Badge from '@/components/ui/Badge/Badge';
+import styles from './UserHeaderCard.module.css';
+
+export default function UserHeaderCard({ user, onBack }) {
+  return (
+    <div className={styles.card}>
+      <div className={styles.userInfoGroup}>
+        <img src={user.avatar} alt={user.name} className={styles.avatar} />
+        <div className={styles.userMeta}>
+          <div className={styles.nameRow}>
+            <h2 className={styles.name}>{user.name}</h2>
+            <span
+              className={
+                user.status === 'active'
+                  ? styles.statusActivePill
+                  : styles.statusInactivePill
+              }
+            >
+              ● {user.status === 'active' ? 'AKTIF' : 'NONAKTIF'}
+            </span>
+          </div>
+          <span className={styles.userId}>ID: {user.id}</span>
+          <div className={styles.badgeWrapper}>
+            <Badge variant={user.roleVariant || 'cyan'}>
+              {user.role?.toUpperCase()}
+            </Badge>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.actionGroup}>
+        <Button variant="outlineYellowDarkText" onClick={onBack}>
+          <ArrowLeft size={16} />
+          Kembali
+        </Button>
+        <Button variant="outlineBlue">
+          <KeyRound size={16} />
+          Reset Password
+        </Button>
+        <Button variant="blue">
+          <SquarePen size={16} />
+          Edit Pengguna
+        </Button>
+        <Button
+          variant={user.status === 'active' ? 'outlineRed' : 'outlineGreen'}
+        >
+          {user.status === 'active' ? (
+            <>
+              <UserX size={16} /> Nonaktifkan Akun
+            </>
+          ) : (
+            <>
+              <UserCheck size={16} /> Aktifkan Akun
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}

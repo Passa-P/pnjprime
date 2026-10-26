@@ -1,0 +1,117 @@
+.card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--font-inter);
+  color: var(--color-title);
+  margin: 2px 0;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin-left: -24px;
+  margin-right: -24px;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-subtitle);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.roleBox {
+  background-color: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.roleContent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.roleTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #168e87;
+}
+
+.roleDesc {
+  font-size: 12px;
+  color: var(--color-subtitle);
+  display: block;
+}
+
+.gridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.statusBox {
+  background-color: var(--color-light-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.statusTextActive {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2DBB4E;
+}
+
+.statusTextInactive {
+  font-size: 14px;
+  font-weight: 700;
+  color: #FF1E38;
+}
+
+.valueText {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-body);
+}
+
+.loginBox {
+  background-color: var(--color-light-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.loginRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.loginTime {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+.ipAddress {
+  font-size: 11px;
+  color: var(--color-subtitle);
+  margin-top: 8px;
+}

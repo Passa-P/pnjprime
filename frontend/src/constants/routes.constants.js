@@ -41,6 +41,7 @@ export const ROUTES = {
 
   USER_MANAGEMENT: '/manajemen-pengguna',
   USER_CREATE: '/manajemen-pengguna/tambah-pengguna',
+  USER_DETAIL: '/manajemen-pengguna/users/:id',
   ROLE_MANAGEMENT: '/manajemen-role',
   ACTIVITY_LOG: '/log-aktivitas',
   CATALOG_SUBMISSION_LIST: '/list-pengajuan-katalog',
