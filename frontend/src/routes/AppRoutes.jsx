@@ -48,6 +48,7 @@ import ManageCatalog from '@/pages/admin-rtpu/CatalogManagement/CatalogManagemen
 import ManageProdukRuangan from '@/pages/admin-rtpu/CatalogSubmission/CatalogSubmission';
 import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
 
+import CatalogSubmissionList from '@/pages/pimpinan-rtpu/CatalogSubmissionList/CatalogSubmissionList';
 import Monitoring from '@/pages/direktur/Monitoring/Monitoring';
 
 import SuperAdminDashboard from '@/pages/super-admin/SuperAdminDashboard/SuperAdminDashboard';
@@ -156,13 +157,22 @@ export default function AppRoutes() {
             <Route path={ROUTES.ORDER_REQUESTS} element={<OrderRequests />} />
           </Route>
 
-          {/* Admin P3M dan Pimpinan RTPU */}
+          {/* Admin P3M */}
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_SUBMISSIONS]} />}>
             <Route path={ROUTES.PRODUK_SUBMISSIONS} element={<FeaturePlaceholderPage title="Pengajuan Produk" />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_SUBMISSION_HISTORY]} />}>
             <Route path={ROUTES.PRODUK_SUBMISSION_HISTORY} element={<FeaturePlaceholderPage title="Riwayat Pengajuan Produk" />} />
+          </Route>
+
+          {/* Pimpinan RTPU */}
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION_LIST]} />}>
+            <Route path={ROUTES.CATALOG_SUBMISSION_LIST} element={<CatalogSubmissionList />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_VERIFICATION_HISTORY]} />}>
+            <Route path={ROUTES.CATALOG_VERIFICATION_HISTORY} element={<FeaturePlaceholderPage title="Riwayat Verifikasi Katalog" />} />
           </Route>
 
           {/* Pimpinan RTPU dan Direktur */}
@@ -193,14 +203,6 @@ export default function AppRoutes() {
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ACTIVITY_LOG]} />}>
             <Route path={ROUTES.ACTIVITY_LOG} element={<FeaturePlaceholderPage title="Log Aktivitas" />} />
-          </Route>
-
-          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION_LIST]} />}>
-            <Route path={ROUTES.CATALOG_SUBMISSION_LIST} element={<FeaturePlaceholderPage title="List Pengajuan Katalog" />} />
-          </Route>
-
-          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_VERIFICATION_HISTORY]} />}>
-            <Route path={ROUTES.CATALOG_VERIFICATION_HISTORY} element={<FeaturePlaceholderPage title="Riwayat Verifikasi Katalog" />} />
           </Route>
         </Route>
       </Route>

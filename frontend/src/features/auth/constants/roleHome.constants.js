@@ -18,8 +18,8 @@ export const ROLE_HOME = {
   },
 
   [ROLES.PIMPINAN_RTPU]: {
-    route: ROUTES.DASHBOARD,
-    label: 'Dashboard',
+    route: ROUTES.CATALOG_SUBMISSION_LIST,
+    label: 'Pengajuan Katalog',
   },
 
   [ROLES.DIREKTUR]: {

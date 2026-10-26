@@ -64,6 +64,17 @@ const PAGE_INFO = [
     subtitle: 'Lihat riwayat pengajuan produk',
   },
   {
+    path: ROUTES.CATALOG_SUBMISSION_LIST,
+    title: 'List Pengajuan Katalog',
+    subtitle: 'Daftar pengajuan katalog, produk, dan jasa',
+  },
+  {
+    path: ROUTES.CATALOG_VERIFICATION_HISTORY,
+    title: 'Riwayat Verifikasi Katalog',
+    subtitle:
+      'Daftar riwayat verifikasi pengajuan katalog produk, ruangan, jasa',
+  },
+  {
     path: ROUTES.MONITORING,
     title: 'Pemantauan Riwayat Produk',
     subtitle: 'Pantau dan kelola semua produk dan ruangan',
@@ -125,6 +136,18 @@ export default function PortalHeader() {
           subtitle: 'Layanan terpadu Politeknik Negeri Jakarta',
         };
 
+  const isPimpinanRTPU = user?.role === ROLES.PIMPINAN_RTPU;
+
+  const pageInfo =
+    isPimpinanRTPU && location.pathname === ROUTES.MONITORING
+      ? {
+          ...page,
+          title: 'Pemantauan Layanan Katalog',
+          subtitle:
+            'Pantau dan lihat semua layanan yang telah dipesan customer',
+        }
+      : page;
+
   const togglePopover = (name) => {
     setActivePopover((current) => (current === name ? null : name));
   };
@@ -132,9 +155,9 @@ export default function PortalHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.pageInfo}>
-        {page.breadcrumb && (
+        {pageInfo.breadcrumb && (
           <div className={styles.breadcrumb}>
-            {page.breadcrumb.map((item, index) => (
+            {pageInfo.breadcrumb.map((item, index) => (
               <span key={item.label}>
                 {index > 0 && <span> / </span>}
 
@@ -148,9 +171,11 @@ export default function PortalHeader() {
           </div>
         )}
 
-        <h1>{page.title}</h1>
+        <h1>{pageInfo.title}</h1>
 
-        {!page.breadcrumb && page.subtitle && <p>{page.subtitle}</p>}
+        {!pageInfo.breadcrumb && pageInfo.subtitle && (
+          <p>{pageInfo.subtitle}</p>
+        )}
       </div>
 
       <div className={styles.actions}>

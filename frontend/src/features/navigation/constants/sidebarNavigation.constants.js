@@ -56,11 +56,15 @@ export const SIDEBAR_NAVIGATION = {
   ],
 
   [ROLES.PIMPINAN_RTPU]: [
-    { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
     {
-      label: 'Persetujuan Produk',
-      path: ROUTES.PRODUK_SUBMISSIONS,
-      Icon: ClipboardCheck,
+      label: 'List Pengajuan Katalog',
+      path: ROUTES.CATALOG_SUBMISSION_LIST,
+      Icon: Package,
+    },
+    {
+      label: 'Riwayat Verifikasi Katalog',
+      path: ROUTES.CATALOG_VERIFICATION_HISTORY,
+      Icon: History,
     },
     { label: 'Pemantauan', path: ROUTES.MONITORING, Icon: View },
   ],

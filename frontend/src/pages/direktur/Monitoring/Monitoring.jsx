@@ -3,6 +3,8 @@ import usePagination from '@/hooks/usePagination';
 import useAuth from '@/features/auth/hooks/useAuth';
 import getOrderNavigation from '@/features/order/utils/orderNavigation';
 
+import { ROLES } from '@/features/auth/constants/roles.constants';
+
 import DashboardHero from '@/features/dashboard/components/DashboardHero/DashboardHero';
 import StatCard from '@/components/ui/StatCard/StatCard';
 import ChartCard from '@/components/ui/ChartCard/ChartCard';
@@ -28,6 +30,9 @@ const durationOptions = [
 export default function Monitoring() {
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  const isPimpinanRTPU = user?.role === ROLES.PIMPINAN_RTPU;
+
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(MONITORING_TRANSACTIONS, 5);
 
@@ -45,40 +50,45 @@ export default function Monitoring() {
 
   return (
     <div className={styles.container}>
-      <DashboardHero
-        userName={user?.name ?? 'Direktur PNJ'}
-        dateText="Senin, 7 September 2026"
-        monitoringChips={MONITORING_CHIPS}
-        variant="monitoring"
-      />
+      {!isPimpinanRTPU && (
+        <>
+          <DashboardHero
+            userName={user?.name ?? 'Direktur PNJ'}
+            dateText="Senin, 7 September 2026"
+            monitoringChips={MONITORING_CHIPS}
+            variant="monitoring"
+          />
 
-      <div className={styles.statGrid}>
-        {MONITORING_STATS.map((stat) => (
-          <StatCard key={stat.id} {...stat} />
-        ))}
-      </div>
-
-      <div className={styles.overviewContainer}>
-        <div className={styles.overviewHeader}>
-          <div>
-            <h2>Management Overview</h2>
-            <p>Laporan Penghasilan Bulanan (Januari - Juni 2026)</p>
+          <div className={styles.statGrid}>
+            {MONITORING_STATS.map((stat) => (
+              <StatCard key={stat.id} {...stat} />
+            ))}
           </div>
-          <div className={styles.dropdownWrapper}>
-            <Dropdown options={durationOptions} value="6months" />
-          </div>
-        </div>
 
-        <div className={styles.chartGrid}>
-          {OVERVIEW_CHARTS.map((chart) => (
-            <ChartCard
-              key={chart.id}
-              {...chart}
-              isRuangan={chart.id === 'ruangan-rent'}
-            />
-          ))}
-        </div>
-      </div>
+          <div className={styles.overviewContainer}>
+            <div className={styles.overviewHeader}>
+              <div>
+                <h2>Management Overview</h2>
+                <p>Laporan Penghasilan Bulanan (Januari - Juni 2026)</p>
+              </div>
+
+              <div className={styles.dropdownWrapper}>
+                <Dropdown options={durationOptions} value="6months" />
+              </div>
+            </div>
+
+            <div className={styles.chartGrid}>
+              {OVERVIEW_CHARTS.map((chart) => (
+                <ChartCard
+                  key={chart.id}
+                  {...chart}
+                  isRuangan={chart.id === 'ruangan-rent'}
+                />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
 
       <div className={styles.tableCardContainer}>
         <OrderFilterBar
@@ -86,6 +96,7 @@ export default function Monitoring() {
           showCreateButton={false}
           showDropdowns={true}
         />
+
         <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
       </div>
 
