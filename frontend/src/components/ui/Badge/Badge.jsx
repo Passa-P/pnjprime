@@ -7,6 +7,7 @@ export default function Badge({
   size = 'normal',
   icon: Icon,
   iconColor,
+  className,
 }) {
   const isLarge = size === 'large';
 
@@ -15,7 +16,7 @@ export default function Badge({
       <span
         className={`${styles.badge} ${styles[variant] || styles.default} ${
           styles[size] || ''
-        }`}
+        } ${className}`}
       >
         {Icon && (
           <Icon

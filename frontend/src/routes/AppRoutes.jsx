@@ -49,6 +49,7 @@ import ManageProdukRuangan from '@/pages/admin-rtpu/CatalogSubmission/CatalogSub
 import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
 
 import CatalogSubmissionList from '@/pages/pimpinan-rtpu/CatalogSubmissionList/CatalogSubmissionList';
+import CatalogVerificationHistory from '@/pages/pimpinan-rtpu/CatalogVerificationHistory/CatalogVerificationHistory';
 import Monitoring from '@/pages/direktur/Monitoring/Monitoring';
 
 import SuperAdminDashboard from '@/pages/super-admin/SuperAdminDashboard/SuperAdminDashboard';
@@ -172,7 +173,7 @@ export default function AppRoutes() {
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_VERIFICATION_HISTORY]} />}>
-            <Route path={ROUTES.CATALOG_VERIFICATION_HISTORY} element={<FeaturePlaceholderPage title="Riwayat Verifikasi Katalog" />} />
+            <Route path={ROUTES.CATALOG_VERIFICATION_HISTORY} element={<CatalogVerificationHistory />} />
           </Route>
 
           {/* Pimpinan RTPU dan Direktur */}

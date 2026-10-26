@@ -1,8 +1,31 @@
-import { Clock } from 'lucide-react';
+import { Clock, Trash2 } from 'lucide-react';
+import { GoDotFill } from 'react-icons/go';
+
 import Button from '@/components/ui/Button/Button';
+import Badge from '@/components/ui/Badge/Badge';
 import styles from './CatalogSubmissionTable.module.css';
 
-export default function CatalogSubmissionTable({ data = [], onViewDetail }) {
+const STATUS_CONFIG = {
+  process: {
+    label: 'Proses',
+    variant: 'blue',
+  },
+  verified: {
+    label: 'Terverifikasi',
+    variant: 'success',
+  },
+  rejected: {
+    label: 'Ditolak',
+    variant: 'danger',
+  },
+};
+
+export default function CatalogSubmissionTable({
+  data = [],
+  showDelete = false,
+  onViewDetail,
+  onDelete,
+}) {
   return (
     <div className={styles.tableResponsive}>
       <table className={styles.table}>
@@ -16,37 +39,63 @@ export default function CatalogSubmissionTable({ data = [], onViewDetail }) {
           </tr>
         </thead>
         <tbody>
-          {data.map((row) => (
-            <tr key={row.id}>
-              <td className={styles.bold}>{row.noProduk}</td>
-              <td>
-                <div className={styles.produkCell}>
-                  <img
-                    src={row.image}
-                    alt={row.title}
-                    className={styles.thumb}
-                  />
-                  <span className={styles.produkTitle}>{row.title}</span>
-                </div>
-              </td>
-              <td>
-                <div className={styles.dateBadge}>
-                  <Clock size={14} color="#0F9D96" />
-                  <span>{row.submissionDate}</span>
-                </div>
-              </td>
-              <td>
-                <span className={styles.statusPill}>● {row.statusLabel}</span>
-              </td>
-              <td>
-                <div className={styles.actionCell}>
-                  <Button variant="subtle" onClick={() => onViewDetail?.(row)}>
-                    Detail
-                  </Button>
-                </div>
-              </td>
-            </tr>
-          ))}
+          {data.map((row) => {
+            const statusInfo = STATUS_CONFIG[row.status] || {
+              label: row.statusLabel || 'Proses',
+              variant: 'blue',
+            };
+
+            return (
+              <tr key={row.id}>
+                <td className={styles.bold}>{row.noProduk}</td>
+                <td>
+                  <div className={styles.produkCell}>
+                    <img
+                      src={row.image}
+                      alt={row.title}
+                      className={styles.thumb}
+                    />
+                    <span className={styles.produkTitle}>{row.title}</span>
+                  </div>
+                </td>
+                <td>
+                  <div className={styles.dateBadge}>
+                    <Clock size={14} color="#1B7EFF" />
+                    <span>{row.submissionDate}</span>
+                  </div>
+                </td>
+                <td>
+                  <Badge
+                    variant={statusInfo.variant}
+                    icon={GoDotFill}
+                    className={styles.statusPill}
+                  >
+                    {statusInfo.label}
+                  </Badge>
+                </td>
+                <td>
+                  <div className={styles.actionCell}>
+                    {showDelete && onDelete && (
+                      <Button
+                        variant="iconOnly"
+                        title="Hapus Ajuan"
+                        className={styles.deleteBtn}
+                        onClick={() => onDelete?.(row)}
+                      >
+                        <Trash2 size={16} />
+                      </Button>
+                    )}
+                    <Button
+                      variant="subtle"
+                      onClick={() => onViewDetail?.(row)}
+                    >
+                      Detail
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

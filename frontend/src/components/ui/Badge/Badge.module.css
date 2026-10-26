@@ -90,6 +90,12 @@
   border: 1px solid #C5A9E4;
 }
 
+.blue {
+  background-color: #D9E9FF;
+  color: #1B7EFF;
+  border: 0.5px solid #1B7EFF;
+}
+
 .large {
   font-family: var(--font-inter);
   font-weight: 600;

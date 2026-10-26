@@ -23,8 +23,7 @@ export const MOCK_CATALOG_SUBMISSIONS = [
     image: produkImg,
     category: 'produk',
     submissionDate: '29 Sep 2026',
-    status: 'need_verification',
-    statusLabel: 'Perlu Verifikasi',
+    status: 'process',
   },
   {
     id: 2,
@@ -33,8 +32,7 @@ export const MOCK_CATALOG_SUBMISSIONS = [
     image: produkImg,
     category: 'produk',
     submissionDate: '29 Sep 2026',
-    status: 'need_verification',
-    statusLabel: 'Perlu Verifikasi',
+    status: 'process',
   },
   {
     id: 3,
@@ -43,8 +41,7 @@ export const MOCK_CATALOG_SUBMISSIONS = [
     image: ruanganImg,
     category: 'ruangan',
     submissionDate: '29 Sep 2026',
-    status: 'need_verification',
-    statusLabel: 'Perlu Verifikasi',
+    status: 'process',
   },
   {
     id: 4,
@@ -53,7 +50,45 @@ export const MOCK_CATALOG_SUBMISSIONS = [
     image: ruanganImg,
     category: 'ruangan',
     submissionDate: '29 Sep 2026',
-    status: 'need_verification',
-    statusLabel: 'Perlu Verifikasi',
+    status: 'process',
+  },
+];
+
+export const MOCK_CATALOG_VERIFICATION = [
+  {
+    id: 1,
+    noProduk: 'BRG-2026-0081',
+    title: 'Flipper Zero',
+    image: produkImg,
+    category: 'produk',
+    submissionDate: '29 Sep 2026',
+    status: 'process',
+  },
+  {
+    id: 2,
+    noProduk: 'BRG-2026-0081',
+    title: 'Flipper Zero',
+    image: produkImg,
+    category: 'produk',
+    submissionDate: '29 Sep 2026',
+    status: 'verified',
+  },
+  {
+    id: 3,
+    noProduk: 'BKG-2026-0081',
+    title: 'Nama Ruang',
+    image: ruanganImg,
+    category: 'ruangan',
+    submissionDate: '29 Sep 2026',
+    status: 'rejected',
+  },
+  {
+    id: 4,
+    noProduk: 'BKG-2026-0081',
+    title: 'Nama Ruang',
+    image: ruanganImg,
+    category: 'ruangan',
+    submissionDate: '29 Sep 2026',
+    status: 'verified',
   },
 ];

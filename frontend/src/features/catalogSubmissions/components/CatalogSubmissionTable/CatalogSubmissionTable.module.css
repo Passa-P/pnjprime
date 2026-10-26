@@ -74,28 +74,33 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: #e6fffa;
+  background-color: #e8fffd;
   color: var(--color-title);
-  padding: 8px 14px;
+  padding: 12px 20px;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 500;
 }
 
 .statusPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background-color: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: var(--color-blue);
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 700;
+  padding: 8px 20px;
 }
 
 .actionCell {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 10px;
+}
+
+.deleteBtn {
+  height: 42px;
+  width: 42px;
+  border: 1px solid #fee2e2;
+  color: #ef4444;
+}
+
+.deleteBtn:hover {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
 }

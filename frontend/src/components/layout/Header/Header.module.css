@@ -259,6 +259,7 @@
 .profileText {
   display: flex;
   flex-direction: column;
+  font-family: var(--font-inter);
   gap: 4px;
 }
 
