@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react';
+import { Info, SquarePen } from 'lucide-react';
 import Input from '@/components/ui/Input/Input';
 import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import Switch from '@/components/ui/Switch/Switch';
@@ -10,24 +10,29 @@ export default function UserAccountInfoForm({
   formData,
   errors,
   onFormChange,
+  variant = 'default',
 }) {
+  const isEdit = variant === 'edit';
   const roleDropdownOptions = USER_ROLE_OPTIONS.filter(
     (item) => item.value !== 'all'
   );
 
   return (
-    <div className={styles.card}>
-      <h3 className={styles.sectionTitle}>Informasi Akun</h3>
+    <div className={`${styles.card} ${isEdit ? styles.editVariant : ''}`}>
+      <div className={styles.titleRow}>
+        <h3 className={styles.sectionTitle}>Informasi Akun</h3>
+        {isEdit && <SquarePen size={18} className={styles.editIcon} />}
+      </div>
 
       <hr className={styles.divider} />
 
-      {/* Role Selector */}
       <div className={styles.fullRow}>
         <Dropdown
           label="Role"
           required
           value={formData.role}
           options={roleDropdownOptions}
+          variant={variant}
           hint="Menentukan role akan mengatur hak akses modul secara otomatis."
           hintIcon={Info}
           hintColor="#0F9D96"
@@ -35,7 +40,6 @@ export default function UserAccountInfoForm({
         />
       </div>
 
-      {/* Password & Confirm Password */}
       <div className={styles.gridTwo}>
         <Input
           label="Password Awal"
@@ -43,6 +47,7 @@ export default function UserAccountInfoForm({
           required
           placeholder="Password123"
           value={formData.password}
+          variant={variant}
           onChange={(e) => onFormChange('password', e.target.value)}
         />
         <Input
@@ -52,16 +57,17 @@ export default function UserAccountInfoForm({
           placeholder="Password123"
           value={formData.confirmPassword}
           error={errors.confirmPassword}
+          variant={variant}
           onChange={(e) => onFormChange('confirmPassword', e.target.value)}
         />
       </div>
 
-      {/* Status Akun Switch & Checkbox Email */}
       <div className={styles.optionsSection}>
         <div className={styles.switchGroup}>
           <Switch
             label="Status Akun (Aktif / Nonaktif)"
             checked={formData.isActive}
+            variant="edit"
             className={styles.switchWrapper}
             onChange={(checked) => onFormChange('isActive', checked)}
           />

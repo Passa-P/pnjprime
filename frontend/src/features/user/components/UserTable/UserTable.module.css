@@ -46,6 +46,18 @@
   padding-right: 24px;
 }
 
+.table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: #e5f8f6;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
 .bold {
   font-weight: 700;
   white-space: nowrap;
@@ -91,7 +103,7 @@
 }
 
 .dateCell {
-  color: var(--color-subtitle);
+  color: var(--color-subtitle) !important;
   white-space: nowrap;
 }
 
@@ -134,5 +146,5 @@
 }
 
 .iconBtnDark {
-  color: #334155;
+  color: #4B5563;
 }

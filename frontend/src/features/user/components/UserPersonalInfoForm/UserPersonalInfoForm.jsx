@@ -1,18 +1,25 @@
+import { SquarePen } from 'lucide-react';
 import Input from '@/components/ui/Input/Input';
 import styles from './UserPersonalInfoForm.module.css';
 
 export default function UserPersonalInfoForm({
   formData,
   onFormChange,
+  variant = 'default',
 }) {
+  const isEdit = variant === 'edit';
+
   const handlePhoneChange = (e) => {
     const onlyNums = e.target.value.replace(/[^0-9]/g, '');
     onFormChange('phone', onlyNums);
   };
 
   return (
-    <div className={styles.card}>
-      <h3 className={styles.sectionTitle}>Informasi Personal</h3>
+    <div className={`${styles.card} ${isEdit ? styles.editVariant : ''}`}>
+      <div className={styles.titleRow}>
+        <h3 className={styles.sectionTitle}>Informasi Personal</h3>
+        {isEdit && <SquarePen size={18} className={styles.editIcon} />}
+      </div>
 
       <hr className={styles.divider} />
 
@@ -22,11 +29,12 @@ export default function UserPersonalInfoForm({
           required
           placeholder="Masukkan nama lengkap"
           value={formData.name}
+          variant={variant}
           onChange={(e) => onFormChange('name', e.target.value)}
         />
         <Input
           label="ID Pengguna (Auto)"
-          value={formData.userId}
+          value={formData.userId || formData.id}
           disabled
         />
       </div>
@@ -38,6 +46,7 @@ export default function UserPersonalInfoForm({
           required
           placeholder="andini.putri@pnj.ac.id"
           value={formData.email}
+          variant={variant}
           onChange={(e) => onFormChange('email', e.target.value)}
         />
         <Input
@@ -46,6 +55,7 @@ export default function UserPersonalInfoForm({
           required
           placeholder="08213232423"
           value={formData.phone}
+          variant={variant}
           onChange={handlePhoneChange}
         />
       </div>
@@ -54,7 +64,8 @@ export default function UserPersonalInfoForm({
         <Input
           label="Identitas Tambahan (NIM/NIP)"
           placeholder="Masukkan NIM atau NIP"
-          value={formData.identityNumber}
+          value={formData.identityNumber || formData.nipNim || ''}
+          variant={variant}
           onChange={(e) => onFormChange('identityNumber', e.target.value)}
         />
       </div>

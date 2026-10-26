@@ -90,6 +90,14 @@ const PAGE_INFO = [
     ],
   },
   {
+    path: ROUTES.USER_EDIT,
+    title: 'Edit Pengguna',
+    breadcrumb: [
+      { label: 'Manajemen Pengguna', path: ROUTES.USER_MANAGEMENT },
+      { label: 'Edit Pengguna' },
+    ],
+  },
+  {
     path: ROUTES.ROLE_MANAGEMENT,
     title: 'Manajemen Role',
     subtitle: 'Kelola role dan hak akses pengguna',

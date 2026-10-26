@@ -8,11 +8,25 @@
   gap: 20px;
 }
 
+.card.editVariant {
+  border-color: #9200a9;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .sectionTitle {
   font-size: 18px;
   font-weight: 700;
   font-family: var(--font-inter);
-  margin-bottom: 4px;
+  margin-bottom: 0;
+}
+
+.editIcon {
+  color: #9200a9;
 }
 
 .divider {

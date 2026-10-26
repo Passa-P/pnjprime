@@ -216,6 +216,18 @@
   background-color: rgba(249, 60, 60, 0.1);
 }
 
+/* Variant Purple */
+.purple {
+  background-color: #9200a9;
+  border: 1px solid #9200a9;
+  color: var(--color-white);
+}
+
+.purple:hover {
+  background-color: #7b008e;
+  border-color: #7b008e;
+}
+
 /* Variant Icon Only */
 .iconOnly {
   padding: 8px;

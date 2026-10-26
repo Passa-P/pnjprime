@@ -1,12 +1,18 @@
 import { useNavigate } from 'react-router-dom';
-import { Eye, SquarePen, UserX, UserCheck, KeyRound } from 'lucide-react';
+import { FaEye } from 'react-icons/fa';
+import {
+  FaPenToSquare,
+  FaUserCheck,
+  FaUserXmark,
+  FaKey,
+} from 'react-icons/fa6';
+
 import Badge from '@/components/ui/Badge/Badge';
 import { ROUTES } from '@/constants/routes.constants';
 import styles from './UserTable.module.css';
 
 export default function UserTable({
   users = [],
-  onEdit,
   onToggleStatus,
   onResetPassword,
 }) {
@@ -14,6 +20,10 @@ export default function UserTable({
 
   const handleGoToDetail = (userId) => {
     navigate(ROUTES.USER_DETAIL.replace(':id', userId));
+  };
+
+  const handleGoToEdit = (userId) => {
+    navigate(ROUTES.USER_EDIT.replace(':id', userId));
   };
 
   return (
@@ -76,14 +86,14 @@ export default function UserTable({
                     title="Lihat Detail"
                     onClick={() => handleGoToDetail(user.id)}
                   >
-                    <Eye size={18} />
+                    <FaEye size={18} />
                   </button>
                   <button
                     className={styles.iconBtnPurple}
                     title="Edit User"
-                    onClick={() => onEdit?.(user)}
+                    onClick={() => handleGoToEdit(user.id)}
                   >
-                    <SquarePen size={18} />
+                    <FaPenToSquare size={18} />
                   </button>
                   <button
                     className={
@@ -97,9 +107,9 @@ export default function UserTable({
                     onClick={() => onToggleStatus?.(user)}
                   >
                     {user.status === 'active' ? (
-                      <UserX size={18} />
+                      <FaUserXmark size={18} />
                     ) : (
-                      <UserCheck size={18} />
+                      <FaUserCheck size={18} />
                     )}
                   </button>
                   <button
@@ -107,7 +117,7 @@ export default function UserTable({
                     title="Reset Password"
                     onClick={() => onResetPassword?.(user)}
                   >
-                    <KeyRound size={18} />
+                    <FaKey size={18} />
                   </button>
                 </div>
               </td>

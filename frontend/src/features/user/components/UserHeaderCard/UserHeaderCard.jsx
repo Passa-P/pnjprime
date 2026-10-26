@@ -1,10 +1,15 @@
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants';
 import { ArrowLeft, KeyRound, SquarePen, UserX, UserCheck } from 'lucide-react';
 
 import Button from '@/components/ui/Button/Button';
 import Badge from '@/components/ui/Badge/Badge';
 import styles from './UserHeaderCard.module.css';
 
-export default function UserHeaderCard({ user, onBack }) {
+export default function UserHeaderCard({ user, onBack, variant = 'default' }) {
+  const navigate = useNavigate();
+  const isEdit = variant === 'edit';
+
   return (
     <div className={styles.card}>
       <div className={styles.userInfoGroup}>
@@ -40,10 +45,15 @@ export default function UserHeaderCard({ user, onBack }) {
           <KeyRound size={16} />
           Reset Password
         </Button>
-        <Button variant="blue">
-          <SquarePen size={16} />
-          Edit Pengguna
-        </Button>
+        {!isEdit && (
+          <Button
+            variant="blue"
+            onClick={() => navigate(ROUTES.USER_EDIT.replace(':id', user.id))}
+          >
+            <SquarePen size={16} />
+            Edit Pengguna
+          </Button>
+        )}
         <Button
           variant={user.status === 'active' ? 'outlineRed' : 'outlineGreen'}
         >

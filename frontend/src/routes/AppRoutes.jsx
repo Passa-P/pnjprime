@@ -54,6 +54,7 @@ import SuperAdminDashboard from '@/pages/super-admin/SuperAdminDashboard/SuperAd
 import UserManagement from '@/pages/super-admin/UserManagement/UserManagement';
 import UserCreate from '@/pages/super-admin/UserCreate/UserCreate';
 import UserDetail from '@/pages/super-admin/UserDetail/UserDetail';
+import UserEdit from '@/pages/super-admin/UserEdit/UserEdit';
 
 import NotFound from '@/pages/public/NotFound/NotFound';
 
@@ -180,6 +181,10 @@ export default function AppRoutes() {
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.USER_DETAIL]} />}>
             <Route path={ROUTES.USER_DETAIL} element={<UserDetail />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.USER_EDIT]} />}>
+            <Route path={ROUTES.USER_EDIT} element={<UserEdit />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ROLE_MANAGEMENT]} />}>
