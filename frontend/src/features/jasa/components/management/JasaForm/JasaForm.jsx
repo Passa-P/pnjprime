@@ -38,6 +38,8 @@ export default function JasaForm({
   setJasaForm,
   variant = 'default',
 }) {
+  const isView = variant === 'view';
+
   return (
     <div className={styles.formColumn}>
       <div className={styles.sectionSubTitle}>
@@ -51,6 +53,7 @@ export default function JasaForm({
           placeholder="Masukkan nama lengkap produk"
           value={jasaForm.name}
           variant={variant}
+          disabled={isView}
           onChange={(e) =>
             setJasaForm({ ...jasaForm, name: e.target.value })
           }
@@ -60,6 +63,7 @@ export default function JasaForm({
           value={jasaForm.type}
           options={jasaTypeOptions}
           variant={variant}
+          disabled={isView}
           onChange={(val) => setJasaForm({ ...jasaForm, type: val })}
         />
       </div>
@@ -70,6 +74,7 @@ export default function JasaForm({
           value={jasaForm.department}
           options={departmentOptions}
           variant={variant}
+          disabled={isView}
           onChange={(val) =>
             setJasaForm({ ...jasaForm, department: val })
           }
@@ -78,6 +83,7 @@ export default function JasaForm({
           label="Status"
           checked={jasaForm.isActive}
           variant={variant}
+          disabled={isView}
           onChange={(val) => setJasaForm({ ...jasaForm, isActive: val })}
         />
       </div>
@@ -87,6 +93,7 @@ export default function JasaForm({
         placeholder="Tulis Deskripsi Tentang Produk"
         value={jasaForm.description}
         variant={variant}
+        disabled={isView}
         onChange={(e) =>
           setJasaForm({ ...jasaForm, description: e.target.value })
         }
@@ -105,6 +112,7 @@ export default function JasaForm({
         placeholder="Rp xxx.xxx"
         value={formatRupiah(jasaForm.baseRate)}
         variant={variant}
+        disabled={isView}
         onChange={(e) =>
           setJasaForm({
             ...jasaForm,

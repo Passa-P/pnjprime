@@ -22,6 +22,8 @@ export default function ProdukPricingForm({
   setProdukForm,
   variant = 'default',
 }) {
+  const isView = variant === 'view';
+
   return (
     <>
       <div className={styles.sectionSubTitle}>
@@ -35,6 +37,7 @@ export default function ProdukPricingForm({
           placeholder="Rp xxx.xxx.xxx"
           value={formatRupiah(produkForm.sellPrice)}
           variant={variant}
+          disabled={isView}
           onChange={(e) =>
             setProdukForm({
               ...produkForm,
@@ -47,6 +50,7 @@ export default function ProdukPricingForm({
           placeholder="Rp xxx.xxx.xxx"
           value={formatRupiah(produkForm.cogs)}
           variant={variant}
+          disabled={isView}
           onChange={(e) =>
             setProdukForm({
               ...produkForm,
@@ -59,6 +63,7 @@ export default function ProdukPricingForm({
           label="Jumlah Stok"
           value={produkForm.stock}
           variant={variant}
+          disabled={isView}
           onChange={(e) =>
             setProdukForm({ ...produkForm, stock: e.target.value })
           }
@@ -68,6 +73,7 @@ export default function ProdukPricingForm({
           label="Batas Alarm Minim Stok (Alert)"
           value={produkForm.alertStock}
           variant={variant}
+          disabled={isView}
           onChange={(e) =>
             setProdukForm({ ...produkForm, alertStock: e.target.value })
           }

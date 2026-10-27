@@ -13,8 +13,8 @@ export const ROLE_HOME = {
   },
 
   [ROLES.ADMIN_P3M]: {
-    route: ROUTES.DASHBOARD,
-    label: 'Dashboard',
+    route: ROUTES.CATALOG_MANAGEMENT,
+    label: 'Kelola Katalog',
   },
 
   [ROLES.PIMPINAN_RTPU]: {

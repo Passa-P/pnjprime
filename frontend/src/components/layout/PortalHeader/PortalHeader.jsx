@@ -6,6 +6,8 @@ import { FaUser } from 'react-icons/fa6';
 import { ROUTES } from '@/constants/routes.constants';
 import { ROLES, ROLE_LABELS } from '@/features/auth/constants/roles.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
+import { MOCK_CATALOG_SUBMISSIONS } from '@/pages/admin-p3m/CatalogSubmissionHistory/catalogSubmissionData';
+import { MOCK_CATALOG_VERIFICATION } from '@/pages/pimpinan-rtpu/CatalogVerificationHistory/catalogVerificationData';
 
 import NotificationPopover from './NotificationPopover';
 import ProfilePopover from './ProfilePopover';
@@ -18,7 +20,18 @@ const DASHBOARD_INFO = {
   },
   [ROLES.SUPER_ADMIN]: {
     title: 'Dashboard Super Admin',
-    subtitle: 'PSelamat datang kembali, lihat ringkasan sistem hari ini',
+    subtitle: 'Selamat datang kembali, lihat ringkasan sistem hari ini',
+  },
+};
+
+const CATALOG_SUBMISSION_INFO = {
+  [ROLES.ADMIN_RTPU]: {
+    title: 'Pengajuan  Katalog Produk / Ruangan / Jasa',
+    subtitle: 'Ajukan katalog terbaru',
+  },
+  [ROLES.ADMIN_P3M]: {
+    title: 'Dashboard dan Pengajuan Katalog',
+    subtitle: 'Ajukan katalog terbaru',
   },
 };
 
@@ -44,24 +57,14 @@ const PAGE_INFO = [
     subtitle: 'Lihat dan kelola semua katalog',
   },
   {
-    path: ROUTES.CATALOG_SUBMISSION,
-    title: 'Pengajuan  Katalog Produk / Ruangan / Jasa',
-    subtitle: 'Ajukan katalog terbaru',
-  },
-  {
     path: ROUTES.ORDER_REQUESTS,
     title: 'List Pengajuan Layanan (Katalog)',
     subtitle: 'Verifikasi semua pengajuan layanan',
   },
   {
-    path: ROUTES.PRODUK_SUBMISSIONS,
-    title: 'Pengajuan Produk',
-    subtitle: 'Kelola proses pengajuan produk',
-  },
-  {
-    path: ROUTES.PRODUK_SUBMISSION_HISTORY,
-    title: 'Riwayat Pengajuan Produk',
-    subtitle: 'Lihat riwayat pengajuan produk',
+    path: ROUTES.CATALOG_SUBMISSION_HISTORY,
+    title: 'Riwayat Pengajuan Katalog',
+    subtitle: 'Lihat riwayat semua pengajuan katalog',
   },
   {
     path: ROUTES.CATALOG_SUBMISSION_LIST,
@@ -120,21 +123,76 @@ export default function PortalHeader() {
   const [activePopover, setActivePopover] = useState(null);
   const { user } = useAuth();
 
+  const submissionDetailMatch = matchPath(
+    {
+      path: `${ROUTES.CATALOG_SUBMISSION_HISTORY}/:id`,
+      end: true,
+    },
+    location.pathname
+  );
+
+  const submissionDetail = submissionDetailMatch
+    ? MOCK_CATALOG_SUBMISSIONS.find(
+        (item) => String(item.id) === submissionDetailMatch.params.id
+      )
+    : null;
+
+  const verificationDetailMatch = matchPath(
+    {
+      path: ROUTES.CATALOG_VERIFICATION_DETAIL,
+      end: true,
+    },
+    location.pathname
+  );
+
+  const verificationDetail = verificationDetailMatch
+    ? MOCK_CATALOG_VERIFICATION.find(
+        (item) => String(item.id) === verificationDetailMatch.params.id
+      )
+    : null;
+
   const page =
     location.pathname === ROUTES.DASHBOARD
       ? (DASHBOARD_INFO[user?.role] ?? {
           title: 'Dashboard',
           subtitle: 'Selamat datang di PNJ PRIME',
         })
-      : PAGE_INFO.find((item) =>
-          matchPath({ path: item.path, end: true }, location.pathname)
-        ) ||
-        PAGE_INFO.find((item) =>
-          location.pathname.startsWith(`${item.path}/`)
-        ) || {
-          title: 'PNJ PRIME',
-          subtitle: 'Layanan terpadu Politeknik Negeri Jakarta',
-        };
+      : location.pathname === ROUTES.CATALOG_SUBMISSION
+        ? (CATALOG_SUBMISSION_INFO[user?.role] ?? {
+            title: 'Pengajuan Katalog',
+            subtitle: 'Ajukan katalog terbaru',
+          })
+        : submissionDetailMatch
+          ? {
+              title: submissionDetail?.noProduk ?? 'Detail Pengajuan',
+              breadcrumb: [
+                {
+                  label: 'Riwayat Pengajuan',
+                  path: ROUTES.CATALOG_SUBMISSION_HISTORY,
+                },
+                { label: 'Detail' },
+              ],
+            }
+          : verificationDetailMatch
+            ? {
+                title: verificationDetail?.noProduk ?? 'Detail Verifikasi Katalog',
+                breadcrumb: [
+                  {
+                    label: 'Pengajuan Katalog',
+                    path: ROUTES.CATALOG_VERIFICATION_HISTORY,
+                  },
+                  { label: 'Detail' },
+                ],
+              }
+            : PAGE_INFO.find((item) =>
+                matchPath({ path: item.path, end: true }, location.pathname)
+              ) ||
+              PAGE_INFO.find((item) =>
+                location.pathname.startsWith(`${item.path}/`)
+              ) || {
+                title: 'PNJ PRIME',
+                subtitle: 'Layanan terpadu Politeknik Negeri Jakarta',
+              };
 
   const isPimpinanRTPU = user?.role === ROLES.PIMPINAN_RTPU;
 

@@ -35,21 +35,29 @@ export default function MultiImageUploader({
 
   const currentMainImage = images[selectedPreviewIndex] || images[0];
 
+  const isView = variant === 'view';
+
   return (
     <div className={styles.uploaderContainer}>
-      <div className={styles.headerRow}>
-        <span className={styles.title}>{label}</span>
-        <span className={styles.subtitle}>Maks {maxImages} Foto (PNG/JPG)</span>
-      </div>
+      {!isView && (
+        <div className={styles.headerRow}>
+          <span className={styles.title}>{label}</span>
+          <span className={styles.subtitle}>
+            Maks {maxImages} Foto (PNG/JPG)
+          </span>
+        </div>
+      )}
 
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleFileSelect}
-        accept="image/png, image/jpeg, image/jpg"
-        multiple
-        className={styles.hiddenInput}
-      />
+      {!isView && (
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileSelect}
+          accept="image/png, image/jpeg, image/jpg"
+          multiple
+          className={styles.hiddenInput}
+        />
+      )}
 
       {/* Main Dropzone / Preview Display */}
       {currentMainImage ? (
@@ -57,7 +65,7 @@ export default function MultiImageUploader({
           className={`${styles.mainPreviewBox} ${
             variant === 'edit' ? styles.editVariant : ''
           }`}
-          onClick={handleMainZoneClick}
+          onClick={variant === 'view' ? undefined : handleMainZoneClick}
         >
           <img
             src={currentMainImage}
@@ -66,77 +74,87 @@ export default function MultiImageUploader({
           />
         </div>
       ) : (
-        <div
-          className={`${styles.mainDropzone} ${
-            variant === 'edit' ? styles.editVariant : ''
-          }`}
-          onClick={handleMainZoneClick}
-        >
-          <div className={styles.iconWrapper}>
-            <ImagePlus size={32} color="var(--color-blue)" />
+        variant !== 'view' && (
+          <div
+            className={`${styles.mainDropzone} ${
+              variant === 'edit' ? styles.editVariant : ''
+            }`}
+            onClick={handleMainZoneClick}
+          >
+            <div className={styles.iconWrapper}>
+              <ImagePlus size={32} color="var(--color-blue)" />
+            </div>
+            <p className={styles.dropzoneText}>Seret & Lepas Foto / Video</p>
+            <span className={styles.dropzoneSubtext}>
+              atau klik untuk meramban berkas direktori
+            </span>
+            <span className={styles.aspectBadge}>Rekomendasi rasio 1:1</span>
           </div>
-          <p className={styles.dropzoneText}>Seret & Lepas Foto / Video</p>
-          <span className={styles.dropzoneSubtext}>
-            atau klik untuk meramban berkas direktori
-          </span>
-          <span className={styles.aspectBadge}>Rekomendasi rasio 1:1</span>
-        </div>
+        )
       )}
 
       {/* Grid Thumbnail Slots */}
       <div className={styles.slotsGrid}>
-        {Array.from({ length: maxImages }).map((_, index) => {
-          const imgUrl = images[index];
-          const isFirstSlot = index === 0;
-          const isSelected = index === selectedPreviewIndex;
+        {(variant === 'view' ? images : Array.from({ length: maxImages })).map(
+          (_, index) => {
+            const imgUrl = images[index];
+            const isFirstSlot = index === 0;
+            const isSelected = index === selectedPreviewIndex;
 
-          if (imgUrl) {
-            return (
-              <div
-                key={index}
-                className={`${styles.thumbnailCard} ${
-                  isSelected
-                    ? variant === 'edit'
-                      ? styles.selectedSlotEdit
-                      : styles.selectedSlotDefault
-                    : ''
-                }`}
-                onClick={() => setSelectedPreviewIndex(index)}
-              >
-                <img
-                  src={imgUrl}
-                  alt={`Upload ${index + 1}`}
-                  className={styles.thumbnailImg}
-                />
-                {isFirstSlot && <span className={styles.mainBadge}>Utama</span>}
-                <button
-                  type="button"
-                  className={styles.removeBtn}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRemoveImage(index);
-                  }}
+            if (imgUrl) {
+              return (
+                <div
+                  key={index}
+                  className={`${styles.thumbnailCard} ${
+                    isSelected
+                      ? variant === 'edit'
+                        ? styles.selectedSlotEdit
+                        : styles.selectedSlotDefault
+                      : ''
+                  }`}
+                  onClick={() => setSelectedPreviewIndex(index)}
                 >
-                  <X size={12} />
-                </button>
-              </div>
+                  <img
+                    src={imgUrl}
+                    alt={`Upload ${index + 1}`}
+                    className={styles.thumbnailImg}
+                  />
+
+                  {isFirstSlot && (
+                    <span className={styles.mainBadge}>Utama</span>
+                  )}
+
+                  {variant !== 'view' && (
+                    <button
+                      type="button"
+                      className={styles.removeBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemoveImage(index);
+                      }}
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
+                </div>
+              );
+            }
+
+            return (
+              <button
+                key={index}
+                type="button"
+                className={`${styles.emptySlot} ${
+                  variant === 'edit' ? styles.editVariant : ''
+                }`}
+                onClick={handleMainZoneClick}
+              >
+                <Plus size={16} />
+                <span>Slot {index + 1}</span>
+              </button>
             );
           }
-
-          return (
-            <button
-              key={index}
-              type="button"
-              className={`${styles.emptySlot} ${
-                variant === 'edit' ? styles.editVariant : ''
-              }`}
-              onClick={handleMainZoneClick}
-            >
-              <Plus size={16} />
-              <span>Slot {index + 1}</span>
-            </button>
-          );
-        })}
+        )}
       </div>
     </div>
   );

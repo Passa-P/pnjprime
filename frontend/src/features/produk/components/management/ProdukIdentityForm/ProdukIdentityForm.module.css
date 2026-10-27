@@ -30,6 +30,12 @@
   color: #364153;
 }
 
+.viewCategoryText {
+  color: var(--color-blue) !important;
+  font-weight: 600 !important;
+  cursor: default;
+}
+
 .radioGroup {
   display: flex;
   align-items: center;

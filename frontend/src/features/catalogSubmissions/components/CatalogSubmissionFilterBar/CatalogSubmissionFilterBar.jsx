@@ -1,3 +1,6 @@
+import { RotateCcw } from 'lucide-react';
+
+import Button from '@/components/ui/Button/Button';
 import Input from '@/components/ui/Input/Input';
 import ChipButton from '@/components/ui/ChipButton/ChipButton';
 import styles from './CatalogSubmissionFilterBar.module.css';
@@ -16,17 +19,35 @@ export default function CatalogSubmissionFilterBar({
   activeCategory,
   onCategoryChange,
   totalSubmissions = 0,
+  onReset,
 }) {
+  const handleReset = () => {
+    onSearchChange('');
+    onCategoryChange('all');
+  };
   return (
     <div className={styles.filterWrapper}>
       {/* Search Bar */}
       <div className={styles.searchRow}>
-        <Input
-          type="search"
-          placeholder="Cari riwayat pengajuan produk"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-        />
+        <div className={styles.searchWrapper}>
+          <Input
+            type="search"
+            placeholder="Cari riwayat pengajuan produk"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+          />
+        </div>
+
+        <div className={styles.resetWrapper}>
+          <Button
+            variant="iconOnly"
+            title="Reset Filter"
+            onClick={handleReset}
+            className={styles.resetBox}
+          >
+            <RotateCcw size={16} />
+          </Button>
+        </div>
       </div>
 
       {/* Chips & Total Ajuan */}

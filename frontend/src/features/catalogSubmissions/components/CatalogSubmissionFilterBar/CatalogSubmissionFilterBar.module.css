@@ -2,11 +2,30 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 24px 24px 20px;
+  margin: 32px 32px 16px;
 }
 
 .searchRow {
-  width: 100%;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.searchWrapper {
+  flex: 1;
+  box-shadow: 1px 6px 16px 0px rgba(0, 0, 0, 0.08);
+}
+
+.resetWrapper {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.resetBox {
+  height: 45px;
+  width: 45px;
 }
 
 .bottomRow {

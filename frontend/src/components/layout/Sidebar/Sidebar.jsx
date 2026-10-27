@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { flushSync } from 'react-dom';
 import { LogOut, UserRound } from 'lucide-react';
 
@@ -13,6 +13,7 @@ import logo from '@/assets/images/logo.png';
 
 export default function Sidebar() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useAuth();
 
   const handleLogout = () => {
@@ -42,9 +43,18 @@ export default function Sidebar() {
             key={path}
             to={path}
             end={end}
-            className={({ isActive }) =>
-              `${styles.menuItem} ${isActive ? styles.active : ''}`
-            }
+            className={({ isActive }) => {
+              const isVerificationDetail =
+                path === ROUTES.CATALOG_VERIFICATION_HISTORY &&
+                location.pathname.startsWith(
+                  '/pengajuan-katalog/verifikasi/'
+                ) &&
+                location.pathname !== ROUTES.CATALOG_VERIFICATION_HISTORY;
+
+              return `${styles.menuItem} ${
+                isActive || isVerificationDetail ? styles.active : ''
+              }`;
+            }}
           >
             <span className={styles.menuIcon}>
               <Icon size={18} />

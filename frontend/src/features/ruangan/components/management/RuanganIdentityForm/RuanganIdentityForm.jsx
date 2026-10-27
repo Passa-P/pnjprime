@@ -49,6 +49,7 @@ export default function RuanganIdentityForm({
   variant = 'default',
 }) {
   const isEdit = variant === 'edit';
+  const isView = variant === 'view';
 
   return (
     <div className={styles.formColumn}>
@@ -63,17 +64,24 @@ export default function RuanganIdentityForm({
           placeholder="Masukkan nama Ruangan"
           value={ruanganForm.name}
           variant={variant}
-          onChange={(e) => setRuanganForm({ ...ruanganForm, name: e.target.value })}
+          disabled={isView}
+          onChange={(e) =>
+            setRuanganForm({ ...ruanganForm, name: e.target.value })
+          }
         />
         <Input
           label="Kode Ruangan"
           labelAction={
-            !isEdit && <span onClick={onRandomizeCode}>Acak Kode</span>
+            !isEdit && !isView ? (
+              <span onClick={onRandomizeCode}>Acak Kode</span>
+            ) : null
           }
           value={ruanganForm.code}
-          disabled={isEdit}
+          disabled={isEdit || isView}
           variant={variant}
-          onChange={(e) => setRuanganForm({ ...ruanganForm, code: e.target.value })}
+          onChange={(e) =>
+            setRuanganForm({ ...ruanganForm, code: e.target.value })
+          }
         />
       </div>
 
@@ -83,6 +91,7 @@ export default function RuanganIdentityForm({
           value={ruanganForm.location}
           options={buildingOptions}
           variant={variant}
+          disabled={isView}
           onChange={(val) => setRuanganForm({ ...ruanganForm, location: val })}
         />
         <Dropdown
@@ -90,6 +99,7 @@ export default function RuanganIdentityForm({
           value={ruanganForm.type}
           options={ruanganTypeOptions}
           variant={variant}
+          disabled={isView}
           onChange={(val) => setRuanganForm({ ...ruanganForm, type: val })}
         />
       </div>
@@ -100,6 +110,7 @@ export default function RuanganIdentityForm({
           value={ruanganForm.layout}
           options={ruanganLayoutOptions}
           variant={variant}
+          disabled={isView}
           onChange={(val) => setRuanganForm({ ...ruanganForm, layout: val })}
         />
         <Input
@@ -108,6 +119,7 @@ export default function RuanganIdentityForm({
           value={ruanganForm.capacity}
           rightIcon={<span style={{ fontSize: 12 }}>org</span>}
           variant={variant}
+          disabled={isView}
           onChange={(e) =>
             setRuanganForm({ ...ruanganForm, capacity: e.target.value })
           }
@@ -119,6 +131,7 @@ export default function RuanganIdentityForm({
         placeholder="Tulis Deskripsi Tentang Ruangan"
         value={ruanganForm.description}
         variant={variant}
+        disabled={isView}
         onChange={(e) =>
           setRuanganForm({ ...ruanganForm, description: e.target.value })
         }

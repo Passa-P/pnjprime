@@ -1,44 +1,53 @@
-import { useMemo, useState } from 'react';
-import styles from './CatalogSubmissionList.module.css';
+import { useState } from 'react';
 
 import DashboardHero from '@/features/dashboard/components/DashboardHero/DashboardHero';
 import CatalogSubmissionFilterBar from '@/features/catalogSubmissions/components/CatalogSubmissionFilterBar/CatalogSubmissionFilterBar';
 import CatalogSubmissionTable from '@/features/catalogSubmissions/components/CatalogSubmissionTable/CatalogSubmissionTable';
 import Pagination from '@/components/ui/Pagination/Pagination';
-import { usePagination } from '@/hooks/usePagination';
+import usePagination from '@/hooks/usePagination';
 
 import {
-  MOCK_CATALOG_SUBMISSIONS,
   SUBMISSION_HERO_CHIPS,
+  MOCK_CATALOG_SUBMISSIONS,
 } from './catalogSubmissionData';
+
+import styles from './CatalogSubmissionList.module.css';
 
 export default function CatalogSubmissionList() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
 
-  const filteredData = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
+  // Filter Data
+  const keyword = search.trim().toLowerCase();
 
-    return MOCK_CATALOG_SUBMISSIONS.filter((item) => {
-      const matchesSearch =
-        String(item.title ?? '').toLowerCase().includes(keyword) ||
-        String(item.noProduk ?? '').toLowerCase().includes(keyword);
+  const filteredData = MOCK_CATALOG_SUBMISSIONS.filter((item) => {
+    const matchesSearch =
+      String(item.title ?? '')
+        .toLowerCase()
+        .includes(keyword) ||
+      String(item.noProduk ?? '')
+        .toLowerCase()
+        .includes(keyword);
 
-      const matchesCategory =
-        category === 'all' ||
-        String(item.category ?? item.kategori ?? '').toLowerCase() ===
-          category.toLowerCase();
+    const matchesCategory = category === 'all' || item.category === category;
 
-      return matchesSearch && matchesCategory;
-    });
-  }, [search, category]);
+    return matchesSearch && matchesCategory;
+  });
 
-  const {
-    paginatedData,
-    currentPage,
-    totalPages,
-    setCurrentPage,
-  } = usePagination(filteredData, 10);
+  // Pagination
+  const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
+    usePagination(filteredData, 5);
+
+  // Filter Handlers
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    onPageChange(1);
+  };
+
+  const handleCategoryChange = (value) => {
+    setCategory(value);
+    onPageChange(1);
+  };
 
   return (
     <main className={styles.container}>
@@ -52,30 +61,26 @@ export default function CatalogSubmissionList() {
       <section className={styles.mainCard}>
         <CatalogSubmissionFilterBar
           search={search}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setCurrentPage(1);
-          }}
-          category={category}
-          onCategoryChange={(value) => {
-            setCategory(value);
-            setCurrentPage(1);
-          }}
+          onSearchChange={handleSearchChange}
+          activeCategory={category}
+          onCategoryChange={handleCategoryChange}
+          totalSubmissions={filteredData.length}
         />
 
         <CatalogSubmissionTable
           data={paginatedData}
           showDelete={false}
-          onViewDetail={(item) => console.log('Detail pengajuan:', item)}
+          onViewDetail={(item) => console.log('Detail Clicked:', item)}
         />
       </section>
 
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
-        totalItems={filteredData.length}
-        itemsPerPage={10}
-        onPageChange={setCurrentPage}
+        totalItems={totalItems}
+        itemsPerPage={5}
+        className={styles.paginationWrapper}
+        onPageChange={onPageChange}
       />
     </main>
   );

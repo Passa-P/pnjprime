@@ -25,7 +25,6 @@
   cursor: pointer;
 }
 
-
 .required {
   color: var(--color-error);
 }
@@ -68,7 +67,7 @@
 
 .disabledWrapper .input {
   cursor: not-allowed;
-  color: var(--color-subtitle);
+  color: var(--color-title);
 }
 
 .input {

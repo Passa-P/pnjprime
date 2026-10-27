@@ -1,0 +1,246 @@
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  AlertCircle,
+  Megaphone,
+  Send,
+} from 'lucide-react';
+
+import Button from '@/components/ui/Button/Button';
+import Badge from '@/components/ui/Badge/Badge';
+import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
+
+import ProdukIdentityForm from '@/features/produk/components/management/ProdukIdentityForm/ProdukIdentityForm';
+import ProdukPricingForm from '@/features/produk/components/management/ProdukPricingForm/ProdukPricingForm';
+
+import RuanganIdentityForm from '@/features/ruangan/components/management/RuanganIdentityForm/RuanganIdentityForm';
+import RuanganPricingForm from '@/features/ruangan/components/management/RuanganPricingForm/RuanganPricingForm';
+
+import JasaForm from '@/features/jasa/components/management/JasaForm/JasaForm';
+
+import { MOCK_CATALOG_VERIFICATION } from '../CatalogVerificationHistory/catalogVerificationData';
+
+import styles from './CatalogVerificationDetail.module.css';
+import Textarea from '@/components/ui/Textarea/Textarea';
+
+const submissionTypeConfig = {
+  featured: {
+    label: 'Produk Unggulan',
+  },
+  testing: {
+    label: 'Produk Pengujian',
+  },
+  room: {
+    label: 'Ruangan',
+  },
+  service: {
+    label: 'Layanan Jasa',
+  },
+};
+
+const noop = () => {};
+
+export default function CatalogVerificationDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [activeTab, setActiveTab] = useState('desc');
+  const [isRejecting, setIsRejecting] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState('');
+
+  const submission = MOCK_CATALOG_VERIFICATION.find(
+    (item) => item.id === Number(id)
+  );
+
+  const [currentStatus, setCurrentStatus] = useState(submission?.status);
+
+  if (!submission) {
+    return (
+      <main className={styles.container}>
+        <div className={styles.notFoundCard}>
+          <AlertCircle size={36} color="var(--color-error)" />
+
+          <h2>Pengajuan Tidak Ditemukan</h2>
+
+          <p>Data pengajuan katalog yang kamu cari tidak tersedia.</p>
+
+          <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
+            <ArrowLeft size={16} />
+            Kembali
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  const { submissionType, formData, images } = submission;
+
+  const config = submissionTypeConfig[submissionType];
+
+  const isVerified = currentStatus === 'verified';
+  const isRejected = currentStatus === 'rejected';
+  const isProcess = currentStatus === 'process';
+
+  const handleBack = () => {
+    if (isRejecting) {
+      setIsRejecting(false);
+      setRejectionReason('');
+      return;
+    }
+
+    navigate(-1);
+  };
+
+  const handleVerify = () => {
+    setCurrentStatus('verified');
+  };
+
+  const handleReject = () => {
+    if (!isRejecting) {
+      setIsRejecting(true);
+      return;
+    }
+
+    if (!rejectionReason.trim()) return;
+
+    setCurrentStatus('rejected');
+    setIsRejecting(false);
+  };
+
+  return (
+    <main className={styles.container}>
+      {/* Rejection Information */}
+      {isRejected && (
+        <div className={styles.cancelledAlertBanner}>
+          <div className={styles.alertIconWrapper}>
+            <Megaphone size={18} />
+          </div>
+
+          <div className={styles.alertContent}>
+            <h4>Pengajuan {config.label} Ditolak</h4>
+            <p>{rejectionReason || submission.rejectionReason}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Detail Pengajuan */}
+      <div className={styles.transparentContainer}>
+        <div className={styles.mainGrid}>
+          <MultiImageUploader images={images || []} variant="view" />
+
+          <div className={styles.cardContainer}>
+            {submissionType === 'featured' || submissionType === 'testing' ? (
+              <ProdukIdentityForm
+                produkForm={formData.produkForm}
+                setProdukForm={noop}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                variant="view"
+              />
+            ) : submissionType === 'room' ? (
+              <RuanganIdentityForm
+                ruanganForm={formData.ruanganForm}
+                setRuanganForm={noop}
+                variant="view"
+              />
+            ) : (
+              <JasaForm
+                jasaForm={formData.jasaForm}
+                setJasaForm={noop}
+                variant="view"
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Pricing */}
+      {(submissionType === 'featured' || submissionType === 'testing') && (
+        <div className={styles.cardContainer}>
+          <ProdukPricingForm
+            produkForm={formData.produkForm}
+            setProdukForm={noop}
+            variant="view"
+          />
+        </div>
+      )}
+
+      {submissionType === 'room' && (
+        <div className={styles.cardContainer}>
+          <RuanganPricingForm
+            ruanganForm={formData.ruanganForm}
+            setRuanganForm={noop}
+            facilities={formData.facilities || []}
+            setFacilities={noop}
+            onAddFacility={noop}
+            onRemoveFacility={noop}
+            variant="view"
+          />
+        </div>
+      )}
+
+      {/* Rejection Form */}
+      {isProcess && isRejecting && (
+        <div className={styles.cardContainer}>
+          <div className={styles.rejectionHeader}>
+            <h3>Alasan Penolakan Katalog</h3>
+
+            <p>
+              Berikan alasan yang jelas agar pengaju mengetahui bagian yang
+              perlu diperbaiki.
+            </p>
+          </div>
+
+          <Textarea
+            id="rejectionReason"
+            value={rejectionReason}
+            onChange={(e) => setRejectionReason(e.target.value)}
+            placeholder="Tuliskan alasan penolakan katalog..."
+            rows={5}
+          />
+        </div>
+      )}
+
+      {/* Action */}
+      <div className={styles.actionRow}>
+        <Button variant="outlineYellowDarkText" onClick={handleBack}>
+          <ArrowLeft size={16} />
+          Kembali
+        </Button>
+
+        {isProcess && !isRejecting && (
+          <div className={styles.actionGroup}>
+            <Button variant="red" onClick={handleReject}>
+              <Send size={16} />
+              Tolak Katalog
+            </Button>
+
+            <Button variant="yellowDarkText" onClick={handleVerify}>
+              <Send size={16} />
+              Verifikasi Katalog
+            </Button>
+          </div>
+        )}
+
+        {isProcess && isRejecting && (
+          <Button
+            variant="red"
+            onClick={handleReject}
+            disabled={!rejectionReason.trim()}
+          >
+            <Send size={16} />
+            Tolak Katalog & Kirim
+          </Button>
+        )}
+
+        {isVerified && (
+          <Badge variant="success" size="large" icon={CheckCircle2}>
+            {config.label} Terverifikasi
+          </Badge>
+        )}
+      </div>
+    </main>
+  );
+}

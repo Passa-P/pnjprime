@@ -53,6 +53,7 @@ export default function ProdukIdentityForm({
   variant = 'default',
 }) {
   const isEdit = variant === 'edit';
+  const isView = variant === 'view';
 
   return (
     <div className={styles.formColumn}>
@@ -64,37 +65,47 @@ export default function ProdukIdentityForm({
       {/* 1. Kategori Produk Radio Selection */}
       <div className={styles.categorySection}>
         <span className={styles.categoryLabel}>Kategori Produk</span>
-        <div className={styles.radioGroup}>
-          <label className={styles.radioOption}>
-            <input
-              type="radio"
-              name="produkCategory"
-              value="featured"
-              checked={produkForm.category === 'featured'}
-              onChange={() =>
-                setProdukForm((prev) => ({ ...prev, category: 'featured' }))
-              }
-            />
-            <span className={styles.customRadio} />
-            <span className={styles.radioText}>Produk Unggulan</span>
-          </label>
+        {isView ? (
+          <span className={`${styles.radioText} ${styles.viewCategoryText}`}>
+            {produkForm.category === 'featured'
+              ? 'Produk Unggulan'
+              : 'Produk Pengujian (Disewakan)'}
+          </span>
+        ) : (
+          <div className={styles.radioGroup}>
+            <label className={styles.radioOption}>
+              <input
+                type="radio"
+                name="produkCategory"
+                value="featured"
+                disabled={isView}
+                checked={produkForm.category === 'featured'}
+                onChange={() =>
+                  setProdukForm((prev) => ({ ...prev, category: 'featured' }))
+                }
+              />
+              <span className={styles.customRadio} />
+              <span className={styles.radioText}>Produk Unggulan</span>
+            </label>
 
-          <label className={styles.radioOption}>
-            <input
-              type="radio"
-              name="produkCategory"
-              value="testing"
-              checked={produkForm.category === 'testing'}
-              onChange={() =>
-                setProdukForm((prev) => ({ ...prev, category: 'testing' }))
-              }
-            />
-            <span className={styles.customRadio} />
-            <span className={styles.radioText}>
-              Produk Pengujian (Disewakan)
-            </span>
-          </label>
-        </div>
+            <label className={styles.radioOption}>
+              <input
+                type="radio"
+                name="produkCategory"
+                value="testing"
+                disabled={isView}
+                checked={produkForm.category === 'testing'}
+                onChange={() =>
+                  setProdukForm((prev) => ({ ...prev, category: 'testing' }))
+                }
+              />
+              <span className={styles.customRadio} />
+              <span className={styles.radioText}>
+                Produk Pengujian (Disewakan)
+              </span>
+            </label>
+          </div>
+        )}
       </div>
 
       {/* 2. Nama & SKU Produk */}
@@ -104,6 +115,7 @@ export default function ProdukIdentityForm({
           placeholder="Masukkan nama lengkap produk"
           value={produkForm.name}
           variant={variant}
+          disabled={isView}
           onChange={(e) =>
             setProdukForm({ ...produkForm, name: e.target.value })
           }
@@ -111,10 +123,12 @@ export default function ProdukIdentityForm({
         <Input
           label="Kode SKU produk"
           labelAction={
-            !isEdit ? <span onClick={onRandomizeSku}>Acak SKU</span> : null
+            !isEdit && !isView ? (
+              <span onClick={onRandomizeSku}>Acak SKU</span>
+            ) : null
           }
           value={produkForm.sku}
-          disabled={isEdit}
+          disabled={isEdit || isView}
           variant={variant}
           onChange={(e) =>
             setProdukForm({ ...produkForm, sku: e.target.value })
@@ -129,6 +143,7 @@ export default function ProdukIdentityForm({
           value={produkForm.type}
           options={produkTypeOptions}
           variant={variant}
+          disabled={isView}
           onChange={(val) => setProdukForm({ ...produkForm, type: val })}
         />
         <Dropdown
@@ -136,6 +151,7 @@ export default function ProdukIdentityForm({
           value={produkForm.department}
           options={departmentOptions}
           variant={variant}
+          disabled={isView}
           onChange={(val) => setProdukForm({ ...produkForm, department: val })}
         />
       </div>
@@ -148,6 +164,7 @@ export default function ProdukIdentityForm({
             value={produkForm.status || 'ready'}
             options={produkStatusOptions}
             variant={variant}
+            disabled={isView}
             onChange={(val) => setProdukForm({ ...produkForm, status: val })}
           />
           <Input
@@ -156,6 +173,7 @@ export default function ProdukIdentityForm({
             type="number"
             value={produkForm.poDuration || ''}
             variant={variant}
+            disabled={isView}
             onChange={(e) =>
               setProdukForm({ ...produkForm, poDuration: e.target.value })
             }
@@ -179,6 +197,7 @@ export default function ProdukIdentityForm({
               : produkForm.specification
           }
           variant={variant}
+          disabled={isView}
           onChange={(e) =>
             setProdukForm({
               ...produkForm,

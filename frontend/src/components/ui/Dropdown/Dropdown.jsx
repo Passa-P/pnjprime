@@ -12,6 +12,7 @@ export default function Dropdown({
   error,
   required = false,
   variant = 'default',
+  disabled = false,
 }) {
   return (
     <div className={styles.container}>
@@ -24,8 +25,10 @@ export default function Dropdown({
 
       <div className={styles.selectWrapper}>
         <select
+          disabled={disabled}
           className={`${styles.select} ${error ? styles.errorBorder : ''} 
-          ${variant === 'edit' ? styles.editVariant : ''}`}
+                    ${variant === 'edit' ? styles.editVariant : ''}
+                    ${disabled ? styles.disabled : ''}`}
           value={value}
           onChange={(e) => onChange?.(e.target.value)}
         >

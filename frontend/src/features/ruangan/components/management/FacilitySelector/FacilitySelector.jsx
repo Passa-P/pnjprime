@@ -37,6 +37,8 @@ export default function FacilitySelector({
     onChange?.(updated);
   };
 
+  const isView = variant === 'view';
+
   return (
     <div className={styles.wrapper}>
       <label className={styles.mainLabel}>Fasilitas & Perlengkapan</label>
@@ -59,30 +61,40 @@ export default function FacilitySelector({
                   id={`facility-chk-${item.id}`}
                   checked={item.checked}
                   onChange={() => handleToggle(item.id)}
+                  disabled={isView}
                   className={styles.checkbox}
                 />
+
                 <input
                   type="text"
                   value={item.name}
                   placeholder="Nama Fasilitas"
                   onChange={(e) => handleNameChange(item.id, e.target.value)}
+                  disabled={isView}
                   className={styles.nameInput}
                 />
               </div>
 
               <div className={styles.rightHeader}>
-                <QuantitySelector
-                  value={item.qty || 1}
-                  onChange={(val) => handleQtyChange(item.id, val)}
-                />
-                <button
-                  type="button"
-                  title="Hapus Fasilitas"
-                  className={styles.removeBtn}
-                  onClick={() => onRemoveFacility?.(item.id)}
-                >
-                  <X size={14} />
-                </button>
+                {isView ? (
+                  <span className={styles.viewQuantity}>{item.qty || 1}x</span>
+                ) : (
+                  <>
+                    <QuantitySelector
+                      value={item.qty || 1}
+                      onChange={(val) => handleQtyChange(item.id, val)}
+                    />
+
+                    <button
+                      type="button"
+                      title="Hapus Fasilitas"
+                      className={styles.removeBtn}
+                      onClick={() => onRemoveFacility?.(item.id)}
+                    >
+                      <X size={14} />
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -91,6 +103,7 @@ export default function FacilitySelector({
                 type="text"
                 placeholder="Rp 0"
                 value={item.price || ''}
+                disabled={isView}
                 onChange={(e) => handlePriceChange(item.id, e.target.value)}
                 className={styles.priceInput}
               />
@@ -98,13 +111,15 @@ export default function FacilitySelector({
           </div>
         ))}
 
-        <button
-          type="button"
-          className={styles.addCardBtn}
-          onClick={onAddFacility}
-        >
-          <Plus size={24} color="var(--color-hint)" />
-        </button>
+        {variant !== 'view' && (
+          <button
+            type="button"
+            className={styles.addCardBtn}
+            onClick={onAddFacility}
+          >
+            <Plus size={24} color="var(--color-hint)" />
+          </button>
+        )}
       </div>
     </div>
   );

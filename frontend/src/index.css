@@ -91,7 +91,7 @@ h1 {
 }
 
 h2 {
-  font-family: var(--font-sf);
+  font-family: var(--font-inter);
   font-weight: 600;
   font-size: 24px;
   color: var(--color-title);
@@ -99,7 +99,7 @@ h2 {
 }
 
 h3 {
-  font-family: var(--font-sf);
+  font-family: var(--font-inter);
   font-weight: 600;
   font-size: 16px;
   color: var(--color-title);

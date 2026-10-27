@@ -31,16 +31,17 @@ export const ROUTES = {
   PAYMENT: '/pembayaran',
   REFUNDS: '/pengembalian-dana',
 
-  CATALOG_MANAGEMENT: '/kelola-katalog',
-  CATALOG_SUBMISSION: '/pengajuan-katalog',
+  CATALOG_MANAGEMENT: '/manajemen-katalog',
+  CATALOG_SUBMISSION: '/manajemen-katalog/pengajuan',
   ORDER_REQUESTS: '/pengajuan-layanan',
 
-  PRODUK_SUBMISSIONS: '/pengajuan-produk',
-  PRODUK_SUBMISSION_HISTORY: '/pengajuan-produk/riwayat',
+  CATALOG_SUBMISSION_HISTORY: '/pengajuan-katalog/riwayat',
+  CATALOG_SUBMISSION_DETAIL: '/pengajuan-katalog/riwayat/:id',
 
-  CATALOG_SUBMISSION_LIST: '/list-pengajuan-katalog',
-  CATALOG_VERIFICATION_HISTORY: '/riwayat-verifikasi-katalog',
-  MONITORING: '/pemantauan',
+  CATALOG_SUBMISSION_LIST: '/pengajuan-katalog',
+  CATALOG_VERIFICATION_HISTORY: '/pengajuan-katalog/verifikasi/riwayat',
+  CATALOG_VERIFICATION_DETAIL: '/pengajuan-katalog/verifikasi/:id',
+  MONITORING: '/pengajuan-layanan/pemantauan',
 
   USER_MANAGEMENT: '/manajemen-pengguna',
   USER_CREATE: '/manajemen-pengguna/tambah-pengguna',

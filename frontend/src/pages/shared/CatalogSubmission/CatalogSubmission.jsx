@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Package, Building2, Bookmark, Send, ArrowLeft } from 'lucide-react';
+import {
+  Package,
+  Building2,
+  Bookmark,
+  Send,
+  ArrowLeft,
+  TriangleAlert,
+  FileText,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -7,6 +15,9 @@ import {
   generateRuanganCode,
 } from '@/utils/generators/generateCode';
 
+import { ROLES } from '@/features/auth/constants/roles.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
+import DashboardHero from '@/features/dashboard/components/DashboardHero/DashboardHero';
 import RadioCard from '@/components/ui/RadioCard/RadioCard';
 import Button from '@/components/ui/Button/Button';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
@@ -18,6 +29,19 @@ import RuanganPricingForm from '@/features/ruangan/components/management/Ruangan
 import JasaForm from '@/features/jasa/components/management/JasaForm/JasaForm';
 
 import styles from './CatalogSubmission.module.css';
+
+const submissionHeroChips = [
+  {
+    id: 1,
+    icon: TriangleAlert,
+    label: '+15 Katalog Diajukan',
+  },
+  {
+    id: 2,
+    icon: FileText,
+    label: '+9 Katalog Terverifikasi',
+  },
+];
 
 const layananTypeOptions = [
   {
@@ -55,7 +79,11 @@ const initialFacilities = [
 ];
 
 export default function CatalogSubmission() {
+  const { user } = useAuth();
+  const isAdminP3M = user?.role === ROLES.ADMIN_P3M;
+
   const navigate = useNavigate();
+
   const [layananType, setLayananType] = useState('produk');
   const [images, setImages] = useState([]);
   const [activeTab, setActiveTab] = useState('desc');
@@ -121,97 +149,107 @@ export default function CatalogSubmission() {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.transparentContainer}>
-        <div className={styles.sectionHeader}>
-          <h2>
-            {layananType === 'produk'
-              ? 'Tambah Produk'
-              : layananType === 'ruangan'
-                ? 'Tambah Ruangan'
-                : 'Tambah Pelayanan Jasa'}
-          </h2>
-          <p>Lengkapi rincian komoditas, rincian stok, harga jual</p>
-        </div>
-
-        <RadioCard
-          name="layananTypeSelect"
-          variant="secondary"
-          columns={3}
-          options={layananTypeOptions}
-          selectedValue={layananType}
-          onChange={setLayananType}
+    <>
+      {isAdminP3M && (
+        <DashboardHero
+          userName="Admin P3M"
+          dateText="Senin, 7 September 2026"
+          monitoringChips={submissionHeroChips}
+          variant="submission"
         />
-
-        <div className={styles.mainGrid}>
-          <MultiImageUploader
-            images={images}
-            onChange={setImages}
-            label={
-              layananType === 'produk'
-                ? 'Upload Foto Produk & Video'
+      )}
+      <div className={styles.container}>
+        <div className={styles.transparentContainer}>
+          <div className={styles.sectionHeader}>
+            <h2>
+              {layananType === 'produk'
+                ? 'Tambah Produk'
                 : layananType === 'ruangan'
-                  ? 'Upload Foto Ruangan & Video'
-                  : 'Upload Foto Jasa & Video'
-            }
+                  ? 'Tambah Ruangan'
+                  : 'Tambah Pelayanan Jasa'}
+            </h2>
+            <p>Lengkapi rincian komoditas, rincian stok, harga jual</p>
+          </div>
+
+          <RadioCard
+            name="layananTypeSelect"
+            variant="secondary"
+            columns={3}
+            options={layananTypeOptions}
+            selectedValue={layananType}
+            onChange={setLayananType}
           />
 
-          <div className={styles.cardContainer}>
-            {layananType === 'produk' ? (
-              <ProdukIdentityForm
-                produkForm={produkForm}
-                setProdukForm={setProdukForm}
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                onRandomizeSku={handleRandomizeSku}
-              />
-            ) : layananType === 'ruangan' ? (
-              <RuanganIdentityForm
-                ruanganForm={ruanganForm}
-                setRuanganForm={setRuanganForm}
-                onRandomizeCode={handleRandomizeRuanganCode}
-              />
-            ) : (
-              <JasaForm jasaForm={jasaForm} setJasaForm={setJasaForm} />
-            )}
+          <div className={styles.mainGrid}>
+            <MultiImageUploader
+              images={images}
+              onChange={setImages}
+              label={
+                layananType === 'produk'
+                  ? 'Upload Foto Produk & Video'
+                  : layananType === 'ruangan'
+                    ? 'Upload Foto Ruangan & Video'
+                    : 'Upload Foto Jasa & Video'
+              }
+            />
+
+            <div className={styles.cardContainer}>
+              {layananType === 'produk' ? (
+                <ProdukIdentityForm
+                  produkForm={produkForm}
+                  setProdukForm={setProdukForm}
+                  activeTab={activeTab}
+                  setActiveTab={setActiveTab}
+                  onRandomizeSku={handleRandomizeSku}
+                />
+              ) : layananType === 'ruangan' ? (
+                <RuanganIdentityForm
+                  ruanganForm={ruanganForm}
+                  setRuanganForm={setRuanganForm}
+                  onRandomizeCode={handleRandomizeRuanganCode}
+                />
+              ) : (
+                <JasaForm jasaForm={jasaForm} setJasaForm={setJasaForm} />
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {layananType !== 'jasa' && (
-        <div className={styles.cardContainer}>
-          {layananType === 'produk' ? (
-            <ProdukPricingForm
-              produkForm={produkForm}
-              setProdukForm={setProdukForm}
-            />
-          ) : (
-            <RuanganPricingForm
-              ruanganForm={ruanganForm}
-              setRuanganForm={setRuanganForm}
-              facilities={facilities}
-              setFacilities={setFacilities}
-              onAddFacility={handleAddFacility}
-              onRemoveFacility={handleRemoveFacility}
-            />
-          )}
+        {layananType !== 'jasa' && (
+          <div className={styles.cardContainer}>
+            {layananType === 'produk' ? (
+              <ProdukPricingForm
+                produkForm={produkForm}
+                setProdukForm={setProdukForm}
+              />
+            ) : (
+              <RuanganPricingForm
+                ruanganForm={ruanganForm}
+                setRuanganForm={setRuanganForm}
+                facilities={facilities}
+                setFacilities={setFacilities}
+                onAddFacility={handleAddFacility}
+                onRemoveFacility={handleRemoveFacility}
+              />
+            )}
+          </div>
+        )}
+
+        <div className={styles.actionRow}>
+          <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
+            <ArrowLeft size={16} />
+            Kembali
+          </Button>
+          <Button variant="yellowDarkText">
+            <Send size={16} />
+            {layananType === 'produk'
+              ? 'Simpan & Ajukan Produk'
+              : layananType === 'ruangan'
+                ? 'Simpan & Ajukan Ruangan'
+                : 'Simpan & Ajukan Jasa'}
+          </Button>
         </div>
-      )}
-
-      <div className={styles.actionRow}>
-        <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} />
-          Kembali
-        </Button>
-        <Button variant="yellowDarkText">
-          <Send size={16} />
-          {layananType === 'produk'
-            ? 'Simpan & Terbitkan Produk'
-            : layananType === 'ruangan'
-              ? 'Simpan & Terbitkan Ruangan'
-              : 'Simpan & Ajukan Jasa'}
-        </Button>
       </div>
-    </div>
+    </>
   );
 }

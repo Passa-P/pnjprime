@@ -6,8 +6,15 @@
 }
 
 .mainCard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   background-color: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: 20px;
   overflow: hidden;
+}
+
+.paginationWrapper {
+  margin-top: 20px;
 }

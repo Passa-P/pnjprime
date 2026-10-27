@@ -11,6 +11,7 @@ export default function Textarea({
   className = '',
   required = false,
   variant = 'default',
+  disabled = false,
 }) {
   return (
     <div className={styles.container}>
@@ -22,8 +23,11 @@ export default function Textarea({
       )}
 
       <textarea
+        disabled={disabled}
         className={`${styles.textarea} ${error ? styles.errorBorder : ''} 
-        ${variant === 'edit' ? styles.editVariant : ''} ${className}`}
+                  ${variant === 'edit' ? styles.editVariant : ''} 
+                  ${disabled ? styles.disabled : ''}
+                  ${className}`}
         placeholder={placeholder}
         value={value}
         onChange={onChange}

@@ -28,6 +28,8 @@ export default function RuanganPricingForm({
   onRemoveFacility,
   variant = 'default',
 }) {
+  const isView = variant === 'view';
+
   return (
     <>
       <div className={styles.sectionSubTitle}>
@@ -41,6 +43,7 @@ export default function RuanganPricingForm({
           placeholder="Rp xxx.xxx.xxx"
           value={formatRupiah(ruanganForm.publicRate)}
           variant={variant}
+          disabled={isView}
           onChange={(e) =>
             setRuanganForm({
               ...ruanganForm,
@@ -53,6 +56,7 @@ export default function RuanganPricingForm({
           placeholder="Rp xxx.xxx.xxx"
           value={formatRupiah(ruanganForm.internalRate)}
           variant={variant}
+          disabled={isView}
           onChange={(e) =>
             setRuanganForm({
               ...ruanganForm,
@@ -65,6 +69,7 @@ export default function RuanganPricingForm({
           value={ruanganForm.duration}
           options={durationOptions}
           variant={variant}
+          disabled={isView}
           onChange={(val) => setRuanganForm({ ...ruanganForm, duration: val })}
         />
       </div>

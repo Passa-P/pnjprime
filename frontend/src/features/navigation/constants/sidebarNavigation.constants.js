@@ -5,8 +5,6 @@ import {
   CreditCard,
   Wallet,
   ClipboardCheck,
-  FilePlus,
-  FileClock,
   View,
   UserCog,
 } from 'lucide-react';
@@ -42,16 +40,21 @@ export const SIDEBAR_NAVIGATION = {
   ],
 
   [ROLES.ADMIN_P3M]: [
-    { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
     {
-      label: 'Pengajuan Produk',
-      path: ROUTES.PRODUK_SUBMISSIONS,
-      Icon: FilePlus,
+      label: 'Kelola Katalog',
+      path: ROUTES.CATALOG_MANAGEMENT,
+      Icon: LayoutDashboard,
+    },
+    {
+      label: 'Pengajuan Katalog',
+      path: ROUTES.CATALOG_SUBMISSION,
+      Icon: Package,
     },
     {
       label: 'Riwayat Pengajuan',
-      path: ROUTES.PRODUK_SUBMISSION_HISTORY,
-      Icon: FileClock,
+      path: ROUTES.CATALOG_SUBMISSION_HISTORY,
+      Icon: History,
+      end: false,
     },
   ],
 

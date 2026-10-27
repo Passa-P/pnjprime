@@ -44,12 +44,16 @@ import CustomerDashboard from '@/pages/customer/CustomerDashboard/CustomerDashbo
 import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
 import CustomerPayments from '@/pages/Customer/CustomerPayments/CustomerPayments';
 
-import ManageCatalog from '@/pages/admin-rtpu/CatalogManagement/CatalogManagement';
-import ManageProdukRuangan from '@/pages/admin-rtpu/CatalogSubmission/CatalogSubmission';
+import ManageCatalog from '@/pages/shared/CatalogManagement/CatalogManagement';
+import ManageProdukRuangan from '@/pages/shared/CatalogSubmission/CatalogSubmission';
 import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
+
+import CatalogSubmissionHistory from '@/pages/admin-p3m/CatalogSubmissionHistory/CatalogSubmissionHistory';
+import CatalogSubmissionDetail from '@/pages/admin-p3m/CatalogSubmissionDetail/CatalogSubmissionDetail';
 
 import CatalogSubmissionList from '@/pages/pimpinan-rtpu/CatalogSubmissionList/CatalogSubmissionList';
 import CatalogVerificationHistory from '@/pages/pimpinan-rtpu/CatalogVerificationHistory/CatalogVerificationHistory';
+import CatalogVerificationDetail from '@/pages/pimpinan-rtpu/CatalogVerificationDetail/CatalogVerificationDetail';
 import Monitoring from '@/pages/direktur/Monitoring/Monitoring';
 
 import SuperAdminDashboard from '@/pages/super-admin/SuperAdminDashboard/SuperAdminDashboard';
@@ -145,7 +149,7 @@ export default function AppRoutes() {
             <Route path={ROUTES.REFUNDS} element={<FeaturePlaceholderPage title="Pengembalian Dana" />} />
           </Route>
 
-          {/* Admin RTPU */}
+          {/* Admin RTPU dan Admin P3M*/}
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_MANAGEMENT]} />}>
             <Route path={ROUTES.CATALOG_MANAGEMENT} element={<ManageCatalog />} />
           </Route>
@@ -154,17 +158,18 @@ export default function AppRoutes() {
             <Route path={ROUTES.CATALOG_SUBMISSION} element={<ManageProdukRuangan />} />
           </Route>
 
+          {/* Admin RTPU */}
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ORDER_REQUESTS]} />}>
             <Route path={ROUTES.ORDER_REQUESTS} element={<OrderRequests />} />
           </Route>
 
           {/* Admin P3M */}
-          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_SUBMISSIONS]} />}>
-            <Route path={ROUTES.PRODUK_SUBMISSIONS} element={<FeaturePlaceholderPage title="Pengajuan Produk" />} />
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION_HISTORY]} />}>
+            <Route path={ROUTES.CATALOG_SUBMISSION_HISTORY} element={<CatalogSubmissionHistory />} />
           </Route>
 
-          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.PRODUK_SUBMISSION_HISTORY]} />}>
-            <Route path={ROUTES.PRODUK_SUBMISSION_HISTORY} element={<FeaturePlaceholderPage title="Riwayat Pengajuan Produk" />} />
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION_DETAIL]} />}>
+            <Route path={ROUTES.CATALOG_SUBMISSION_DETAIL} element={<CatalogSubmissionDetail />} />
           </Route>
 
           {/* Pimpinan RTPU */}
@@ -174,6 +179,10 @@ export default function AppRoutes() {
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_VERIFICATION_HISTORY]} />}>
             <Route path={ROUTES.CATALOG_VERIFICATION_HISTORY} element={<CatalogVerificationHistory />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_VERIFICATION_DETAIL]} />}>
+            <Route path={ROUTES.CATALOG_VERIFICATION_DETAIL} element={<CatalogVerificationDetail />} />
           </Route>
 
           {/* Pimpinan RTPU dan Direktur */}

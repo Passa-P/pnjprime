@@ -1,0 +1,132 @@
+
+.container {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin-bottom: 40px;
+}
+
+.transparentContainer,
+.cardContainer {
+  border-radius: 20px;
+  padding: 24px 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.transparentContainer {
+  background-color: transparent;
+  padding: 0;
+}
+
+.cardContainer {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  box-shadow: 10px 10px 60px 0px rgba(0, 0, 0, 0.08);
+}
+
+.detailStepper {
+  width: 100%;
+}
+
+.mainGrid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 100px;
+  align-items: flex-start;
+}
+
+.actionRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* Rejection Information */
+
+.cancelledAlertBanner {
+  width: 100%;
+  background-color: var(--color-red-badge-surface);
+  border: 1px solid var(--color-red-badge-border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.alertIconWrapper {
+  color: var(--color-red-badge-border);
+  height: 100%;
+  padding-top: 4px;
+}
+
+.alertContent h4 {
+  color: #d80000;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.alertContent p {
+  font-size: 13px;
+  color: #d80000;
+  margin: 0;
+}
+
+.notFoundCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 64px 24px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  text-align: center;
+}
+
+.notFoundCard h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--color-title);
+}
+
+.notFoundCard p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--color-subtitle);
+}
+
+@media (max-width: 1024px) {
+  .mainGrid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .transparentContainer,
+  .cardContainer {
+    padding: 20px 16px;
+  }
+
+  .sectionHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .actionRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .rejectionCard {
+    padding: 20px 16px;
+  }
+}

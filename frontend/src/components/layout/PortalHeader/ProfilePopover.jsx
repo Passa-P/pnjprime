@@ -31,10 +31,10 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
     ? ArrowLeft
     : roleHome.route === ROUTES.CATALOG_MANAGEMENT
       ? PackageSearch
-      : roleHome.route === ROUTES.MONITORING
-        ? View
-        : roleHome.route === ROUTES.PRODUK_SUBMISSIONS
-          ? FileText
+      : roleHome.route === ROUTES.CATALOG_SUBMISSION_LIST
+        ? FileText
+        : roleHome.route === ROUTES.MONITORING
+          ? View
           : LayoutDashboard;
 
   useEffect(() => {

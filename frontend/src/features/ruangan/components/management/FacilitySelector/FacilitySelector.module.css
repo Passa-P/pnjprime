@@ -143,6 +143,33 @@
   border-color: var(--color-grey);
 }
 
+.viewQuantity {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-subtitle);
+  white-space: nowrap;
+}
+
+.checkbox:disabled {
+  cursor: not-allowed;
+}
+
+.nameInput:disabled,
+.priceInput:disabled {
+  cursor: not-allowed;
+}
+
+.nameInput:disabled:hover,
+.nameInput:disabled:focus {
+  border-color: transparent;
+  background: transparent;
+}
+
+.priceInput:disabled {
+  background-color: var(--color-light-surface);
+  opacity: 0.8;
+}
+
 @media (max-width: 1024px) {
   .grid,
   .twoColumnGrid {
