@@ -75,7 +75,6 @@ export default function CatalogSubmissionList() {
 
         <CatalogSubmissionTable
           data={paginatedData}
-          showDelete={false}
           onViewDetail={(item) => console.log('Detail Clicked:', item)}
         />
       </section>

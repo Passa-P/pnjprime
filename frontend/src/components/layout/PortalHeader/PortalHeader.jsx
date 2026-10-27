@@ -57,9 +57,14 @@ const PAGE_INFO = [
     subtitle: 'Lihat dan kelola semua katalog',
   },
   {
-    path: ROUTES.ORDER_REQUESTS,
+    path: ROUTES.LAYANAN_REQUESTS,
     title: 'List Pengajuan Layanan (Katalog)',
     subtitle: 'Verifikasi semua pengajuan layanan',
+  },
+  {
+    path: ROUTES.LAYANAN_VERIFICATION_HISTORY,
+    title: 'Riwayat Verifikasi Pengajuan Layanan (Katalog)',
+    subtitle: 'Lihat semua riwayat verifikasi pengajuan layanan',
   },
   {
     path: ROUTES.CATALOG_SUBMISSION_HISTORY,
