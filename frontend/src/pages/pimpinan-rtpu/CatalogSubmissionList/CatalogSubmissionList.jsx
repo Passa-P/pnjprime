@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import useAuth from '@/features/auth/hooks/useAuth';
 
+import { ROLES } from '@/features/auth/constants/roles.constants';
 import DashboardHero from '@/features/dashboard/components/DashboardHero/DashboardHero';
 import CatalogSubmissionFilterBar from '@/features/catalogSubmissions/components/CatalogSubmissionFilterBar/CatalogSubmissionFilterBar';
 import CatalogSubmissionTable from '@/features/catalogSubmissions/components/CatalogSubmissionTable/CatalogSubmissionTable';
@@ -16,6 +18,8 @@ import styles from './CatalogSubmissionList.module.css';
 export default function CatalogSubmissionList() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
+  const { user } = useAuth();
+  const isPimpinanRTPU = user?.role === ROLES.PIMPINAN_RTPU;
 
   // Filter Data
   const keyword = search.trim().toLowerCase();
@@ -51,12 +55,14 @@ export default function CatalogSubmissionList() {
 
   return (
     <main className={styles.container}>
-      <DashboardHero
-        userName="Pimpinan RTPU"
-        dateText="Senin, 7 September 2026"
-        monitoringChips={SUBMISSION_HERO_CHIPS}
-        variant="submission"
-      />
+      {isPimpinanRTPU && (
+        <DashboardHero
+          userName="Pimpinan RTPU"
+          dateText="Senin, 7 September 2026"
+          monitoringChips={SUBMISSION_HERO_CHIPS}
+          variant="submission"
+        />
+      )}
 
       <section className={styles.mainCard}>
         <CatalogSubmissionFilterBar

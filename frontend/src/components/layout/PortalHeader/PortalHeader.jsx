@@ -145,6 +145,9 @@ export default function PortalHeader() {
     location.pathname
   );
 
+  const isVerificationDetail =
+    verificationDetailMatch && /^\d+$/.test(verificationDetailMatch.params.id);
+
   const verificationDetail = verificationDetailMatch
     ? MOCK_CATALOG_VERIFICATION.find(
         (item) => String(item.id) === verificationDetailMatch.params.id
@@ -173,9 +176,10 @@ export default function PortalHeader() {
                 { label: 'Detail' },
               ],
             }
-          : verificationDetailMatch
+          : isVerificationDetail
             ? {
-                title: verificationDetail?.noProduk ?? 'Detail Verifikasi Katalog',
+                title:
+                  verificationDetail?.noProduk ?? 'Detail Verifikasi Katalog',
                 breadcrumb: [
                   {
                     label: 'Pengajuan Katalog',

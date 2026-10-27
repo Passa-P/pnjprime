@@ -172,7 +172,7 @@ export default function AppRoutes() {
             <Route path={ROUTES.CATALOG_SUBMISSION_DETAIL} element={<CatalogSubmissionDetail />} />
           </Route>
 
-          {/* Pimpinan RTPU */}
+          {/* Pimpinan RTPU dan Super Admin*/}
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION_LIST]} />}>
             <Route path={ROUTES.CATALOG_SUBMISSION_LIST} element={<CatalogSubmissionList />} />
           </Route>
