@@ -119,7 +119,12 @@ const PAGE_INFO = [
   {
     path: ROUTES.ROLE_MANAGEMENT,
     title: 'Manajemen Role',
-    subtitle: 'Kelola role dan hak akses pengguna',
+    subtitle: 'Lihat, tambah & kelola role & hak akses',
+  },
+  {
+    path: ROUTES.ACTIVITY_LOG,
+    title: 'Log Aktivitas',
+    subtitle: 'Lihat semua aktivitas',
   },
 ];
 

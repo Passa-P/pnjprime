@@ -1,0 +1,123 @@
+.tableResponsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  background-color: #2cb5a8;
+  color: var(--color-white);
+  font-weight: 600;
+  padding: 24px 20px;
+  text-align: left;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.table th:first-child {
+  padding-left: 24px;
+}
+
+.table th:last-child {
+  padding-right: 40px;
+}
+
+.right {
+  text-align: right !important;
+}
+
+.center {
+  text-align: center !important;
+}
+
+.table td {
+  padding: 20px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+  color: var(--color-body);
+}
+
+.table td:first-child {
+  padding-left: 24px;
+}
+
+.table td:last-child {
+  padding-right: 24px;
+}
+
+.table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: #e5f8f6;
+}
+
+.bold {
+  font-weight: 700;
+  color: var(--color-title) !important;
+  white-space: nowrap;
+}
+
+.descCell {
+  max-width: 260px;
+  line-height: 1.4;
+}
+
+.statusActive {
+  color: #2dbb4e;
+  font-weight: 600;
+}
+
+.statusInactive {
+  color: #ff1e38;
+  font-weight: 600;
+}
+
+.dateCell {
+  white-space: nowrap;
+}
+
+.actionCell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.actionCell button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+}
+
+.actionCell button:hover {
+  opacity: 0.75;
+}
+
+.iconBtnPurple {
+  color: #9200a9;
+}
+
+.iconBtnRed {
+  color: #ff1e38;
+}
+
+.iconBtnGreen {
+  color: #2dbb4e;
+}
+
+.paginationWrapper {
+  margin-top: 20px;
+  padding: 20px 24px;
+}
