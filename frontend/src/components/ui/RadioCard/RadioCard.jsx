@@ -17,16 +17,18 @@ export default function RadioCard({
     >
       {options.map((option) => {
         const selected = selectedValue === option.value;
-        const IconComponent = option.icon; 
+        const IconComponent = option.icon;
 
         return (
           <label
             key={option.value}
             className={`${styles.card} ${
               selected
-                ? variant === 'secondary'
-                  ? styles.selectedSecondary
-                  : styles.selected
+                ? variant === 'edit'
+                  ? styles.editSelected
+                  : variant === 'secondary'
+                    ? styles.selectedSecondary
+                    : styles.selected
                 : ''
             }`}
           >

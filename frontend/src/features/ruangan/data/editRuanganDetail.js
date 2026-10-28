@@ -2,7 +2,7 @@ export const initialEditRuanganData = {
   id: 1,
   layananType: 'ruanganBooking',
   name: 'Auditorium Utama PNJ',
-  code: 'ROOM-1312',
+  code: 'ROOM-1312-8976',
   location: 'Gedung UT Lt. 3',
   type: 'auditorium',
   layout: 'theater',

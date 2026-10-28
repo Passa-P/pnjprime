@@ -1,0 +1,93 @@
+.card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--font-inter);
+  color: var(--color-title);
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--color-subtitle);
+  margin: 0;
+}
+
+.actionBtn {
+  background-color: #0f9d96 !important;
+  color: var(--color-white) !important;
+  border-radius: 10px;
+  padding: 10px 18px;
+}
+
+.gridContainer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.summaryItem {
+  background-color: var(--color-light-surface);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.categoryTitle {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: 0.5px;
+}
+
+.accessBadge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  color: var(--color-green-badge-text);
+  font-size: 16px;
+}
+
+.countText {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+@media (max-width: 1024px) {
+  .gridContainer {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .gridContainer {
+    grid-template-columns: 1fr;
+  }
+}

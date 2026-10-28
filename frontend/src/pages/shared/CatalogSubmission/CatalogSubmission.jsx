@@ -91,7 +91,7 @@ export default function CatalogSubmission() {
   const [produkForm, setProdukForm] = useState({
     category: 'featured', // 'featured' | 'testing'
     name: '',
-    sku: 'PRD-9523',
+    sku: 'PRD-9523-1234',
     type: '',
     department: '',
     description: '',
@@ -106,7 +106,7 @@ export default function CatalogSubmission() {
 
   const [ruanganForm, setRuanganForm] = useState({
     name: '',
-    code: 'ROOM-1312',
+    code: 'ROOM-1312-2353',
     location: '',
     type: '',
     layout: '',

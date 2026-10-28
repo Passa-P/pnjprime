@@ -67,7 +67,7 @@ export default function UserAccountInfoForm({
           <Switch
             label="Status Akun (Aktif / Nonaktif)"
             checked={formData.isActive}
-            variant="edit"
+            variant={variant}
             className={styles.switchWrapper}
             onChange={(checked) => onFormChange('isActive', checked)}
           />

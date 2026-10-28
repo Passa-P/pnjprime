@@ -67,7 +67,15 @@
 }
 
 .badgeWrapper {
+  display: flex;
   margin-top: 2px;
+  gap: 8px;
+}
+
+.badge {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5.5px 12px;
 }
 
 .actionGroup {

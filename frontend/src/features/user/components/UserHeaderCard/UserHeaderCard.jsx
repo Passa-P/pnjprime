@@ -32,6 +32,11 @@ export default function UserHeaderCard({ user, onBack, variant = 'default' }) {
             <Badge variant={user.roleVariant || 'cyan'}>
               {user.role?.toUpperCase()}
             </Badge>
+            <Badge variant="secondary" className={styles.badge}>
+              {user.userCategory === 'civitas'
+                ? 'Civitas PNJ'
+                : 'External User'}
+            </Badge>
           </div>
         </div>
       </div>

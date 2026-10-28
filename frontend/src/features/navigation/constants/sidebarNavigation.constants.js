@@ -93,6 +93,7 @@ export const SIDEBAR_NAVIGATION = {
       label: 'Manajemen Role',
       path: ROUTES.ROLE_MANAGEMENT,
       Icon: FaShieldAlt,
+      end: false,
     },
     { label: 'Log Aktivitas', path: ROUTES.ACTIVITY_LOG, Icon: History },
     {

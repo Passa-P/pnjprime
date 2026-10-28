@@ -38,6 +38,21 @@
   opacity: 1;
 }
 
+.editSelected {
+  border-color: #9200a9;
+  background-color: rgba(146, 0, 169, 0.05);
+  box-shadow: 0 0 0 1px rgba(146, 0, 169, 0.1);
+}
+
+.editSelected .radio {
+  border-color: #9200a9;
+}
+
+.editSelected .radioDot {
+  background-color: #9200a9;
+  opacity: 1;
+}
+
 .content {
   display: flex;
   justify-content: space-between;

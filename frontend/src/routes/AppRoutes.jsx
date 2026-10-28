@@ -63,6 +63,8 @@ import UserCreate from '@/pages/super-admin/UserCreate/UserCreate';
 import UserDetail from '@/pages/super-admin/UserDetail/UserDetail';
 import UserEdit from '@/pages/super-admin/UserEdit/UserEdit';
 import RoleManagement from '@/pages/super-admin/RoleManagement/RoleManagement';
+import RoleCreate from '@/pages/super-admin/RoleCreate/RoleCreate';
+import RoleEdit from '@/pages/super-admin/RoleEdit/RoleEdit';
 import ActivityLogs from '@/pages/super-admin/ActivityLogs/ActivityLogs';
 
 import NotFound from '@/pages/public/NotFound/NotFound';
@@ -216,6 +218,14 @@ export default function AppRoutes() {
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ROLE_MANAGEMENT]} />}>
             <Route path={ROUTES.ROLE_MANAGEMENT} element={<RoleManagement />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ROLE_CREATE]} />}>
+            <Route path={ROUTES.ROLE_CREATE} element={<RoleCreate />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ROLE_EDIT]} />}>
+            <Route path={ROUTES.ROLE_EDIT} element={<RoleEdit />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ACTIVITY_LOG]} />}>

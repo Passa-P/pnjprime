@@ -47,8 +47,10 @@ export const ROUTES = {
   USER_MANAGEMENT: '/manajemen-pengguna',
   USER_CREATE: '/manajemen-pengguna/tambah-pengguna',
   USER_DETAIL: '/manajemen-pengguna/users/:id',
-  USER_EDIT: '/manajemen-pengguna/users/:id/edit',
+  USER_EDIT: '/manajemen-pengguna/edit/:id',
   ROLE_MANAGEMENT: '/manajemen-role',
+  ROLE_CREATE: '/manajemen-role/tambah-role',
+  ROLE_EDIT: '/manajemen-role/edit/:id',
   ACTIVITY_LOG: '/log-aktivitas',
 
   NOT_FOUND: '*',

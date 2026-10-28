@@ -122,6 +122,22 @@ const PAGE_INFO = [
     subtitle: 'Lihat, tambah & kelola role & hak akses',
   },
   {
+    path: ROUTES.ROLE_CREATE,
+    title: 'Tambah Role Baru',
+    breadcrumb: [
+      { label: 'Manajemen Role', path: ROUTES.ROLE_MANAGEMENT },
+      { label: 'Tambah Role' },
+    ],
+  },
+  {
+    path: ROUTES.ROLE_EDIT,
+    title: 'Edit Role',
+    breadcrumb: [
+      { label: 'Manajemen Role', path: ROUTES.ROLE_MANAGEMENT },
+      { label: 'Edit Role' },
+    ],
+  },
+  {
     path: ROUTES.ACTIVITY_LOG,
     title: 'Log Aktivitas',
     subtitle: 'Lihat semua aktivitas',

@@ -11,6 +11,18 @@
   gap: 24px;
 }
 
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 .bottomGrid {
   display: grid;
   grid-template-columns: 1fr 400px;

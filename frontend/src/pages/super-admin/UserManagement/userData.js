@@ -18,6 +18,31 @@ export const MOCK_USERS = [
     lastLogin: '20 Sep 2026, 14:20',
     ipAddress: '192.168.1.45',
     accessModules: ['Layanan', 'Produk Unggulan', 'Akun'],
+    userCategory: 'external', // 'civitas' | 'external'
+    externalInfo: {
+      userType: 'Individual',
+      idCardNumber: '124392932',
+      address: 'Jl. Keramat',
+      npwpNumber: '234842922',
+      updatedAt: '20 Sep 2024, 14:20 WIB (oleh Putra Admin)',
+    },
+    documents: [
+      {
+        id: 1,
+        name: 'Identity Document',
+        docNumber: '5555555',
+        fileAvailable: true,
+        status: 'Verified',
+      },
+      {
+        id: 2,
+        name: 'NPWP Document',
+        docNumber: '5555555',
+        fileAvailable: true,
+        status: 'Verified',
+      },
+    ],
+    documentsUpdatedAt: '20 Sep 2024, 14:20 WIB (oleh Putra Admin)',
     activityHistory: [
       {
         id: 1,
@@ -59,6 +84,7 @@ export const MOCK_USERS = [
     lastLogin: '18 Sep 2026, 08:45',
     ipAddress: '192.168.1.32',
     accessModules: ['Dashboard', 'Monitoring', 'Laporan', 'Persetujuan'],
+    userCategory: 'civitas',
     activityHistory: [
       {
         id: 1,
@@ -100,6 +126,7 @@ export const MOCK_USERS = [
     lastLogin: '20 Sep 2026, 09:15',
     ipAddress: '192.168.1.56',
     accessModules: ['Dashboard', 'Monitoring', 'Manajemen Pengguna', 'Laporan'],
+    userCategory: 'civitas',
     activityHistory: [
       {
         id: 1,
@@ -141,6 +168,7 @@ export const MOCK_USERS = [
     lastLogin: '20 Sep 2026, 10:30',
     ipAddress: '192.168.1.67',
     accessModules: ['Layanan', 'Produk Unggulan', 'Akun'],
+    userCategory: 'civitas',
     activityHistory: [
       {
         id: 1,
@@ -189,6 +217,7 @@ export const MOCK_USERS = [
       'Laporan',
       'Akun',
     ],
+    userCategory: 'civitas',
     activityHistory: [
       {
         id: 1,
@@ -240,6 +269,7 @@ export const MOCK_USERS = [
       'Laporan',
       'Pengaturan Sistem',
     ],
+    userCategory: 'civitas',
     activityHistory: [
       {
         id: 1,
@@ -281,6 +311,7 @@ export const MOCK_USERS = [
     lastLogin: '17 Sep 2026, 12:30',
     ipAddress: '192.168.1.89',
     accessModules: ['Layanan', 'Produk Unggulan', 'Akun'],
+    userCategory: 'civitas',
     activityHistory: [
       {
         id: 1,
@@ -322,6 +353,7 @@ export const MOCK_USERS = [
     lastLogin: '20 Sep 2026, 11:00',
     ipAddress: '192.168.1.91',
     accessModules: ['Dashboard', 'Monitoring', 'Laporan', 'Persetujuan'],
+    userCategory: 'civitas',
     activityHistory: [
       {
         id: 1,
@@ -363,6 +395,7 @@ export const MOCK_USERS = [
     lastLogin: '16 Sep 2026, 09:30',
     ipAddress: '192.168.1.102',
     accessModules: ['Dashboard', 'Monitoring', 'Manajemen Pengguna', 'Laporan'],
+    userCategory: 'civitas',
     activityHistory: [
       {
         id: 1,
@@ -404,6 +437,7 @@ export const MOCK_USERS = [
     lastLogin: '20 Sep 2026, 13:10',
     ipAddress: '192.168.1.115',
     accessModules: ['Layanan', 'Produk Unggulan', 'Akun'],
+    userCategory: 'civitas',
     activityHistory: [
       {
         id: 1,
