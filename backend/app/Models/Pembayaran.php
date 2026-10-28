@@ -12,9 +12,12 @@ class Pembayaran extends Model
     protected $fillable = [
         'id_pengajuan',
         'id_metode_pembayaran',
+        'tipe_alur',
         'jumlah_bayar',
         'tanggal_bayar',
         'bukti_pembayaran',
+        'payment_gateway_url',
+        'payment_gateway_token',
         'status_verifikasi',
         'tanggal_veifikasi', // sesuai typo di migration
     ];

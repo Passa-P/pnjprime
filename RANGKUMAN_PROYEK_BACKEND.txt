@@ -124,20 +124,26 @@ BAGIAN 3: APA YANG HARUS DIKERJAKAN SELANJUTNYA (ROADMAP / TO-DO)
 
 Berikut tahapan backend yang perlu dibangun berdasarkan dokumen Use Case:
 
-[ ] TAHAP 1: MODUL KATALOG LAYANAN & FASILITAS (UC-13, UC-14, UC-15 + MULTI-SELLER PENGELOLA)
+[x] TAHAP 1: MODUL KATALOG LAYANAN & FASILITAS (UC-13, UC-14, UC-15 + MULTI-SELLER PENGELOLA) [STATUS: SELESAI]
+    Controllers:
+    - app/Http/Controllers/Api/JasaController.php
+    - app/Http/Controllers/Api/RuanganController.php
+    - app/Http/Controllers/Api/ProdukController.php
+    - app/Http/Controllers/Api/JenisJasaController.php
     Aktor:
-    - Admin RTPU: Kelola katalog terpusat / global
-    - Admin Pengelola (7 Jurusan) & Admin P3M: Kelola komoditas (jasa, ruangan, produk) milik unit sendiri
-    - Pimpinan RTPU: Kurasi & verifikasi komoditas sebelum tayang di katalog publik
+    - Admin RTPU: Kelola katalog terpusat / global (otomatis status_verifikasi = 'disetujui')
+    - Admin Pengelola (7 Jurusan) & Admin P3M: Kelola komoditas milik unit sendiri (status_verifikasi = 'menunggu_verifikasi')
+    - Pimpinan RTPU: Kurasi & verifikasi komoditas (disetujui / ditolak / revisi)
     - Customer / Publik: Melihat katalog yang telah disetujui (status: disetujui)
-
-    Endpoint yang harus dibuat:
+    Fitur & Endpoint yang sudah aktif dan teruji:
     - CRUD Jasa (UC-13):
-      * GET    /api/jasa                     (Publik & Customer: Lihat daftar jasa yang disetujui)
+      * GET    /api/jenis-jasa               (Publik: Kategori jenis jasa)
+      * GET    /api/jasa                     (Publik & Customer: Lihat daftar jasa disetujui / filter seller ?mine=1)
       * GET    /api/jasa/{id}                (Detail jasa)
       * POST   /api/jasa                     (Admin RTPU / Pengelola / P3M: Tambah jasa baru)
       * PUT    /api/jasa/{id}                (Admin RTPU / Pemilik item: Ubah data jasa)
       * DELETE /api/jasa/{id}                (Admin RTPU / Pemilik item: Hapus jasa)
+      * GET    /api/pimpinan/jasa            (Pimpinan RTPU: Daftar permohonan jasa kurasi)
       * PATCH  /api/pimpinan/jasa/{id}/verifikasi (Pimpinan RTPU: Setujui / Tolak jasa pengelola)
     - CRUD Ruangan (UC-14):
       * GET    /api/ruangan                  (Daftar ruangan & ketersediaan yang disetujui)
@@ -145,32 +151,39 @@ Berikut tahapan backend yang perlu dibangun berdasarkan dokumen Use Case:
       * POST   /api/ruangan                  (Admin RTPU / Pengelola / P3M: Tambah ruangan)
       * PUT    /api/ruangan/{id}             (Admin RTPU / Pemilik item: Ubah ruangan)
       * DELETE /api/ruangan/{id}             (Admin RTPU / Pemilik item: Hapus ruangan)
+      * GET    /api/pimpinan/ruangan         (Pimpinan RTPU: Daftar permohonan ruangan)
       * PATCH  /api/pimpinan/ruangan/{id}/verifikasi (Pimpinan RTPU: Setujui / Tolak ruangan pengelola)
     - CRUD Produk (UC-15):
-      * GET    /api/produk                   (Daftar katalog produk & stok yang disetujui)
+      * GET    /api/produk                   (Daftar produk disetujui + filter ready vs pre_order)
       * GET    /api/produk/{id}              (Detail produk)
-      * POST   /api/produk                   (Admin RTPU / Pengelola / P3M: Tambah produk)
+      * POST   /api/produk                   (Admin RTPU / Pengelola / P3M: Tambah produk + status_ketersediaan)
       * PUT    /api/produk/{id}              (Admin RTPU / Pemilik item: Ubah produk & stok)
       * DELETE /api/produk/{id}              (Admin RTPU / Pemilik item: Hapus produk)
+      * GET    /api/pimpinan/produk          (Pimpinan RTPU: Daftar permohonan produk kurasi)
       * PATCH  /api/pimpinan/produk/{id}/verifikasi (Pimpinan RTPU: Setujui / Tolak produk pengelola)
 
-[ ] TAHAP 2: MODUL PENGAJUAN LAYANAN (UC-03, UC-04, UC-05, UC-07, UC-08, UC-16)
+[x] TAHAP 2: MODUL PENGAJUAN LAYANAN (UC-03, UC-04, UC-05, UC-07, UC-08, UC-16) [STATUS: SELESAI]
+    Controller: app/Http/Controllers/Api/PengajuanLayananController.php
     Aktor: Customer (Mengajukan & Cek Status) & Admin RTPU (Verifikasi)
-    Fitur & Endpoint:
-    - POST   /api/pengajuan-layanan          (Customer: Buat pengajuan baru, hitung subtotal & pajak)
+    Fitur & Endpoint yang sudah aktif dan teruji:
+    - POST   /api/pengajuan-layanan          (Customer: Buat pengajuan baru, deteksi PO vs Ready, hitung subtotal & pajak PPN 11%)
     - GET    /api/pengajuan-layanan/my       (Customer: Riwayat pengajuan milik sendiri)
-    - GET    /api/pengajuan-layanan/{id}     (Detail pengajuan beserta rincian item layanan)
-    - GET    /api/admin/pengajuan-layanan    (Admin RTPU: List seluruh permohonan yang masuk)
+    - GET    /api/pengajuan-layanan/{id}     (Detail pengajuan beserta rincian item produk, ruangan, jasa, pajak, & pembayaran)
+    - PATCH  /api/pengajuan-layanan/{id}/batal (Customer: Batalkan pengajuan draft & kembalikan kuantitas stok produk)
+    - GET    /api/admin/pengajuan-layanan    (Admin RTPU: List seluruh permohonan yang masuk + filter & search)
     - PATCH  /api/admin/pengajuan-layanan/{id}/verifikasi (Admin RTPU: Setujui / Tolak / Minta revisi)
 
-[ ] TAHAP 3: MODUL PEMBAYARAN & VERIFIKASI (UC-06, UC-17)
-    Aktor: Customer (Bayar & Upload Bukti) & Admin RTPU (Verifikasi Lunas)
-    Fitur & Endpoint:
-    - GET    /api/metode-pembayaran          (Daftar opsi pembayaran aktif)
-    - POST   /api/pembayaran/konfirmasi      (Customer: Upload bukti bayar & no transaksi)
-    - GET    /api/pembayaran/{id_pengajuan}  (Detail tagihan & invoice permohonan)
-    - GET    /api/admin/pembayaran           (Admin RTPU: Daftar transaksi yang perlu verifikasi)
-    - PATCH  /api/admin/pembayaran/{id}/verifikasi (Admin RTPU: Validasi pembayaran sah / lunas)
+[x] TAHAP 3: MODUL PEMBAYARAN & VERIFIKASI (UC-06, UC-17) [STATUS: SELESAI]
+    Controller: app/Http/Controllers/Api/PembayaranController.php
+    Aturan Alur Pembayaran Khusus (Dual Payment Flow):
+    - Produk Ready Stock / Jasa / Ruangan -> Transfer ke Rekening Kampus (VA Mandiri/BNI Kampus, Rekening Penampung RTPU, Loket Tunai) + Upload Bukti Bayar Manual
+    - Produk Pre-Order (PO) -> Payment Gateway Terintegrasi (QRIS, E-Wallet, Kartu Kredit Online, Snap Token) + Verifikasi Otomatis
+    Fitur & Endpoint yang sudah aktif dan teruji:
+    - GET    /api/metode-pembayaran          (Daftar channel aktif + filter ?kategori=rekening_kampus / payment_gateway / ?tipe_pemesanan=ready/pre_order)
+    - GET    /api/pembayaran/{id_pengajuan}  (Detail invoice permohonan, instruksi bayar spesifik PO/Ready, & link gateway jika PO)
+    - POST   /api/pembayaran/konfirmasi      (Customer: Konfirmasi bayar gateway atau upload bukti transfer rekening kampus)
+    - GET    /api/admin/pembayaran           (Admin RTPU: Daftar transaksi pembayaran yang perlu verifikasi / monitoring)
+    - PATCH  /api/admin/pembayaran/{id}/verifikasi (Admin RTPU: Validasi pembayaran sah Lunas / Tolak)
 
 [x] TAHAP 4: MODUL PRODUK UNGGULAN P3M (UC-09, UC-10, UC-11, UC-12, UC-19) [STATUS: SELESAI]
     Aktor: Admin P3M (Ajukan & Pantau) & Pimpinan RTPU (Verifikasi)

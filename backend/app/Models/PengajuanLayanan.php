@@ -14,6 +14,7 @@ class PengajuanLayanan extends Model
         'id_pajak',
         'tanggal_pengajuan',
         'jenis_pengajuan',
+        'tipe_pemesanan',
         'status_pengajuan',
         'keterangan',
         'tanggal_verifikasi',

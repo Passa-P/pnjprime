@@ -16,6 +16,7 @@ class Produk extends Model
         'deskripsi',
         'spesifikasi',
         'kuantitas',
+        'status_ketersediaan',
         'harga_produk',
         'status_verifikasi',
         'tanggal_verifikasi',

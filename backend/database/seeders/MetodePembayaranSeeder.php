@@ -10,25 +10,50 @@ class MetodePembayaranSeeder extends Seeder
     public function run(): void
     {
         $metodes = [
+            // Jalur 1: Rekening Kampus (Khusus Produk Ready Stock, Sewa Ruangan, & Layanan Jasa)
             [
-                'nama_metode' => 'Transfer Virtual Account Mandiri',
-                'keterangan' => 'Pembayaran otomatis via Bank Mandiri VA Politeknik Negeri Jakarta',
-                'status' => 'Aktif',
+                'nama_metode' => 'Transfer Virtual Account Mandiri Kampus',
+                'kategori'    => 'rekening_kampus',
+                'keterangan'  => 'VA Bank Mandiri resmi Politeknik Negeri Jakarta (Verifikasi otomatis/manual)',
+                'status'      => 'aktif',
             ],
             [
-                'nama_metode' => 'Transfer Virtual Account BNI',
-                'keterangan' => 'Pembayaran otomatis via Bank BNI VA Politeknik Negeri Jakarta',
-                'status' => 'Aktif',
+                'nama_metode' => 'Transfer Virtual Account BNI Kampus',
+                'kategori'    => 'rekening_kampus',
+                'keterangan'  => 'VA Bank BNI resmi Politeknik Negeri Jakarta',
+                'status'      => 'aktif',
             ],
             [
-                'nama_metode' => 'Transfer Manual Rekening Penampung RTPU',
-                'keterangan' => 'Transfer manual ke rekening resmi RTPU PNJ dan unggah bukti transfer',
-                'status' => 'Aktif',
+                'nama_metode' => 'Transfer Rekening Penampung RTPU PNJ',
+                'kategori'    => 'rekening_kampus',
+                'keterangan'  => 'Transfer langsung ke rekening Bank BTN / Mandiri giro RTPU PNJ & upload bukti bayar',
+                'status'      => 'aktif',
             ],
             [
-                'nama_metode' => 'Tunai di Kasir RTPU',
-                'keterangan' => 'Pembayaran langsung di loket / kasir unit RTPU PNJ',
-                'status' => 'Aktif',
+                'nama_metode' => 'Kasir Tunai / Loket RTPU PNJ',
+                'kategori'    => 'rekening_kampus',
+                'keterangan'  => 'Pembayaran langsung di loket kasir gedung RTPU Kampus PNJ',
+                'status'      => 'aktif',
+            ],
+
+            // Jalur 2: Payment Gateway (Khusus Produk Pre-Order / PO)
+            [
+                'nama_metode' => 'Payment Gateway - QRIS (GoPay, OVO, Dana, ShopeePay)',
+                'kategori'    => 'payment_gateway',
+                'keterangan'  => 'Pembayaran instan online via QRIS terintegrasi payment gateway untuk produk Pre-Order (PO)',
+                'status'      => 'aktif',
+            ],
+            [
+                'nama_metode' => 'Payment Gateway - Kartu Kredit / Debit Online',
+                'kategori'    => 'payment_gateway',
+                'keterangan'  => 'Pembayaran via Visa / Mastercard / JCB online gateway untuk pesanan PO',
+                'status'      => 'aktif',
+            ],
+            [
+                'nama_metode' => 'Payment Gateway - Virtual Account Multi-Bank (Midtrans/Xendit)',
+                'kategori'    => 'payment_gateway',
+                'keterangan'  => 'VA BCA, BRI, Mandiri, Permata real-time notification untuk pesanan PO',
+                'status'      => 'aktif',
             ],
         ];
 
