@@ -10,13 +10,30 @@ class Jasa extends Model
     protected $primaryKey = 'id_jasa';
 
     protected $fillable = [
+        'id_user',
         'id_jenis_jasa',
         'nama_jasa',
         'deskripsi',
         'spesifikasi',
         'ketersediaan',
         'status',
+        'status_verifikasi',
+        'tanggal_verifikasi',
+        'catatan_verifikasi',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal_verifikasi' => 'date',
+        ];
+    }
+
+    // Relasi: Jasa dimiliki oleh User (Admin Pengelola / P3M / RTPU)
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
+    }
 
     // Relasi: Jasa milik satu JenisJasa
     public function jenisJasa()

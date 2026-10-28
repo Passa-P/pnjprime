@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register-pengelola', [AuthController::class, 'registerPengelola']);
 
     // Autentikasi Protected (Membutuhkan Bearer Token)
     Route::middleware('auth:sanctum')->group(function () {
@@ -25,10 +26,10 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// TAHAP 4: MODUL PRODUK UNGGULAN P3M (UC-09, UC-10, UC-11, UC-12, UC-19)
+// TAHAP 4: MODUL PRODUK UNGGULAN & RISET (Admin P3M & Admin Pengelola 7 Jurusan)
 Route::middleware('auth:sanctum')->group(function () {
-    // Ruang lingkup Admin P3M (dan Super Admin)
-    Route::middleware('role:Admin P3M,Super Admin')->prefix('p3m')->group(function () {
+    // Ruang lingkup Admin P3M & Admin Pengelola (dan Super Admin)
+    Route::middleware('role:Admin P3M,Admin Pengelola,Super Admin')->prefix('p3m')->group(function () {
         Route::get('/produk-unggulan', [ProdukUnggulanController::class, 'index']);
         Route::post('/produk-unggulan', [ProdukUnggulanController::class, 'store']);
         Route::get('/produk-unggulan/{id}', [ProdukUnggulanController::class, 'show']);
@@ -57,7 +58,7 @@ Route::middleware(['auth:sanctum', 'role:Super Admin'])->prefix('admin')->group(
 });
 
 // TAHAP 6: MODUL DASHBOARD, STATISTIK & LAPORAN (UC-20)
-Route::middleware(['auth:sanctum', 'role:Direktur,Pimpinan RTPU,Admin RTPU,Super Admin'])->prefix('dashboard')->group(function () {
+Route::middleware(['auth:sanctum', 'role:Direktur,Pimpinan RTPU,Admin RTPU,Admin P3M,Admin Pengelola,Super Admin'])->prefix('dashboard')->group(function () {
     Route::get('/summary', [DashboardController::class, 'summary']);
     Route::get('/laporan-layanan', [DashboardController::class, 'laporanLayanan']);
     Route::get('/recent-activities', [DashboardController::class, 'recentActivities']);

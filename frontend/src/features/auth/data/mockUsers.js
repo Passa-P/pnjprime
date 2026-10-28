@@ -50,4 +50,22 @@ export const MOCK_USERS = [
     password: 'pnj123',
     role: ROLES.SUPER_ADMIN,
   },
+  {
+    id: 7,
+    name: 'Admin Pengelola Mesin',
+    username: 'admin.mesin',
+    email: 'admin.mesin@pnjprime.com',
+    password: 'pengelola123',
+    jurusan: 'Teknik Mesin',
+    role: ROLES.ADMIN_PENGELOLA,
+  },
+  {
+    id: 8,
+    name: 'Admin Pengelola TIK',
+    username: 'admin.tik',
+    email: 'admin.tik@pnjprime.com',
+    password: 'pengelola123',
+    jurusan: 'Teknik Informatika dan Komputer',
+    role: ROLES.ADMIN_PENGELOLA,
+  },
 ];

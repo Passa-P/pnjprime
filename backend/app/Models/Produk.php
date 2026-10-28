@@ -10,20 +10,31 @@ class Produk extends Model
     protected $primaryKey = 'id_produk';
 
     protected $fillable = [
+        'id_user',
         'nama_produk',
         'jenis_produk',
         'deskripsi',
         'spesifikasi',
         'kuantitas',
         'harga_produk',
+        'status_verifikasi',
+        'tanggal_verifikasi',
+        'catatan_verifikasi',
     ];
 
     protected function casts(): array
     {
         return [
-            'kuantitas'    => 'integer',
-            'harga_produk' => 'decimal:2',
+            'kuantitas'          => 'integer',
+            'harga_produk'       => 'decimal:2',
+            'tanggal_verifikasi' => 'date',
         ];
+    }
+
+    // Relasi: Produk dimiliki oleh User (Admin Pengelola / P3M / RTPU)
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 
     // Relasi: Produk memiliki banyak Media

@@ -77,6 +77,13 @@ function DashboardPage() {
     case ROLES.ADMIN_P3M:
       return <FeaturePlaceholderPage title="Dashboard Admin P3M" />;
 
+    case ROLES.ADMIN_PENGELOLA:
+      return (
+        <FeaturePlaceholderPage
+          title={`Dashboard Pengelola — ${user?.jurusan ?? 'Jurusan'}`}
+        />
+      );
+
     case ROLES.PIMPINAN_RTPU:
       return <FeaturePlaceholderPage title="Dashboard Pimpinan RTPU" />;
 

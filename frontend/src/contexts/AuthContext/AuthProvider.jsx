@@ -16,6 +16,7 @@ function normalizeUser(apiUser, permissions = {}) {
     'Super Admin': 'super_admin',
     'Admin RTPU': 'admin_rtpu',
     'Admin P3M': 'admin_p3m',
+    'Admin Pengelola': 'admin_pengelola',
     'Pimpinan RTPU': 'pimpinan_rtpu',
     Direktur: 'direktur',
     Customer: 'customer',
@@ -30,6 +31,7 @@ function normalizeUser(apiUser, permissions = {}) {
     // Backend menggunakan 'nama_user', bukan 'nama'
     name: apiUser.nama_user ?? apiUser.nama ?? '',
     email: apiUser.email,
+    jurusan: apiUser.jurusan ?? null,
     noTelp: apiUser.no_telp ?? '',
     status: apiUser.status ?? 'aktif',
     role: roleKey,
