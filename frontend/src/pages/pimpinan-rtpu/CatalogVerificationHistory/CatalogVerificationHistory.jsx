@@ -70,6 +70,7 @@ export default function CatalogVerificationHistory() {
           data={paginatedData}
           showDelete={true}
           onViewDetail={handleViewDetail}
+          onDelete={(item) => console.log('Delete Clicked:', item)}
         />
       </section>
 

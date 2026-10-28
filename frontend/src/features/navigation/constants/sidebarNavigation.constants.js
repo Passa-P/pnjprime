@@ -34,7 +34,12 @@ export const SIDEBAR_NAVIGATION = {
     },
     {
       label: 'List Pengajuan Layanan',
-      path: ROUTES.ORDER_REQUESTS,
+      path: ROUTES.LAYANAN_REQUESTS,
+      Icon: ClipboardCheck,
+    },
+    {
+      label: 'Riwayat Verifikasi Pengajuan Layanan',
+      path: ROUTES.LAYANAN_VERIFICATION_HISTORY,
       Icon: ClipboardCheck,
     },
   ],

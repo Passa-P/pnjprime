@@ -1,0 +1,193 @@
+.container {
+  display: flex;
+  flex-direction: column;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 24px 24px;
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.subtitle {
+  margin: 0;
+}
+
+.actionGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tableResponsive {
+  width: 100%;
+  overflow: visible;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  background-color: var(--color-white);
+  color: var(--color-subtitle);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 16px 20px;
+  text-align: center;
+  letter-spacing: 0.5px;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table th.moduleCol {
+  text-align: left;
+  padding-left: 24px;
+  width: 340px;
+}
+
+.categoryRow {
+  background-color: #2cb5a8;
+}
+
+.categoryTitle {
+  color: var(--color-white);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 24px;
+  letter-spacing: 0.5px;
+}
+
+.featureRow td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.featureNameCell {
+  padding-left: 24px !important;
+  vertical-align: middle;
+}
+
+.featureContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.featureName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.featureBadge {
+  background-color: #f1f5f9;
+  color: var(--color-subtitle);
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.checkCell {
+  text-align: center;
+}
+
+.checkboxWrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkboxWrapper input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.customCheckbox {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--color-grey);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-white);
+  color: var(--color-white);
+  transition: all 0.2s ease;
+}
+
+.checkboxWrapper input:checked ~ .customCheckbox {
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-white);
+}
+
+.footerLegend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px;
+}
+
+.legendGroup {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.legendIndicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.activeIndicator {
+  background-color: var(--color-secondary);
+}
+
+.inactiveIndicator {
+  background-color: var(--color-grey);
+}
+
+.disclaimerText {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--color-subtitle);
+}

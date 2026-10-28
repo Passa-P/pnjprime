@@ -3,13 +3,13 @@ import usePagination from '@/hooks/usePagination';
 import getOrderNavigation from '@/features/order/utils/orderNavigation';
 
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
-import OrderTable from '@/components/table/OrderTable/OrderTable';
+import LayananVerificationTable from '@/components/table/LayananVerificationTable/LayananVerificationTable';
 import Pagination from '@/components/ui/Pagination/Pagination';
 
 import ruanganImg from '@/assets/images/ruangan-image.png';
 import produkImg from '@/assets/images/produk-image.png';
 
-import styles from './OrderRequests.module.css';
+import styles from './LayananVerificationHistory.module.css';
 
 const adminCategories = [
   { id: 'all', label: 'Semua' },
@@ -29,10 +29,7 @@ const DUMMY_REQUESTS = [
     image: produkImg,
     schedule: 'Dipesan 20 September 2026',
     totalPrice: 'Rp 2.600.000',
-    orderStatus: 'approved',
-    paymentStatus: 'paid',
-    bankName: 'Transfer Bank',
-    accountNo: '8819-0812-3646',
+    verificationStatus: 'verified',
     canDownload: true,
     canViewDetail: true,
   },
@@ -46,10 +43,7 @@ const DUMMY_REQUESTS = [
     image: produkImg,
     schedule: 'Dipesan 20 September 2026',
     totalPrice: 'Rp 2.600.000',
-    orderStatus: 'pending',
-    paymentStatus: 'waiting',
-    bankName: 'Transfer Bank',
-    accountNo: '8819-0812-3646',
+    verificationStatus: 'rejected',
     canViewDetail: true,
   },
   {
@@ -62,10 +56,8 @@ const DUMMY_REQUESTS = [
     image: produkImg,
     schedule: 'Dipesan 20 September 2026',
     totalPrice: 'Rp 1.300.000',
-    orderStatus: 'pending',
-    paymentStatus: 'paid',
-    bankName: 'E-Wallet',
-    accountNo: '8819-0812-3652',
+    verificationStatus: 'verified',
+    canDownload: true,
     canViewDetail: true,
   },
   {
@@ -78,15 +70,13 @@ const DUMMY_REQUESTS = [
     image: ruanganImg,
     schedule: 'Jumat, 11 September 2026 - Full Day (07.00 - 15.00)',
     totalPrice: 'Rp 1.300.000',
-    orderStatus: 'cancelled',
-    paymentStatus: 'expired',
-    bankName: 'COD (Bayar Ditempat)',
-    accountNo: '8819-0812-3654',
+    verificationStatus: 'verified',
+    canDownload: true,
     canViewDetail: true,
   },
 ];
 
-export default function OrderRequests() {
+export default function LayananVerificationHistory() {
   const navigate = useNavigate();
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(DUMMY_REQUESTS, 5);
@@ -107,12 +97,17 @@ export default function OrderRequests() {
     <div className={styles.container}>
       <div className={styles.cardContainer}>
         <OrderFilterBar
-          variant="adminApproval"
+          variant="adminVerificationHistory"
           categories={adminCategories}
           totalSubmission={totalItems}
         />
 
-        <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
+        <LayananVerificationTable
+          data={paginatedData}
+          onViewDetail={handleViewDetail}
+          showDelete={true}
+          onDelete={(item) => console.log('Delete Clicked:', item)}
+        />
       </div>
       <Pagination
         currentPage={currentPage}

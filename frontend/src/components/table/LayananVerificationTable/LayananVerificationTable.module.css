@@ -1,0 +1,106 @@
+.tableResponsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  background-color: #2CB5A8;
+  color: var(--color-white);
+  font-weight: 600;
+  padding: 24px 60px 24px 20px;
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--color-primary-transparent);
+}
+
+.right {
+  text-align: right !important;
+}
+
+.center {
+  text-align: center !important;
+}
+
+.table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  color: var(--color-title);
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.produkCell {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+}
+
+.produkDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.produkTitle {
+  font-weight: 600;
+}
+
+.produkLoc {
+  font-size: 11px;
+  color: var(--color-subtitle);
+}
+
+.scheduleBadge {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--color-primary-light);
+  color: var(--color-title);
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.actionCell {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 10px;
+}
+
+.downloadButton {
+  height: 43px;
+  border-radius: 12px;
+}
+
+.deleteBtn {
+  height: 42px;
+  width: 42px;
+  border: 1px solid #fee2e2;
+  color: #ef4444;
+}
+
+.deleteBtn:hover {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+}

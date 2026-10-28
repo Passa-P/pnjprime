@@ -101,6 +101,10 @@
   flex: 1;
 }
 
+.shortDropdown {
+  flex: 0 0 340px;
+}
+
 @media (max-width: 768px) {
   .adminBottomRow {
     flex-wrap: wrap;

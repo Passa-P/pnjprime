@@ -1,5 +1,4 @@
 import { RotateCcw, Plus } from 'lucide-react';
-
 import Input from '@/components/ui/Input/Input';
 import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import Button from '@/components/ui/Button/Button';
@@ -7,20 +6,29 @@ import {
   USER_ROLE_OPTIONS,
   USER_STATUS_OPTIONS,
 } from '@/pages/super-admin/UserManagement/userData';
+import {
+  ACTIVITY_TYPE_OPTIONS,
+  MODULE_TYPE_OPTIONS,
+} from '@/pages/super-admin/ActivityLogs/activityLogData';
 import styles from './UserFilterBar.module.css';
 
 export default function UserFilterBar({
+  title = 'Daftar Pengguna',
   filters,
   onFilterChange,
   onReset,
   onCreateClick,
   totalUsers = 0,
+  showCreateButton = true,
+  filterType = 'user', // 'user' | 'activityLog'
 }) {
+  const isActivityLog = filterType === 'activityLog';
+
   return (
     <div className={styles.filterWrapper}>
       {/* Header & Total Pill */}
       <div className={styles.headerRow}>
-        <h2 className={styles.title}>Daftar Pengguna</h2>
+        <h2 className={styles.title}>{title}</h2>
         <span className={styles.totalPill}>
           {totalUsers.toLocaleString('id-ID')} Total
         </span>
@@ -30,7 +38,11 @@ export default function UserFilterBar({
       <div className={styles.searchRow}>
         <Input
           type="search"
-          placeholder="Cari nama, email, atau ID"
+          placeholder={
+            isActivityLog
+              ? 'Cari nama, email, atau aktivitas'
+              : 'Cari nama, email, atau ID'
+          }
           value={filters.search}
           onChange={(e) => onFilterChange('search', e.target.value)}
         />
@@ -39,20 +51,28 @@ export default function UserFilterBar({
       {/* Filter Row */}
       <div className={styles.filterRow}>
         <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>Role</label>
+          <label className={styles.filterLabel}>
+            {isActivityLog ? 'Aktivitas' : 'Role'}
+          </label>
           <Dropdown
-            value={filters.role}
-            options={USER_ROLE_OPTIONS}
-            onChange={(val) => onFilterChange('role', val)}
+            value={isActivityLog ? filters.activity : filters.role}
+            options={isActivityLog ? ACTIVITY_TYPE_OPTIONS : USER_ROLE_OPTIONS}
+            onChange={(val) =>
+              onFilterChange(isActivityLog ? 'activity' : 'role', val)
+            }
           />
         </div>
 
         <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>Status</label>
+          <label className={styles.filterLabel}>
+            {isActivityLog ? 'Modul' : 'Status'}
+          </label>
           <Dropdown
-            value={filters.status}
-            options={USER_STATUS_OPTIONS}
-            onChange={(val) => onFilterChange('status', val)}
+            value={isActivityLog ? filters.module : filters.status}
+            options={isActivityLog ? MODULE_TYPE_OPTIONS : USER_STATUS_OPTIONS}
+            onChange={(val) =>
+              onFilterChange(isActivityLog ? 'module' : 'status', val)
+            }
           />
         </div>
 
@@ -75,14 +95,16 @@ export default function UserFilterBar({
           <RotateCcw size={16} />
         </Button>
 
-        <Button
-          variant="blue"
-          onClick={onCreateClick}
-          className={styles.createBtn}
-        >
-          <Plus size={18} />
-          Buat Pengguna Baru
-        </Button>
+        {showCreateButton && (
+          <Button
+            variant="blue"
+            onClick={onCreateClick}
+            className={styles.createBtn}
+          >
+            <Plus size={18} />
+            Buat Pengguna Baru
+          </Button>
+        )}
       </div>
     </div>
   );

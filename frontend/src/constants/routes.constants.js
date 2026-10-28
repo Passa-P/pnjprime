@@ -33,7 +33,8 @@ export const ROUTES = {
 
   CATALOG_MANAGEMENT: '/manajemen-katalog',
   CATALOG_SUBMISSION: '/manajemen-katalog/pengajuan',
-  ORDER_REQUESTS: '/pengajuan-layanan',
+  LAYANAN_REQUESTS: '/pengajuan-layanan',
+  LAYANAN_VERIFICATION_HISTORY: '/pengajuan-layanan/verifikasi/riwayat',
 
   CATALOG_SUBMISSION_HISTORY: '/pengajuan-katalog/riwayat',
   CATALOG_SUBMISSION_DETAIL: '/pengajuan-katalog/riwayat/:id',

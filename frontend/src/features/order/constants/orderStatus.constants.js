@@ -1,5 +1,6 @@
 import { Clock, Check, X } from 'lucide-react';
 import { VscCircleFilled } from 'react-icons/vsc';
+import { GoDotFill } from 'react-icons/go';
 
 export const ORDER_STATUS_CONFIG = {
   pending: {
@@ -49,5 +50,18 @@ export const PAYMENT_STATUS_CONFIG = {
     label: 'Gagal',
     variant: 'danger',
     icon: X,
+  },
+};
+
+export const VERIFICATION_STATUS_CONFIG = {
+  verified: {
+    label: 'Terverifikasi',
+    variant: 'success',
+    icon: GoDotFill,
+  },
+  rejected: {
+    label: 'Ditolak',
+    variant: 'danger',
+    icon: GoDotFill,
   },
 };

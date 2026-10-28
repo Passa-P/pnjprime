@@ -271,14 +271,14 @@ export default function OrderStep3Success({
             >
               Menunggu Persetujuan Admin RTPU
             </Badge>
-          ) : bookingStatus === 'cancelled' ? (
+          ) : !isAdmin && !isDirektur && bookingStatus === 'cancelled' ? (
             <Button
               variant="outlineYellowDarkText"
               onClick={() => navigate(-1)}
             >
               <ArrowLeft size={16} /> Kembali
             </Button>
-          ) : !isCanceling ? (
+          ) : !isAdmin && !isDirektur && !isCanceling ? (
             <>
               <Button
                 variant="yellowDarkText"
@@ -291,22 +291,25 @@ export default function OrderStep3Success({
               </Button>
             </>
           ) : (
-            <>
-              <Button
-                variant="outlineYellowDarkText"
-                className={styles.btnCancel}
-                onClick={() => setIsCanceling(false)}
-              >
-                <ArrowLeft size={16} /> Kembali
-              </Button>
-              <Button
-                variant="yellowDarkText"
-                className={styles.btnCheck}
-                onClick={onCancelOrder}
-              >
-                Konfirmasi Pembatalan <CircleCheck size={16} />
-              </Button>
-            </>
+            !isAdmin &&
+            !isDirektur && (
+              <>
+                <Button
+                  variant="outlineYellowDarkText"
+                  className={styles.btnCancel}
+                  onClick={() => setIsCanceling(false)}
+                >
+                  <ArrowLeft size={16} /> Kembali
+                </Button>
+                <Button
+                  variant="yellowDarkText"
+                  className={styles.btnCheck}
+                  onClick={onCancelOrder}
+                >
+                  Konfirmasi Pembatalan <CircleCheck size={16} />
+                </Button>
+              </>
+            )
           )}
         </div>
       </Card>

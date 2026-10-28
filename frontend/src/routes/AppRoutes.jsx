@@ -46,7 +46,8 @@ import CustomerPayments from '@/pages/Customer/CustomerPayments/CustomerPayments
 
 import ManageCatalog from '@/pages/shared/CatalogManagement/CatalogManagement';
 import ManageProdukRuangan from '@/pages/shared/CatalogSubmission/CatalogSubmission';
-import OrderRequests from '@/pages/admin-rtpu/OrderRequests/OrderRequests';
+import LayananRequests from '@/pages/admin-rtpu/LayananRequests/LayananRequests';
+import LayananVerificationHistory from '@/pages/admin-rtpu/LayananVerificationHistory/LayananVerificationHistory';
 
 import CatalogSubmissionHistory from '@/pages/admin-p3m/CatalogSubmissionHistory/CatalogSubmissionHistory';
 import CatalogSubmissionDetail from '@/pages/admin-p3m/CatalogSubmissionDetail/CatalogSubmissionDetail';
@@ -61,6 +62,8 @@ import UserManagement from '@/pages/super-admin/UserManagement/UserManagement';
 import UserCreate from '@/pages/super-admin/UserCreate/UserCreate';
 import UserDetail from '@/pages/super-admin/UserDetail/UserDetail';
 import UserEdit from '@/pages/super-admin/UserEdit/UserEdit';
+import RoleManagement from '@/pages/super-admin/RoleManagement/RoleManagement';
+import ActivityLogs from '@/pages/super-admin/ActivityLogs/ActivityLogs';
 
 import NotFound from '@/pages/public/NotFound/NotFound';
 
@@ -166,8 +169,12 @@ export default function AppRoutes() {
           </Route>
 
           {/* Admin RTPU */}
-          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ORDER_REQUESTS]} />}>
-            <Route path={ROUTES.ORDER_REQUESTS} element={<OrderRequests />} />
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.LAYANAN_REQUESTS]} />}>
+            <Route path={ROUTES.LAYANAN_REQUESTS} element={<LayananRequests />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.LAYANAN_VERIFICATION_HISTORY]} />}>
+            <Route path={ROUTES.LAYANAN_VERIFICATION_HISTORY} element={<LayananVerificationHistory />} />
           </Route>
 
           {/* Admin P3M */}
@@ -215,11 +222,11 @@ export default function AppRoutes() {
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ROLE_MANAGEMENT]} />}>
-            <Route path={ROUTES.ROLE_MANAGEMENT} element={<FeaturePlaceholderPage title="Manajemen Role" />} />
+            <Route path={ROUTES.ROLE_MANAGEMENT} element={<RoleManagement />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.ACTIVITY_LOG]} />}>
-            <Route path={ROUTES.ACTIVITY_LOG} element={<FeaturePlaceholderPage title="Log Aktivitas" />} />
+            <Route path={ROUTES.ACTIVITY_LOG} element={<ActivityLogs />} />
           </Route>
         </Route>
       </Route>
