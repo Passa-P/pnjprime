@@ -1,0 +1,130 @@
+.heroContainer {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* Background Slider Transisi 1200ms ease-in-out sesuai Figma */
+.bannerBg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+  z-index: 1;
+}
+
+.bannerBg.active {
+  opacity: 1;
+}
+
+/* Overlay Linear Gradient berdasarkan Stops Figma */
+.bannerOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(102, 102, 102, 0) 0%,
+    #0f9d96 0%,
+    rgba(23, 23, 23, 0.77) 40%,
+    #000000 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+.contentWrapper {
+  position: relative;
+  z-index: 3;
+  max-width: 1536px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 48px 48px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  box-sizing: border-box;
+  padding-top: 340px;
+}
+
+.textContent {
+  max-width: 850px;
+}
+
+.title {
+  font-family: var(--font-sf);
+  font-weight: 700;
+  font-size: 52px;
+  line-height: 1.2;
+  color: var(--color-white);
+  margin-bottom: 20px;
+}
+
+.highlightText {
+  color: #0f9d96;
+}
+
+.description {
+  font-family: var(--font-sf);
+  font-weight: 400;
+  font-size: 18px;
+  max-width: 480px;
+  line-height: 1.6;
+  color: var(--color-white);
+  margin-bottom: 32px;
+}
+
+/* Bottom Shortcut Grid & Counter Style */
+.shortcutGrid {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding-top: 24px;
+}
+
+.statCard {
+    width: fit-content;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.statHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.statTitle {
+  font-family: var(--font-sf);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-white);
+}
+
+.statLink {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.statLink:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.statValue {
+  font-family: var(--font-sf);
+  font-weight: 700;
+  font-size: 48px;
+  color: var(--color-white);
+  line-height: 1;
+}

@@ -1,6 +1,58 @@
 .sectionContainer {
+  width: 100%;
+  margin: 64px 0;
+  padding: 0 80px;
+  box-sizing: border-box;
+}
+
+.uShapeWrapper {
+  position: relative;
+  width: 100%;
+  padding: 40px 50px 280px;
+  box-sizing: border-box;
+
+  opacity: 0;
+  transform: translateY(-80px);
+  will-change: transform, opacity;
+}
+
+.uShapeWrapper.slideDown {
+  animation: slideFromTop 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.svgBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.accentDot {
+  position: absolute;
+  top: 130px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--color-secondary);
+  z-index: 3;
+}
+
+.dotLeft {
+  left: 1px;
+}
+
+.dotRight {
+  right: 1px;
+}
+
+.contentInner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
   max-width: 1280px;
-  margin: 56px auto;
+  margin: 0 auto;
   padding: 0 24px;
 }
 
@@ -30,4 +82,38 @@
 .linkText:hover {
   color: var(--color-secondary-dark);
   cursor: pointer;
+}
+
+/* Animation */
+@keyframes slideFromTop {
+  from {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .uShapeWrapper {
+    padding: 30px 24px;
+  }
+
+  .jasaGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .jasaGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .accentDot {
+    display: none;
+  }
 }

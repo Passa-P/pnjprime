@@ -17,6 +17,13 @@ const produkImages = [
   '/src/assets/images/produk-image-4.png',
 ];
 
+const produkBookingImages = [
+  '/src/assets/images/produk-pengujian-image.png',
+  '/src/assets/images/produk-pengujian-image-2.png',
+  '/src/assets/images/produk-pengujian-image-3.png',
+  '/src/assets/images/produk-pengujian-image-4.png',
+];
+
 const mockProduk = {
   id: 1,
   name: 'Flipper Zero',
@@ -191,7 +198,11 @@ export default function ProdukDetail() {
       <div className={styles.detailGrid}>
         <div className={styles.leftColumn}>
           <ImageGallery
-            images={produkImages}
+            images={
+              layananType === 'produkBooking'
+                ? produkBookingImages
+                : produkImages
+            }
             badges={['Jenis Produk', 'Jurusan']}
             availabilityStatus={
               layananType === 'produkOrder'

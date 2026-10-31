@@ -77,8 +77,6 @@
   background-color: var(--color-primary);
   border: 1px solid var(--color-primary);
   color: var(--color-white);
-  border-radius: 99px;
-  padding: 12px 28px;
 }
 
 .green:hover {
@@ -120,6 +118,19 @@
 .yellow:hover {
   background-color: var(--color-secondary-dark);
   border: 1px solid var(--color-secondary-dark);
+  color: var(--color-white);
+}
+
+/* Variant Dark Yellow */
+.darkYellow {
+  background-color: var(--color-secondary-dark);
+  border: 1px solid var(--color-secondary-dark);
+  color: var(--color-white);
+}
+
+.darkYellow:hover {
+  background-color: #af8600;
+  border: 1px solid #af8600;
   color: var(--color-white);
 }
 

@@ -16,7 +16,7 @@ const mockProdukBooking = {
   name: 'Nama Produk',
   type: 'Jenis Produk',
   price: 'Rp 550.000',
-  image: '/src/assets/images/produk-image.png',
+  image: '/src/assets/images/produk-pengujian-image.png',
 };
 
 export default function ProdukBooking() {

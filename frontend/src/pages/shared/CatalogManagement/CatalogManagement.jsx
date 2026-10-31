@@ -87,7 +87,7 @@ export default function CatalogManagement() {
   });
 
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
-    usePagination(selectedData, 6);
+    usePagination(selectedData, 12);
 
   return (
     <div className={styles.container}>

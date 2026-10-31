@@ -11,7 +11,7 @@ const bookingProduk = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
+    image: '/src/assets/images/produk-pengujian-image.png',
   },
   {
     id: 2,
@@ -25,7 +25,7 @@ const bookingProduk = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
+    image: '/src/assets/images/produk-pengujian-image.png',
   },
   {
     id: 3,
@@ -39,7 +39,7 @@ const bookingProduk = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
+    image: '/src/assets/images/produk-pengujian-image.png',
   },
   {
     id: 4,
@@ -53,7 +53,7 @@ const bookingProduk = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
+    image: '/src/assets/images/produk-pengujian-image.png',
   },
   {
     id: 5,
@@ -67,7 +67,7 @@ const bookingProduk = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
+    image: '/src/assets/images/produk-pengujian-image.png',
   },
   {
     id: 6,
@@ -81,7 +81,7 @@ const bookingProduk = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
+    image: '/src/assets/images/produk-pengujian-image.png',
   },
   {
     id: 7,
@@ -95,7 +95,7 @@ const bookingProduk = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
+    image: '/src/assets/images/produk-pengujian-image.png',
   },
   {
     id: 8,
@@ -109,7 +109,7 @@ const bookingProduk = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
+    image: '/src/assets/images/produk-pengujian-image.png',
   },
   {
     id: 9,
@@ -123,7 +123,7 @@ const bookingProduk = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
+    image: '/src/assets/images/produk-pengujian-image.png',
   },
   {
     id: 10,
@@ -137,7 +137,91 @@ const bookingProduk = [
     orders: '100+ pesanan',
     description:
       'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
+    image: '/src/assets/images/produk-pengujian-image.png',
+  },
+  {
+    id: 11,
+    layananType: 'produkBooking',
+    type: 'Jenis Produk',
+    department: 'Jurusan',
+    name: 'Nama Produk',
+    category: 'Nama Produk',
+    location: 'PUT Ruang 301',
+    price: 'Rp550.000',
+    orders: '100+ pesanan',
+    description:
+      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
+    image: '/src/assets/images/produk-pengujian-image.png',
+  },
+  {
+    id: 12,
+    layananType: 'produkBooking',
+    type: 'Jenis Produk',
+    department: 'Jurusan',
+    name: 'Nama Produk',
+    category: 'Nama Produk',
+    location: 'PUT Ruang 301',
+    price: 'Rp550.000',
+    orders: '100+ pesanan',
+    description:
+      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
+    image: '/src/assets/images/produk-pengujian-image.png',
+  },
+  {
+    id: 13,
+    layananType: 'produkBooking',
+    type: 'Jenis Produk',
+    department: 'Jurusan',
+    name: 'Nama Produk',
+    category: 'Nama Produk',
+    location: 'PUT Ruang 301',
+    price: 'Rp550.000',
+    orders: '100+ pesanan',
+    description:
+      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
+    image: '/src/assets/images/produk-pengujian-image.png',
+  },
+  {
+    id: 14,
+    layananType: 'produkBooking',
+    type: 'Jenis Produk',
+    department: 'Jurusan',
+    name: 'Nama Produk',
+    category: 'Nama Produk',
+    location: 'PUT Ruang 301',
+    price: 'Rp550.000',
+    orders: '100+ pesanan',
+    description:
+      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
+    image: '/src/assets/images/produk-pengujian-image.png',
+  },
+  {
+    id: 15,
+    layananType: 'produkBooking',
+    type: 'Jenis Produk',
+    department: 'Jurusan',
+    name: 'Nama Produk',
+    category: 'Nama Produk',
+    location: 'PUT Ruang 301',
+    price: 'Rp550.000',
+    orders: '100+ pesanan',
+    description:
+      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
+    image: '/src/assets/images/produk-pengujian-image.png',
+  },
+  {
+    id: 16,
+    layananType: 'produkBooking',
+    type: 'Jenis Produk',
+    department: 'Jurusan',
+    name: 'Nama Produk',
+    category: 'Nama Produk',
+    location: 'PUT Ruang 301',
+    price: 'Rp550.000',
+    orders: '100+ pesanan',
+    description:
+      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
+    image: '/src/assets/images/produk-pengujian-image.png',
   },
 ];
 
