@@ -34,9 +34,13 @@ class AuthController extends Controller
 
         // Cek status aktif akun
         if (strtolower($user->status ?? '') !== 'aktif') {
+            $msg = strtolower($user->status ?? '') === 'menunggu_verifikasi'
+                ? 'Pendaftaran akun Anda sedang dalam proses verifikasi oleh Pimpinan RTPU.'
+                : 'Akun tidak aktif. Silakan hubungi administrator.';
+
             return response()->json([
                 'success' => false,
-                'message' => 'Akun tidak aktif. Silakan hubungi administrator.',
+                'message' => $msg,
             ], 403);
         }
 
@@ -52,6 +56,7 @@ class AuthController extends Controller
                     'id_user'   => $user->id_user,
                     'nama_user' => $user->nama_user,
                     'email'     => $user->email,
+                    'jurusan'   => $user->jurusan,
                     'no_telp'   => $user->no_telp,
                     'status'    => $user->status,
                     'role'      => $user->role ? $user->role->nama_role : null,
@@ -109,6 +114,63 @@ class AuthController extends Controller
     }
 
     /**
+     * Pendaftaran Admin Pengelola Jurusan (Mirip Seller Onboarding di E-Commerce)
+     */
+    public function registerPengelola(Request $request)
+    {
+        $allowedJurusan = [
+            'Teknik Mesin',
+            'Teknik Elektro',
+            'Teknik Sipil',
+            'Teknik Informatika dan Komputer',
+            'Teknik Grafika dan Penerbitan',
+            'Akuntansi',
+            'Administrasi Niaga',
+        ];
+
+        $validated = $request->validate([
+            'nama_user' => 'required|string|max:150',
+            'email'     => 'required|email|max:150|unique:user,email',
+            'password'  => 'required|string|min:6|confirmed',
+            'jurusan'   => 'required|string|in:' . implode(',', $allowedJurusan),
+            'no_telp'   => 'nullable|string|max:20',
+            'alamat'    => 'nullable|string',
+            'no_ktp'    => 'nullable|string|max:50|unique:user,no_ktp',
+            'no_npwp'   => 'nullable|string|max:50|unique:user,no_npwp',
+        ]);
+
+        $pengelolaRole = Role::where('nama_role', 'Admin Pengelola')->first();
+
+        $user = User::create([
+            'id_role'   => $pengelolaRole ? $pengelolaRole->id_role : null,
+            'jurusan'   => $validated['jurusan'],
+            'nama_user' => $validated['nama_user'],
+            'email'     => $validated['email'],
+            'password'  => $validated['password'],
+            'no_telp'   => $validated['no_telp'] ?? null,
+            'alamat'    => $validated['alamat'] ?? null,
+            'no_ktp'    => $validated['no_ktp'] ?? null,
+            'no_npwp'   => $validated['no_npwp'] ?? null,
+            'status'    => 'menunggu_verifikasi', // Memerlukan verifikasi pimpinan RTPU
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pendaftaran pengelola berhasil diajukan. Akun menunggu verifikasi oleh Pimpinan RTPU.',
+            'data'    => [
+                'user'  => [
+                    'id_user'   => $user->id_user,
+                    'nama_user' => $user->nama_user,
+                    'email'     => $user->email,
+                    'jurusan'   => $user->jurusan,
+                    'role'      => 'Admin Pengelola',
+                    'status'    => $user->status,
+                ],
+            ],
+        ], 201);
+    }
+
+    /**
      * Mengambil data profil user yang sedang login beserta izin/permissions
      */
     public function me(Request $request)
@@ -122,6 +184,7 @@ class AuthController extends Controller
                     'id_user'   => $user->id_user,
                     'nama_user' => $user->nama_user,
                     'email'     => $user->email,
+                    'jurusan'   => $user->jurusan,
                     'no_telp'   => $user->no_telp,
                     'alamat'    => $user->alamat,
                     'no_ktp'    => $user->no_ktp,

@@ -11,6 +11,7 @@ class MetodePembayaran extends Model
 
     protected $fillable = [
         'nama_metode',
+        'kategori',
         'keterangan',
         'status',
     ];

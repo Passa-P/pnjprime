@@ -52,9 +52,10 @@ BAGIAN 1: APA YANG SUDAH DIKERJAKAN (STATUS: SELESAI / 100% DONE)
      1. Super Admin
      2. Admin RTPU
      3. Admin P3M
-     4. Pimpinan RTPU
-     5. Direktur
-     6. Customer
+     4. Admin Pengelola (Teknik Mesin, Elektro, Sipil, TIK, TGP, Akuntansi, Administrasi Niaga)
+     5. Pimpinan RTPU
+     6. Direktur
+     7. Customer
    - ModulSeeder & FiturSeeder:
      Menyediakan kode fitur lengkap untuk pemetaan izin sistem:
      DASHBOARD_VIEW, USER_VIEW, USER_CREATE, USER_EDIT, USER_DELETE,
@@ -65,11 +66,12 @@ BAGIAN 1: APA YANG SUDAH DIKERJAKAN (STATUS: SELESAI / 100% DONE)
      BAYAR_VIEW, BAYAR_CREATE, BAYAR_VERIFY,
      PROD_UNG_VIEW, PROD_UNG_CREATE, PROD_UNG_VERIFY.
    - HakAksesSeeder:
-     Menghubungkan role dengan hak fitur sesuai dokumen use case UC-01 s/d UC-20.
+     Menghubungkan role dengan hak fitur. Admin Pengelola memiliki izin identik dengan Admin P3M
+     (dapat mengelola katalog produk, ruangan, jasa milik sendiri serta mengajukan produk unggulan).
    - JenisJasaSeeder: Pelatihan, Konsultasi, Lab, Sertifikasi, Manufaktur, Desain.
    - PajakSeeder: PPN 11% (UU HPP No. 7/2021) & Bebas PPN (0%).
    - MetodePembayaranSeeder: VA Mandiri, VA BNI, Transfer Manual RTPU, Kasir Tunai.
-   - UserSeeder: 1 akun aktif default per role untuk keperluan login & pengujian.
+   - UserSeeder: Akun aktif default per role & 7 akun Admin Pengelola Jurusan.
 
 4. AUTENTIKASI API (LARAVEL SANCTUM) & KEAMANAN
    - Laravel Sanctum terpasang dan siap digunakan untuk Token-based Authentication.
@@ -77,17 +79,20 @@ BAGIAN 1: APA YANG SUDAH DIKERJAKAN (STATUS: SELESAI / 100% DONE)
      didaftarkan sebagai alias `'role'` di `bootstrap/app.php`.
    - Routing API di `routes/api.php` aktif dan terstruktur.
 
-5. IMPLEMENTASI FITUR AUTH (UC-01 & UC-02)
+5. IMPLEMENTASI FITUR AUTH (UC-01 & UC-02 + SELLER ONBOARDING)
    - POST /api/auth/login (UC-01):
      * Validasi email & password
-     * Cek status aktif akun (menolak jika tidak aktif)
+     * Cek status aktif akun (menolak jika tidak aktif atau menunggu_verifikasi)
      * Mengeluarkan Bearer Token Sanctum
-     * Mengembalikan data profil, role, serta matriks permission hak akses
+     * Mengembalikan data profil, role, jurusan, serta matriks permission hak akses
    - POST /api/auth/register (UC-02):
      * Registrasi mandiri akun Customer dengan enkripsi password
      * Otomatis terikat pada role Customer dan status aktif
+   - POST /api/auth/register-pengelola:
+     * Pendaftaran seller/Admin Pengelola Jurusan (7 jurusan PNJ)
+     * Status awal 'menunggu_verifikasi' hingga diverifikasi oleh Pimpinan RTPU
    - GET /api/auth/me:
-     * Mengambil info profil dan hak akses pengguna yang sedang login
+     * Mengambil info profil (termasuk jurusan) dan hak akses pengguna yang sedang login
    - POST /api/auth/logout:
      * Menghapus/mencabut token aktif pengguna
 
@@ -97,12 +102,20 @@ BAGIAN 2: DAFTAR AKUN DEFAULT UNTUK PENGUJIAN (TESTING)
 ================================================================================
 Semua akun telah di-hash dan tersimpan di database:
 
-1. Super Admin   : superadmin@pnjprime.com    | Password: superadmin123
-2. Admin RTPU    : adminrtpu@pnjprime.com     | Password: adminrtpu123
-3. Admin P3M     : adminp3m@pnjprime.com      | Password: adminp3m123
-4. Pimpinan RTPU : pimpinanrtpu@pnjprime.com  | Password: pimpinan123
-5. Direktur      : direktur@pnjprime.com      | Password: direktur123
-6. Customer      : customer@demo.com          | Password: customer123
+1. Super Admin      : superadmin@pnjprime.com    | Password: superadmin123
+2. Admin RTPU       : adminrtpu@pnjprime.com     | Password: adminrtpu123
+3. Admin P3M        : adminp3m@pnjprime.com      | Password: adminp3m123
+4. Pimpinan RTPU    : pimpinanrtpu@pnjprime.com  | Password: pimpinan123
+5. Direktur         : direktur@pnjprime.com      | Password: direktur123
+6. Customer         : customer@demo.com          | Password: customer123
+7. Admin Pengelola (7 Jurusan):
+   - Mesin          : admin.mesin@pnjprime.com     | Password: pengelola123
+   - Elektro        : admin.elektro@pnjprime.com   | Password: pengelola123
+   - Sipil          : admin.sipil@pnjprime.com     | Password: pengelola123
+   - TIK            : admin.tik@pnjprime.com       | Password: pengelola123
+   - TGP            : admin.tgp@pnjprime.com       | Password: pengelola123
+   - Akuntansi      : admin.akuntansi@pnjprime.com | Password: pengelola123
+   - Admin Niaga    : admin.niaga@pnjprime.com     | Password: pengelola123
 
 
 ================================================================================
@@ -111,45 +124,66 @@ BAGIAN 3: APA YANG HARUS DIKERJAKAN SELANJUTNYA (ROADMAP / TO-DO)
 
 Berikut tahapan backend yang perlu dibangun berdasarkan dokumen Use Case:
 
-[ ] TAHAP 1: MODUL KATALOG LAYANAN & FASILITAS (UC-13, UC-14, UC-15)
-    Aktor: Admin RTPU (Kelola) & Customer / Publik (Lihat)
-    Endpoint yang harus dibuat:
+[x] TAHAP 1: MODUL KATALOG LAYANAN & FASILITAS (UC-13, UC-14, UC-15 + MULTI-SELLER PENGELOLA) [STATUS: SELESAI]
+    Controllers:
+    - app/Http/Controllers/Api/JasaController.php
+    - app/Http/Controllers/Api/RuanganController.php
+    - app/Http/Controllers/Api/ProdukController.php
+    - app/Http/Controllers/Api/JenisJasaController.php
+    Aktor:
+    - Admin RTPU: Kelola katalog terpusat / global (otomatis status_verifikasi = 'disetujui')
+    - Admin Pengelola (7 Jurusan) & Admin P3M: Kelola komoditas milik unit sendiri (status_verifikasi = 'menunggu_verifikasi')
+    - Pimpinan RTPU: Kurasi & verifikasi komoditas (disetujui / ditolak / revisi)
+    - Customer / Publik: Melihat katalog yang telah disetujui (status: disetujui)
+    Fitur & Endpoint yang sudah aktif dan teruji:
     - CRUD Jasa (UC-13):
-      * GET    /api/jasa             (Publik & Customer bisa lihat daftar jasa)
-      * GET    /api/jasa/{id}        (Detail jasa)
-      * POST   /api/jasa             (Admin RTPU: Tambah jasa baru)
-      * PUT    /api/jasa/{id}        (Admin RTPU: Ubah data jasa)
-      * DELETE /api/jasa/{id}        (Admin RTPU: Hapus jasa)
+      * GET    /api/jenis-jasa               (Publik: Kategori jenis jasa)
+      * GET    /api/jasa                     (Publik & Customer: Lihat daftar jasa disetujui / filter seller ?mine=1)
+      * GET    /api/jasa/{id}                (Detail jasa)
+      * POST   /api/jasa                     (Admin RTPU / Pengelola / P3M: Tambah jasa baru)
+      * PUT    /api/jasa/{id}                (Admin RTPU / Pemilik item: Ubah data jasa)
+      * DELETE /api/jasa/{id}                (Admin RTPU / Pemilik item: Hapus jasa)
+      * GET    /api/pimpinan/jasa            (Pimpinan RTPU: Daftar permohonan jasa kurasi)
+      * PATCH  /api/pimpinan/jasa/{id}/verifikasi (Pimpinan RTPU: Setujui / Tolak jasa pengelola)
     - CRUD Ruangan (UC-14):
-      * GET    /api/ruangan          (Daftar ruangan & ketersediaan)
-      * GET    /api/ruangan/{id}     (Detail fasilitas ruangan)
-      * POST   /api/ruangan          (Admin RTPU: Tambah ruangan)
-      * PUT    /api/ruangan/{id}     (Admin RTPU: Ubah ruangan)
-      * DELETE /api/ruangan/{id}     (Admin RTPU: Hapus ruangan)
+      * GET    /api/ruangan                  (Daftar ruangan & ketersediaan yang disetujui)
+      * GET    /api/ruangan/{id}             (Detail fasilitas ruangan)
+      * POST   /api/ruangan                  (Admin RTPU / Pengelola / P3M: Tambah ruangan)
+      * PUT    /api/ruangan/{id}             (Admin RTPU / Pemilik item: Ubah ruangan)
+      * DELETE /api/ruangan/{id}             (Admin RTPU / Pemilik item: Hapus ruangan)
+      * GET    /api/pimpinan/ruangan         (Pimpinan RTPU: Daftar permohonan ruangan)
+      * PATCH  /api/pimpinan/ruangan/{id}/verifikasi (Pimpinan RTPU: Setujui / Tolak ruangan pengelola)
     - CRUD Produk (UC-15):
-      * GET    /api/produk           (Daftar katalog produk & stok)
-      * GET    /api/produk/{id}      (Detail produk)
-      * POST   /api/produk           (Admin RTPU: Tambah produk)
-      * PUT    /api/produk/{id}      (Admin RTPU: Ubah produk & stok)
-      * DELETE /api/produk/{id}      (Admin RTPU: Hapus produk)
+      * GET    /api/produk                   (Daftar produk disetujui + filter ready vs pre_order)
+      * GET    /api/produk/{id}              (Detail produk)
+      * POST   /api/produk                   (Admin RTPU / Pengelola / P3M: Tambah produk + status_ketersediaan)
+      * PUT    /api/produk/{id}              (Admin RTPU / Pemilik item: Ubah produk & stok)
+      * DELETE /api/produk/{id}              (Admin RTPU / Pemilik item: Hapus produk)
+      * GET    /api/pimpinan/produk          (Pimpinan RTPU: Daftar permohonan produk kurasi)
+      * PATCH  /api/pimpinan/produk/{id}/verifikasi (Pimpinan RTPU: Setujui / Tolak produk pengelola)
 
-[ ] TAHAP 2: MODUL PENGAJUAN LAYANAN (UC-03, UC-04, UC-05, UC-07, UC-08, UC-16)
+[x] TAHAP 2: MODUL PENGAJUAN LAYANAN (UC-03, UC-04, UC-05, UC-07, UC-08, UC-16) [STATUS: SELESAI]
+    Controller: app/Http/Controllers/Api/PengajuanLayananController.php
     Aktor: Customer (Mengajukan & Cek Status) & Admin RTPU (Verifikasi)
-    Fitur & Endpoint:
-    - POST   /api/pengajuan-layanan          (Customer: Buat pengajuan baru, hitung subtotal & pajak)
+    Fitur & Endpoint yang sudah aktif dan teruji:
+    - POST   /api/pengajuan-layanan          (Customer: Buat pengajuan baru, deteksi PO vs Ready, hitung subtotal & pajak PPN 11%)
     - GET    /api/pengajuan-layanan/my       (Customer: Riwayat pengajuan milik sendiri)
-    - GET    /api/pengajuan-layanan/{id}     (Detail pengajuan beserta rincian item layanan)
-    - GET    /api/admin/pengajuan-layanan    (Admin RTPU: List seluruh permohonan yang masuk)
+    - GET    /api/pengajuan-layanan/{id}     (Detail pengajuan beserta rincian item produk, ruangan, jasa, pajak, & pembayaran)
+    - PATCH  /api/pengajuan-layanan/{id}/batal (Customer: Batalkan pengajuan draft & kembalikan kuantitas stok produk)
+    - GET    /api/admin/pengajuan-layanan    (Admin RTPU: List seluruh permohonan yang masuk + filter & search)
     - PATCH  /api/admin/pengajuan-layanan/{id}/verifikasi (Admin RTPU: Setujui / Tolak / Minta revisi)
 
-[ ] TAHAP 3: MODUL PEMBAYARAN & VERIFIKASI (UC-06, UC-17)
-    Aktor: Customer (Bayar & Upload Bukti) & Admin RTPU (Verifikasi Lunas)
-    Fitur & Endpoint:
-    - GET    /api/metode-pembayaran          (Daftar opsi pembayaran aktif)
-    - POST   /api/pembayaran/konfirmasi      (Customer: Upload bukti bayar & no transaksi)
-    - GET    /api/pembayaran/{id_pengajuan}  (Detail tagihan & invoice permohonan)
-    - GET    /api/admin/pembayaran           (Admin RTPU: Daftar transaksi yang perlu verifikasi)
-    - PATCH  /api/admin/pembayaran/{id}/verifikasi (Admin RTPU: Validasi pembayaran sah / lunas)
+[x] TAHAP 3: MODUL PEMBAYARAN & VERIFIKASI (UC-06, UC-17) [STATUS: SELESAI]
+    Controller: app/Http/Controllers/Api/PembayaranController.php
+    Aturan Alur Pembayaran Khusus (Dual Payment Flow):
+    - Produk Ready Stock / Jasa / Ruangan -> Transfer ke Rekening Kampus (VA Mandiri/BNI Kampus, Rekening Penampung RTPU, Loket Tunai) + Upload Bukti Bayar Manual
+    - Produk Pre-Order (PO) -> Payment Gateway Terintegrasi (QRIS, E-Wallet, Kartu Kredit Online, Snap Token) + Verifikasi Otomatis
+    Fitur & Endpoint yang sudah aktif dan teruji:
+    - GET    /api/metode-pembayaran          (Daftar channel aktif + filter ?kategori=rekening_kampus / payment_gateway / ?tipe_pemesanan=ready/pre_order)
+    - GET    /api/pembayaran/{id_pengajuan}  (Detail invoice permohonan, instruksi bayar spesifik PO/Ready, & link gateway jika PO)
+    - POST   /api/pembayaran/konfirmasi      (Customer: Konfirmasi bayar gateway atau upload bukti transfer rekening kampus)
+    - GET    /api/admin/pembayaran           (Admin RTPU: Daftar transaksi pembayaran yang perlu verifikasi / monitoring)
+    - PATCH  /api/admin/pembayaran/{id}/verifikasi (Admin RTPU: Validasi pembayaran sah Lunas / Tolak)
 
 [x] TAHAP 4: MODUL PRODUK UNGGULAN P3M (UC-09, UC-10, UC-11, UC-12, UC-19) [STATUS: SELESAI]
     Aktor: Admin P3M (Ajukan & Pantau) & Pimpinan RTPU (Verifikasi)

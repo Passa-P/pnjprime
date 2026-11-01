@@ -12,12 +12,13 @@ class HakAksesSeeder extends Seeder
         // Ambil id per role
         $roles = DB::table('role')->pluck('id_role', 'nama_role');
 
-        $superAdmin   = $roles['Super Admin'];
-        $adminRTPU    = $roles['Admin RTPU'];
-        $adminP3M     = $roles['Admin P3M'];
-        $pimpinanRTPU = $roles['Pimpinan RTPU'];
-        $direktur     = $roles['Direktur'];
-        $customer     = $roles['Customer'];
+        $superAdmin     = $roles['Super Admin'];
+        $adminRTPU      = $roles['Admin RTPU'];
+        $adminP3M       = $roles['Admin P3M'];
+        $adminPengelola = $roles['Admin Pengelola'] ?? null;
+        $pimpinanRTPU   = $roles['Pimpinan RTPU'];
+        $direktur       = $roles['Direktur'];
+        $customer       = $roles['Customer'];
 
         // Ambil semua fitur
         $fiturs = DB::table('fitur')->pluck('id_fitur', 'kode_fitur');
@@ -81,29 +82,59 @@ class HakAksesSeeder extends Seeder
 
         /**
          * ─────────────────────────────────────────────────────
-         * ADMIN P3M — UC-09,10,11,12
-         * Mengajukan & memantau Produk Unggulan
+         * ADMIN P3M & ADMIN PENGELOLA (7 JURUSAN)
+         * Kelola Produk, Ruangan, Jasa sendiri + Ajukan Produk Unggulan
          * ─────────────────────────────────────────────────────
          */
-        $adminP3MFiturs = [
+        $pengelolaFiturs = [
             'DASHBOARD_VIEW'   => [false, false, false],
+            // Jasa
+            'JASA_VIEW'        => [false, false, false],
+            'JASA_CREATE'      => [true,  false, false],
+            'JASA_EDIT'        => [false, true,  false],
+            'JASA_DELETE'      => [false, false, true],
+            // Ruangan
+            'RUANGAN_VIEW'     => [false, false, false],
+            'RUANGAN_CREATE'   => [true,  false, false],
+            'RUANGAN_EDIT'     => [false, true,  false],
+            'RUANGAN_DELETE'   => [false, false, true],
+            // Produk
+            'PRODUK_VIEW'      => [false, false, false],
+            'PRODUK_CREATE'    => [true,  false, false],
+            'PRODUK_EDIT'      => [false, true,  false],
+            'PRODUK_DELETE'    => [false, false, true],
+            // Produk Unggulan
             'PROD_UNG_VIEW'    => [false, false, false],
             'PROD_UNG_CREATE'  => [true,  false, false],
         ];
-        foreach ($adminP3MFiturs as $kode => $hak) {
+
+        // Terapkan ke Admin P3M
+        foreach ($pengelolaFiturs as $kode => $hak) {
             if (isset($fiturs[$kode])) {
                 $hakAkses[] = self::buildRow($adminP3M, $fiturs[$kode], $hak);
+            }
+        }
+
+        // Terapkan izin identik ke Admin Pengelola (7 Jurusan)
+        if ($adminPengelola) {
+            foreach ($pengelolaFiturs as $kode => $hak) {
+                if (isset($fiturs[$kode])) {
+                    $hakAkses[] = self::buildRow($adminPengelola, $fiturs[$kode], $hak);
+                }
             }
         }
 
         /**
          * ─────────────────────────────────────────────────────
          * PIMPINAN RTPU — UC-19
-         * Memverifikasi Produk Unggulan
+         * Verifikasi Produk Unggulan & Verifikasi Katalog Pengelola
          * ─────────────────────────────────────────────────────
          */
         $pimpinanFiturs = [
             'DASHBOARD_VIEW'    => [false, false, false],
+            'JASA_VIEW'         => [false, false, false],
+            'RUANGAN_VIEW'      => [false, false, false],
+            'PRODUK_VIEW'       => [false, false, false],
             'PROD_UNG_VIEW'     => [false, false, false],
             'PROD_UNG_VERIFY'   => [false, true,  false],
         ];

@@ -42,15 +42,16 @@ Semua akun default aktif dan tersimpan di database:
 | Role | Email | Password | Hak Akses Utama |
 | :--- | :--- | :--- | :--- |
 | **Super Admin** | `superadmin@pnjprime.com` | `superadmin123` | Manajemen Pengguna & Tata Kelola Sistem |
-| **Admin RTPU** | `adminrtpu@pnjprime.com` | `adminrtpu123` | Kelola Katalog (Jasa, Ruang, Produk), Verifikasi Order & Bayar |
-| **Admin P3M** | `adminp3m@pnjprime.com` | `adminp3m123` | Pengajuan & Monitoring Riset Produk Unggulan |
-| **Pimpinan RTPU** | `pimpinanrtpu@pnjprime.com`| `pimpinan123` | Kurasi & Verifikasi Persetujuan Produk Unggulan, Dashboard |
+| **Admin RTPU** | `adminrtpu@pnjprime.com` | `adminrtpu123` | Kelola Katalog Global, Verifikasi Order & Bayar |
+| **Admin P3M** | `adminp3m@pnjprime.com` | `adminp3m123` | Riset Produk Unggulan & Kelola Katalog Sendiri |
+| **Admin Pengelola** *(7 Jurusan)* | `admin.mesin@pnjprime.com`<br>`admin.tik@pnjprime.com`<br>*(dll)* | `pengelola123` | Kelola Produk, Ruangan, Jasa Sendiri (Identik Admin P3M) |
+| **Pimpinan RTPU** | `pimpinanrtpu@pnjprime.com`| `pimpinan123` | Verifikasi Persetujuan Produk Unggulan & Katalog Pengelola |
 | **Direktur** | `direktur@pnjprime.com` | `direktur123` | Dashboard Eksekutif, Laporan Tren Pendapatan & Layanan |
 | **Customer** | `customer@demo.com` | `customer123` | Katalog Publik, Order Layanan, Pembayaran |
 
 ---
 
-## 3. MODUL AUTENTIKASI (UC-01 & UC-02)
+## 3. MODUL AUTENTIKASI (UC-01, UC-02 & SELLER ONBOARDING)
 
 ### A. Login Akun (UC-01)
 * **Endpoint**: `POST /auth/login`
@@ -73,6 +74,7 @@ Semua akun default aktif dan tersimpan di database:
         "id_user": 6,
         "nama_user": "Customer Demo",
         "email": "customer@demo.com",
+        "jurusan": null,
         "no_telp": "086666666666",
         "status": "aktif",
         "role": "Customer"
@@ -103,12 +105,39 @@ Semua akun default aktif dan tersimpan di database:
   ```
 * **Response Sukses (201 Created)**: Mengembalikan token dan profil user baru.
 
-### C. Profil User Aktif
+### C. Pendaftaran Admin Pengelola / Seller Jurusan (Seller Onboarding)
+* **Endpoint**: `POST /auth/register-pengelola`
+* **Akses**: Publik
+* **Request Body**:
+  ```json
+  {
+    "nama_user": "Admin Pengelola Mesin",
+    "email": "pengelola.mesin@pnjprime.com",
+    "password": "password123",
+    "password_confirmation": "password123",
+    "jurusan": "Teknik Mesin",
+    "no_telp": "081234567899",
+    "alamat": "Gedung Jurusan Mesin PNJ",
+    "no_ktp": "3276011122339999",
+    "no_npwp": "09.123.456.7-999.000"
+  }
+  ```
+* **Catatan Nilai `jurusan`**: Harus salah satu dari 7 jurusan PNJ:
+  1. `Teknik Mesin`
+  2. `Teknik Elektro`
+  3. `Teknik Sipil`
+  4. `Teknik Informatika dan Komputer`
+  5. `Teknik Grafika dan Penerbitan`
+  6. `Akuntansi`
+  7. `Administrasi Niaga`
+* **Response Sukses (201 Created)**: Akun dibuat dengan status `menunggu_verifikasi` hingga disetujui Pimpinan RTPU.
+
+### D. Profil User Aktif
 * **Endpoint**: `GET /auth/me`
 * **Headers**: `Authorization: Bearer <token>`
-* **Response Sukses (200 OK)**: Mengembalikan data profil dan matriks izin pengguna aktif.
+* **Response Sukses (200 OK)**: Mengembalikan data profil (termasuk `jurusan`) dan matriks izin pengguna aktif.
 
-### D. Logout
+### E. Logout
 * **Endpoint**: `POST /auth/logout`
 * **Headers**: `Authorization: Bearer <token>`
 * **Response Sukses (200 OK)**: Token aktif dicabut dari database.

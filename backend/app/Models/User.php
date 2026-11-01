@@ -16,6 +16,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'id_role',
+        'jurusan',
         'nama_user',
         'email',
         'password',
@@ -61,6 +62,24 @@ class User extends Authenticatable
     public function logPerubahanPajak()
     {
         return $this->hasMany(LogPerubahanPajak::class, 'id_user', 'id_user');
+    }
+
+    // Relasi: User (Admin Pengelola / P3M) memiliki banyak Produk
+    public function produks()
+    {
+        return $this->hasMany(Produk::class, 'id_user', 'id_user');
+    }
+
+    // Relasi: User (Admin Pengelola / P3M) memiliki banyak Ruangan
+    public function ruangans()
+    {
+        return $this->hasMany(Ruangan::class, 'id_user', 'id_user');
+    }
+
+    // Relasi: User (Admin Pengelola / P3M) memiliki banyak Jasa
+    public function jasas()
+    {
+        return $this->hasMany(Jasa::class, 'id_user', 'id_user');
     }
 
     /**

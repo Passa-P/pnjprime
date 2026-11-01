@@ -1,0 +1,315 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Media;
+use App\Models\Produk;
+use Illuminate\Http\Request;
+
+class ProdukController extends Controller
+{
+    /**
+     * UC-15: Menampilkan Katalog Produk (Publik / Customer & Filter Seller)
+     */
+    public function index(Request $request)
+    {
+        $query = Produk::with([
+            'user:id_user,nama_user,email,jurusan',
+            'medias',
+        ]);
+
+        $user = $request->user('sanctum');
+
+        if ($request->boolean('mine') && $user) {
+            $query->where('id_user', $user->id_user);
+            if ($request->filled('status_verifikasi')) {
+                $query->where('status_verifikasi', $request->query('status_verifikasi'));
+            }
+        } elseif ($request->filled('status_verifikasi')) {
+            if ($user && in_array(strtolower($user->role->nama_role ?? ''), ['admin rtpu', 'super admin', 'pimpinan rtpu'])) {
+                $query->where('status_verifikasi', $request->query('status_verifikasi'));
+            } else {
+                $query->where('status_verifikasi', 'disetujui');
+            }
+        } else {
+            $query->where('status_verifikasi', 'disetujui');
+        }
+
+        // Filter berdasarkan jenis produk
+        if ($request->filled('jenis_produk')) {
+            $query->where('jenis_produk', $request->query('jenis_produk'));
+        }
+
+        // Filter ketersediaan: ready (produk yang ada) vs pre_order (PO)
+        if ($request->filled('status_ketersediaan')) {
+            $query->where('status_ketersediaan', $request->query('status_ketersediaan'));
+        } elseif ($request->filled('availability_status')) {
+            $query->where('status_ketersediaan', $request->query('availability_status'));
+        }
+
+        // Filter hanya yang ready stock
+        if ($request->boolean('in_stock')) {
+            $query->where('kuantitas', '>', 0);
+        }
+
+        // Filter range harga
+        if ($request->filled('min_harga')) {
+            $query->where('harga_produk', '>=', (float)$request->query('min_harga'));
+        }
+        if ($request->filled('max_harga')) {
+            $query->where('harga_produk', '<=', (float)$request->query('max_harga'));
+        }
+
+        // Pencarian nama produk / deskripsi
+        if ($request->filled('search')) {
+            $search = $request->query('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_produk', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%")
+                  ->orWhere('spesifikasi', 'like', "%{$search}%");
+            });
+        }
+
+        $perPage = (int)$request->query('per_page', 12);
+        $data = $query->orderBy('created_at', 'desc')->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar produk berhasil diambil.',
+            'data'    => $data,
+        ]);
+    }
+
+    /**
+     * UC-15: Menampilkan Detail Produk
+     */
+    public function show($id)
+    {
+        $produk = Produk::with([
+            'user:id_user,nama_user,email,jurusan,no_telp',
+            'medias',
+        ])->find($id);
+
+        if (!$produk) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data produk tidak ditemukan.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data'    => $produk,
+        ]);
+    }
+
+    /**
+     * UC-15: Menambahkan Produk Baru (Admin RTPU, Admin Pengelola, Admin P3M, Super Admin)
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'nama_produk'         => 'required|string|max:150',
+            'jenis_produk'        => 'nullable|string|max:100',
+            'deskripsi'           => 'nullable|string',
+            'spesifikasi'         => 'nullable|string',
+            'kuantitas'           => 'required|integer|min:0',
+            'status_ketersediaan' => 'nullable|string|in:ready,pre_order',
+            'harga_produk'        => 'required|numeric|min:0',
+            'id_media'            => 'nullable|exists:media,id_media',
+        ]);
+
+        $user = $request->user();
+        $userRole = strtolower($user->role->nama_role ?? '');
+
+        $isGlobalAdmin = in_array($userRole, ['admin rtpu', 'super admin']);
+        $statusVerifikasi = $isGlobalAdmin ? 'disetujui' : 'menunggu_verifikasi';
+        $tanggalVerifikasi = $isGlobalAdmin ? now()->toDateString() : null;
+
+        $produk = Produk::create([
+            'id_user'             => $user->id_user,
+            'nama_produk'         => $validated['nama_produk'],
+            'jenis_produk'        => $validated['jenis_produk'] ?? 'Barang Jadi',
+            'deskripsi'           => $validated['deskripsi'] ?? null,
+            'spesifikasi'         => $validated['spesifikasi'] ?? null,
+            'kuantitas'           => $validated['kuantitas'],
+            'status_ketersediaan' => $validated['status_ketersediaan'] ?? ($validated['kuantitas'] > 0 ? 'ready' : 'pre_order'),
+            'harga_produk'        => $validated['harga_produk'],
+            'status_verifikasi'   => $statusVerifikasi,
+            'tanggal_verifikasi'  => $tanggalVerifikasi,
+        ]);
+
+        if (!empty($validated['id_media'])) {
+            Media::where('id_media', $validated['id_media'])->update(['id_produk' => $produk->id_produk]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $isGlobalAdmin 
+                ? 'Produk berhasil ditambahkan dan langsung aktif di katalog.'
+                : 'Produk berhasil diajukan dan menunggu verifikasi dari Pimpinan RTPU.',
+            'data'    => $produk->load(['user:id_user,nama_user,jurusan', 'medias']),
+        ], 201);
+    }
+
+    /**
+     * UC-15: Mengubah Data Produk & Stok (Admin RTPU atau Pemilik Produk)
+     */
+    public function update(Request $request, $id)
+    {
+        $produk = Produk::find($id);
+
+        if (!$produk) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data produk tidak ditemukan.',
+            ], 404);
+        }
+
+        $user = $request->user();
+        $userRole = strtolower($user->role->nama_role ?? '');
+        $isGlobalAdmin = in_array($userRole, ['admin rtpu', 'super admin']);
+
+        if (!$isGlobalAdmin && $produk->id_user !== $user->id_user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Anda hanya dapat mengubah produk milik unit Anda.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'nama_produk'         => 'sometimes|required|string|max:150',
+            'jenis_produk'        => 'nullable|string|max:100',
+            'deskripsi'           => 'nullable|string',
+            'spesifikasi'         => 'nullable|string',
+            'kuantitas'           => 'sometimes|required|integer|min:0',
+            'status_ketersediaan' => 'nullable|string|in:ready,pre_order',
+            'harga_produk'        => 'sometimes|required|numeric|min:0',
+            'id_media'            => 'nullable|exists:media,id_media',
+        ]);
+
+        $produk->fill($validated);
+
+        if (!$isGlobalAdmin) {
+            $produk->status_verifikasi = 'menunggu_verifikasi';
+            $produk->tanggal_verifikasi = null;
+            $produk->catatan_verifikasi = null;
+        }
+
+        $produk->save();
+
+        if (!empty($validated['id_media'])) {
+            Media::where('id_media', $validated['id_media'])->update(['id_produk' => $produk->id_produk]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data produk berhasil diperbarui.',
+            'data'    => $produk->load(['user:id_user,nama_user,jurusan', 'medias']),
+        ]);
+    }
+
+    /**
+     * UC-15: Menghapus Produk
+     */
+    public function destroy(Request $request, $id)
+    {
+        $produk = Produk::find($id);
+
+        if (!$produk) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data produk tidak ditemukan.',
+            ], 404);
+        }
+
+        $user = $request->user();
+        $userRole = strtolower($user->role->nama_role ?? '');
+        $isGlobalAdmin = in_array($userRole, ['admin rtpu', 'super admin']);
+
+        if (!$isGlobalAdmin && $produk->id_user !== $user->id_user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Anda hanya dapat menghapus produk milik unit Anda.',
+            ], 403);
+        }
+
+        if ($produk->detailProduks()->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Produk tidak dapat dihapus karena sudah memiliki riwayat pemesanan.',
+            ], 422);
+        }
+
+        $produk->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Produk berhasil dihapus.',
+        ]);
+    }
+
+    /**
+     * Daftar Produk yang Butuh Verifikasi untuk Pimpinan RTPU
+     */
+    public function indexPimpinan(Request $request)
+    {
+        $query = Produk::with([
+            'user:id_user,nama_user,email,jurusan',
+            'medias',
+        ]);
+
+        if ($request->filled('status_verifikasi')) {
+            $query->where('status_verifikasi', $request->query('status_verifikasi'));
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->query('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_produk', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%");
+            });
+        }
+
+        $data = $query->orderBy('created_at', 'desc')->paginate($request->query('per_page', 10));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar permohonan produk untuk Pimpinan RTPU berhasil diambil.',
+            'data'    => $data,
+        ]);
+    }
+
+    /**
+     * Memverifikasi Produk (Pimpinan RTPU)
+     */
+    public function verifikasi(Request $request, $id)
+    {
+        $produk = Produk::find($id);
+
+        if (!$produk) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data produk tidak ditemukan.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'status_verifikasi'  => 'required|in:disetujui,ditolak,revisi',
+            'catatan_verifikasi' => 'nullable|string',
+        ]);
+
+        $produk->update([
+            'status_verifikasi'  => $validated['status_verifikasi'],
+            'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
+            'tanggal_verifikasi' => now()->toDateString(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Produk berhasil diverifikasi dengan status '{$validated['status_verifikasi']}'.",
+            'data'    => $produk->load(['user:id_user,nama_user,jurusan', 'medias']),
+        ]);
+    }
+}

@@ -1,0 +1,310 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Jasa;
+use App\Models\Media;
+use Illuminate\Http\Request;
+
+class JasaController extends Controller
+{
+    /**
+     * UC-13: Menampilkan Katalog Jasa (Publik / Customer & Filter Seller)
+     */
+    public function index(Request $request)
+    {
+        $query = Jasa::with([
+            'jenisJasa:id_jenis_jasa,nama_jenis_jasa',
+            'user:id_user,nama_user,email,jurusan',
+            'medias',
+        ]);
+
+        $user = $request->user('sanctum');
+
+        // Jika seller/pengelola ingin melihat komoditas miliknya sendiri
+        if ($request->boolean('mine') && $user) {
+            $query->where('id_user', $user->id_user);
+            if ($request->filled('status_verifikasi')) {
+                $query->where('status_verifikasi', $request->query('status_verifikasi'));
+            }
+        } elseif ($request->filled('status_verifikasi')) {
+            // Jika ada filter eksplisit status verifikasi (misal Admin RTPU/Super Admin)
+            if ($user && in_array(strtolower($user->role->nama_role ?? ''), ['admin rtpu', 'super admin', 'pimpinan rtpu'])) {
+                $query->where('status_verifikasi', $request->query('status_verifikasi'));
+            } else {
+                $query->where('status_verifikasi', 'disetujui');
+            }
+        } else {
+            // Default untuk publik/customer: hanya yang telah disetujui
+            $query->where('status_verifikasi', 'disetujui');
+        }
+
+        // Filter berdasarkan jenis_jasa
+        if ($request->filled('id_jenis_jasa')) {
+            $query->where('id_jenis_jasa', $request->query('id_jenis_jasa'));
+        }
+
+        // Filter ketersediaan / status aktif
+        if ($request->filled('ketersediaan')) {
+            $query->where('ketersediaan', $request->query('ketersediaan'));
+        }
+
+        // Pencarian nama jasa / deskripsi / spesifikasi
+        if ($request->filled('search')) {
+            $search = $request->query('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_jasa', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%")
+                  ->orWhere('spesifikasi', 'like', "%{$search}%");
+            });
+        }
+
+        $perPage = (int)$request->query('per_page', 12);
+        $data = $query->orderBy('created_at', 'desc')->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar jasa berhasil diambil.',
+            'data'    => $data,
+        ]);
+    }
+
+    /**
+     * UC-13: Menampilkan Detail Jasa
+     */
+    public function show($id)
+    {
+        $jasa = Jasa::with([
+            'jenisJasa',
+            'user:id_user,nama_user,email,jurusan,no_telp',
+            'medias',
+        ])->find($id);
+
+        if (!$jasa) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data jasa tidak ditemukan.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data'    => $jasa,
+        ]);
+    }
+
+    /**
+     * UC-13: Menambahkan Jasa Baru (Admin RTPU, Admin Pengelola, Admin P3M, Super Admin)
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'id_jenis_jasa' => 'required|exists:jenis_jasa,id_jenis_jasa',
+            'nama_jasa'     => 'required|string|max:150',
+            'deskripsi'     => 'required|string',
+            'spesifikasi'   => 'nullable|string',
+            'ketersediaan'  => 'nullable|string|max:100',
+            'status'        => 'nullable|string|max:50',
+            'id_media'      => 'nullable|exists:media,id_media',
+        ]);
+
+        $user = $request->user();
+        $userRole = strtolower($user->role->nama_role ?? '');
+
+        // Aturan verifikasi:
+        // Admin RTPU & Super Admin: otomatis disetujui
+        // Admin Pengelola (7 Jurusan) & Admin P3M: menunggu_verifikasi dari Pimpinan RTPU
+        $isGlobalAdmin = in_array($userRole, ['admin rtpu', 'super admin']);
+        $statusVerifikasi = $isGlobalAdmin ? 'disetujui' : 'menunggu_verifikasi';
+        $tanggalVerifikasi = $isGlobalAdmin ? now()->toDateString() : null;
+
+        $jasa = Jasa::create([
+            'id_user'            => $user->id_user,
+            'id_jenis_jasa'      => $validated['id_jenis_jasa'],
+            'nama_jasa'          => $validated['nama_jasa'],
+            'deskripsi'          => $validated['deskripsi'],
+            'spesifikasi'        => $validated['spesifikasi'] ?? null,
+            'ketersediaan'       => $validated['ketersediaan'] ?? 'Tersedia',
+            'status'             => $validated['status'] ?? 'aktif',
+            'status_verifikasi'  => $statusVerifikasi,
+            'tanggal_verifikasi' => $tanggalVerifikasi,
+        ]);
+
+        // Hubungkan media foto jika disediakan
+        if (!empty($validated['id_media'])) {
+            Media::where('id_media', $validated['id_media'])->update(['id_jasa' => $jasa->id_jasa]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $isGlobalAdmin 
+                ? 'Jasa berhasil ditambahkan dan langsung aktif di katalog.'
+                : 'Jasa berhasil diajukan dan menunggu verifikasi dari Pimpinan RTPU.',
+            'data'    => $jasa->load(['jenisJasa', 'user:id_user,nama_user,jurusan', 'medias']),
+        ], 201);
+    }
+
+    /**
+     * UC-13: Mengubah Data Jasa (Admin RTPU atau Pemilik Jasa)
+     */
+    public function update(Request $request, $id)
+    {
+        $jasa = Jasa::find($id);
+
+        if (!$jasa) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data jasa tidak ditemukan.',
+            ], 404);
+        }
+
+        $user = $request->user();
+        $userRole = strtolower($user->role->nama_role ?? '');
+        $isGlobalAdmin = in_array($userRole, ['admin rtpu', 'super admin']);
+
+        // Hak akses: hanya admin global atau pembuat/pemilik item yang boleh edit
+        if (!$isGlobalAdmin && $jasa->id_user !== $user->id_user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Anda hanya dapat mengubah jasa milik unit Anda.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'id_jenis_jasa' => 'sometimes|required|exists:jenis_jasa,id_jenis_jasa',
+            'nama_jasa'     => 'sometimes|required|string|max:150',
+            'deskripsi'     => 'sometimes|required|string',
+            'spesifikasi'   => 'nullable|string',
+            'ketersediaan'  => 'nullable|string|max:100',
+            'status'        => 'nullable|string|max:50',
+            'id_media'      => 'nullable|exists:media,id_media',
+        ]);
+
+        $jasa->fill($validated);
+
+        // Jika diedit oleh Pengelola / P3M, kembalikan ke menunggu_verifikasi untuk verifikasi ulang
+        if (!$isGlobalAdmin) {
+            $jasa->status_verifikasi = 'menunggu_verifikasi';
+            $jasa->tanggal_verifikasi = null;
+            $jasa->catatan_verifikasi = null;
+        }
+
+        $jasa->save();
+
+        if (!empty($validated['id_media'])) {
+            Media::where('id_media', $validated['id_media'])->update(['id_jasa' => $jasa->id_jasa]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data jasa berhasil diperbarui.',
+            'data'    => $jasa->load(['jenisJasa', 'user:id_user,nama_user,jurusan', 'medias']),
+        ]);
+    }
+
+    /**
+     * UC-13: Menghapus Jasa
+     */
+    public function destroy(Request $request, $id)
+    {
+        $jasa = Jasa::find($id);
+
+        if (!$jasa) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data jasa tidak ditemukan.',
+            ], 404);
+        }
+
+        $user = $request->user();
+        $userRole = strtolower($user->role->nama_role ?? '');
+        $isGlobalAdmin = in_array($userRole, ['admin rtpu', 'super admin']);
+
+        if (!$isGlobalAdmin && $jasa->id_user !== $user->id_user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Anda hanya dapat menghapus jasa milik unit Anda.',
+            ], 403);
+        }
+
+        // Cek apakah jasa sudah pernah digunakan di transaksi
+        if ($jasa->detailJasas()->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Jasa tidak dapat dihapus karena sudah memiliki riwayat transaksi/permohonan.',
+            ], 422);
+        }
+
+        $jasa->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Jasa berhasil dihapus.',
+        ]);
+    }
+
+    /**
+     * Daftar Jasa yang Butuh Verifikasi untuk Pimpinan RTPU
+     */
+    public function indexPimpinan(Request $request)
+    {
+        $query = Jasa::with([
+            'jenisJasa',
+            'user:id_user,nama_user,email,jurusan',
+            'medias',
+        ]);
+
+        if ($request->filled('status_verifikasi')) {
+            $query->where('status_verifikasi', $request->query('status_verifikasi'));
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->query('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_jasa', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%");
+            });
+        }
+
+        $data = $query->orderBy('created_at', 'desc')->paginate($request->query('per_page', 10));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar permohonan jasa untuk Pimpinan RTPU berhasil diambil.',
+            'data'    => $data,
+        ]);
+    }
+
+    /**
+     * Memverifikasi Jasa (Pimpinan RTPU)
+     */
+    public function verifikasi(Request $request, $id)
+    {
+        $jasa = Jasa::find($id);
+
+        if (!$jasa) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data jasa tidak ditemukan.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'status_verifikasi'  => 'required|in:disetujui,ditolak,revisi',
+            'catatan_verifikasi' => 'nullable|string',
+        ]);
+
+        $jasa->update([
+            'status_verifikasi'  => $validated['status_verifikasi'],
+            'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
+            'tanggal_verifikasi' => now()->toDateString(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Jasa berhasil diverifikasi dengan status '{$validated['status_verifikasi']}'.",
+            'data'    => $jasa->load(['jenisJasa', 'user:id_user,nama_user,jurusan', 'medias']),
+        ]);
+    }
+}
