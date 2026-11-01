@@ -8,7 +8,6 @@ import {
 } from '@/pages/super-admin/UserManagement/userData';
 import {
   ACTIVITY_TYPE_OPTIONS,
-  MODULE_TYPE_OPTIONS,
 } from '@/pages/super-admin/ActivityLogs/activityLogData';
 import styles from './UserFilterBar.module.css';
 
@@ -22,7 +21,7 @@ export default function UserFilterBar({
   showCreateButton = true,
   filterType = 'user', // 'user' | 'activityLog'
 }) {
-  const isActivityLog = filterType === 'activityLog';
+  const isUser = filterType === 'user';
 
   return (
     <div className={styles.filterWrapper}>
@@ -39,9 +38,9 @@ export default function UserFilterBar({
         <Input
           type="search"
           placeholder={
-            isActivityLog
-              ? 'Cari nama, email, atau aktivitas'
-              : 'Cari nama, email, atau ID'
+            isUser
+              ? 'Cari nama, email, atau ID'
+              : 'Cari nama, email, atau aktivitas'
           }
           value={filters.search}
           onChange={(e) => onFilterChange('search', e.target.value)}
@@ -52,29 +51,27 @@ export default function UserFilterBar({
       <div className={styles.filterRow}>
         <div className={styles.filterGroup}>
           <label className={styles.filterLabel}>
-            {isActivityLog ? 'Aktivitas' : 'Role'}
+            {isUser ? 'Role' : 'Aktivitas'}
           </label>
           <Dropdown
-            value={isActivityLog ? filters.activity : filters.role}
-            options={isActivityLog ? ACTIVITY_TYPE_OPTIONS : USER_ROLE_OPTIONS}
+            value={isUser ? filters.role : filters.activity}
+            options={isUser ? USER_ROLE_OPTIONS : ACTIVITY_TYPE_OPTIONS}
             onChange={(val) =>
-              onFilterChange(isActivityLog ? 'activity' : 'role', val)
+              onFilterChange(isUser ? 'role' : 'activity', val)
             }
           />
         </div>
 
-        <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>
-            {isActivityLog ? 'Modul' : 'Status'}
-          </label>
-          <Dropdown
-            value={isActivityLog ? filters.module : filters.status}
-            options={isActivityLog ? MODULE_TYPE_OPTIONS : USER_STATUS_OPTIONS}
-            onChange={(val) =>
-              onFilterChange(isActivityLog ? 'module' : 'status', val)
-            }
-          />
-        </div>
+        {isUser && (
+          <div className={styles.filterGroup}>
+            <label className={styles.filterLabel}>Status</label>
+            <Dropdown
+              value={filters.status}
+              options={USER_STATUS_OPTIONS}
+              onChange={(val) => onFilterChange('status', val)}
+            />
+          </div>
+        )}
 
         <div className={styles.filterGroup}>
           <Input
@@ -83,6 +80,16 @@ export default function UserFilterBar({
             value={filters.startDate}
             customInputWrapper={styles.inputWrapper}
             onChange={(e) => onFilterChange('startDate', e.target.value)}
+          />
+        </div>
+
+        <div className={styles.filterGroup}>
+          <Input
+            label="Sampai Tanggal"
+            type="date"
+            value={filters.endDate}
+            customInputWrapper={styles.inputWrapper}
+            onChange={(e) => onFilterChange('endDate', e.target.value)}
           />
         </div>
 

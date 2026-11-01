@@ -71,7 +71,15 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
   };
 
   return (
-    <section ref={popoverRef} className={styles.popover}>
+    <section
+      className={`${styles.popover} ${
+        isPortal
+          ? styles.portalPopover
+          : variant === 'public'
+            ? styles.publicPopover
+            : ''
+      }`}
+    >
       <div className={styles.profileInfo}>
         <div className={styles.avatar}>
           <UserRound size={23} />

@@ -145,7 +145,7 @@ export default function PopularCatalog() {
           <h2 className={styles.title}>
             Paling Sering
             <br />
-            <span className={styles.highlightText}>Dipesan.</span>
+            <span className={styles.highlightText}>Dipesan</span>
           </h2>
 
           <div className={styles.avatarGroup}>

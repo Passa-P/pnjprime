@@ -72,9 +72,7 @@ export default function RoleTable({
                   <button
                     className={styles.iconBtnPurple}
                     title="Edit Role"
-                    onClick={() =>
-                      navigate(ROUTES.ROLE_EDIT.replace(':id', role.id))
-                    }
+                    onClick={() => onEdit?.(role)}
                   >
                     <FaPenToSquare size={18} />
                   </button>

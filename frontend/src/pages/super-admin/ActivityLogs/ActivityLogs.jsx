@@ -10,8 +10,8 @@ import styles from './ActivityLogs.module.css';
 const initialFilters = {
   search: '',
   activity: 'all',
-  module: 'all',
   startDate: '',
+  endDate: '',
 };
 
 export default function ActivityLogs() {
@@ -35,10 +35,8 @@ export default function ActivityLogs() {
 
     const matchActivity =
       filters.activity === 'all' || item.action === filters.activity;
-    const matchModule =
-      filters.module === 'all' || item.module === filters.module;
 
-    return matchSearch && matchActivity && matchModule;
+    return matchSearch && matchActivity;
   });
 
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =

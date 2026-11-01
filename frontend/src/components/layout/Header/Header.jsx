@@ -187,13 +187,16 @@ export default function Header() {
             Bantuan & Support
           </Link>
           {isAuthenticated ? (
-            <div className={styles.popoverAnchor}>
+            <div
+              className={styles.popoverAnchor}
+              onMouseEnter={() => setActivePopover('profile')}
+              onMouseLeave={() => setActivePopover(null)}
+            >
               <button
                 type="button"
                 className={styles.profileButton}
                 aria-label="Profil pengguna"
                 aria-expanded={activePopover === 'profile'}
-                onClick={() => togglePopover('profile')}
               >
                 <span className={styles.avatar}>
                   <FaUser size={24} />

@@ -65,7 +65,7 @@ export default function NotificationPopover({
   }, [onClose]);
 
   return (
-    <section ref={popoverRef} className={styles.popover}>
+    <section className={`${styles.popover} ${styles.portalPopover}`}>
       <div className={styles.header}>
         <div className={styles.heading}>
           {isMessages ? <MessageSquare size={18} /> : <Bell size={18} />}

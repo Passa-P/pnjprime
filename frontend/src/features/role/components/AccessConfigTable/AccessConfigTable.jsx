@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { ArrowLeft, Save, Check } from 'lucide-react';
 import Button from '@/components/ui/Button/Button';
 import styles from './AccessConfigTable.module.css';
@@ -65,17 +65,15 @@ export default function AccessConfigTable({
             <tr>
               <th className={styles.moduleCol}>MODUL & FITUR</th>
               {roles.map((role) => (
-                <th key={role.id}>
-                  {role.roleName.toUpperCase()}
-                </th>
+                <th key={role.id}>{role.roleName.toUpperCase()}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {modules.map((mod) => (
-              <>
+              <Fragment key={mod.category}>
                 {/* Category Grouping Row */}
-                <tr key={`cat-${mod.category}`} className={styles.categoryRow}>
+                <tr className={styles.categoryRow}>
                   <td
                     colSpan={roles.length + 1}
                     className={styles.categoryTitle}
@@ -126,7 +124,7 @@ export default function AccessConfigTable({
                     })}
                   </tr>
                 ))}
-              </>
+              </Fragment>
             ))}
           </tbody>
         </table>

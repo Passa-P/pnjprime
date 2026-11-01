@@ -236,10 +236,6 @@ export default function PortalHeader() {
         }
       : page;
 
-  const togglePopover = (name) => {
-    setActivePopover((current) => (current === name ? null : name));
-  };
-
   return (
     <header className={styles.header}>
       <div className={styles.pageInfo}>
@@ -267,13 +263,16 @@ export default function PortalHeader() {
       </div>
 
       <div className={styles.actions}>
-        <div className={styles.popoverAnchor}>
+        <div
+          className={styles.popoverAnchor}
+          onMouseEnter={() => setActivePopover('notifications')}
+          onMouseLeave={() => setActivePopover(null)}
+        >
           <button
             type="button"
             className={styles.iconButton}
             aria-label="Notifikasi"
             aria-expanded={activePopover === 'notifications'}
-            onClick={() => togglePopover('notifications')}
           >
             <Bell size={21} />
             <span className={styles.notificationDot} />
@@ -287,13 +286,16 @@ export default function PortalHeader() {
           )}
         </div>
 
-        <div className={styles.popoverAnchor}>
+        <div
+          className={styles.popoverAnchor}
+          onMouseEnter={() => setActivePopover('messages')}
+          onMouseLeave={() => setActivePopover(null)}
+        >
           <button
             type="button"
             className={styles.iconButton}
             aria-label="Pesan"
             aria-expanded={activePopover === 'messages'}
-            onClick={() => togglePopover('messages')}
           >
             <MessageCircleMore size={21} />
             <span className={styles.notificationDot} />
@@ -307,13 +309,16 @@ export default function PortalHeader() {
           )}
         </div>
 
-        <div className={styles.popoverAnchor}>
+        <div
+          className={styles.popoverAnchor}
+          onMouseEnter={() => setActivePopover('profile')}
+          onMouseLeave={() => setActivePopover(null)}
+        >
           <button
             type="button"
             className={styles.profileButton}
             aria-label="Profil pengguna"
             aria-expanded={activePopover === 'profile'}
-            onClick={() => togglePopover('profile')}
           >
             <span className={styles.avatar}>
               <FaUser size={28} />

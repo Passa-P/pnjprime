@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 
+import { ROUTES } from '@/constants/routes.constants';
 import Button from '@/components/ui/Button/Button';
 import RoleTable from '@/features/role/components/RoleTable/RoleTable';
 import AccessConfigTable from '@/features/role/components/AccessConfigTable/AccessConfigTable';
@@ -14,6 +16,7 @@ import {
 import styles from './RoleManagement.module.css';
 
 export default function RoleManagement() {
+  const navigate = useNavigate();
   const [roles, setRoles] = useState(MOCK_ROLES);
 
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
@@ -48,7 +51,11 @@ export default function RoleManagement() {
             </p>
           </div>
 
-          <Button variant="blue" className={styles.addBtn}>
+          <Button
+            variant="blue"
+            className={styles.addBtn}
+            onClick={() => navigate(ROUTES.ROLE_CREATE)}
+          >
             <Plus size={18} />
             Tambah Role
           </Button>
@@ -56,7 +63,7 @@ export default function RoleManagement() {
 
         <RoleTable
           roles={paginatedData}
-          onEdit={(role) => console.log('Edit role:', role)}
+          onEdit={(role) => navigate(ROUTES.ROLE_EDIT.replace(':id', role.id))}
           onToggleStatus={handleToggleStatus}
           paginationProps={{
             currentPage,

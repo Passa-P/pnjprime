@@ -49,6 +49,8 @@
 
 .popoverAnchor {
   position: relative;
+  padding-bottom: 12px;
+  margin-bottom: -12px;
 }
 
 .iconButton {

@@ -27,10 +27,6 @@
   padding-right: 24px;
 }
 
-.right {
-  text-align: right !important;
-}
-
 .table td {
   padding: 16px 20px;
   border-bottom: 1px solid var(--color-border);
@@ -100,37 +96,51 @@
   color: var(--color-subtitle);
 }
 
-.statusActive {
-  color: #2dbb4e;
-  font-weight: 600;
-}
-
-.statusInactive {
-  color: #ff1e38;
-  font-weight: 600;
-}
-
-.actionCell {
+.activityCellWrapper {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
 }
 
-.actionCell button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  display: inline-flex;
+.activityMainGroup {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.statusIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.2s;
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
-.actionCell button:hover {
-  opacity: 0.75;
+.iconBlue {
+  background-color: #e0edff;
+  color: #3b82f6;
 }
 
-.iconBtnBlue {
-  color: var(--color-blue);
+.iconGreen {
+  background-color: #dcffeb;
+  color: #10b981;
+}
+
+.iconRed {
+  background-color: #ffe4e6;
+  color: #f43f5e;
+}
+
+.relativeTimeText {
+  font-size: 12px;
+  color: var(--color-hint);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
