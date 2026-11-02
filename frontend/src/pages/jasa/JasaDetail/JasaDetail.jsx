@@ -2,7 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { ROUTES } from '@/constants/routes.constants.js';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
-import JasaDetailSummary from '@/features/jasa/components/shared/JasaDetailSummary/JasaDetailSummary';
+import JasaDetailSummary from '@/features/jasa/components/view/JasaDetailSummary/JasaDetailSummary';
 
 import styles from './JasaDetail.module.css';
 
@@ -37,20 +37,15 @@ export default function JasaDetail() {
     <div className={`container ${styles.pageWrapper}`}>
       <div className={styles.detailGrid}>
         <div className={styles.leftColumn}>
-          <ImageGallery
-            images={jasaImages}
-            badges={['Jenis Jasa', 'Aktif']}
-          />
+          <ImageGallery images={jasaImages} badges={['Jenis Jasa', 'Aktif']} />
 
           <div className={styles.descriptionSection}>
             <h2 className={styles.jasaTitle}>{mockJasa.name}</h2>
             <h3 className={styles.sectionHeading}>Deskripsi</h3>
             <div className={styles.descriptionText}>
-              {mockJasa.descriptionText
-                .split('\n\n')
-                .map((paragraph, idx) => (
-                  <p key={idx}>{paragraph}</p>
-                ))}
+              {mockJasa.descriptionText.split('\n\n').map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
             </div>
           </div>
         </div>

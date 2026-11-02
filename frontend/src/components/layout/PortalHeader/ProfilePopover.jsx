@@ -100,7 +100,7 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
 
         <Link to="/profile" className={styles.menuItem} onClick={onClose}>
           <UserRound size={17} />
-          <span>Profil Settings</span>
+          <span>Profile Settings</span>
         </Link>
 
         <button

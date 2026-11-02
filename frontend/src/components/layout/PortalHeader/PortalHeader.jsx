@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useLocation, Link, matchPath } from 'react-router-dom';
-import { Bell, MessageCircleMore } from 'lucide-react';
+import { useLocation, Link, matchPath, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Bell, MessageCircleMore } from 'lucide-react';
 import { FaUser } from 'react-icons/fa6';
 
 import { ROUTES } from '@/constants/routes.constants';
@@ -37,9 +37,20 @@ const CATALOG_SUBMISSION_INFO = {
 
 const PAGE_INFO = [
   {
+    path: ROUTES.PROFILE,
+    title: 'Profile Settings',
+    subtitle: 'Informasi lengkap data Anda',
+  },
+  {
+    path: ROUTES.PROFILE_EDIT,
+    title: 'Edit Profile',
+    subtitle: 'Kelola informasi profil Anda',
+    showBackButton: true,
+  },
+  {
     path: ROUTES.MY_ORDERS,
     title: 'Pesanan Saya & Riwayat Pesanan',
-    subtitle: 'Lihat dan kelola semua pesanan yang telah anda buat',
+    subtitle: 'Lihat dan kelola semua pesanan yang telah Anda buat',
   },
   {
     path: ROUTES.PAYMENT,
@@ -145,6 +156,7 @@ const PAGE_INFO = [
 ];
 
 export default function PortalHeader() {
+  const navigate = useNavigate();
   const location = useLocation();
   const [activePopover, setActivePopover] = useState(null);
   const { user } = useAuth();
@@ -255,11 +267,26 @@ export default function PortalHeader() {
           </div>
         )}
 
-        <h1>{pageInfo.title}</h1>
+        <div className={styles.titleWrapper}>
+          {pageInfo.showBackButton && (
+            <button
+              type="button"
+              className={styles.backButton}
+              onClick={() => navigate(-1)}
+              aria-label="Kembali"
+            >
+              <ArrowLeft size={22} />
+            </button>
+          )}
 
-        {!pageInfo.breadcrumb && pageInfo.subtitle && (
-          <p>{pageInfo.subtitle}</p>
-        )}
+          <div className={styles.titleContent}>
+            <h1>{pageInfo.title}</h1>
+
+            {!pageInfo.breadcrumb && pageInfo.subtitle && (
+              <p>{pageInfo.subtitle}</p>
+            )}
+          </div>
+        </div>
       </div>
 
       <div className={styles.actions}>

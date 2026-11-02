@@ -1,0 +1,38 @@
+.profileHeroBg {
+  position: absolute;
+  top: -150px;
+  left: -74px;
+  right: -74px;
+  height: 240px;
+
+  background:
+    radial-gradient(
+        circle,
+        transparent 35%,
+        rgba(15, 110, 104, 0.45) 40%,
+        rgba(20, 140, 132, 0.65) 55%,
+        transparent 65%
+      ) -120px -140px /
+      340px 320px no-repeat,
+    radial-gradient(
+        circle,
+        transparent 43%,
+        rgba(15, 110, 104, 0.25) 46%,
+        rgba(20, 140, 132, 0.45) 51%,
+        transparent 54%
+      )
+      50% -80px / 1200px 1200px no-repeat,
+    radial-gradient(
+        circle,
+        transparent 43%,
+        rgba(15, 110, 104, 0.75) 46%,
+        rgba(20, 140, 132, 0.95) 51%,
+        transparent 54%
+      )
+      120% 60px / 500px 500px no-repeat,
+    linear-gradient(180deg, #bcfffb 0%, #bcfffb 35%, #ffffff 100%);
+
+  filter: blur(40px);
+  z-index: 0;
+  pointer-events: none;
+}

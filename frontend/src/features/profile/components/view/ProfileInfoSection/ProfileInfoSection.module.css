@@ -1,0 +1,60 @@
+.sectionCard {
+  background-color: transparent;
+  border-radius: 20px;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.sectionTitle {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.btnEditLink {
+  background: none;
+  border: none;
+  color: var(--color-blue);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnEditLink:hover {
+  text-decoration: underline;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px 48px;
+}
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.infoLabel {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.infoValue {
+  font-size: 16px;
+  color: var(--color-subtitle);
+}
+
+@media (max-width: 768px) {
+  .infoGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}

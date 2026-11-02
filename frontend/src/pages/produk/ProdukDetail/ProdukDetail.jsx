@@ -1,8 +1,8 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 
-import ProdukDetailSummary from '@/features/produk/components/shared/ProdukDetailSummary/ProdukDetailSummary';
-import ProdukDetailTabs from '@/features/produk/components/shared/ProdukDetailTabs/ProdukDetailTabs';
+import ProdukDetailSummary from '@/features/produk/components/view/ProdukDetailSummary/ProdukDetailSummary';
+import ProdukDetailTabs from '@/features/produk/components/view/ProdukDetailTabs/ProdukDetailTabs';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
 
 import purchaseProduk from '@/features/produk/data/purchaseProduk';

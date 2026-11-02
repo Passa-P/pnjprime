@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
-import ProdukCard from '@/features/produk/components/shared/ProdukCard/ProdukCard';
-import ProdukFilterBar from '@/features/produk/components/shared/ProdukFilterBar/ProdukFilterBar';
+import ProdukCard from '@/features/produk/components/view/ProdukCard/ProdukCard';
+import ProdukFilterBar from '@/features/produk/components/view/ProdukFilterBar/ProdukFilterBar';
 import usePagination from '@/hooks/usePagination';
 import Pagination from '@/components/ui/Pagination/Pagination';
 

@@ -1,7 +1,8 @@
 export const ROUTES = {
   HOME: '/',
+  PROFILE: '/profile',
+  PROFILE_EDIT: '/profile/edit',
   LOGIN: '/login',
-
   REGISTER: '/register',
   REGISTER_SSO: '/register/sso',
   REGISTER_EXTERNAL: '/register/external',

@@ -1,0 +1,26 @@
+.card {
+  background-color: transparent;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  font-family: var(--font-sf);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.btnWrapper {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 8px;
+}

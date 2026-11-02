@@ -1,4 +1,4 @@
-import ProdukCatalog from '@/features/produk/components/shared/ProdukCatalog/ProdukCatalog';
+import ProdukCatalog from '@/features/produk/components/view/ProdukCatalog/ProdukCatalog';
 import bookingProduk from '@/features/produk/data/bookingProduk';
 import { JURUSAN_FILTERS } from '@/constants/filterOptions';
 

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import { ChevronRight } from 'lucide-react';
-import JasaCard from '@/features/jasa/components/shared/JasaCard/JasaCard';
+import JasaCard from '@/features/jasa/components/view/JasaCard/JasaCard';
 import styles from './JasaCatalog.module.css';
 
 const jasa = [

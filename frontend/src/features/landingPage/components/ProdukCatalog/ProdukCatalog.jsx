@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
-import ProdukCard from '@/features/produk/components/shared/ProdukCard/ProdukCard';
+import ProdukCard from '@/features/produk/components/view/ProdukCard/ProdukCard';
 import Button from '@/components/ui/Button/Button';
 import styles from './ProdukCatalog.module.css';
 

@@ -1,0 +1,91 @@
+.card {
+  background-color: transparent;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  font-family: var(--font-sf);
+  margin-bottom: 8px;
+}
+
+.documentList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.docItem {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--color-white);
+}
+
+.docLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.iconBox {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: #eff6ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.docInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.docName {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+.docNumber {
+  font-size: 13px;
+  color: var(--color-subtitle);
+}
+
+.fileStatus {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.docRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.badgeSuccess {
+  padding: 4px 12px;
+}
+
+.downloadLink {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-blue);
+  text-decoration: none;
+}
+
+.downloadLink:hover {
+  text-decoration: underline;
+}

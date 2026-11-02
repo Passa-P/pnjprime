@@ -1,8 +1,8 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 
-import RuanganDetailTabs from '@/features/ruangan/components/shared/RuanganDetailTabs/RuanganDetailTabs';
-import RuanganDetailSummary from '@/features/ruangan/components/shared/RuanganDetailSummary/RuanganDetailSummary';
+import RuanganDetailTabs from '@/features/ruangan/components/view/RuanganDetailTabs/RuanganDetailTabs';
+import RuanganDetailSummary from '@/features/ruangan/components/view/RuanganDetailSummary/RuanganDetailSummary';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
 
 import styles from './RuanganDetail.module.css';

@@ -16,9 +16,9 @@ import {
 import StatCard from '@/components/ui/StatCard/StatCard';
 import Card from '@/components/ui/Card/Card';
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
-import ProdukCard from '@/features/produk/components/shared/ProdukCard/ProdukCard';
-import RuanganCard from '@/features/ruangan/components/shared/RuanganCard/RuanganCard';
-import JasaCard from '@/features/jasa/components/shared/JasaCard/JasaCard';
+import ProdukCard from '@/features/produk/components/view/ProdukCard/ProdukCard';
+import RuanganCard from '@/features/ruangan/components/view/RuanganCard/RuanganCard';
+import JasaCard from '@/features/jasa/components/view/JasaCard/JasaCard';
 import Pagination from '@/components/ui/Pagination/Pagination';
 import usePagination from '@/hooks/usePagination';
 import EditProdukModal from '@/features/produk/components/management/EditProdukModal/EditProdukModal';

@@ -14,7 +14,8 @@ import MainLayout from '@/layout/MainLayout/MainLayout';
 import PortalLayout from '@/layout/PortalLayout/PortalLayout';
 
 import LandingPage from '@/pages/public/LandingPage/LandingPage';
-
+import ProfilePage from '@/pages/shared/ProfilePage/ProfilePage';
+import ProfileEditPage from '@/pages/shared/ProfileEditPage/ProfileEditPage';
 import AuthCardLayout from '@/features/auth/components/AuthCardLayout/AuthCardLayout';
 import LoginForm from '@/features/auth/components/LoginForm/LoginForm';
 import RegisterSelection from '@/features/auth/components/RegisterSelection/RegisterSelection';
@@ -28,11 +29,11 @@ import ProdukOrder from '@/pages/produk/ProdukOrder/ProdukOrder';
 import ProdukBookingCatalog from '@/pages/produk/ProdukBookingCatalog/ProdukBookingCatalog';
 import ProdukBooking from '@/pages/produk/ProdukBooking/ProdukBooking';
 
-import RuanganCatalog from '@/features/ruangan/components/shared/RuanganCatalog/RuanganCatalog';
+import RuanganCatalog from '@/features/ruangan/components/view/RuanganCatalog/RuanganCatalog';
 import RuanganDetail from '@/pages/ruangan/RuanganDetail/RuanganDetail';
 import RuanganBooking from '@/pages/ruangan/RuanganBooking/RuanganBooking';
 
-import JasaCatalog from '@/features/jasa/components/shared/JasaCatalog/JasaCatalog';
+import JasaCatalog from '@/features/jasa/components/view/JasaCatalog/JasaCatalog';
 import JasaDetail from '@/pages/jasa/JasaDetail/JasaDetail';
 import JasaConsultation from '@/pages/jasa/JasaConsultation/JasaConsultation';
 
@@ -147,6 +148,8 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<PortalLayout />}>
           <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
+          <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
+          <Route path={ROUTES.PROFILE_EDIT} element={<ProfileEditPage />} />
 
           {/* Customer */}
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.MY_ORDERS]} />}>

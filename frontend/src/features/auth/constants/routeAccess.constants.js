@@ -3,6 +3,8 @@ import { ROUTES } from '@/constants/routes.constants';
 
 export const ROUTE_ACCESS = {
   [ROUTES.DASHBOARD]: ALL_ROLES,
+  [ROUTES.PROFILE]: ALL_ROLES,
+  [ROUTES.PROFILE_EDIT]: ALL_ROLES,
 
   [ROUTES.MY_ORDERS]: [ROLES.CUSTOMER],
   [ROUTES.PAYMENT]: [ROLES.CUSTOMER],

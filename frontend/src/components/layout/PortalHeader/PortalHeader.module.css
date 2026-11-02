@@ -6,6 +6,31 @@
   width: 100%;
   padding: 32px 24px 32px 24px;
   box-sizing: border-box;
+  z-index: 100;
+}
+
+.titleWrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.titleContent {
+  display: flex;
+  flex-direction: column;
+}
+
+.backButton {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 
 .pageInfo h1 {
@@ -69,7 +94,7 @@
 
 .iconButton:hover,
 .profileButton:hover {
-  background: var(--color-light-surface);
+  background: rgba(124, 124, 124, 0.1);
 }
 
 .notificationDot {
@@ -106,6 +131,7 @@
   color: white;
   font-size: 17px;
   font-weight: 700;
+  overflow: hidden;
 }
 
 .profileText {

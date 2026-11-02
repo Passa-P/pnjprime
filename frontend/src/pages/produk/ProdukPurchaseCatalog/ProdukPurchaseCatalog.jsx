@@ -1,4 +1,4 @@
-import ProdukCatalog from '@/features/produk/components/shared/ProdukCatalog/ProdukCatalog';
+import ProdukCatalog from '@/features/produk/components/view/ProdukCatalog/ProdukCatalog';
 import purchaseProduk from '@/features/produk/data/purchaseProduk';
 import { PURCHASE_FILTERS } from '@/constants/filterOptions';
 

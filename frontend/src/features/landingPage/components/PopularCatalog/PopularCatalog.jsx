@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
-import ProdukCard from '@/features/produk/components/shared/ProdukCard/ProdukCard';
-import RuanganCard from '@/features/ruangan/components/shared/RuanganCard/RuanganCard';
+import ProdukCard from '@/features/produk/components/view/ProdukCard/ProdukCard';
+import RuanganCard from '@/features/ruangan/components/view/RuanganCard/RuanganCard';
 import styles from './PopularCatalog.module.css';
 
 const produk = [

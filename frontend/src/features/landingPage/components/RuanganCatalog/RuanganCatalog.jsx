@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import { ChevronRight } from 'lucide-react';
-import RuanganCard from '@/features/ruangan/components/shared/RuanganCard/RuanganCard';
+import RuanganCard from '@/features/ruangan/components/view/RuanganCard/RuanganCard';
 import styles from './RuanganCatalog.module.css';
 
 const ruangan = [
