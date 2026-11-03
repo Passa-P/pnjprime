@@ -25,7 +25,7 @@ import EditProdukModal from '@/features/produk/components/management/EditProdukM
 import EditRuanganModal from '@/features/ruangan/components/management/EditRuanganModal/EditRuanganModal';
 import EditJasaModal from '@/features/jasa/components/management/EditJasaModal/EditJasaModal';
 
-import bookingProduk from '@/features/produk/data/bookingProduk';
+import purchaseProduk from '@/features/produk/data/purchaseProduk';
 import mockRuangan from '@/features/ruangan/data/mockRuangan';
 import mockJasa from '@/features/jasa/data/mockJasa';
 import styles from './CatalogManagement.module.css';
@@ -58,7 +58,7 @@ export default function CatalogManagement() {
   const [editingJasa, setEditingJasa] = useState(null);
 
   const catalogData = {
-    produk: bookingProduk,
+    produk: purchaseProduk,
     ruangan: mockRuangan,
     jasa: mockJasa,
   };

@@ -96,7 +96,7 @@ export default function UserEdit() {
           Batal
         </Button>
 
-        <Button type="submit" variant="blue">
+        <Button type="submit" variant="purple">
           <Save size={16} />
           Simpan Perubahan
         </Button>

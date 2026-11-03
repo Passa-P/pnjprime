@@ -46,7 +46,7 @@ import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
 import CustomerPayments from '@/pages/Customer/CustomerPayments/CustomerPayments';
 
 import ManageCatalog from '@/pages/shared/CatalogManagement/CatalogManagement';
-import ManageProdukRuangan from '@/pages/shared/CatalogSubmission/CatalogSubmission';
+import CatalogSubmission from '@/pages/shared/CatalogSubmission/CatalogSubmission';
 import LayananRequests from '@/pages/admin-rtpu/LayananRequests/LayananRequests';
 import LayananVerificationHistory from '@/pages/admin-rtpu/LayananVerificationHistory/LayananVerificationHistory';
 
@@ -170,7 +170,7 @@ export default function AppRoutes() {
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION]} />}>
-            <Route path={ROUTES.CATALOG_SUBMISSION} element={<ManageProdukRuangan />} />
+            <Route path={ROUTES.CATALOG_SUBMISSION} element={<CatalogSubmission />} />
           </Route>
 
           {/* Admin RTPU */}
