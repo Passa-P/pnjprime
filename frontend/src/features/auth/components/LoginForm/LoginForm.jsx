@@ -1,13 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import {
-  Mail,
-  Lock,
-  UserRound,
-  ArrowRight,
-  AlertCircle,
-  Loader2,
-} from 'lucide-react';
+import { Mail, Lock, UserRound, ArrowRight, AlertCircle } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
 import { getRoleHome } from '@/features/auth/utils/getRoleHome';
@@ -16,6 +9,7 @@ import useAuth from '@/features/auth/hooks/useAuth';
 import Input from '@/components/ui/Input/Input';
 import Checkbox from '@/components/ui/Checkbox/Checkbox';
 import Button from '@/components/ui/Button/Button';
+import Alert from '@/components/ui/Alert/Alert';
 
 import styles from './LoginForm.module.css';
 
@@ -73,7 +67,7 @@ export default function LoginForm() {
 
   return (
     <div className={styles.container}>
-      <h1>Masuk</h1>
+      <h1 className={styles.title}>Masuk</h1>
 
       <form onSubmit={handleSubmit} className={styles.formContent}>
         <Input
@@ -102,12 +96,7 @@ export default function LoginForm() {
           required
         />
 
-        {error && (
-          <div role="alert" className={styles.errorAlert}>
-            <AlertCircle size={17} />
-            <p>{error}</p>
-          </div>
-        )}
+        {error && <Alert type="error">{error}</Alert>}
 
         <div className={styles.optionsRow}>
           <Checkbox id="remember" label="Ingat saya" />
@@ -122,16 +111,9 @@ export default function LoginForm() {
           type="submit"
           className={styles.actionBtn}
           icon="arrow"
-          disabled={isSubmitting}
+          loading={isSubmitting}
         >
-          {isSubmitting ? (
-            <>
-              <Loader2 size={16} className={styles.spinnerIcon} />
-              Memproses...
-            </>
-          ) : (
-            'Masuk'
-          )}
+          Masuk
         </Button>
 
         <div className={styles.separator}>

@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+
 import Button from '@/components/ui/Button/Button';
 import { ROUTES } from '@/constants/routes.constants';
+import useCountUp from '@/hooks/useCountUp';
 import styles from './HeroSection.module.css';
 
 const bannerImages = [
@@ -36,31 +38,6 @@ const catalogShortcuts = [
     path: ROUTES.JASA,
   },
 ];
-
-// Custom Hook untuk animasi count-up
-function useCountUp(target, duration = 1500) {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    let startTimestamp = null;
-    const step = (timestamp) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-      
-      // Easing out quad agar animasi melambat secara halus di akhir
-      const easeProgress = 1 - (1 - progress) * (1 - progress);
-      setCount(Math.floor(easeProgress * target));
-
-      if (progress < 1) {
-        window.requestAnimationFrame(step);
-      }
-    };
-
-    window.requestAnimationFrame(step);
-  }, [target, duration]);
-
-  return count;
-}
 
 // Sub-komponen Counter Item
 function StatItem({ title, targetValue, path }) {
@@ -113,11 +90,13 @@ export default function HeroSection() {
       <div className={styles.contentWrapper}>
         <div className={styles.textContent}>
           <h1 className={styles.title}>
-            Products, Research, Innovation,<br />
+            Products, Research, Innovation,
+            <br />
             <span className={styles.highlightText}>and Market Excellence</span>
           </h1>
           <p className={styles.description}>
-            Penyedia Layanan Marketplace Produk, Layanan, Fasilitas, dan Inovasi Unggulan PNJ
+            Penyedia Layanan Marketplace Produk, Layanan, Fasilitas, dan Inovasi
+            Unggulan PNJ
           </p>
           <div>
             <Button variant="circleHover" onClick={handleExplore}>

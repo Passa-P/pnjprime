@@ -76,3 +76,58 @@
   margin-top: 16px;
   width: 100%;
 }
+
+/* Tablet - 1024px */
+@media (max-width: 1024px) {
+  .container {
+    min-height: 600px;
+    margin-top: 40px;
+  }
+
+  .ssoCard {
+    max-width: 400px;
+    padding: 32px;
+  }
+
+  .cardHeader {
+    margin-bottom: 28px;
+  }
+
+  .form {
+    gap: 20px;
+  }
+
+  .submitBtn {
+    margin-top: 12px;
+  }
+}
+
+/* Mobile - 640px */
+@media (max-width: 640px) {
+  .container {
+    min-height: 550px;
+    margin-top: 24px;
+    background-position: center;
+  }
+
+  .overlay {
+    background: rgba(0, 150, 136, 0.65);
+  }
+
+  .ssoCard {
+    max-width: 100%;
+    padding: 24px 20px;
+  }
+
+  .cardHeader {
+    margin-bottom: 24px;
+  }
+
+  .form {
+    gap: 18px;
+  }
+
+  .submitBtn {
+    margin-top: 8px;
+  }
+}

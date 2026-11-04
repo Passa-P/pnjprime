@@ -99,21 +99,47 @@
 
 /* Responsive */
 @media (max-width: 1024px) {
+  .sectionContainer {
+    padding: 0 24px;
+  }
+
   .uShapeWrapper {
-    padding: 30px 24px;
+    padding: 30px 24px 100px;
+  }
+
+  .contentInner {
+    padding: 0 16px;
   }
 
   .jasaGrid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 }
 
 @media (max-width: 640px) {
+  .sectionContainer {
+    padding: 0 16px;
+  }
+
+  .uShapeWrapper {
+    padding: 24px 12px 60px;
+  }
+
+  .contentInner {
+    padding: 0 8px;
+  }
+
   .jasaGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 
   .accentDot {
     display: none;
+  }
+
+  .linkText {
+    margin-top: 24px;
   }
 }

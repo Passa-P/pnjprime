@@ -1,8 +1,9 @@
 .container {
-  width: 400px;
+  width: min(100%, 400px);
   display: flex;
   flex-direction: column;
   gap: 24px;
+  box-sizing: border-box;
 }
 
 .formContent {
@@ -27,29 +28,6 @@
 
 .forgotPassword:hover {
   color: var(--color-title);
-}
-
-.errorAlert {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  background-color: #fef2f2;
-  border: 1px solid var(--color-red-badge-border);
-  border-radius: 8px;
-  color: var(--color-red-badge-text);
-  font-family: var(--font-sf);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.errorAlert svg {
-  flex-shrink: 0;
-}
-
-.errorAlert p {
-  margin: 0;
-  color: var(--color-red-badge-text);
 }
 
 .actionBtnSso {
@@ -110,13 +88,13 @@
   color: var(--color-title);
 }
 
-/* ── Loading spinner ─────────────────────────── */
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+.spinnerIcon {
+  color: currentColor;
+  animation: spin 1s linear infinite;
 }
 
-.spinnerIcon {
-  animation: spin 0.8s linear infinite;
-  flex-shrink: 0;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

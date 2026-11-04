@@ -11,7 +11,7 @@
   --color-primary-light: #e8fffd;
   --color-primary-dark: #00796b;
   --color-secondary: #ffdf20;
-  --color-secondary-light: #FFFADC;
+  --color-secondary-light: #fffadc;
   --color-secondary-dark: #d3a200;
   --color-secondary-transparent: color-mix(
     in srgb,
@@ -38,13 +38,13 @@
   --color-yellow-badge-border: #fee685;
   --color-yellow-badge-text: #7b3306;
 
-  --color-red-badge-surface: #FFE3E3;
-  --color-red-badge-border: #FF1E38;
-  --color-red-badge-text: #FF1E38;
-  
+  --color-red-badge-surface: #ffe3e3;
+  --color-red-badge-border: #ff1e38;
+  --color-red-badge-text: #ff1e38;
+
   --color-mute-badge-surface: #efefef;
-  --color-mute-badge-border: #9DB6DA;
-  --color-mute-badge-text: #62748E;
+  --color-mute-badge-border: #9db6da;
+  --color-mute-badge-text: #62748e;
 
   --color-green: #059669;
   --color-green-dark: #047857;
@@ -157,7 +157,7 @@ p.darkYellow {
 }
 
 .container {
-  width: 100%;
+  width: calc(100% - 80px);
   max-width: 1440px;
   margin: 0 auto;
   padding: 40px 20px;
@@ -174,4 +174,51 @@ p.darkYellow {
 #root {
   width: 100%;
   min-height: 100vh;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  h1 {
+    font-size: clamp(30px, 3.5vw, 36px);
+  }
+
+  h2 {
+    font-size: 22px;
+  }
+
+  .container {
+    width: calc(100% - 48px);
+    padding: 32px 24px;
+    border-radius: 28px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  h1 {
+    font-size: clamp(24px, 6vw, 30px);
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  h3 {
+    font-size: 15px;
+  }
+
+  .container {
+    width: calc(100% - 32px);
+    padding: 24px 16px;
+    border-radius: 20px;
+  }
+
+  p {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .price {
+    font-size: 14px;
+  }
 }

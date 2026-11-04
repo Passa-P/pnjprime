@@ -37,10 +37,10 @@
 }
 
 .description {
-    width: 780px;
-    font-size: 18px;
-    line-height: 28px;
-    color: var(--color-body);
+  width: 780px;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--color-body);
 }
 
 .contentGrid {
@@ -50,8 +50,53 @@
   align-items: start;
 }
 
-@media (max-width: 992px) {
+/* Laptop kecil dan tablet */
+@media (max-width: 1200px) {
+  .pageWrapper {
+    margin: 40px 24px 0;
+    width: calc(100% - 48px);
+  }
+
+  .description {
+    width: 100%;
+    max-width: 780px;
+    font-size: 16px;
+    line-height: 26px;
+  }
+
   .contentGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .pageWrapper {
+    margin: 28px 16px 0;
+    width: calc(100% - 32px);
+  }
+
+  .headerSection {
+    margin-bottom: 20px;
+  }
+
+  .backBtn {
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .categoryTag {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .description {
+    font-size: 14px;
+    line-height: 23px;
+  }
+
+  .contentGrid {
+    gap: 16px;
   }
 }

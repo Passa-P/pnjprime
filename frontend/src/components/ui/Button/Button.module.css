@@ -25,14 +25,27 @@
   opacity: 0.4;
   border: 1px solid var(--color-grey);
   background-color: var(--color-grey);
+  color: var(--color-title);
   cursor: not-allowed;
 }
 
 .button:hover:disabled {
   background-color: var(--color-grey);
   border-color: var(--color-grey);
-  color: var(--color-title);
+  color: inherit;
   cursor: not-allowed;
+  transform: none;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Variant White */
@@ -194,9 +207,9 @@
 
 /* Variant Light Blue */
 .lightBlue {
-  background-color: #F1F7FF;
+  background-color: #f1f7ff;
   border: 1px solid var(--color-blue);
-  color: #1B7EFF;
+  color: #1b7eff;
 }
 
 .lightBlue:hover {
@@ -206,8 +219,8 @@
 
 /* Variant Red */
 .red {
-  background-color: #D80000;
-  border: 1px solid #D80000;
+  background-color: #d80000;
+  border: 1px solid #d80000;
   color: var(--color-white);
 }
 
@@ -219,8 +232,8 @@
 /* Variant Red Outline */
 .outlineRed {
   background-color: var(--color-white);
-  color: #D80000;
-  border: 1px solid #D80000;
+  color: #d80000;
+  border: 1px solid #d80000;
 }
 
 .outlineRed:hover {

@@ -133,9 +133,86 @@
   color: var(--color-title);
 }
 
-/* Responsive adjustment */
+/* Tablet */
+@media (max-width: 1024px) {
+  .container {
+    margin: 0 24px;
+    width: calc(100% - 48px);
+    gap: 20px;
+  }
+
+  .cardGrid {
+    gap: 16px;
+    margin: 8px 0;
+  }
+
+  .optionCard {
+    min-height: 340px;
+    padding: 18px;
+  }
+
+  .featureList {
+    padding: 12px;
+    margin: 16px 0 20px;
+  }
+
+  .actionBtn {
+    margin-top: 28px;
+  }
+}
+
+/* Mobile */
 @media (max-width: 640px) {
+  .container {
+    margin: 0 16px;
+    width: calc(100% - 32px);
+    gap: 16px;
+  }
+
   .cardGrid {
     grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 4px 0;
+  }
+
+  .optionCard {
+    min-height: auto;
+    padding: 20px 16px;
+  }
+
+  .cardHeader {
+    margin-bottom: 14px;
+  }
+
+  .iconWrapper {
+    width: 36px;
+    height: 36px;
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .featureList {
+    padding: 12px;
+    margin: 16px 0;
+    gap: 6px;
+  }
+
+  .featureList li {
+    min-height: 25px;
+    height: auto;
+  }
+
+  .actionBtn {
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .footerText {
+    flex-wrap: wrap;
+    font-size: 13px;
+    gap: 6px;
   }
 }

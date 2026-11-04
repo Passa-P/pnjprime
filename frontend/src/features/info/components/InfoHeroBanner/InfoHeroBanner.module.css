@@ -22,3 +22,46 @@
   margin-top: 16px;
   width: min(100%, 580px);
 }
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .hero {
+    padding: 32px;
+    margin-bottom: 40px;
+  }
+
+  .title {
+    font-size: 32px;
+  }
+
+  .subtitle {
+    font-size: 16px;
+    margin: 12px 0 24px;
+  }
+
+  .search {
+    width: min(100%, 520px);
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .hero {
+    padding: 24px 16px;
+    margin-bottom: 32px;
+  }
+
+  .title {
+    font-size: 26px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    margin: 10px 0 20px;
+  }
+
+  .search {
+    width: 100%;
+    margin-top: 12px;
+  }
+}

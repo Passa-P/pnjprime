@@ -61,7 +61,7 @@
 }
 
 .highlightText {
-  color: #2CB5A8;
+  color: #2cb5a8;
   text-decoration: underline;
   text-underline-offset: 8px;
   text-decoration-thickness: 4px;
@@ -71,15 +71,49 @@
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
   margin-bottom: 60px;
 }
 
-.produkGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+.sliderViewport {
   width: 100%;
+  overflow: hidden;
+  padding: 16px;
+  margin: -16px;
+  box-sizing: content-box;
+
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #111827 2%,
+    #111827 98%,
+    transparent 100%
+  );
+
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #111827 2%,
+    #111827 98%,
+    transparent 100%
+  );
+}
+
+.sliderTrack {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.sliderGroup {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 24px;
+  padding-right: 24px;
+}
+
+.sliderItem {
+  flex: 0 0 clamp(240px, 28vw, 380px);
+  min-width: 0;
 }
 
 .navButton {
@@ -106,11 +140,11 @@
 }
 
 .prevButton {
-  left: -120px;
+  left: clamp(-160px, calc((1320px - 100vw) / 2 - 40px), -20px);
 }
 
 .nextButton {
-  right: -120px;
+  right: clamp(-160px, calc((1320px - 100vw) / 2 - 40px), -20px);
 }
 
 .actionGroup {
@@ -119,48 +153,15 @@
   gap: 20px;
 }
 
-.sliderViewport {
-  width: 100%;
-  overflow: hidden;
-  padding: 16px;
-  margin: -16px;
-  box-sizing: content-box;
-}
-
-.sliderTrack {
-  display: flex;
-  transition: transform 600ms ease-in-out;
-  will-change: transform;
-}
-
-.sliderPage {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  box-sizing: border-box;
-  padding: 8px;
-}
-
-/* Responsive Handling */
-@media (max-width: 1280px) {
-  .prevButton {
-    left: -20px;
-  }
-  .nextButton {
-    right: -20px;
-  }
-}
-
 @media (max-width: 1024px) {
-  .produkGrid {
-    grid-template-columns: repeat(2, 1fr);
+  .sliderItem {
+    flex-basis: clamp(240px, 38vw, 320px);
   }
 }
 
 @media (max-width: 640px) {
-  .produkGrid {
-    grid-template-columns: 1fr;
+  .sliderItem {
+    flex-basis: 78vw;
   }
 
   .actionGroup {

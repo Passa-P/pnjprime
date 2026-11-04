@@ -63,3 +63,68 @@
   font-size: 14px;
   color: #6a7282;
 }
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .title {
+    font-size: 28px;
+  }
+
+  .description {
+    font-size: 16px;
+  }
+
+  .contactList {
+    gap: 28px;
+  }
+
+  .contactText h3 {
+    font-size: 18px;
+  }
+
+  .detail {
+    font-size: 15px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .container {
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .description {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .contactList {
+    gap: 24px;
+    margin-top: 12px;
+  }
+
+  .contactItem {
+    gap: 12px;
+  }
+
+  .iconWrapper {
+    width: 40px;
+    height: 40px;
+  }
+
+  .contactText h3 {
+    font-size: 16px;
+  }
+
+  .detail {
+    font-size: 14px;
+  }
+
+  .hint {
+    font-size: 12px;
+  }
+}

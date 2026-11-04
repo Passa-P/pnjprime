@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { Loader2, ArrowRight } from 'lucide-react';
 import styles from './Button.module.css';
 
 const icons = {
@@ -13,18 +13,31 @@ export default function Button({
   className = '',
   icon,
   disabled = false,
+  loading = false,
+  loadingText = 'Memproses...',
 }) {
   const Icon = icons[icon];
 
   return (
     <button
       type={type}
-      className={`${styles.button} ${styles[variant]} ${className}`}
+      className={`${styles.button} ${styles[variant]} ${
+        loading ? styles.loading : ''
+      } ${className}`}
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || loading}
     >
-      {children}
-      {Icon && <Icon size={16} />}
+      {loading ? (
+        <>
+          <Loader2 size={16} className={styles.spinner} />
+          {loadingText}
+        </>
+      ) : (
+        <>
+          {children}
+          {Icon && <Icon size={16} />}
+        </>
+      )}
     </button>
   );
 }

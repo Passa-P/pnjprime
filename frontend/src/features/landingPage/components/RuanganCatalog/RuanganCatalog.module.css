@@ -10,7 +10,7 @@
 
 .ruanganGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -30,4 +30,32 @@
 .linkText:hover {
   color: var(--color-secondary-dark);
   cursor: pointer;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .sectionContainer {
+    padding: 0 24px;
+  }
+
+  .ruanganGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .sectionContainer {
+    padding: 0 16px;
+  }
+
+  .ruanganGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .linkText {
+    margin-top: 24px;
+  }
 }

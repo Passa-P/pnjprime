@@ -10,6 +10,7 @@ export default function Input({
   placeholder,
   value,
   onChange,
+  onBlur,
   leftIcon,
   rightIcon,
   hint,
@@ -63,7 +64,9 @@ export default function Input({
           placeholder={placeholder}
           value={value}
           onChange={onChange}
+          onBlur={onBlur}
           disabled={disabled}
+          required={required}
           className={styles.input}
         />
 

@@ -5,6 +5,7 @@ export default function Textarea({
   placeholder,
   value,
   onChange,
+  onBlur,
   error,
   hint,
   rows = 4,
@@ -31,7 +32,9 @@ export default function Textarea({
         placeholder={placeholder}
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
         rows={rows}
+        required={required}
       />
 
       {error ? (

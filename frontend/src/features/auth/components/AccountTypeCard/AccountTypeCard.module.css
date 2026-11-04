@@ -47,12 +47,14 @@
 
 .optionContent {
   flex: 1;
+  min-width: 0;
 }
 
 .optionTitleRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .optionTitle {
@@ -62,6 +64,7 @@
 
 .checkIcon {
   color: var(--color-secondary-dark);
+  flex-shrink: 0;
 }
 
 .optionDesc {
@@ -69,4 +72,50 @@
   font-size: 12px;
   line-height: 20px;
   margin-top: 2px;
+}
+
+/* Laptop kecil dan tablet */
+@media (max-width: 1200px) {
+  .typeCard {
+    position: static;
+    padding: 24px;
+  }
+
+  .optionItem {
+    margin-right: 0;
+    padding: 14px 12px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .typeCard {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .optionList {
+    margin-top: 16px;
+    gap: 10px;
+  }
+
+  .optionItem {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .optionIconWrapper {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .optionTitle {
+    font-size: 13px;
+  }
+
+  .optionDesc {
+    font-size: 12px;
+    line-height: 18px;
+  }
 }
