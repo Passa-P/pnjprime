@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { Download, Trash2 } from 'lucide-react';
 import { IoMdCloudUpload } from 'react-icons/io';
+
+import { validateImageFile } from '@/utils/validators';
 import styles from './FileDropzone.module.css';
 
 export default function FileDropzone({
@@ -11,14 +13,35 @@ export default function FileDropzone({
   required = false,
   hint = 'Supported formats: JPG, PNG, PDF (Max 5MB)',
   disabled = false,
+  imageOnly = false,
+  maxFileSize = 4 * 1024 * 1024,
 }) {
   const inputRef = useRef(null);
+  const [error, setError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
+
+  const handleSelectedFile = (selectedFile) => {
+    if (!selectedFile || disabled) return;
+
+    if (imageOnly) {
+      const validationError = validateImageFile(selectedFile, {
+        maxFileSize,
+      });
+
+      if (validationError) {
+        setError(validationError);
+        return;
+      }
+    }
+
+    setError('');
+    onFileChange?.(selectedFile);
+  };
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files?.[0];
 
-    if (selectedFile) onFileChange?.(selectedFile);
+    handleSelectedFile(selectedFile);
 
     event.target.value = '';
   };
@@ -31,10 +54,11 @@ export default function FileDropzone({
 
     const droppedFile = event.dataTransfer.files?.[0];
 
-    if (droppedFile) onFileChange?.(droppedFile);
+    handleSelectedFile(droppedFile);
   };
 
   const handleRemoveFile = () => {
+    setError('');
     onFileChange?.(null);
   };
 
@@ -59,8 +83,10 @@ export default function FileDropzone({
           {required && <span className={styles.required}> *</span>}
         </label>
       )}
+
       <div
-        className={`${styles.dropzone} ${isDragging ? styles.dragActive : ''} ${disabled ? styles.disabled : ''}`}
+        className={`${styles.dropzone} ${isDragging ? styles.dragActive : ''}
+                     ${disabled ? styles.disabled : ''} ${error ? styles.errorBorder : ''}`}
         onDragOver={(event) => {
           event.preventDefault();
           if (!disabled) setIsDragging(true);
@@ -99,6 +125,8 @@ export default function FileDropzone({
           <span className={styles.hint}>{hint}</span>
         </div>
       </div>
+
+      {error && <p className={styles.errorText}>{error}</p>}
 
       {file && (
         <div className={styles.fileCard}>

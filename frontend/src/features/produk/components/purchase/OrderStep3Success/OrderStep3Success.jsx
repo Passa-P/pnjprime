@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Copy,
   BadgeCheck,
@@ -21,7 +22,17 @@ import Badge from '@/components/ui/Badge/Badge';
 import styles from './OrderStep3Success.module.css';
 
 export default function OrderStep3Success({
-  orderDetails = {
+  orderDetails: orderDetailsProps = {},
+  paymentProof,
+  bookingStatus,
+  onCheckOrder,
+  onCancelOrder,
+  isAdmin = false,
+  isDirektur = false,
+  onApproveOrder,
+  onRejectOrder,
+}) {
+  const orderDetails = {
     orderId: 'BRG-2026-0081',
     orderDate: '20 Sep 2026',
     bookingNumber: 'BRG-2026-0081',
@@ -32,18 +43,13 @@ export default function OrderStep3Success({
     shippingAddress:
       'Jl. Merdeka No. 45, RT 03 / RW 05, Kel. Menteng, Kec. Menteng, Kota Jakarta Pusat, DKI Jakarta, 10310',
     notes: '-',
-  },
-  paymentProof,
-  bookingStatus,
-  onCheckOrder,
-  onCancelOrder,
-  isAdmin = false,
-  isDirektur = false,
-  onApproveOrder,
-  onRejectOrder,
-}) {
+    ...orderDetailsProps,
+  };
+
+  const navigate = useNavigate();
   const [isCanceling, setIsCanceling] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+  const [cancelError, setCancelError] = useState('');
 
   const [copiedText, setCopiedText] = useState('');
 
@@ -51,6 +57,16 @@ export default function OrderStep3Success({
     navigator.clipboard.writeText(text);
     setCopiedText(text);
     setTimeout(() => setCopiedText(''), 2000);
+  };
+
+  const handleConfirmCancel = () => {
+    if (!cancelReason.trim()) {
+      setCancelError('Alasan pembatalan wajib diisi');
+      return;
+    }
+
+    setCancelError('');
+    onCancelOrder(cancelReason);
   };
 
   return (
@@ -103,10 +119,12 @@ export default function OrderStep3Success({
                 <button
                   type="button"
                   className={styles.copyBtnInline}
-                  onClick={() => handleCopy('BKG-2026-0081')}
+                  onClick={() => handleCopy(orderDetails.bookingNumber)}
                 >
                   <Copy size={14} />{' '}
-                  {copiedText === 'BKG-2026-0081' ? 'Tersalin' : 'Salin'}
+                  {copiedText === orderDetails.bookingNumber
+                    ? 'Tersalin'
+                    : 'Salin'}
                 </button>
               </div>
             </div>
@@ -229,8 +247,15 @@ export default function OrderStep3Success({
             <Textarea
               placeholder="Tuliskan alasan pembatalan pesanan Anda..."
               value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
+              onChange={(e) => {
+                setCancelReason(e.target.value);
+
+                if (e.target.value.trim()) {
+                  setCancelError('');
+                }
+              }}
               className={styles.inputWrapper}
+              error={cancelError}
             />
           </div>
         )}
@@ -304,7 +329,7 @@ export default function OrderStep3Success({
                 <Button
                   variant="yellowDarkText"
                   className={styles.btnCheck}
-                  onClick={onCancelOrder}
+                  onClick={handleConfirmCancel}
                 >
                   Konfirmasi Pembatalan <CircleCheck size={16} />
                 </Button>

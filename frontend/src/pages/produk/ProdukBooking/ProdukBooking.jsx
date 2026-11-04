@@ -19,6 +19,17 @@ const mockProdukBooking = {
   image: '/src/assets/images/produk-pengujian-image.png',
 };
 
+const savedDocuments = {
+  companyNpwpNumber: '12.345.678.9-012.000',
+  hasCompanyNpwpFile: true,
+
+  ktpNumber: '5555555555555555',
+  hasKtpFile: true,
+
+  npwpNumber: '55.555.555.5-555.555',
+  hasNpwpFile: true,
+};
+
 export default function ProdukBooking() {
   const location = useLocation();
   const [paymentProof, setPaymentProof] = useState(null);
@@ -26,7 +37,7 @@ export default function ProdukBooking() {
   const [rejectReason, setRejectReason] = useState('Produk tidak relevan');
 
   const [bookingStatus, setBookingStatus] = useState(
-    location.state?.bookingStatus || 'review'
+    location.state?.bookingStatus || 'approved'
   ); // 'review' | 'pending' | 'approved' | 'cancelled'
 
   useEffect(() => {
@@ -50,7 +61,9 @@ export default function ProdukBooking() {
     npwpNumber: '',
     companyNpwpNumber: '',
     selectedAddons: [],
-    totalPrice: 1000,
+    totalPrice: 0,
+    bookingNumber: 'BKG-2026-0081',
+    orderDate: new Date().toISOString(),
   });
 
   const handleFormChange = (field, value) => {
@@ -65,6 +78,15 @@ export default function ProdukBooking() {
     }));
 
     setBookingStatus('pending');
+  };
+
+  const handleStepNext = (stepData) => {
+    setFormData((prev) => ({
+      ...prev,
+      ...stepData,
+    }));
+
+    nextStep();
   };
 
   return (
@@ -99,17 +121,16 @@ export default function ProdukBooking() {
             <BookingStep1Form
               produk={mockProdukBooking}
               formData={formData}
-              onChange={handleFormChange}
-              onNext={nextStep}
+              onNext={handleStepNext}
             />
           )}
 
           {currentStep === 2 && (
             <BookingStep2Document
               formData={formData}
-              onChange={handleFormChange}
               onPrev={prevStep}
-              onNext={nextStep}
+              onNext={handleStepNext}
+              savedDocuments={savedDocuments}
             />
           )}
 
@@ -117,6 +138,7 @@ export default function ProdukBooking() {
             <BookingStep3Review
               produk={mockProdukBooking}
               formData={formData}
+              savedDocuments={savedDocuments}
               bookingStatus={bookingStatus}
               paymentProof={paymentProof}
               onUploadProof={setPaymentProof}

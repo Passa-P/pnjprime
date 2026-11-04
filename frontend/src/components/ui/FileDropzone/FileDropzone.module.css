@@ -71,6 +71,17 @@
   color: var(--color-subtitle);
 }
 
+.errorBorder {
+  border-color: var(--color-error);
+}
+
+.errorText {
+  margin-top: 4px;
+  font-size: 12px;
+  font-family: var(--font-sf);
+  color: var(--color-error);
+}
+
 /* Card File Uploaded */
 .fileCard {
   width: 300px;

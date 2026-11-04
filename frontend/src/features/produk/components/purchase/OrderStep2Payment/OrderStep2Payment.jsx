@@ -6,21 +6,24 @@ import Button from '@/components/ui/Button/Button';
 import styles from './OrderStep2Payment.module.css';
 
 export default function OrderStep2Payment({
-  vaDetails = {
+  vaDetails: vaDetailsProps = {},
+  paymentProof,
+  onUploadProof,
+  onBack,
+  onNext,
+}) {
+  const vaDetails = {
     bankName: 'Nomor Rekening Mandiri',
     confirmTime: 'Konfirmasi Pesanan Dalam 24 jam',
     totalBill: 'Rp 550.000',
     deadline: '23:59:00',
     vaNumber: '8800 1223 7766 9890',
     orderId: 'BRG-2026-0081',
-    paymentMethod: 'Tranfer Bank Mandiri',
-    shippingMethod: 'Reguler JNE',
-  },
-  paymentProof,
-  onUploadProof,
-  onBack,
-  onNext,
-}) {
+    paymentMethod: '',
+    shippingMethod: '',
+    ...vaDetailsProps,
+  };
+  
   const [copied, setCopied] = useState(false);
 
   const handleCopyVa = () => {
@@ -30,6 +33,18 @@ export default function OrderStep2Payment({
     setTimeout(() => {
       setCopied(false);
     }, 2000);
+  };
+
+  const paymentMethodLabels = {
+    bank: 'Transfer Bank',
+    ewallet: 'E-wallet',
+    credit: 'Kartu Kredit / Debit',
+  };
+
+  const shippingMethodLabels = {
+    regular: 'Reguler (JNE / JNT / SiCepat)',
+    express: 'Express (Go-Send / GrabInstant)',
+    'pick-up': 'PickUp Di Tempat',
   };
 
   return (
@@ -95,6 +110,10 @@ export default function OrderStep2Payment({
           label="Upload Bukti Pembayaran"
           file={paymentProof}
           onFileChange={onUploadProof}
+          accept=".jpg,.jpeg,.png"
+          hint="Format JPG, PNG (Maksimal 5 MB)"
+          imageOnly
+          maxFileSize={5 * 1024 * 1024}
         />
       </div>
 
@@ -104,14 +123,18 @@ export default function OrderStep2Payment({
           <span className={styles.summaryLabel}>No Pesanan</span>
           <span className={styles.summaryValue}>{vaDetails.orderId}</span>
         </div>
+
         <div className={styles.summaryItem}>
           <span className={styles.summaryLabel}>Metode Pembayaran</span>
-          <span className={styles.summaryValue}>{vaDetails.paymentMethod}</span>
+          <span className={styles.summaryValue}>
+            {paymentMethodLabels[vaDetails.paymentMethod] || '-'}
+          </span>
         </div>
+
         <div className={styles.summaryItem}>
           <span className={styles.summaryLabel}>Metode Pengiriman</span>
           <span className={styles.summaryValue}>
-            {vaDetails.shippingMethod}
+            {shippingMethodLabels[vaDetails.shippingMethod] || '-'}
           </span>
         </div>
       </div>

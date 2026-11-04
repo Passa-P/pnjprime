@@ -10,6 +10,7 @@ export default function Dropdown({
   hintIcon: HintIcon,
   hintColor = 'var(--color-hint)',
   error,
+  onBlur,
   required = false,
   variant = 'default',
   disabled = false,
@@ -31,6 +32,7 @@ export default function Dropdown({
                     ${disabled ? styles.disabled : ''}`}
           value={value}
           onChange={(e) => onChange?.(e.target.value)}
+          onBlur={onBlur}
         >
           {placeholder && <option value="">{placeholder}</option>}
 

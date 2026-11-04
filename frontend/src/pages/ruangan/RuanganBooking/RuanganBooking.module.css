@@ -61,8 +61,41 @@
   margin: 0;
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1024px) {
+  .pageWrapper {
+    padding: 0 24px;
+  }
+
+  .checkoutGrid {
+    grid-template-columns: 1fr 360px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pageWrapper {
+    padding: 0 16px;
+  }
+
+  .stepperWrapper {
+    margin-bottom: 20px;
+  }
+
   .checkoutGrid {
     grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .leftColumn {
+    gap: 20px;
+  }
+
+  .cancelledAlertBanner {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .alertContent p {
+    font-size: 12px;
   }
 }

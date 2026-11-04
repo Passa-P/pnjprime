@@ -21,6 +21,17 @@ const mockRuanganBooking = {
   image: '/src/assets/images/ruangan-image.png',
 };
 
+const savedDocuments = {
+  companyNpwpNumber: '12.345.678.9-012.000',
+  hasCompanyNpwpFile: true,
+
+  ktpNumber: '5555555555555555',
+  hasKtpFile: true,
+
+  npwpNumber: '55.555.555.5-555.555',
+  hasNpwpFile: true,
+};
+
 export default function RuanganBooking() {
   const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(4);
   const location = useLocation();
@@ -29,7 +40,7 @@ export default function RuanganBooking() {
   const [rejectReason, setRejectReason] = useState('Ruangan tidak tersedia');
 
   const [bookingStatus, setBookingStatus] = useState(
-    location.state?.bookingStatus || 'approved'
+    location.state?.bookingStatus || 'review'
   ); // 'review' | 'pending' | 'approved' | 'cancelled'
 
   useEffect(() => {
@@ -52,14 +63,38 @@ export default function RuanganBooking() {
     bookingType: '',
     useSavedData: true,
     ktpNumber: '',
+    ktpFile: null,
     npwpNumber: '',
+    npwpFile: null,
     companyNpwpNumber: '',
+    companyNpwpFile: null,
     selectedAddons: [],
     totalPrice: 0,
   });
 
+  const ruanganPrice =
+    typeof mockRuanganBooking.price === 'number'
+      ? mockRuanganBooking.price
+      : Number(mockRuanganBooking.price.replace(/\D/g, ''));
+
+  const addonTotal = (formData.selectedAddons || []).reduce(
+    (total, addon) => total + addon.totalPrice,
+    0
+  );
+
+  const totalBooking = ruanganPrice + addonTotal;
+
   const handleFormChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleStepNext = (stepData) => {
+    setFormData((prev) => ({
+      ...prev,
+      ...stepData,
+    }));
+
+    nextStep();
   };
 
   const handleSubmitBooking = () => {
@@ -104,17 +139,16 @@ export default function RuanganBooking() {
             <BookingStep1Form
               ruangan={mockRuanganBooking}
               formData={formData}
-              onChange={handleFormChange}
-              onNext={nextStep}
+              onNext={handleStepNext}
             />
           )}
 
           {currentStep === 2 && (
             <BookingStep2Document
               formData={formData}
-              onChange={handleFormChange}
               onPrev={prevStep}
-              onNext={nextStep}
+              onNext={handleStepNext}
+              savedDocuments={savedDocuments}
             />
           )}
 
@@ -130,7 +164,8 @@ export default function RuanganBooking() {
           {currentStep === 4 && (
             <BookingStep4Review
               ruangan={mockRuanganBooking}
-              formData={formData}
+              formData={{ ...formData, totalPrice: totalBooking }}
+              savedDocuments={savedDocuments}
               bookingStatus={bookingStatus}
               paymentProof={paymentProof}
               isDirektur={isDirektur}
@@ -146,6 +181,7 @@ export default function RuanganBooking() {
           <RuanganBookingSummary
             ruangan={mockRuanganBooking}
             selectedAddons={formData.selectedAddons}
+            totalBooking={totalBooking}
             showAddons={currentStep >= 3}
           />
         </div>

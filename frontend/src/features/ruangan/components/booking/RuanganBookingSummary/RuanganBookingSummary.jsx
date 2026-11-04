@@ -5,21 +5,10 @@ import Card from '@/components/ui/Card/Card';
 export default function RuanganBookingSummary({
   ruangan,
   selectedAddons = [],
+  totalBooking = 0,
   showAddons = false,
 }) {
   if (!ruangan) return null;
-
-  const ruanganPrice =
-    typeof ruangan.price === 'number'
-      ? ruangan.price
-      : Number(ruangan.price.replace(/\D/g, ''));
-
-  const addonTotal = selectedAddons.reduce(
-    (total, addon) => total + addon.totalPrice,
-    0
-  );
-
-  const totalBooking = ruanganPrice + addonTotal;
 
   return (
     <Card className={styles.summaryCard} variant="noBorder">

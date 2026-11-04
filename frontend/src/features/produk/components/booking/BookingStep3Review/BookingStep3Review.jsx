@@ -28,6 +28,7 @@ import styles from './BookingStep3Review.module.css';
 export default function BookingStep3Review({
   produk,
   formData = {},
+  savedDocuments = {},
   paymentProof,
   onUploadProof,
   bookingStatus = 'review', // 'review' | 'pending' | 'approved' | 'cancelled'
@@ -39,7 +40,26 @@ export default function BookingStep3Review({
 
   const isSubmitted = bookingStatus !== 'review';
 
-  const bookingDate = new Date(formData.bookingDate);
+  const hasKtp = formData.useSavedData
+    ? savedDocuments.hasKtpFile
+    : Boolean(formData.ktpFile);
+
+  const hasNpwp = formData.useSavedData
+    ? formData.bookingType === 'company'
+      ? (savedDocuments.hasCompanyNpwpFile ?? savedDocuments.hasNpwpFile)
+      : savedDocuments.hasNpwpFile
+    : Boolean(
+        formData.bookingType === 'company'
+          ? formData.companyNpwpFile
+          : formData.npwpFile
+      );
+
+  const bookingTime = formData.bookingTime || '09:00';
+  const returnTime = formData.returnTime || '16:00';
+
+  const bookingDate = formData.bookingDate
+    ? new Date(formData.bookingDate)
+    : new Date('2026-09-23');
 
   const formattedDate = bookingDate.toLocaleDateString('id-ID', {
     weekday: 'long',
@@ -54,8 +74,10 @@ export default function BookingStep3Review({
     year: 'numeric',
   });
 
-  const bookingTime = formData.bookingTime;
-  const returnTime = formData.returnTime;
+  const totalPrice =
+    typeof produk.price === 'number'
+      ? produk.price
+      : Number(produk.price?.replace(/\D/g, '') || 0);
 
   const [copiedText, setCopiedText] = useState('');
 
@@ -159,13 +181,23 @@ export default function BookingStep3Review({
                   <div className={styles.dataCol}>
                     <span className={styles.dataLabel}>Nomor KTP</span>
                     <strong className={styles.dataTitle}>
-                      {formData.ktpNumber ?? ''}
+                      {formData.useSavedData
+                        ? savedDocuments.ktpNumber || '-'
+                        : formData.ktpNumber || '-'}
                     </strong>
                   </div>
 
                   <div className={styles.dataCol}>
                     <span className={styles.dataLabel}>File KTP</span>
-                    <span className={styles.statusAvailable}>Tersedia</span>
+                    <span
+                      className={
+                        hasKtp
+                          ? styles.statusAvailable
+                          : styles.statusUnavailable
+                      }
+                    >
+                      {hasKtp ? 'Tersedia' : 'Belum tersedia'}
+                    </span>
                   </div>
                 </>
               )}
@@ -173,15 +205,27 @@ export default function BookingStep3Review({
               <div className={styles.dataCol}>
                 <span className={styles.dataLabel}>Nomor NPWP</span>
                 <strong className={styles.dataTitle}>
-                  {formData.bookingType === 'company'
-                    ? (formData.companyNpwpNumber ?? '')
-                    : (formData.npwpNumber ?? '')}
+                  {formData.useSavedData
+                    ? formData.bookingType === 'company'
+                      ? savedDocuments.companyNpwpNumber ||
+                        savedDocuments.npwpNumber ||
+                        '-'
+                      : savedDocuments.npwpNumber || '-'
+                    : formData.bookingType === 'company'
+                      ? formData.companyNpwpNumber || '-'
+                      : formData.npwpNumber || '-'}
                 </strong>
               </div>
 
               <div className={styles.dataCol}>
                 <span className={styles.dataLabel}>File NPWP</span>
-                <span className={styles.statusAvailable}>Tersedia</span>
+                <span
+                  className={
+                    hasNpwp ? styles.statusAvailable : styles.statusUnavailable
+                  }
+                >
+                  {hasNpwp ? 'Tersedia' : 'Belum tersedia'}
+                </span>
               </div>
             </div>
 
@@ -381,13 +425,11 @@ export default function BookingStep3Review({
               </div>
 
               <div className={styles.summaryItem}>
-                <span className={styles.summaryLabel}>RUANGAN TERPILIH</span>
+                <span className={styles.summaryLabel}>PRODUK TERPILIH</span>
                 <strong className={styles.summaryValueTitle}>
                   {produk.name}
                 </strong>
-                <span className={styles.summaryValueSub}>
-                  {produk.subName}
-                </span>
+                <span className={styles.summaryValueSub}>{produk.subName}</span>
               </div>
 
               <div className={styles.summaryItem}>
@@ -398,7 +440,7 @@ export default function BookingStep3Review({
                   {formattedDateShort}, {bookingTime} - {returnTime} WIB
                 </strong>
                 <span className={styles.summaryPriceText}>
-                  Total: Rp {formData.totalPrice?.toLocaleString('id-ID')}
+                  Total: Rp {totalPrice.toLocaleString('id-ID')}
                 </span>
               </div>
             </div>
@@ -448,7 +490,7 @@ export default function BookingStep3Review({
             <div className={styles.billCard}>
               <div className={styles.billMetaLabel}>Total Tagihan</div>
               <div className={styles.billAmount}>
-                Rp {formData.totalPrice?.toLocaleString('id-ID')}
+                Rp {totalPrice.toLocaleString('id-ID')}
               </div>
             </div>
             <div className={styles.statusCard}>
@@ -499,7 +541,7 @@ export default function BookingStep3Review({
             <div className={styles.paymentSummaryItem}>
               <span className={styles.paymentSummaryLabel}>No Bookingan</span>
               <span className={styles.paymentSummaryValue}>
-                {formData.bookingNumber}
+                {formData.bookingNumber || '-'}
               </span>
             </div>
 

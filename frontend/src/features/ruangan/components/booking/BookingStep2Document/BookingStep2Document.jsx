@@ -13,277 +13,450 @@ import Card from '@/components/ui/Card/Card';
 import Input from '@/components/ui/Input/Input';
 import FileUpload from '@/components/ui/FileUpload/FileUpload';
 import Button from '@/components/ui/Button/Button';
+import Alert from '@/components/ui/Alert/Alert';
+
+import useForm from '@/hooks/useForm';
+import { validateRequired } from '@/utils/validators';
 
 import styles from './BookingStep2Document.module.css';
 
 export default function BookingStep2Document({
   formData = {},
-  onChange,
   onPrev,
   onNext,
-  savedDocuments = {
-    ktpNumber: '5555555',
-    hasKtpFile: true,
-    npwpNumber: '5555555',
-    hasNpwpFile: true,
-  },
+  savedDocuments = {},
 }) {
+  const initialValues = {
+    bookingType: formData.bookingType || '',
+    useSavedData: formData.useSavedData ?? null,
+
+    companyNpwpNumber: formData.companyNpwpNumber || '',
+    companyNpwpFile: formData.companyNpwpFile || null,
+
+    ktpNumber: formData.ktpNumber || '',
+    ktpFile: formData.ktpFile || null,
+
+    npwpNumber: formData.npwpNumber || '',
+    npwpFile: formData.npwpFile || null,
+  };
+
+  const checkSavedDocuments = (bookingType) => {
+    if (bookingType === 'company') {
+      return Boolean(
+        (savedDocuments.companyNpwpNumber || savedDocuments.npwpNumber) &&
+        (savedDocuments.hasCompanyNpwpFile ?? savedDocuments.hasNpwpFile)
+      );
+    }
+
+    if (bookingType === 'individual') {
+      return Boolean(
+        savedDocuments.ktpNumber &&
+        savedDocuments.hasKtpFile &&
+        savedDocuments.npwpNumber &&
+        savedDocuments.hasNpwpFile
+      );
+    }
+
+    return false;
+  };
+
+  const validators = {
+    bookingType: (data) => validateRequired(data.bookingType, 'Tipe pemesanan'),
+
+    useSavedData: (data) => {
+      if (!data.bookingType || !checkSavedDocuments(data.bookingType)) {
+        return '';
+      }
+
+      if (data.useSavedData === null) {
+        return 'Silakan pilih sumber data dokumen';
+      }
+
+      return '';
+    },
+
+    companyNpwpNumber: (data) =>
+      data.bookingType === 'company' &&
+      (!checkSavedDocuments(data.bookingType) || data.useSavedData === false)
+        ? validateRequired(data.companyNpwpNumber, 'Nomor NPWP perusahaan')
+        : '',
+
+    companyNpwpFile: (data) =>
+      data.bookingType === 'company' &&
+      (!checkSavedDocuments(data.bookingType) || data.useSavedData === false)
+        ? data.companyNpwpFile
+          ? ''
+          : 'File NPWP perusahaan wajib diunggah'
+        : '',
+
+    ktpNumber: (data) =>
+      data.bookingType === 'individual' &&
+      (!checkSavedDocuments(data.bookingType) || data.useSavedData === false)
+        ? validateRequired(data.ktpNumber, 'Nomor KTP')
+        : '',
+
+    ktpFile: (data) =>
+      data.bookingType === 'individual' &&
+      (!checkSavedDocuments(data.bookingType) || data.useSavedData === false)
+        ? data.ktpFile
+          ? ''
+          : 'File KTP wajib diunggah'
+        : '',
+
+    npwpNumber: (data) =>
+      data.bookingType === 'individual' &&
+      (!checkSavedDocuments(data.bookingType) || data.useSavedData === false)
+        ? validateRequired(data.npwpNumber, 'Nomor NPWP')
+        : '',
+
+    npwpFile: (data) =>
+      data.bookingType === 'individual' &&
+      (!checkSavedDocuments(data.bookingType) || data.useSavedData === false)
+        ? data.npwpFile
+          ? ''
+          : 'File NPWP wajib diunggah'
+        : '',
+  };
+
+  const {
+    formData: values,
+    setFormData,
+    errors,
+    handleChange,
+    handleBlur,
+    validate,
+  } = useForm(initialValues, validators);
+
+  const hasSavedDocuments = checkSavedDocuments(values.bookingType);
+
   const handleTypeSelect = (type) => {
-    onChange?.('bookingType', type);
+    setFormData((prev) => ({
+      ...prev,
+      bookingType: type,
+      useSavedData: checkSavedDocuments(type) ? true : false,
+    }));
   };
 
   const handleSourceChange = (useSaved) => {
-    onChange?.('useSavedData', useSaved);
+    handleChange('useSavedData', useSaved);
   };
 
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    if (!validate()) return;
+
+    onNext(values);
+  };
+
+  const selectionError = errors.bookingType || errors.useSavedData;
+
   return (
-    <div className={styles.stepContainer}>
-      <Card variant="noBorder" className={styles.formCard}>
-        <div className={styles.formHeader}>
-          <h2>Verifikasi Dokumen</h2>
-          <p>Pilih tipe pemesanan dan lengkapi dokumen yang diperlukan</p>
-        </div>
+    <form onSubmit={handleSubmit} noValidate>
+      <div className={styles.stepContainer}>
+        <Card variant="noBorder" className={styles.formCard}>
+          <div className={styles.formHeader}>
+            <h2>Verifikasi Dokumen</h2>
+            <p>Pilih tipe pemesanan dan lengkapi dokumen yang diperlukan</p>
+          </div>
 
-        <div className={styles.successAlert}>
-          Data booking berhasil disimpan.
-        </div>
+          <div className={styles.successAlert}>
+            Data booking berhasil disimpan.
+          </div>
 
-        <div className={styles.sectionGroup}>
-          <h3 className={styles.sectionTitle}>Tipe Pemesanan</h3>
+          {selectionError && <Alert type="error">{selectionError}</Alert>}
 
-          <div className={styles.typeGrid}>
-            {/* Card Perusahaan / Lembaga */}
-            <div
-              className={`${styles.typeCard} ${formData.bookingType === 'company' ? styles.activeTypeCard : ''}`}
-              onClick={() => handleTypeSelect('company')}
-            >
-              <div className={styles.typeHeader}>
-                <div className={styles.iconBox}>
-                  <Building2 size={24} className={styles.typeIcon} />
+          <div className={styles.sectionGroup}>
+            <h3 className={styles.sectionTitle}>Tipe Pemesanan</h3>
+
+            <div className={styles.typeGrid}>
+              <div
+                className={`${styles.typeCard} ${
+                  values.bookingType === 'company' ? styles.activeTypeCard : ''
+                }`}
+                onClick={() => handleTypeSelect('company')}
+              >
+                <div className={styles.typeHeader}>
+                  <div className={styles.iconBox}>
+                    <Building2 size={24} className={styles.typeIcon} />
+                  </div>
+
+                  <div className={styles.typeText}>
+                    <h3>Perusahaan / Lembaga</h3>
+                    <span className={styles.typeSubtitle}>
+                      Unit Kerja / Sekolah / Fakultas
+                    </span>
+                  </div>
                 </div>
-                <div className={styles.typeText}>
-                  <h3>Perusahaan / Lembaga</h3>
-                  <span className={styles.typeSubtitle}>
-                    Unit Kerja / Sekolah / Fakultas
-                  </span>
-                </div>
-              </div>
 
-              <div className={styles.reqInfo}>
-                Memerlukan: <strong>NPWP Perusahaan</strong>
-              </div>
-            </div>
-
-            {/* Card Individu / Pribadi */}
-            <div
-              className={`${styles.typeCard} ${formData.bookingType === 'individual' ? styles.activeTypeCard : ''}`}
-              onClick={() => handleTypeSelect('individual')}
-            >
-              <div className={styles.typeHeader}>
-                <div className={styles.iconBox}>
-                  <User size={24} className={styles.typeIcon} />
-                </div>
-                <div className={styles.typeText}>
-                  <h3>Individu / Pribadi</h3>
-                  <span className={styles.typeSubtitle}>Perorangan</span>
+                <div className={styles.reqInfo}>
+                  Memerlukan: <strong>NPWP Perusahaan</strong>
                 </div>
               </div>
 
-              <div className={styles.reqInfo}>
-                Memerlukan: <strong>KTP + NPWP Pribadi</strong>
+              <div
+                className={`${styles.typeCard} ${
+                  values.bookingType === 'individual'
+                    ? styles.activeTypeCard
+                    : ''
+                }`}
+                onClick={() => handleTypeSelect('individual')}
+              >
+                <div className={styles.typeHeader}>
+                  <div className={styles.iconBox}>
+                    <User size={24} className={styles.typeIcon} />
+                  </div>
+
+                  <div className={styles.typeText}>
+                    <h3>Individu / Pribadi</h3>
+                    <span className={styles.typeSubtitle}>Perorangan</span>
+                  </div>
+                </div>
+
+                <div className={styles.reqInfo}>
+                  Memerlukan: <strong>KTP + NPWP Pribadi</strong>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Saved Data Card */}
-        {formData.bookingType && (
-          <div className={styles.savedDataCard}>
-            <FaCircleCheck size={20} className={styles.checkIcon} />
-            <div className={styles.savedDataContent}>
-              <span className={styles.savedDataTitle}>
-                Data Dokumen Ditemukan di Profil
-              </span>
-              <div className={styles.documentMetaList}>
-                {formData.bookingType === 'company' ? (
+          {values.bookingType && hasSavedDocuments && (
+            <div className={styles.savedDataCard}>
+              <FaCircleCheck size={20} className={styles.checkIcon} />
+
+              <div className={styles.savedDataContent}>
+                <span className={styles.savedDataTitle}>
+                  Data Dokumen Ditemukan di Profil
+                </span>
+
+                <div className={styles.documentMetaList}>
+                  {values.bookingType === 'company' ? (
+                    <>
+                      <div className={styles.metaRow}>
+                        <span>No. NPWP:</span>
+                        <strong>
+                          {savedDocuments.companyNpwpNumber ||
+                            savedDocuments.npwpNumber ||
+                            '-'}
+                        </strong>
+                      </div>
+
+                      <div className={styles.metaRow}>
+                        <span>File NPWP:</span>
+                        <span className={styles.statusAvailable}>
+                          {(savedDocuments.hasCompanyNpwpFile ??
+                          savedDocuments.hasNpwpFile)
+                            ? 'Tersedia'
+                            : 'Tidak tersedia'}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className={styles.metaRow}>
+                        <span>No. KTP:</span>
+                        <strong>{savedDocuments.ktpNumber || '-'}</strong>
+                      </div>
+
+                      <div className={styles.metaRow}>
+                        <span>File KTP:</span>
+                        <span className={styles.statusAvailable}>
+                          {savedDocuments.hasKtpFile
+                            ? 'Tersedia'
+                            : 'Tidak tersedia'}
+                        </span>
+                      </div>
+
+                      <div className={styles.metaRow}>
+                        <span>No. NPWP:</span>
+                        <strong>{savedDocuments.npwpNumber || '-'}</strong>
+                      </div>
+
+                      <div className={styles.metaRow}>
+                        <span>File NPWP:</span>
+                        <span className={styles.statusAvailable}>
+                          {savedDocuments.hasNpwpFile
+                            ? 'Tersedia'
+                            : 'Tidak tersedia'}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <div className={styles.radioGroup}>
+                  <label className={styles.radioLabel}>
+                    <input
+                      type="radio"
+                      name="documentSource"
+                      checked={values.useSavedData === true}
+                      onChange={() => handleSourceChange(true)}
+                    />
+                    <span>Gunakan data yang tersimpan di profil</span>
+                  </label>
+
+                  <label className={styles.radioLabel}>
+                    <input
+                      type="radio"
+                      name="documentSource"
+                      checked={values.useSavedData === false}
+                      onChange={() => handleSourceChange(false)}
+                    />
+                    <span>Gunakan data berbeda untuk pemesanan ini</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {values.bookingType &&
+            (!hasSavedDocuments || values.useSavedData === false) && (
+              <div className={styles.uploadSectionGroup}>
+                <h3 className={styles.sectionTitle}>Upload Dokumen</h3>
+
+                {values.bookingType === 'company' && (
+                  <Card variant="default" className={styles.docCard}>
+                    <div className={styles.docHeader}>
+                      <FileText size={18} className={styles.docIconGreen} />
+                      <h4>NPWP Perusahaan</h4>
+                    </div>
+
+                    <div className={styles.docFormGrid}>
+                      <Input
+                        label="Nomor NPWP"
+                        name="companyNpwpNumber"
+                        required
+                        placeholder="Masukkan nomor NPWP"
+                        value={values.companyNpwpNumber}
+                        onChange={(e) =>
+                          handleChange('companyNpwpNumber', e.target.value)
+                        }
+                        onBlur={() => handleBlur('companyNpwpNumber')}
+                        error={errors.companyNpwpNumber}
+                      />
+
+                      <FileUpload
+                        label="Upload File NPWP"
+                        required
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        file={values.companyNpwpFile}
+                        onChange={(file) =>
+                          handleChange('companyNpwpFile', file)
+                        }
+                        error={errors.companyNpwpFile}
+                        hint="Format: PDF, JPG, JPEG, PNG. Maks: 2MB"
+                      />
+                    </div>
+                  </Card>
+                )}
+
+                {values.bookingType === 'individual' && (
                   <>
-                    <div className={styles.metaRow}>
-                      <span>No. NPWP:</span>{' '}
-                      <strong>{savedDocuments.npwpNumber}</strong>
-                    </div>
-                    <div className={styles.metaRow}>
-                      <span>File NPWP:</span>{' '}
-                      <span className={styles.statusAvailable}>Tersedia</span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className={styles.metaRow}>
-                      <span>No. KTP:</span>{' '}
-                      <strong>{savedDocuments.ktpNumber}</strong>
-                    </div>
-                    <div className={styles.metaRow}>
-                      <span>File KTP:</span>{' '}
-                      <span className={styles.statusAvailable}>Tersedia</span>
-                    </div>
-                    <div className={styles.metaRow}>
-                      <span>No. NPWP:</span>{' '}
-                      <strong>{savedDocuments.npwpNumber}</strong>
-                    </div>
-                    <div className={styles.metaRow}>
-                      <span>File NPWP:</span>{' '}
-                      <span className={styles.statusAvailable}>Tersedia</span>
-                    </div>
+                    <Card variant="default" className={styles.docCard}>
+                      <div className={styles.docHeader}>
+                        <CreditCard size={18} className={styles.docIconBlue} />
+                        <h4>KTP (Kartu Tanda Penduduk)</h4>
+                      </div>
+
+                      <div className={styles.docFormGrid}>
+                        <Input
+                          label="Nomor KTP"
+                          name="ktpNumber"
+                          required
+                          placeholder="Masukkan 16 digit nomor KTP"
+                          value={values.ktpNumber}
+                          onChange={(e) =>
+                            handleChange('ktpNumber', e.target.value)
+                          }
+                          onBlur={() => handleBlur('ktpNumber')}
+                          error={errors.ktpNumber}
+                        />
+
+                        <FileUpload
+                          label="Upload File KTP"
+                          required
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          file={values.ktpFile}
+                          onChange={(file) => handleChange('ktpFile', file)}
+                          error={errors.ktpFile}
+                          hint="Format: PDF, JPG, JPEG, PNG. Maks: 2MB"
+                        />
+                      </div>
+                    </Card>
+
+                    <Card variant="default" className={styles.docCard}>
+                      <div className={styles.docHeader}>
+                        <FileText size={18} className={styles.docIconGreen} />
+                        <h4>NPWP Pribadi</h4>
+                      </div>
+
+                      <div className={styles.docFormGrid}>
+                        <Input
+                          label="Nomor NPWP"
+                          name="npwpNumber"
+                          required
+                          placeholder="Masukkan nomor NPWP"
+                          value={values.npwpNumber}
+                          onChange={(e) =>
+                            handleChange('npwpNumber', e.target.value)
+                          }
+                          onBlur={() => handleBlur('npwpNumber')}
+                          error={errors.npwpNumber}
+                        />
+
+                        <FileUpload
+                          label="Upload File NPWP"
+                          required
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          file={values.npwpFile}
+                          onChange={(file) => handleChange('npwpFile', file)}
+                          error={errors.npwpFile}
+                          hint="Format: PDF, JPG, JPEG, PNG. Maks: 2MB"
+                        />
+                      </div>
+                    </Card>
                   </>
                 )}
               </div>
+            )}
 
-              {/* Radio Options Data Source */}
-              <div className={styles.radioGroup}>
-                <label className={styles.radioLabel}>
-                  <input
-                    type="radio"
-                    name="documentSource"
-                    checked={formData.useSavedData === true}
-                    onChange={() => handleSourceChange(true)}
-                  />
-                  <span>Gunakan data yang tersimpan di profil</span>
-                </label>
+          <div className={styles.infoBanner}>
+            <IoInformationCircle size={18} className={styles.infoIcon} />
 
-                <label className={styles.radioLabel}>
-                  <input
-                    type="radio"
-                    name="documentSource"
-                    checked={formData.useSavedData === false}
-                    onChange={() => handleSourceChange(false)}
-                  />
-                  <span>Gunakan data berbeda untuk pemesanan ini</span>
-                </label>
+            <div className={styles.infoBannerContent}>
+              <div className={styles.infoBannerHeader}>
+                <span>Tentang Verifikasi Dokumen:</span>
               </div>
+
+              <ul className={styles.infoList}>
+                <li>
+                  Dokumen diperlukan untuk proses administrasi dan penagihan
+                </li>
+                <li>
+                  Jika data sudah ada di profil, Anda bisa langsung
+                  menggunakannya
+                </li>
+                <li>Data yang diupload baru akan tersimpan ke profil Anda</li>
+                <li>Format yang diterima: PDF, JPG, JPEG, PNG (maks 2MB)</li>
+              </ul>
             </div>
           </div>
-        )}
 
-        {/* Section Form Upload New Document */}
-        {formData.bookingType && formData.useSavedData === false && (
-          <div className={styles.uploadSectionGroup}>
-            <h3 className={styles.sectionTitle}>Upload Dokumen</h3>
+          <div className={styles.navigationRow}>
+            <Button
+              variant="outlineYellowDarkText"
+              type="button"
+              onClick={onPrev}
+            >
+              <ChevronLeft size={18} /> Kembali
+            </Button>
 
-            {/* Form Perusahaan / Lembaga */}
-            {formData.bookingType === 'company' && (
-              <Card variant="default" className={styles.docCard}>
-                <div className={styles.docHeader}>
-                  <FileText size={18} className={styles.docIconGreen} />
-                  <h4>NPWP Perusahaan</h4>
-                </div>
-                <div className={styles.docFormGrid}>
-                  <Input
-                    label="Nomor NPWP"
-                    required
-                    placeholder="Masukkan nomor NPWP"
-                    value={formData.companyNpwpNumber || ''}
-                    onChange={(e) =>
-                      onChange?.('companyNpwpNumber', e.target.value)
-                    }
-                  />
-                  <FileUpload
-                    label="Upload File NPWP"
-                    required
-                    accept=".pdf,.jpg,.jpeg,.png"
-                    file={formData.companyNpwpFile}
-                    onChange={(file) => onChange?.('companyNpwpFile', file)}
-                    hint="Format: PDF, JPG, JPEG, PNG. Maks: 2MB"
-                  />
-                </div>
-              </Card>
-            )}
-
-            {/* Form Individu / Pribadi */}
-            {formData.bookingType === 'individual' && (
-              <>
-                <Card variant="default" className={styles.docCard}>
-                  <div className={styles.docHeader}>
-                    <CreditCard size={18} className={styles.docIconBlue} />
-                    <h4>KTP (Kartu Tanda Penduduk)</h4>
-                  </div>
-                  <div className={styles.docFormGrid}>
-                    <Input
-                      label="Nomor KTP"
-                      required
-                      placeholder="Masukkan 16 digit nomor KTP"
-                      value={formData.ktpNumber || ''}
-                      onChange={(e) => onChange?.('ktpNumber', e.target.value)}
-                    />
-                    <FileUpload
-                      label="Upload File KTP"
-                      required
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      file={formData.ktpFile}
-                      onChange={(file) => onChange?.('ktpFile', file)}
-                      hint="Format: PDF, JPG, JPEG, PNG. Maks: 2MB"
-                    />
-                  </div>
-                </Card>
-
-                <Card variant="default" className={styles.docCard}>
-                  <div className={styles.docHeader}>
-                    <FileText size={18} className={styles.docIconGreen} />
-                    <h4>NPWP Pribadi</h4>
-                  </div>
-                  <div className={styles.docFormGrid}>
-                    <Input
-                      label="Nomor NPWP"
-                      required
-                      placeholder="Masukkan nomor NPWP"
-                      value={formData.npwpNumber || ''}
-                      onChange={(e) => onChange?.('npwpNumber', e.target.value)}
-                    />
-                    <FileUpload
-                      label="Upload File NPWP"
-                      required
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      file={formData.npwpFile}
-                      onChange={(file) => onChange?.('npwpFile', file)}
-                      hint="Format: PDF, JPG, JPEG, PNG. Maks: 2MB"
-                    />
-                  </div>
-                </Card>
-              </>
-            )}
+            <Button variant="yellowDarkText" type="submit">
+              Lanjut ke Pilih Add-on <ChevronRight size={18} />
+            </Button>
           </div>
-        )}
-
-        {/* Banner Document Verification */}
-        <div className={styles.infoBanner}>
-          <IoInformationCircle size={18} className={styles.infoIcon} />
-          <div className={styles.infoBannerContent}>
-            <div className={styles.infoBannerHeader}>
-              <span>Tentang Verifikasi Dokumen:</span>
-            </div>
-            <ul className={styles.infoList}>
-              <li>
-                Dokumen diperlukan untuk proses administrasi dan penagihan
-              </li>
-              <li>
-                Jika data sudah ada di profil, Anda bisa langsung menggunakannya
-              </li>
-              <li>Data yang diupload baru akan tersimpan ke profil Anda</li>
-              <li>Format yang diterima: PDF, JPG, JPEG, PNG (maks 2MB)</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Bottom Nav Buttons */}
-        <div className={styles.navigationRow}>
-          <Button variant="outlineYellowDarkText" onClick={onPrev}>
-            <ChevronLeft size={18} /> Kembali
-          </Button>
-
-          <Button variant="yellowDarkText" onClick={onNext}>
-            Lanjut ke Pilih Add-on <ChevronRight size={18} />
-          </Button>
-        </div>
-      </Card>
-    </div>
+        </Card>
+      </div>
+    </form>
   );
 }

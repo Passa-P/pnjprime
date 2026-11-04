@@ -32,6 +32,7 @@ export default function BookingStep4Review({
     subName: 'PUT LT.3',
   },
   formData = {},
+  savedDocuments = {},
   paymentProof,
   onUploadProof,
   bookingStatus = 'review', // 'review' | 'pending' | 'approved' | 'cancelled'
@@ -43,6 +44,20 @@ export default function BookingStep4Review({
   const [agreed, setAgreed] = useState(false);
 
   const isSubmitted = bookingStatus !== 'review';
+
+  const hasKtp = formData.useSavedData
+    ? savedDocuments.hasKtpFile
+    : Boolean(formData.ktpFile);
+
+  const hasNpwp = formData.useSavedData
+    ? formData.bookingType === 'company'
+      ? (savedDocuments.hasCompanyNpwpFile ?? savedDocuments.hasNpwpFile)
+      : savedDocuments.hasNpwpFile
+    : Boolean(
+        formData.bookingType === 'company'
+          ? formData.companyNpwpFile
+          : formData.npwpFile
+      );
 
   const bookingDate = formData.bookingDate
     ? new Date(formData.bookingDate)
@@ -174,13 +189,23 @@ export default function BookingStep4Review({
                   <div className={styles.dataCol}>
                     <span className={styles.dataLabel}>Nomor KTP</span>
                     <strong className={styles.dataTitle}>
-                      {formData.ktpNumber ?? ''}
+                      {formData.useSavedData
+                        ? savedDocuments.ktpNumber || '-'
+                        : formData.ktpNumber || '-'}
                     </strong>
                   </div>
 
                   <div className={styles.dataCol}>
                     <span className={styles.dataLabel}>File KTP</span>
-                    <span className={styles.statusAvailable}>Tersedia</span>
+                    <span
+                      className={
+                        hasKtp
+                          ? styles.statusAvailable
+                          : styles.statusUnavailable
+                      }
+                    >
+                      {hasKtp ? 'Tersedia' : 'Belum tersedia'}
+                    </span>
                   </div>
                 </>
               )}
@@ -188,15 +213,27 @@ export default function BookingStep4Review({
               <div className={styles.dataCol}>
                 <span className={styles.dataLabel}>Nomor NPWP</span>
                 <strong className={styles.dataTitle}>
-                  {formData.bookingType === 'company'
-                    ? (formData.companyNpwpNumber ?? '')
-                    : (formData.npwpNumber ?? '')}
+                  {formData.useSavedData
+                    ? formData.bookingType === 'company'
+                      ? savedDocuments.companyNpwpNumber ||
+                        savedDocuments.npwpNumber ||
+                        '-'
+                      : savedDocuments.npwpNumber || '-'
+                    : formData.bookingType === 'company'
+                      ? formData.companyNpwpNumber || '-'
+                      : formData.npwpNumber || '-'}
                 </strong>
               </div>
 
               <div className={styles.dataCol}>
                 <span className={styles.dataLabel}>File NPWP</span>
-                <span className={styles.statusAvailable}>Tersedia</span>
+                <span
+                  className={
+                    hasNpwp ? styles.statusAvailable : styles.statusUnavailable
+                  }
+                >
+                  {hasNpwp ? 'Tersedia' : 'Belum tersedia'}
+                </span>
               </div>
             </div>
 
@@ -456,7 +493,7 @@ export default function BookingStep4Review({
                     {formattedDateShort}, {checkIn} - {checkOut} WIB
                   </strong>
                   <span className={styles.summaryPriceText}>
-                    Total: Rp {formData.totalPrice?.toLocaleString('id-ID')}
+                    Total: Rp {formData.totalPrice.toLocaleString('id-ID')}
                   </span>
                 </div>
               </div>
@@ -569,6 +606,10 @@ export default function BookingStep4Review({
               label="Upload Bukti Pembayaran"
               file={paymentProof}
               onFileChange={onUploadProof}
+              accept=".jpg,.jpeg,.png"
+              hint="Format JPG, PNG (Maksimal 5 MB)"
+              imageOnly
+              maxFileSize={5 * 1024 * 1024}
             />
           </div>
 
@@ -611,7 +652,7 @@ export default function BookingStep4Review({
               Kembali
             </Button>
             <Button variant="yellowDarkText" disabled={!paymentProof}>
-              Konfirmasi Pesanan <ChevronRight size={16} />
+              Konfirmasi Bookingan <ChevronRight size={16} />
             </Button>
           </div>
         </Card>

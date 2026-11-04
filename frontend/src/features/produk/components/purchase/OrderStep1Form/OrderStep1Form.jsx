@@ -1,8 +1,14 @@
+import { forwardRef, useImperativeHandle } from 'react';
+
 import Input from '@/components/ui/Input/Input';
 import Textarea from '@/components/ui/Textarea/Textarea';
 import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import RadioCard from '@/components/ui/RadioCard/RadioCard';
 import Card from '@/components/ui/Card/Card';
+import Alert from '@/components/ui/Alert/Alert';
+
+import useForm from '@/hooks/useForm';
+import { validateRequired, validatePhone } from '@/utils/validators';
 
 import styles from './OrderStep1Form.module.css';
 
@@ -24,7 +30,7 @@ const districtOptions = [
   { value: 'menteng', label: 'Menteng' },
 ];
 
-const shippingOptions = [
+export const shippingOptions = [
   {
     value: 'regular',
     title: 'Reguler (JNE / JNT / SiCepat)',
@@ -39,7 +45,7 @@ const shippingOptions = [
   },
 ];
 
-const paymentOptions = [
+export const paymentOptions = [
   {
     value: 'bank',
     title: 'Transfer Bank',
@@ -57,7 +63,37 @@ const paymentOptions = [
   },
 ];
 
-export default function OrderStep1Form({ formData, onChange }) {
+const validators = {
+  fullName: (data) => validateRequired(data.fullName, 'Nama lengkap'),
+  phone: (data) => validatePhone(data.phone, 'Nomor telepon'),
+  address: (data) => validateRequired(data.address, 'Alamat lengkap'),
+  province: (data) => validateRequired(data.province, 'Provinsi'),
+  city: (data) => validateRequired(data.city, 'Kota / Kabupaten'),
+  district: (data) => validateRequired(data.district, 'Kecamatan'),
+  postalCode: (data) => validateRequired(data.postalCode, 'Kode pos'),
+  shippingMethod: (data) =>
+    validateRequired(data.shippingMethod, 'Metode pengiriman'),
+  paymentMethod: (data) =>
+    validateRequired(data.paymentMethod, 'Metode pembayaran'),
+};
+
+const OrderStep1Form = forwardRef(function OrderStep1Form({ formData }, ref) {
+  const {
+    formData: values,
+    errors,
+    handleChange,
+    handleBlur,
+    validate,
+  } = useForm(formData, validators);
+
+  useImperativeHandle(ref, () => ({
+    validateForm: () => {
+      if (!validate()) return null;
+
+      return values;
+    },
+  }));
+
   return (
     <div className={styles.stepContainer}>
       {/* Detail Pesanan */}
@@ -67,24 +103,46 @@ export default function OrderStep1Form({ formData, onChange }) {
         <div className={styles.inputsGrid}>
           <Input
             label="Nama lengkap"
+            name="fullName"
             placeholder="Masukkan nama lengkap"
-            value={formData.fullName}
-            onChange={(e) => onChange('fullName', e.target.value)}
+            value={values.fullName}
+            onChange={(e) =>
+              handleChange(
+                'fullName',
+                e.target.value.replace(/[^\p{L}\s]/gu, '')
+              )
+            }
+            onBlur={() => handleBlur('fullName')}
+            error={errors.fullName}
+            required
           />
 
           <Input
             label="No Telepon / Whatsapp"
+            name="phone"
             placeholder="Masukkan no telepon"
-            value={formData.phone}
-            onChange={(e) => onChange('phone', e.target.value)}
+            value={values.phone}
+            onChange={(e) =>
+              handleChange(
+                'phone',
+                e.target.value.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '')
+              )
+            }
+            onBlur={() => handleBlur('phone')}
+            error={errors.phone}
+            required
           />
 
           <div className={styles.fullRow}>
             <Textarea
               label="Alamat Lengkap"
+              name="address"
               placeholder="Jl. Merdeka II, Kec. Pasar Baru, Blok B, No.3, Jakarta"
-              value={formData.address}
-              onChange={(e) => onChange('address', e.target.value)}
+              value={values.address}
+              onChange={(e) => handleChange('address', e.target.value)}
+              onBlur={() => handleBlur('address')}
+              error={errors.address}
+              required
             />
           </div>
 
@@ -92,40 +150,56 @@ export default function OrderStep1Form({ formData, onChange }) {
             <Dropdown
               label="Provinsi"
               options={provinceOptions}
-              value={formData.province}
+              value={values.province}
               placeholder="Pilih Provinsi"
-              onChange={(value) => onChange('province', value)}
+              onChange={(value) => handleChange('province', value)}
+              onBlur={() => handleBlur('province')}
+              error={errors.province}
+              required
             />
 
             <Dropdown
               label="Kota / Kabupaten"
               options={cityOptions}
-              value={formData.city}
+              value={values.city}
               placeholder="Pilih Kota"
-              onChange={(value) => onChange('city', value)}
+              onChange={(value) => handleChange('city', value)}
+              onBlur={() => handleBlur('city')}
+              error={errors.city}
+              required
             />
 
             <Dropdown
               label="Kecamatan"
               options={districtOptions}
-              value={formData.district}
+              value={values.district}
               placeholder="Pilih Kecamatan"
-              onChange={(value) => onChange('district', value)}
+              onChange={(value) => handleChange('district', value)}
+              onBlur={() => handleBlur('district')}
+              error={errors.district}
+              required
             />
           </div>
 
           <Input
             label="Kode Pos"
-            placeholder="Masukan kode pos"
-            value={formData.postalCode}
-            onChange={(e) => onChange('postalCode', e.target.value)}
+            name="postalCode"
+            placeholder="Masukkan kode pos"
+            value={values.postalCode}
+            onChange={(e) =>
+              handleChange('postalCode', e.target.value.replace(/\D/g, ''))
+            }
+            onBlur={() => handleBlur('postalCode')}
+            error={errors.postalCode}
+            required
           />
 
           <Input
             label="Catatan"
-            placeholder="Ketik Sesuatu"
-            value={formData.notes}
-            onChange={(e) => onChange('notes', e.target.value)}
+            name="notes"
+            placeholder="Ketik sesuatu (opsional)"
+            value={values.notes}
+            onChange={(e) => handleChange('notes', e.target.value)}
           />
         </div>
       </Card>
@@ -137,9 +211,13 @@ export default function OrderStep1Form({ formData, onChange }) {
         <RadioCard
           name="shipping"
           options={shippingOptions}
-          selectedValue={formData.shippingMethod}
-          onChange={(value) => onChange('shippingMethod', value)}
+          selectedValue={values.shippingMethod}
+          onChange={(value) => handleChange('shippingMethod', value)}
         />
+
+        {errors.shippingMethod && (
+          <Alert type="error">{errors.shippingMethod}</Alert>
+        )}
       </Card>
 
       {/* Pembayaran */}
@@ -149,10 +227,16 @@ export default function OrderStep1Form({ formData, onChange }) {
         <RadioCard
           name="payment"
           options={paymentOptions}
-          selectedValue={formData.paymentMethod}
-          onChange={(value) => onChange('paymentMethod', value)}
+          selectedValue={values.paymentMethod}
+          onChange={(value) => handleChange('paymentMethod', value)}
         />
+
+        {errors.paymentMethod && (
+          <Alert type="error">{errors.paymentMethod}</Alert>
+        )}
       </Card>
     </div>
   );
-}
+});
+
+export default OrderStep1Form;

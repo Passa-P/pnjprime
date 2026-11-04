@@ -183,13 +183,15 @@ export default function ProdukDetail() {
 
   const selectedProduk = produkList.find((produk) => String(produk.id) === id);
 
-  const handleOrder = () => {
+  const handleOrder = (quantity) => {
     const produkId = id || mockProduk.id;
 
     if (layananType === 'produkBooking') {
       navigate(ROUTES.PRODUK_BOOKING.replace(':id', produkId));
     } else {
-      navigate(ROUTES.PRODUK_ORDER.replace(':id', produkId));
+      navigate(ROUTES.PRODUK_ORDER.replace(':id', produkId), {
+        state: { quantity },
+      });
     }
   };
 
