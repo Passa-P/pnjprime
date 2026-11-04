@@ -10,7 +10,9 @@ import styles from './JasaDetailSummary.module.css';
 export default function JasaDetailSummary({ name, type, department, onOrder }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+
+  const isCustomer = user?.role === 'customer';
 
   const handleOrder = () => {
     if (!isAuthenticated) {
@@ -25,6 +27,8 @@ export default function JasaDetailSummary({ name, type, department, onOrder }) {
       });
       return;
     }
+
+    if (!isCustomer) return;
 
     onOrder?.();
   };
@@ -60,14 +64,17 @@ export default function JasaDetailSummary({ name, type, department, onOrder }) {
         variant="yellowDarkText"
         className={styles.buyButton}
         onClick={handleOrder}
+        disabled={isAuthenticated && !isCustomer}
       >
-        {isAuthenticated ? (
+        {!isAuthenticated ? (
+          'Login untuk Konsultasi'
+        ) : !isCustomer ? (
+          'Khusus Customer'
+        ) : (
           <>
             <MessageCircleMore size={18} />
             Konsultasi Sekarang
           </>
-        ) : (
-          'Login untuk Konsultasi'
         )}
       </Button>
     </Card>

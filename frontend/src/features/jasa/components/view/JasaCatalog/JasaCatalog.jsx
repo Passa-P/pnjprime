@@ -25,8 +25,49 @@ export default function JasaCatalog() {
     setSearchValue('');
   };
 
+  // Memisahkan filter jenis jasa dan status jasa
+  const selectedTypes = selectedFilters.filter((id) =>
+    ['pengujian', 'konsultasi'].includes(id)
+  );
+
+  const selectedStatuses = selectedFilters.filter((id) =>
+    ['active', 'inactive'].includes(id)
+  );
+
+  // Filter jasa
+  const filteredJasa = mockJasa.filter((item) => {
+    const matchesType =
+      selectedTypes.length === 0 || selectedTypes.includes(item.type);
+
+    const matchesStatus =
+      selectedStatuses.length === 0 ||
+      selectedStatuses.includes(item.isActive ? 'active' : 'inactive');
+
+    const keyword = searchValue.toLowerCase().trim();
+
+    const matchesSearch =
+      item.name.toLowerCase().includes(keyword) ||
+      item.category.toLowerCase().includes(keyword) ||
+      item.type.toLowerCase().includes(keyword);
+
+    return matchesType && matchesStatus && matchesSearch;
+  });
+
+  // Sorting jasa
+  const sortedJasa = [...filteredJasa].sort((a, b) => {
+    if (activeChip === 'Rekomendasi') {
+      return Number(b.isRecommended) - Number(a.isRecommended);
+    }
+
+    if (activeChip === 'Terbaru') {
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    }
+
+    return 0;
+  });
+
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
-    usePagination(mockJasa, 9);
+    usePagination(sortedJasa, 9);
 
   useEffect(() => {
     window.scrollTo(0, 0);

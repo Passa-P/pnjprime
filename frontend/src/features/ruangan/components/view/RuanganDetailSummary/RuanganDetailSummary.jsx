@@ -17,7 +17,9 @@ export default function RuanganDetailSummary({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+
+  const isCustomer = user?.role === 'customer';
 
   const handleBooking = () => {
     if (!isAuthenticated) {
@@ -32,6 +34,8 @@ export default function RuanganDetailSummary({
       });
       return;
     }
+
+    if (!isCustomer) return;
 
     onBooking?.();
   };
@@ -54,8 +58,13 @@ export default function RuanganDetailSummary({
           variant="yellowDarkText"
           className={styles.bookingButton}
           onClick={handleBooking}
+          disabled={isAuthenticated && !isCustomer}
         >
-          {isAuthenticated ? 'Booking Sekarang' : 'Login untuk Booking'}
+          {!isAuthenticated
+            ? 'Login untuk Booking'
+            : !isCustomer
+              ? 'Khusus Customer'
+              : 'Booking Sekarang'}
         </Button>
       </Card>
 

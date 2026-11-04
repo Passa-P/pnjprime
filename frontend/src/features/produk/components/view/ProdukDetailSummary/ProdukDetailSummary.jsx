@@ -21,7 +21,10 @@ export default function ProdukDetailSummary({
   const [quantity, setQuantity] = useState(1);
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+
+  const isCustomer = user?.role === 'customer';
+  const isBooking = layananType === 'produkBooking';
 
   const handleOrder = () => {
     if (!isAuthenticated) {
@@ -37,8 +40,20 @@ export default function ProdukDetailSummary({
       return;
     }
 
+    if (!isCustomer) return;
+
     onOrder?.(quantity);
   };
+
+  const buttonLabel = !isAuthenticated
+    ? isBooking
+      ? 'Login untuk Booking'
+      : 'Login untuk Pesan'
+    : !isCustomer
+      ? 'Khusus Customer'
+      : isBooking
+        ? 'Booking Sekarang'
+        : 'Pesan Sekarang';
 
   return (
     <Card className={styles.summaryCard} variant="noBorder">
@@ -46,7 +61,7 @@ export default function ProdukDetailSummary({
 
       <div className={styles.orderMeta}>
         <span>
-          {orders} {layananType === 'produkBooking' ? 'Digunakan' : 'Dipesan'}
+          {orders} {isBooking ? 'Digunakan' : 'Dipesan'}
         </span>
         <TbShoppingBag size={16} className={styles.iconMeta} />
       </div>
@@ -78,14 +93,9 @@ export default function ProdukDetailSummary({
         variant="yellowDarkText"
         className={styles.buyButton}
         onClick={handleOrder}
+        disabled={isAuthenticated && !isCustomer}
       >
-        {!isAuthenticated
-          ? layananType === 'produkBooking'
-            ? 'Login untuk Booking'
-            : 'Login untuk Pesan'
-          : layananType === 'produkBooking'
-            ? 'Booking Sekarang'
-            : 'Pesan Sekarang'}
+        {buttonLabel}
       </Button>
     </Card>
   );

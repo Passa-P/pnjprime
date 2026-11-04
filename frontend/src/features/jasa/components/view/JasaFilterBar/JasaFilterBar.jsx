@@ -44,7 +44,7 @@ export default function JasaFilterBar({
           <div className={styles.searchContainer}>
             <Input
               type="search"
-              placeholder="Cari produk atau jenis produk"
+              placeholder="Cari nama jasa atau jenis jasa"
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
             />

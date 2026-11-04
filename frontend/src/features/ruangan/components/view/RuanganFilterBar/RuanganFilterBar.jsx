@@ -44,7 +44,7 @@ export default function RuanganFilterBar({
           <div className={styles.searchContainer}>
             <Input
               type="search"
-              placeholder="Cari produk atau jenis produk"
+              placeholder="Cari nama ruangan atau jenis ruangan"
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
             />
