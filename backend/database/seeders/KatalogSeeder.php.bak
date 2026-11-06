@@ -1,0 +1,111 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Jasa;
+use App\Models\JenisJasa;
+use App\Models\Produk;
+use App\Models\Ruangan;
+use Illuminate\Database\Seeder;
+
+class KatalogSeeder extends Seeder
+{
+    /**
+     * Data contoh untuk mencoba tampilan katalog. Aman dijalankan berulang.
+     */
+    public function run(): void
+    {
+        $jenisIds = JenisJasa::pluck('id_jenis_jasa');
+
+        $daftarJasa = [
+            [
+                'nama_jasa' => 'Pelatihan Pengembangan Web Laravel',
+                'deskripsi' => 'Pelatihan intensif pembuatan aplikasi web dengan Laravel.',
+                'spesifikasi' => 'Durasi 3 hari, maksimal 20 peserta.',
+            ],
+            [
+                'nama_jasa' => 'Konsultasi Transformasi Digital',
+                'deskripsi' => 'Pendampingan perencanaan sistem informasi untuk UMKM.',
+                'spesifikasi' => 'Sesi 2 jam per pertemuan.',
+            ],
+            [
+                'nama_jasa' => 'Pengujian Laboratorium Material',
+                'deskripsi' => 'Layanan uji material menggunakan peralatan laboratorium.',
+                'spesifikasi' => null,
+            ],
+        ];
+
+        foreach ($daftarJasa as $index => $data) {
+            Jasa::updateOrCreate(
+                ['nama_jasa' => $data['nama_jasa']],
+                $data + [
+                    'id_jenis_jasa' => $jenisIds->get($index % max($jenisIds->count(), 1)),
+                    'ketersediaan' => 'Tersedia',
+                    'status' => 'aktif',
+                ]
+            );
+        }
+
+        $daftarRuangan = [
+            [
+                'nama_ruangan' => 'Aula Utama',
+                'jenis_ruangan' => 'Aula',
+                'lokasi' => 'Gedung Pusat Lantai 1',
+                'kapasitas' => 200,
+                'deskripsi' => 'Aula serbaguna untuk seminar dan acara besar.',
+                'harga_sewa' => 3500000,
+            ],
+            [
+                'nama_ruangan' => 'Ruang Rapat A',
+                'jenis_ruangan' => 'Ruang Rapat',
+                'lokasi' => 'Gedung Pusat Lantai 2',
+                'kapasitas' => 20,
+                'deskripsi' => 'Ruang rapat dengan proyektor dan AC.',
+                'harga_sewa' => 500000,
+            ],
+            [
+                'nama_ruangan' => 'Laboratorium Komputer 1',
+                'jenis_ruangan' => 'Laboratorium',
+                'lokasi' => 'Gedung Teknik Lantai 3',
+                'kapasitas' => 40,
+                'deskripsi' => 'Lab dengan 40 unit komputer untuk pelatihan.',
+                'harga_sewa' => 1500000,
+            ],
+        ];
+
+        foreach ($daftarRuangan as $data) {
+            Ruangan::updateOrCreate(['nama_ruangan' => $data['nama_ruangan']], $data);
+        }
+
+        $daftarProduk = [
+            [
+                'nama_produk' => 'Modul Pelatihan Laravel',
+                'jenis_produk' => 'Buku',
+                'deskripsi' => 'Modul cetak pelatihan pengembangan web.',
+                'spesifikasi' => 'A4, 120 halaman.',
+                'kuantitas' => 50,
+                'harga_produk' => 75000,
+            ],
+            [
+                'nama_produk' => 'Kaos Edisi PNJ Prime',
+                'jenis_produk' => 'Merchandise',
+                'deskripsi' => 'Kaos katun dengan logo PNJ Prime.',
+                'spesifikasi' => 'Ukuran S sampai XL.',
+                'kuantitas' => 100,
+                'harga_produk' => 90000,
+            ],
+            [
+                'nama_produk' => 'Kit Sensor IoT',
+                'jenis_produk' => 'Perangkat',
+                'deskripsi' => 'Paket sensor untuk praktik Internet of Things.',
+                'spesifikasi' => null,
+                'kuantitas' => 15,
+                'harga_produk' => 350000,
+            ],
+        ];
+
+        foreach ($daftarProduk as $data) {
+            Produk::updateOrCreate(['nama_produk' => $data['nama_produk']], $data);
+        }
+    }
+}

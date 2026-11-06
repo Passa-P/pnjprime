@@ -4,11 +4,13 @@ import { ArrowLeft } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
 import JasaCard from '../JasaCard/JasaCard';
-import JasaFilterBar from '../JasaFilterBar/JasaFilterBar';
+import JasaFilterBar from '../JasaFilterBar/JasaFilterBar'; // Pakai FilterBar Jasa asli lo
 import usePagination from '@/hooks/usePagination';
 import Pagination from '@/components/ui/Pagination/Pagination';
 
-import mockJasa from '@/features/jasa/data/mockJasa';
+// 👇 IMPORT API DATABASE
+import useCatalogList from '@/features/catalog/hooks/useCatalogList';
+import { getServicesApi } from '@/features/catalog/services/catalogService';
 import { JASA_FILTERS } from '@/constants/filterOptions';
 
 import styles from './JasaCatalog.module.css';
@@ -19,13 +21,16 @@ export default function JasaCatalog() {
   const [activeChip, setActiveChip] = useState('Rekomendasi');
   const [searchValue, setSearchValue] = useState('');
 
+  // 👇 1. TARIK DATA DARI API
+  const { items: dataJasa, loading, error } = useCatalogList(getServicesApi);
+
   const handleReset = () => {
     setSelectedFilters([]);
     setActiveChip('Rekomendasi');
     setSearchValue('');
   };
 
-  // Memisahkan filter jenis jasa dan status jasa
+  // 👇 2. LOGIKA FILTER (Pakai dataJasa dari API)
   const selectedTypes = selectedFilters.filter((id) =>
     ['pengujian', 'konsultasi'].includes(id)
   );
@@ -34,44 +39,53 @@ export default function JasaCatalog() {
     ['active', 'inactive'].includes(id)
   );
 
-  // Filter jasa
-  const filteredJasa = mockJasa.filter((item) => {
+  const filteredJasa = (dataJasa || []).filter((item) => {
+    // Filter Tipe
     const matchesType =
-      selectedTypes.length === 0 || selectedTypes.includes(item.type);
+      selectedTypes.length === 0 || selectedTypes.includes(item.type?.toLowerCase());
 
+    // Filter Status (sesuaikan dengan field status/ketersediaan di DB lo)
+    const isActive = item.status?.toLowerCase() === 'aktif' || item.statusKetersediaan === 'ready';
     const matchesStatus =
       selectedStatuses.length === 0 ||
-      selectedStatuses.includes(item.isActive ? 'active' : 'inactive');
+      selectedStatuses.includes(isActive ? 'active' : 'inactive');
 
+    // Filter Search
     const keyword = searchValue.toLowerCase().trim();
-
     const matchesSearch =
-      item.name.toLowerCase().includes(keyword) ||
-      item.category.toLowerCase().includes(keyword) ||
-      item.type.toLowerCase().includes(keyword);
+      item.name?.toLowerCase().includes(keyword) ||
+      item.category?.toLowerCase().includes(keyword) ||
+      item.type?.toLowerCase().includes(keyword);
 
     return matchesType && matchesStatus && matchesSearch;
   });
 
-  // Sorting jasa
+  // 👇 3. SORTING
   const sortedJasa = [...filteredJasa].sort((a, b) => {
     if (activeChip === 'Rekomendasi') {
-      return Number(b.isRecommended) - Number(a.isRecommended);
+      // Sort by jumlah pesanan (karena DB lo belum tentu ada isRecommended)
+      return (parseInt(b.orders) || 0) - (parseInt(a.orders) || 0);
     }
 
     if (activeChip === 'Terbaru') {
-      return new Date(b.createdAt) - new Date(a.createdAt);
+      // Sort by ID terbesar sebagai pengganti createdAt
+      return b.id - a.id;
     }
 
     return 0;
   });
 
+  // 👇 4. PAGINATION
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(sortedJasa, 9);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [currentPage]);
+
+  // 👇 5. TAMPILAN LOADING & ERROR
+  if (loading) return <div style={{ textAlign: 'center', padding: '5rem' }}>Memuat data jasa...</div>;
+  if (error) return <div style={{ textAlign: 'center', padding: '5rem', color: 'red' }}>{error}</div>;
 
   return (
     <section className={styles.catalogContainer}>
@@ -97,9 +111,14 @@ export default function JasaCatalog() {
       />
 
       <div className={styles.jasaGrid}>
-        {paginatedData.map((item) => (
-          <JasaCard key={item.id} item={item} />
-        ))}
+        {/* 👇 RENDER DATA DARI DATABASE */}
+        {paginatedData.length > 0 ? (
+          paginatedData.map((item) => (
+            <JasaCard key={item.id} item={item} />
+          ))
+        ) : (
+          <p style={{ textAlign: 'center', gridColumn: '1 / -1', marginTop: '2rem' }}>Jasa tidak ditemukan.</p>
+        )}
       </div>
 
       {totalPages > 1 && (

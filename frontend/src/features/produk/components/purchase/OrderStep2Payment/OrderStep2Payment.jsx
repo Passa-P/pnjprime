@@ -1,9 +1,12 @@
-import { useState } from 'react';
-import { Landmark, Clock, Copy, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Landmark, Clock, Copy, CheckCircle2, ArrowLeft, RefreshCw } from 'lucide-react';
 import FileDropzone from '@/components/ui/FileDropzone/FileDropzone';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import styles from './OrderStep2Payment.module.css';
+
+import { getManualPaymentMethodsApi, createMidtransVaApi } from '@/features/catalog/services/paymentService';
+import apiClient from '@/lib/apiClient';
 
 export default function OrderStep2Payment({
   vaDetails: vaDetailsProps = {},
@@ -12,151 +15,292 @@ export default function OrderStep2Payment({
   onBack,
   onNext,
 }) {
+  const [manualMethods, setManualMethods] = useState([]);
+  const [midtransVa, setMidtransVa] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(24 * 60 * 60);
+  const [isChecking, setIsChecking] = useState(false);
+  const [submitting, setSubmitting] = useState(false);   // 👈 BARU
+  const [submitError, setSubmitError] = useState('');    // 👈 BARU
+
+  // 👈 DIUBAH: utamakan paymentFlow dari database (tipe_alur), fallback ke nama metode
+  const flow = vaDetailsProps.paymentFlow; // 'manual' | 'gateway' | null
+  const nameLower = vaDetailsProps.paymentMethod?.toLowerCase() || '';
+  const isManual = flow ? flow === 'manual' : nameLower.includes('manual');
+  const isGateway = flow ? flow === 'gateway' : nameLower.includes('gateway');
+
+  // Timer Countdown
+  useEffect(() => {
+    if (timeLeft <= 0) return;
+    const timerId = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+    return () => clearInterval(timerId);
+  }, [timeLeft]);
+
+  const formatTime = (seconds) => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
+
+  // 1. TARIK DATA DARI API
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        if (isManual) {
+          const data = await getManualPaymentMethodsApi();
+          if (isMounted) setManualMethods(data);
+        } else if (isGateway) {
+          // 👈 PASTIIN orderId (ANGKA) ADA
+          const uniqueOrderId = `${vaDetailsProps.orderId || Date.now()}-${Date.now().toString().slice(-4)}`;
+          
+          const payload = {
+            order_id: uniqueOrderId,
+            gross_amount: parseInt(String(vaDetailsProps.totalBill).replace(/[^0-9]/g, '')),
+            bank: 'bca', 
+          };
+          
+          const response = await createMidtransVaApi(payload);
+          const dataVa = response.data || response;
+          
+          if (isMounted) setMidtransVa(dataVa);
+        }
+      } catch (err) {
+        console.error("API Error:", err);
+        if (isGateway && isMounted) {
+          setMidtransVa({
+            va_numbers: [{ bank: 'bca', va_number: '8808 1234 5678 9012 (Simulasi)' }]
+          });
+        }
+      } finally {
+        // 👇 PASTIIN INI SELALU JALAN
+        if (isMounted) setLoading(false); 
+      }
+    };
+
+    fetchData();
+    return () => { isMounted = false; };
+  }, [isManual, isGateway, vaDetailsProps.orderId, vaDetailsProps.totalBill]);
+
+  // 2. LOGIKA AUTO-REDIRECT: CEK STATUS KE BACKEND TIAP 3 DETIK
+  useEffect(() => {
+    if (isGateway && vaDetailsProps.orderId) {
+      setIsChecking(true);
+
+      const intervalId = setInterval(async () => {
+        try {
+          const response = await apiClient.get(`/pembayaran/status/${vaDetailsProps.orderId}`);
+          const data = response.data;
+
+          if (data.success && data.status_verifikasi === 'Lunas') {
+            clearInterval(intervalId); 
+            setIsChecking(false);
+            onNext(); 
+          }
+        } catch (error) {
+          console.log("Menunggu status pembayaran...", error.message);
+        }
+      }, 3000);
+
+      return () => clearInterval(intervalId);
+    }
+  }, [isGateway, vaDetailsProps.orderId, onNext]);
+
+  // 👈 BARU: kirim bukti ke server, status jadi Lunas, baru lanjut ke Step 3
+  const handleConfirmManual = async () => {
+    if (!paymentProof) return;
+    setSubmitting(true);
+    setSubmitError('');
+
+    try {
+      const body = new FormData();
+      body.append('bukti_pembayaran', paymentProof);
+
+      await apiClient.post(
+        `/pengajuan-layanan/${vaDetailsProps.orderId}/bukti-pembayaran`,
+        body,
+        { headers: { 'Content-Type': 'multipart/form-data' } },
+      );
+
+      onNext();
+    } catch (err) {
+      console.error('Gagal kirim bukti:', err.response?.data || err.message);
+      setSubmitError(
+        err.response?.data?.message || 'Gagal mengirim bukti pembayaran. Silakan coba lagi.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Data Final
   const vaDetails = {
-    bankName: 'Nomor Rekening Mandiri',
-    confirmTime: 'Konfirmasi Pesanan Dalam 24 jam',
-    totalBill: 'Rp 550.000',
-    deadline: '23:59:00',
-    vaNumber: '8800 1223 7766 9890',
-    orderId: 'BRG-2026-0081',
+    confirmTime: 'Selesaikan pembayaran sebelum waktu habis',
+    totalBill: 'Rp 0',
+    orderId: vaDetailsProps.orderId || '-',
+    displayOrderId: vaDetailsProps.displayOrderId || '-', // 👈 TAMBAHIN INI
     paymentMethod: '',
     shippingMethod: '',
     ...vaDetailsProps,
   };
-  
+
+  if (isGateway && midtransVa) {
+    vaDetails.bankName = `Virtual Account ${midtransVa.va_numbers?.[0]?.bank?.toUpperCase() || 'Bank'}`;
+    vaDetails.vaNumber = midtransVa.va_numbers?.[0]?.va_number || '-';
+  } else if (isManual && manualMethods.length > 0) {
+    vaDetails.bankName = manualMethods[0].nama_metode;
+    vaDetails.vaNumber = manualMethods[0].nomor_rekening;
+  } else {
+    vaDetails.bankName = 'Memuat data...';
+    vaDetails.vaNumber = '...';
+  }
+
   const [copied, setCopied] = useState(false);
-
   const handleCopyVa = () => {
-    navigator.clipboard.writeText(vaDetails.vaNumber);
-    setCopied(true);
-
-    setTimeout(() => {
-      setCopied(false);
-    }, 2000);
-  };
-
-  const paymentMethodLabels = {
-    bank: 'Transfer Bank',
-    ewallet: 'E-wallet',
-    credit: 'Kartu Kredit / Debit',
-  };
-
-  const shippingMethodLabels = {
-    regular: 'Reguler (JNE / JNT / SiCepat)',
-    express: 'Express (Go-Send / GrabInstant)',
-    'pick-up': 'PickUp Di Tempat',
+    if (vaDetails.vaNumber !== '...') {
+      navigator.clipboard.writeText(vaDetails.vaNumber);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   return (
     <Card variant="noBorder" className={styles.mainCard}>
-      {/* Header VA Info */}
-      <div className={styles.vaHeader}>
-        <div className={styles.bankMeta}>
-          <div className={styles.bankIconWrapper}>
-            <Landmark size={24} />
+      
+      {loading && (
+        <div style={{ padding: '3rem', textAlign: 'center' }}>
+          <RefreshCw className="animate-spin" style={{ margin: '0 auto', marginBottom: '1rem' }} size={32} />
+          <p>Memuat instruksi pembayaran...</p>
+        </div>
+      )}
+
+      {!loading && (
+        <>
+          <div className={styles.vaHeader}>
+            <div className={styles.bankMeta}>
+              <div className={styles.bankIconWrapper}>
+                <Landmark size={24} />
+              </div>
+              <div>
+                <h3 className={styles.bankTitle}>{vaDetails.bankName}</h3>
+                <p className={styles.bankSubtitle}>{vaDetails.confirmTime}</p>
+              </div>
+            </div>
+            <div className={styles.statusBadge}>
+              <Clock size={12} color="var(--color-amber)" />
+              <span>{isChecking ? 'Mengecek Pembayaran...' : 'Menunggu Pembayaran'}</span>
+            </div>
           </div>
-          <div>
-            <h3 className={styles.bankTitle}>{vaDetails.bankName}</h3>
-            <p className={styles.bankSubtitle}>{vaDetails.confirmTime}</p>
+
+          <div className={styles.billGrid}>
+            <div className={styles.billCard}>
+              <div className={styles.billMetaLabel}>Total Tagihan</div>
+              <div className={styles.billAmount}>{vaDetails.totalBill}</div>
+            </div>
+            <div className={styles.statusCard}>
+              <div className={styles.billMetaLabel}>Batas Waktu Pembayaran</div>
+              <div className={styles.timerCount} style={{ color: 'red', fontWeight: 'bold' }}>
+                {formatTime(timeLeft)}
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div className={styles.statusBadge}>
-          <Clock size={12} color="var(--color-amber)" />
-          <span>Menunggu Pembayaran</span>
-        </div>
-      </div>
+          <div className={styles.vaNumberSection}>
+            <label className={styles.sectionLabel}>
+              {isManual ? 'Nomor Rekening' : 'Nomor Virtual Account'}
+            </label>
+            <div className={styles.vaInputWrapper}>
+              <span className={styles.vaNumberText}>{vaDetails.vaNumber}</span>
+              <Button variant="yellowDarkText" className={styles.copyBtn} onClick={handleCopyVa}>
+                <Copy size={14} />
+                {copied ? 'Tersalin' : 'Salin'}
+              </Button>
+            </div>
+          </div>
 
-      {/* Box Total Tagihan & Timer */}
-      <div className={styles.billGrid}>
-        <div className={styles.billCard}>
-          <div className={styles.billMetaLabel}>Total Tagihan</div>
-          <div className={styles.billAmount}>{vaDetails.totalBill}</div>
-        </div>
-        <div className={styles.statusCard}>
-          <div className={styles.billMetaLabel}>Status Pembayaran</div>
-          <div className={styles.timerCount}>{vaDetails.deadline}</div>
-        </div>
-      </div>
+          <div className={styles.instructionBox}>
+            <span className={styles.sectionTitle}>Instruksi Singkat</span>
+            <p className={styles.instructionText}>
+              {isManual 
+                ? 'Transfer melalui ATM atau m-Banking sesuai Nomor Rekening di atas. Lalu upload bukti transfer.' 
+                : 'Buka m-Banking, pilih Transfer ke Virtual Account, dan masukkan nomor VA di atas. Pembayaran akan otomatis terverifikasi.'}
+            </p>
+          </div>
 
-      {/* Box Nomor VA */}
-      <div className={styles.vaNumberSection}>
-        <label className={styles.sectionLabel}>Nomer Rekening</label>
-        <div className={styles.vaInputWrapper}>
-          <span className={styles.vaNumberText}>{vaDetails.vaNumber}</span>
-          <Button
-            variant="yellowDarkText"
-            className={styles.copyBtn}
-            onClick={handleCopyVa}
-          >
-            <Copy size={14} />
-            {copied ? 'Tersalin' : 'Salin'}
-          </Button>
-        </div>
-      </div>
+          {/* 👇 UPLOAD BUKTI (HANYA UNTUK MANUAL / PRE-ORDER) */}
+          {isManual && (
+            <div className={styles.uploadSection}>
+              <FileDropzone
+                label="Upload Bukti Pembayaran (Wajib)"
+                file={paymentProof}
+                onFileChange={onUploadProof}
+                accept=".jpg,.jpeg,.png"
+                hint="Format JPG, PNG (Maksimal 5 MB)"
+                imageOnly
+                maxFileSize={5 * 1024 * 1024}
+              />
+            </div>
+          )}
 
-      {/* Instruksi Singkat */}
-      <div className={styles.instructionBox}>
-        <span className={styles.sectionTitle}>Instruksi Singkat</span>
-        <p className={styles.instructionText}>
-          Transfer melalui ATM, m-Banking, E-Wallet menggunakan Nomor Rekening
-          di atas. Simpan bukti transaksi Anda.
-        </p>
-      </div>
+          <div className={styles.miniSummaryGrid}>
+            <div className={styles.summaryItem}>
+              <span className={styles.summaryLabel}>No Pesanan</span>
+              {/* 👇 TAMPILIN displayOrderId (BRG-...) */}
+              <span className={styles.summaryValue}>
+                {vaDetailsProps.displayOrderId || vaDetails.orderId}
+              </span>
+            </div>
+            <div className={styles.summaryItem}>
+              <span className={styles.summaryLabel}>Metode Pembayaran</span>
+              {/* 👈 DIUBAH: tidak lagi otomatis jatuh ke "Payment Gateway" */}
+              <span className={styles.summaryValue}>
+                {isManual
+                  ? 'Transfer Bank Manual'
+                  : isGateway
+                    ? 'Payment Gateway'
+                    : (vaDetailsProps.paymentMethod || '-')}
+              </span>
+            </div>
+            <div className={styles.summaryItem}>
+              <span className={styles.summaryLabel}>Metode Pengiriman</span>
+              <span className={styles.summaryValue}>
+                {vaDetails.shippingMethod || '-'}
+              </span>
+            </div>
+          </div>
 
-      {/* Upload Bukti Pembayaran */}
-      <div className={styles.uploadSection}>
-        <FileDropzone
-          label="Upload Bukti Pembayaran"
-          file={paymentProof}
-          onFileChange={onUploadProof}
-          accept=".jpg,.jpeg,.png"
-          hint="Format JPG, PNG (Maksimal 5 MB)"
-          imageOnly
-          maxFileSize={5 * 1024 * 1024}
-        />
-      </div>
+          {submitError && (
+            <p style={{ color: 'red', fontSize: '14px', margin: '0 0 12px' }}>{submitError}</p>
+          )}
 
-      {/* Mini Summary Box */}
-      <div className={styles.miniSummaryGrid}>
-        <div className={styles.summaryItem}>
-          <span className={styles.summaryLabel}>No Pesanan</span>
-          <span className={styles.summaryValue}>{vaDetails.orderId}</span>
-        </div>
-
-        <div className={styles.summaryItem}>
-          <span className={styles.summaryLabel}>Metode Pembayaran</span>
-          <span className={styles.summaryValue}>
-            {paymentMethodLabels[vaDetails.paymentMethod] || '-'}
-          </span>
-        </div>
-
-        <div className={styles.summaryItem}>
-          <span className={styles.summaryLabel}>Metode Pengiriman</span>
-          <span className={styles.summaryValue}>
-            {shippingMethodLabels[vaDetails.shippingMethod] || '-'}
-          </span>
-        </div>
-      </div>
-
-      {/* Action Buttons */}
-      <div className={styles.actionRow}>
-        <Button
-          variant="outlineYellowDarkText"
-          className={styles.backBtn}
-          onClick={onBack}
-        >
-          <ArrowLeft size={16} /> Kembali
-        </Button>
-        <Button
-          variant="yellowDarkText"
-          className={styles.confirmBtn}
-          onClick={onNext}
-          disabled={!paymentProof}
-        >
-          Konfirmasi Pesanan <CheckCircle2 size={16} />
-        </Button>
-      </div>
+          <div className={styles.actionRow}>
+            <Button variant="outlineYellowDarkText" className={styles.backBtn} onClick={onBack}>
+              <ArrowLeft size={16} /> Kembali
+            </Button>
+            
+            {isManual ? (
+              <Button
+                variant="yellowDarkText"
+                className={styles.confirmBtn}
+                onClick={handleConfirmManual} // 👈 DIUBAH: sebelumnya langsung onNext
+                disabled={!paymentProof || submitting}
+              >
+                {submitting ? 'Mengirim...' : 'Konfirmasi Pesanan'} <CheckCircle2 size={16} />
+              </Button>
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#666', fontWeight: 'bold', fontSize: '14px' }}>
+                <RefreshCw className="animate-spin" size={18} />
+                Menunggu Pembayaran...
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </Card>
   );
 }

@@ -12,7 +12,7 @@ export default function ProdukCard({
   onDelete,
 }) {
   const navigate = useNavigate();
-  const isPurchase = item.layananType === 'produkOrder';
+  const isPurchase = item.offeringsType === 'productOrder';
   const availabilityStatus = item.availabilityStatus;
 
   const handleClick = () => {
@@ -41,7 +41,27 @@ export default function ProdukCard({
 
         <div className={styles.badgeWrapper}>
           <span className={styles.badgeType}>{item.type}</span>
-          <span className={styles.badgeDept}>{item.department}</span>
+          
+          {/* 
+            Ini persis seperti JasaCard: 
+            Tetap merender badge, meskipun item.department kosong (null).
+            Menggunakan inline style agar tidak perlu ubah CSS.
+          */}
+          <span
+            style={{
+              backgroundColor: '#ecfdf5',
+              color: '#065f46',
+              fontSize: '12px',
+              fontWeight: '600',
+              padding: '4px 10px',
+              borderRadius: '4px',
+              border: '1px solid #a7f3d0',
+              width: 'fit-content',
+              marginTop: '6px',
+            }}
+          >
+            {item.department}
+          </span>
         </div>
 
         {isPurchase && availabilityStatus && (
@@ -82,10 +102,12 @@ export default function ProdukCard({
           <span>{item.category}</span>
         </div>
 
-        <div className={styles.metaRow}>
-          <MapPin size={14} className={styles.metaIcon} />
-          <span>{item.location}</span>
-        </div>
+        {item.location && (
+          <div className={styles.metaRow}>
+            <MapPin size={14} className={styles.metaIcon} />
+            <span>{item.location}</span>
+          </div>
+        )}
 
         {/* Price & Orders */}
         <div className={styles.priceRow}>

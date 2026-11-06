@@ -34,7 +34,12 @@ export default function Dropdown({
           onChange={(e) => onChange?.(e.target.value)}
           onBlur={onBlur}
         >
-          {placeholder && <option value="">{placeholder}</option>}
+          {/* 👇 OPSI PLACEHOLDER: Hanya tampil, tapi tidak bisa dipilih 👇 */}
+          {placeholder && (
+            <option value="" disabled hidden>
+              {placeholder}
+            </option>
+          )}
 
           {options.map((option) => (
             <option key={option.value} value={option.value}>

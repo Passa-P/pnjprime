@@ -13,22 +13,13 @@ use Illuminate\Support\Str;
 
 class PembayaranController extends Controller
 {
-    /**
-     * Mengambil Daftar Metode Pembayaran Aktif
-     * Mendukung filter:
-     * - ?kategori=rekening_kampus (untuk produk yang ada / ready stock & ruangan/jasa)
-     * - ?kategori=payment_gateway (untuk produk pre-order / PO)
-     * - ?tipe_pemesanan=ready / pre_order
-     */
     public function getMetodePembayaran(Request $request)
     {
         $query = MetodePembayaran::whereIn('status', ['aktif', 'Aktif']);
 
-        // Filter berdasarkan kategori eksplisit
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->query('kategori'));
         } elseif ($request->filled('tipe_pemesanan')) {
-            // Pemetaan alur: PO -> Payment Gateway, Ready -> Rekening Kampus
             $kategori = ($request->query('tipe_pemesanan') === 'pre_order') 
                 ? 'payment_gateway' 
                 : 'rekening_kampus';
@@ -44,10 +35,6 @@ class PembayaranController extends Controller
         ]);
     }
 
-    /**
-     * UC-06: Menampilkan Rincian Tagihan & Invoice Pembayaran
-     * Otomatis membedakan alur PO (Payment Gateway) vs Ready Stock (Rekening Kampus)
-     */
     public function getInvoice(Request $request, $id_pengajuan)
     {
         $pengajuan = PengajuanLayanan::with([
@@ -77,7 +64,6 @@ class PembayaranController extends Controller
             ], 403);
         }
 
-        // Hitung rincian subtotal item
         $subtotalProduk = 0;
         foreach ($pengajuan->detailProduks as $item) {
             $subtotalProduk += (float)$item->harga_saat_pesan * $item->jumlah;
@@ -93,11 +79,9 @@ class PembayaranController extends Controller
         $nominalPajak = (float)$pengajuan->nominal_pajak;
         $totalBayar = $pengajuan->pembayaran ? (float)$pengajuan->pembayaran->jumlah_bayar : ($subtotal + $nominalPajak);
 
-        // Menentukan alur pembayaran: Pre-Order -> Payment Gateway, Ready Stock -> Rekening Kampus
         $isPreOrder = ($pengajuan->tipe_pemesanan === 'pre_order');
         $kategoriWajib = $isPreOrder ? 'payment_gateway' : 'rekening_kampus';
 
-        // Ambil channel pembayaran yang valid untuk tipe pesanan ini
         $metodeTersedia = MetodePembayaran::where('kategori', $kategoriWajib)
             ->whereIn('status', ['aktif', 'Aktif'])
             ->get();
@@ -114,7 +98,7 @@ class PembayaranController extends Controller
                 'nomor_invoice'       => 'INV-' . str_pad($pengajuan->id_pengajuan, 6, '0', STR_PAD_LEFT),
                 'tanggal_pengajuan'   => $pengajuan->tanggal_pengajuan,
                 'jenis_pengajuan'     => $pengajuan->jenis_pengajuan,
-                'tipe_pemesanan'      => $pengajuan->tipe_pemesanan, // 'ready' atau 'pre_order'
+                'tipe_pemesanan'      => $pengajuan->tipe_pemesanan, 
                 'alur_pembayaran'     => [
                     'kategori'          => $kategoriWajib,
                     'instruksi'         => $instruksi,
@@ -137,22 +121,18 @@ class PembayaranController extends Controller
                 ],
                 'total_bayar'         => $totalBayar,
                 'pembayaran'          => $pengajuan->pembayaran,
+                'va_number'           => $pengajuan->pembayaran->va_number ?? null, // 👈 TAMBAHIN INI
             ],
         ]);
     }
 
-    /**
-     * UC-06: Customer Konfirmasi Pembayaran
-     * - Jika PO (Payment Gateway): otomatis lunas saat simulasi/callback gateway sukses atau bukti transaksi online
-     * - Jika Produk Ada (Rekening Kampus): upload bukti transfer resmi ke rekening kampus
-     */
     public function konfirmasiPembayaran(Request $request)
     {
         $validated = $request->validate([
             'id_pengajuan'          => 'required|exists:pengajuan_layanan,id_pengajuan',
             'id_metode_pembayaran'  => 'required|exists:metode_pembayaran,id_metode_pembayaran',
             'tanggal_bayar'         => 'required|date',
-            'bukti_pembayaran'      => 'nullable', // Boleh null jika payment gateway callback
+            'bukti_pembayaran'      => 'nullable', 
             'gateway_reference_id'  => 'nullable|string',
         ]);
 
@@ -176,7 +156,6 @@ class PembayaranController extends Controller
         $metode = MetodePembayaran::find($validated['id_metode_pembayaran']);
         $isGateway = ($metode && $metode->kategori === 'payment_gateway') || ($pengajuan->tipe_pemesanan === 'pre_order');
 
-        // Jika alur Rekening Kampus, bukti pembayaran wajib disertakan
         if (!$isGateway && empty($validated['bukti_pembayaran']) && !$request->hasFile('bukti_pembayaran')) {
             return response()->json([
                 'success' => false,
@@ -205,7 +184,6 @@ class PembayaranController extends Controller
             $pembayaran->tanggal_bayar        = $validated['tanggal_bayar'];
             $pembayaran->bukti_pembayaran     = $buktiPath;
 
-            // Jika alur payment gateway, transaksi otomatis tervalidasi lunas
             if ($isGateway) {
                 $pembayaran->status_verifikasi = 'Lunas';
                 $pembayaran->tanggal_veifikasi = now()->toDateString();
@@ -213,7 +191,6 @@ class PembayaranController extends Controller
                     'status_pengajuan' => 'Diproses',
                 ]);
             } else {
-                // Jalur rekening kampus: menunggu verifikasi manual admin RTPU
                 $pembayaran->status_verifikasi = 'Menunggu Verifikasi';
                 $pengajuan->update([
                     'status_pengajuan' => 'Menunggu Verifikasi Pembayaran',
@@ -234,9 +211,6 @@ class PembayaranController extends Controller
         ]);
     }
 
-    /**
-     * UC-17: Admin RTPU Melihat Daftar Transaksi Pembayaran
-     */
     public function indexAdmin(Request $request)
     {
         $query = Pembayaran::with([
@@ -277,9 +251,6 @@ class PembayaranController extends Controller
         ]);
     }
 
-    /**
-     * UC-17: Admin RTPU Memverifikasi Bukti Transfer Rekening Kampus (Validasi Lunas / Ditolak)
-     */
     public function verifikasi(Request $request, $id)
     {
         $pembayaran = Pembayaran::with('pengajuanLayanan')->find($id);
@@ -299,10 +270,9 @@ class PembayaranController extends Controller
         DB::transaction(function () use ($pembayaran, $validated) {
             $pembayaran->update([
                 'status_verifikasi'  => $validated['status_verifikasi'],
-                'tanggal_veifikasi'  => now()->toDateString(), // typo di schema migration
+                'tanggal_veifikasi'  => now()->toDateString(),
             ]);
 
-            // Sinkronkan status pengajuan layanan
             if ($pembayaran->pengajuanLayanan) {
                 if ($validated['status_verifikasi'] === 'Lunas') {
                     $pembayaran->pengajuanLayanan->update([
@@ -321,6 +291,135 @@ class PembayaranController extends Controller
             'success' => true,
             'message' => "Pembayaran berhasil diverifikasi dengan status '{$validated['status_verifikasi']}'.",
             'data'    => $pembayaran->load(['pengajuanLayanan.user', 'metodePembayaran']),
+        ]);
+    }
+
+    public function createMidtransVa(Request $request)
+    {
+        $request->validate([
+            'order_id' => 'required|string',
+            'gross_amount' => 'required|numeric',
+            'bank' => 'required|string',
+        ]);
+
+        $serverKey = env('MIDTRANS_SERVER_KEY');
+        $isProduction = env('MIDTRANS_IS_PRODUCTION', false);
+        $baseUrl = $isProduction 
+            ? 'https://api.midtrans.com/v2/charge' 
+            : 'https://api.sandbox.midtrans.com/v2/charge';
+
+        $payload = [
+            'payment_type' => 'bank_transfer',
+            'transaction_details' => [
+                'order_id' => $request->order_id,
+                'gross_amount' => $request->gross_amount,
+            ],
+            'bank_transfer' => [
+                'bank' => $request->bank,
+            ],
+        ];
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $baseUrl);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Accept: application/json',
+            'Authorization: Basic ' . base64_encode($serverKey . ':'),
+        ]);
+
+        curl_setopt($ch, CURLOPT_SSL_OPTIONS, CURLSSLOPT_NATIVE_CA);
+
+        $response = curl_exec($ch);
+        $curlError = curl_error($ch); 
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        $result = json_decode($response, true);
+
+        if ($httpCode != 201 && $httpCode != 200) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal membuat transaksi Midtrans',
+                'http_code' => $httpCode,       
+                'curl_error' => $curlError,     
+                'midtrans_response' => $result, 
+                'raw_response' => $response     
+            ], 500);
+        }
+
+        // 👇 SIMPEN NOMOR VA KE DATABASE
+        $vaNumber = $result['va_numbers'][0]['va_number'] ?? null;
+        $idPengajuan = explode('-', $request->order_id)[0];
+        $pembayaran = Pembayaran::where('id_pengajuan', $idPengajuan)->first();
+        
+        if ($pembayaran && $vaNumber) {
+            $pembayaran->update([
+                'va_number' => $vaNumber,
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Transaksi Midtrans berhasil dibuat',
+            'data' => $result
+        ]);
+    }
+
+    public function midtransCallback(Request $request)
+    {
+        // 👇 BYPASS SIGNATURE BUAT DEMO
+        $orderId = $request->order_id;
+        $transactionStatus = $request->transaction_status;
+
+        \Log::info('Midtrans Callback:', ['order_id' => $orderId, 'status' => $transactionStatus]);
+
+        // 👈 PARSING ORDER ID: "32-1234" -> ambil "32" (id_pengajuan)
+        $idPengajuan = explode('-', $orderId)[0];
+
+        if ($transactionStatus == 'settlement' || $transactionStatus == 'capture') {
+            $pembayaran = Pembayaran::where('id_pengajuan', $idPengajuan)->first();
+            
+            if ($pembayaran) {
+                $pembayaran->update([
+                    'status_verifikasi' => 'Lunas',
+                    'tanggal_veifikasi' => now()->toDateString(),
+                    'bukti_pembayaran'  => 'PAYMENT-GATEWAY-MIDTRANS',
+                ]);
+                
+                if ($pembayaran->pengajuanLayanan) {
+                    $pembayaran->pengajuanLayanan->update([
+                        'status_pengajuan' => 'Diproses',
+                    ]);
+                }
+                \Log::info('Pembayaran ID ' . $idPengajuan . ' berhasil diupdate jadi Lunas.');
+            } else {
+                \Log::error('Pembayaran ID ' . $idPengajuan . ' gak ditemukan.');
+                return response()->json(['message' => 'Data pembayaran tidak ditemukan'], 404);
+            }
+        }
+
+        return response()->json(['message' => 'Callback received']);
+    }
+
+    public function checkStatus($id_pengajuan)
+    {
+        $id = (int) $id_pengajuan; 
+
+        $pembayaran = Pembayaran::where('id_pengajuan', $id)->first();
+        
+        if (!$pembayaran) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Pembayaran tidak ditemukan'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'status_verifikasi' => $pembayaran->status_verifikasi
         ]);
     }
 }

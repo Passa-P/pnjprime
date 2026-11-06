@@ -11,13 +11,53 @@ use App\Http\Controllers\Api\ProdukController;
 use App\Http\Controllers\Api\ProdukUnggulanController;
 use App\Http\Controllers\Api\RuanganController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\KatalogController;
 use Illuminate\Support\Facades\Route;
+use App\Models\MetodePengiriman;
+use App\Models\MetodePembayaran;
+use App\Models\User;
+use App\Models\Produk;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes - PNJ PRIME
-|--------------------------------------------------------------------------
-*/
+// =========================================================================
+// MASTER DATA
+// =========================================================================
+Route::get('/master/addons', function () {
+    $addons = [
+        ['id' => 'proyektor', 'name' => 'Proyektor & Layar', 'category' => 'Proyektor & Layar', 'stockAvailable' => 16, 'stockTotal' => 16, 'price' => 100000, 'formattedPrice' => 'Rp 100.000'],
+        ['id' => 'audio', 'name' => 'Sistem Audio (Mic & Speaker)', 'category' => 'Sistem Audio (Mic & Speaker)', 'stockAvailable' => 26, 'stockTotal' => 26, 'price' => 150000, 'formattedPrice' => 'Rp 150.000'],
+        ['id' => 'whiteboard', 'name' => 'Whiteboard dan Flipchart', 'category' => 'Whiteboard dan Flipchart', 'stockAvailable' => 4, 'stockTotal' => 4, 'price' => 50000, 'formattedPrice' => 'Rp 50.000'],
+        ['id' => 'catering', 'name' => 'Makan Siang & Malam', 'category' => 'Makan Siang & Malam', 'stockAvailable' => 268, 'stockTotal' => 268, 'price' => 35000, 'formattedPrice' => 'Rp 35.000'],
+        ['id' => 'snack', 'name' => 'Snack & Coffee Break', 'category' => 'Snack & Coffee Break', 'stockAvailable' => 386, 'stockTotal' => 386, 'price' => 25000, 'formattedPrice' => 'Rp 25.000'],
+        ['id' => 'technician', 'name' => 'Tim Teknis', 'category' => 'Teknisi, Kebersihan, Keamanan', 'stockAvailable' => 36, 'stockTotal' => 36, 'price' => 200000, 'formattedPrice' => 'Rp 200.000'],
+    ];
+    
+    return response()->json(['success' => true, 'data' => $addons]);
+});
+
+Route::get('/metode-pengiriman', function () {
+    return response()->json([
+        'success' => true,
+        'data' => MetodePengiriman::where('status_aktif', true)->get()
+    ]);
+});
+
+Route::get('/master/jurusan', function () {
+    $jurusan = User::whereNotNull('jurusan')
+        ->distinct()
+        ->pluck('jurusan')
+        ->filter()
+        ->values();
+    return response()->json(['success' => true, 'data' => $jurusan]);
+});
+
+Route::get('/master/jenis-produk', function () {
+    $jenis = Produk::whereNotNull('jenis_produk')
+        ->distinct()
+        ->pluck('jenis_produk')
+        ->filter()
+        ->values();
+    return response()->json(['success' => true, 'data' => $jenis]);
+});
 
 // =========================================================================
 // AUTHENTICATION (UC-01 & UC-02 + Multi-Seller Pengelola)
@@ -36,42 +76,34 @@ Route::prefix('auth')->group(function () {
 // =========================================================================
 // TAHAP 1: MODUL KATALOG LAYANAN & FASILITAS (UC-13, UC-14, UC-15)
 // =========================================================================
-
-// Master Jenis Jasa (Publik)
 Route::get('/jenis-jasa', [JenisJasaController::class, 'index']);
+Route::apiResource('jasa', JasaController::class)->only(['index', 'show']);
+Route::apiResource('ruangan', RuanganController::class)->only(['index', 'show']);
+Route::apiResource('produk', ProdukController::class)->only(['index', 'show']);
 
-// Katalog Publik & Detail (Customer / Tamu)
-Route::get('/jasa', [JasaController::class, 'index']);
-Route::get('/jasa/{id}', [JasaController::class, 'show']);
-
-Route::get('/ruangan', [RuanganController::class, 'index']);
-Route::get('/ruangan/{id}', [RuanganController::class, 'show']);
-
-Route::get('/produk', [ProdukController::class, 'index']);
-Route::get('/produk/{id}', [ProdukController::class, 'show']);
-
-// Manajemen Komoditas (Admin RTPU, Admin Pengelola 7 Jurusan, Admin P3M, Super Admin)
-Route::middleware(['auth:sanctum', 'role:Admin RTPU,Admin Pengelola,Admin P3M,Super Admin'])->group(function () {
-    // CRUD Jasa (UC-13)
-    Route::post('/jasa', [JasaController::class, 'store']);
-    Route::put('/jasa/{id}', [JasaController::class, 'update']);
-    Route::post('/jasa/{id}', [JasaController::class, 'update']); // multipart support
-    Route::delete('/jasa/{id}', [JasaController::class, 'destroy']);
-
-    // CRUD Ruangan (UC-14)
-    Route::post('/ruangan', [RuanganController::class, 'store']);
-    Route::put('/ruangan/{id}', [RuanganController::class, 'update']);
-    Route::post('/ruangan/{id}', [RuanganController::class, 'update']); // multipart support
-    Route::delete('/ruangan/{id}', [RuanganController::class, 'destroy']);
-
-    // CRUD Produk (UC-15)
-    Route::post('/produk', [ProdukController::class, 'store']);
-    Route::put('/produk/{id}', [ProdukController::class, 'update']);
-    Route::post('/produk/{id}', [ProdukController::class, 'update']); // multipart support
-    Route::delete('/produk/{id}', [ProdukController::class, 'destroy']);
+Route::prefix('katalog')->group(function () {
+    Route::get('/ringkasan', [KatalogController::class, 'ringkasan']);
+    Route::get('/produk/{id}', [KatalogController::class, 'produkDetail'])->whereNumber('id');
+    Route::get('/ruangan/{id}', [KatalogController::class, 'ruanganDetail'])->whereNumber('id');
+    Route::get('/jasa/{id}', [KatalogController::class, 'jasaDetail'])->whereNumber('id');
+    Route::get('/produk', [KatalogController::class, 'produk']);
+    Route::get('/ruangan', [KatalogController::class, 'ruangan']);
+    Route::get('/jasa', [KatalogController::class, 'jasa']);
+    Route::get('/jenis/{tipe}', [KatalogController::class, 'jenis'])
+        ->whereIn('tipe', ['produk', 'ruangan', 'jasa']);
 });
 
-// Verifikasi Komoditas oleh Pimpinan RTPU (dan Direktur, Super Admin)
+Route::middleware(['auth:sanctum', 'role:Admin RTPU,Admin Pengelola,Admin P3M,Super Admin'])->group(function () {
+    Route::apiResource('jasa', JasaController::class)->only(['store', 'update', 'destroy']);
+    Route::post('/jasa/{id}', [JasaController::class, 'update']);
+    
+    Route::apiResource('ruangan', RuanganController::class)->only(['store', 'update', 'destroy']);
+    Route::post('/ruangan/{id}', [RuanganController::class, 'update']);
+    
+    Route::apiResource('produk', ProdukController::class)->only(['store', 'update', 'destroy']);
+    Route::post('/produk/{id}', [ProdukController::class, 'update']);
+});
+
 Route::middleware(['auth:sanctum', 'role:Pimpinan RTPU,Direktur,Super Admin'])->prefix('pimpinan')->group(function () {
     Route::get('/jasa', [JasaController::class, 'indexPimpinan']);
     Route::patch('/jasa/{id}/verifikasi', [JasaController::class, 'verifikasi']);
@@ -83,48 +115,48 @@ Route::middleware(['auth:sanctum', 'role:Pimpinan RTPU,Direktur,Super Admin'])->
     Route::patch('/produk/{id}/verifikasi', [ProdukController::class, 'verifikasi']);
 });
 
-
 // =========================================================================
-// TAHAP 2: MODUL PENGAJUAN LAYANAN (UC-03, UC-04, UC-05, UC-07, UC-08, UC-16)
+// TAHAP 2: MODUL PENGAJUAN LAYANAN
 // =========================================================================
-
-// Pengajuan oleh Customer
 Route::middleware('auth:sanctum')->prefix('pengajuan-layanan')->group(function () {
-    Route::post('/', [PengajuanLayananController::class, 'store']); // UC-04, UC-05: Buat pengajuan baru
-    Route::get('/my', [PengajuanLayananController::class, 'myPengajuan']); // UC-03: Riwayat milik sendiri
-    Route::get('/{id}', [PengajuanLayananController::class, 'show']); // UC-08: Detail pengajuan
-    Route::patch('/{id}/batal', [PengajuanLayananController::class, 'batal']); // Batalkan pengajuan draft
+    Route::post('/', [PengajuanLayananController::class, 'store']);
+    Route::get('/my', [PengajuanLayananController::class, 'myPengajuan']);
+    Route::get('/{id}', [PengajuanLayananController::class, 'show']);
+    Route::post('/{id}/bukti-pembayaran', [PengajuanLayananController::class, 'uploadBukti']); // 👈 BARU
+    Route::patch('/{id}/batal', [PengajuanLayananController::class, 'batal']);
 });
 
-// Monitoring & Verifikasi Pengajuan oleh Admin RTPU (UC-16)
 Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU,Direktur'])->prefix('admin/pengajuan-layanan')->group(function () {
     Route::get('/', [PengajuanLayananController::class, 'indexAdmin']);
     Route::patch('/{id}/verifikasi', [PengajuanLayananController::class, 'verifikasi'])->middleware('role:Admin RTPU,Super Admin');
 });
 
-
 // =========================================================================
-// TAHAP 3: MODUL PEMBAYARAN & VERIFIKASI (UC-06, UC-17)
+// TAHAP 3: MODUL PEMBAYARAN (Manual & Midtrans)
 // =========================================================================
 
-// Master Channel Bayar Aktif (Publik)
+// 💡 Route public untuk melihat metode (bisa difilter ?kategori=rekening_kampus / payment_gateway)
 Route::get('/metode-pembayaran', [PembayaranController::class, 'getMetodePembayaran']);
 
-// Customer Invoice & Konfirmasi Bayar
+// 👇 WEBHOOK MIDTRANS (Harus di luar auth:sanctum karena dipanggil server Midtrans)
+Route::post('/midtrans/callback', [PembayaranController::class, 'midtransCallback']);
+
 Route::middleware('auth:sanctum')->prefix('pembayaran')->group(function () {
-    Route::get('/{id_pengajuan}', [PembayaranController::class, 'getInvoice']); // UC-06: Rincian invoice & tagihan
-    Route::post('/konfirmasi', [PembayaranController::class, 'konfirmasiPembayaran']); // UC-06: Upload bukti bayar
+    Route::get('/{id_pengajuan}', [PembayaranController::class, 'getInvoice']);
+    Route::post('/konfirmasi', [PembayaranController::class, 'konfirmasiPembayaran']);
+    
+    // 👇 Route untuk minta nomor VA ke Midtrans (Wajib Login)
+    Route::post('/midtrans/create-va', [PembayaranController::class, 'createMidtransVa']);
+        Route::get('/status/{id_pengajuan}', [PembayaranController::class, 'checkStatus']);
 });
 
-// Verifikasi Pembayaran Sah oleh Admin RTPU (UC-17)
 Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU,Direktur'])->prefix('admin/pembayaran')->group(function () {
     Route::get('/', [PembayaranController::class, 'indexAdmin']);
     Route::patch('/{id}/verifikasi', [PembayaranController::class, 'verifikasi'])->middleware('role:Admin RTPU,Super Admin');
 });
 
-
 // =========================================================================
-// TAHAP 4: MODUL PRODUK UNGGULAN & RISET (Admin P3M & Admin Pengelola 7 Jurusan)
+// TAHAP 4: MODUL PRODUK UNGGULAN & RISET
 // =========================================================================
 Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('role:Admin P3M,Admin Pengelola,Super Admin')->prefix('p3m')->group(function () {
@@ -132,7 +164,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/produk-unggulan', [ProdukUnggulanController::class, 'store']);
         Route::get('/produk-unggulan/{id}', [ProdukUnggulanController::class, 'show']);
         Route::put('/produk-unggulan/{id}', [ProdukUnggulanController::class, 'update']);
-        Route::post('/produk-unggulan/{id}', [ProdukUnggulanController::class, 'update']); // untuk multipart/form-data
+        Route::post('/produk-unggulan/{id}', [ProdukUnggulanController::class, 'update']);
         Route::delete('/produk-unggulan/{id}', [ProdukUnggulanController::class, 'destroy']);
     });
 
@@ -143,9 +175,8 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 });
 
-
 // =========================================================================
-// TAHAP 5: MODUL MANAJEMEN PENGGUNA (UC-18)
+// TAHAP 5-7: MANAJEMEN USER, DASHBOARD, MEDIA
 // =========================================================================
 Route::middleware(['auth:sanctum', 'role:Super Admin'])->prefix('admin')->group(function () {
     Route::get('/roles', [UserController::class, 'getRoles']);
@@ -157,22 +188,15 @@ Route::middleware(['auth:sanctum', 'role:Super Admin'])->prefix('admin')->group(
     Route::delete('/users/{id}', [UserController::class, 'destroy']);
 });
 
-
-// =========================================================================
-// TAHAP 6: MODUL DASHBOARD, STATISTIK & LAPORAN (UC-20)
-// =========================================================================
 Route::middleware(['auth:sanctum', 'role:Direktur,Pimpinan RTPU,Admin RTPU,Admin P3M,Admin Pengelola,Super Admin'])->prefix('dashboard')->group(function () {
     Route::get('/summary', [DashboardController::class, 'summary']);
     Route::get('/laporan-layanan', [DashboardController::class, 'laporanLayanan']);
     Route::get('/recent-activities', [DashboardController::class, 'recentActivities']);
 });
 
-
-// =========================================================================
-// TAHAP 7: SISTEM UPLOAD MEDIA (STORAGE & ASSETS)
-// =========================================================================
 Route::middleware('auth:sanctum')->prefix('media')->group(function () {
     Route::get('/', [MediaController::class, 'index']);
     Route::post('/upload', [MediaController::class, 'upload']);
     Route::delete('/{id}', [MediaController::class, 'destroy'])->middleware('role:Admin RTPU,Super Admin');
 });
+

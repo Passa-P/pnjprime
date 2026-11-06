@@ -1,9 +1,11 @@
+import { useState, useEffect } from 'react';
 import { CgTag } from 'react-icons/cg';
 
 import Input from '@/components/ui/Input/Input';
 import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import Textarea from '@/components/ui/Textarea/Textarea';
 import Tabs from '@/components/ui/Tabs/Tabs';
+import apiClient from '@/lib/apiClient';
 
 import styles from './ProdukIdentityForm.module.css';
 
@@ -12,36 +14,9 @@ const tabItems = [
   { id: 'spec', label: 'Spesifikasi' },
 ];
 
-const produkTypeOptions = [
-  { value: '', label: 'Pilih Jenis Produk' },
-  { value: 'alat', label: 'Alat dan Peralatan' },
-  { value: 'elektronik', label: 'Elektronik' },
-  { value: 'mesin', label: 'Mesin dan Teknologi' },
-  { value: 'material', label: 'Material dan Bahan' },
-  { value: 'prototipe', label: 'Prototipe dan Hasil Inovasi' },
-  { value: 'lainnya', label: 'Lainnya' },
-];
-
-const departmentOptions = [
-  { value: '', label: 'Pilih Jurusan' },
-  { value: 'teknik_sipil', label: 'Teknik Sipil' },
-  { value: 'teknik_mesin', label: 'Teknik Mesin' },
-  { value: 'teknik_elektro', label: 'Teknik Elektro' },
-  {
-    value: 'teknik_informatika_komputer',
-    label: 'Teknik Informatika dan Komputer',
-  },
-  {
-    value: 'teknik_grafika_penerbitan',
-    label: 'Teknik Grafika dan Penerbitan',
-  },
-  { value: 'akuntansi', label: 'Akuntansi' },
-  { value: 'administrasi_niaga', label: 'Administrasi Niaga' },
-];
-
 const produkStatusOptions = [
   { value: 'ready', label: 'Ready Stok' },
-  { value: 'po', label: 'Pre-Order (PO)' },
+  { value: 'pre_order', label: 'Pre-Order (PO)' },
 ];
 
 export default function ProdukIdentityForm({
@@ -55,6 +30,45 @@ export default function ProdukIdentityForm({
   const isEdit = variant === 'edit';
   const isView = variant === 'view';
 
+  // STATE UNTUK DATA DINAMIS
+  const [jenisProdukList, setJenisProdukList] = useState([]);
+  const [jurusanList, setJurusanList] = useState([]);
+
+  // TARIK DATA DARI API SAAT KOMPONEN DIMUAT
+  useEffect(() => {
+    // 1. Ambil Daftar Jurusan
+    apiClient.get('/master/jurusan')
+      .then((res) => {
+        // 👇 LANGSUNG MAP TANPA MENAMBAHKAN 'PILIH JURUSAN' 👇
+        const options = res.data.data.map(j => ({ value: j, label: j }));
+        setJurusanList(options);
+      })
+      .catch((err) => console.error("Gagal memuat jurusan:", err));
+
+    // 2. Ambil Daftar Jenis Produk
+    apiClient.get('/master/jenis-produk')
+      .then((res) => {
+        // 👇 LANGSUNG MAP TANPA MENAMBAHKAN 'PILIH JENIS PRODUK' 👇
+        const options = res.data.data.map(j => ({ value: j, label: j }));
+        setJenisProdukList(options);
+      })
+      .catch((err) => console.error("Gagal memuat jenis produk:", err));
+  }, []);
+
+  // FUNGSI KHUSUS UNTUK HANYA MENERIMA ANGKA
+  const handleNumberInput = (e) => {
+    const val = e.target.value;
+    
+    if (val === '') {
+      setProdukForm({ ...produkForm, poDuration: '' });
+      return;
+    }
+
+    if (/^\d*$/.test(val)) {
+      setProdukForm({ ...produkForm, poDuration: val });
+    }
+  };
+
   return (
     <div className={styles.formColumn}>
       <div className={styles.sectionSubTitle}>
@@ -62,7 +76,7 @@ export default function ProdukIdentityForm({
         <span>Identitas & Pengelompokan Produk</span>
       </div>
 
-      {/* 1. Kategori Produk Radio Selection */}
+      {/* 1. Kategori Produk */}
       <div className={styles.categorySection}>
         <span className={styles.categoryLabel}>Kategori Produk</span>
         {isView ? (
@@ -108,7 +122,7 @@ export default function ProdukIdentityForm({
         )}
       </div>
 
-      {/* 2. Nama & SKU Produk */}
+      {/* 2. Nama & SKU */}
       <div className={styles.twoColumnRow}>
         <Input
           label="Nama lengkap produk"
@@ -141,19 +155,21 @@ export default function ProdukIdentityForm({
         <Dropdown
           label="Jenis Produk"
           value={produkForm.type}
-          options={produkTypeOptions}
+          options={jenisProdukList} 
+          placeholder="Pilih Jenis Produk" // 👈 Gunakan placeholder
           variant={variant}
           disabled={isView}
           onChange={(val) => setProdukForm({ ...produkForm, type: val })}
         />
-        <Dropdown
+        {/* <Dropdown
           label="Prodi / Jurusan"
           value={produkForm.department}
-          options={departmentOptions}
+          options={jurusanList} 
+          placeholder="Pilih Jurusan" // 👈 Gunakan placeholder
           variant={variant}
           disabled={isView}
           onChange={(val) => setProdukForm({ ...produkForm, department: val })}
-        />
+        /> */}
       </div>
 
       {/* 4. Status Produk & Durasi PO */}
@@ -170,13 +186,12 @@ export default function ProdukIdentityForm({
           <Input
             label="Durasi PO (Jika Produk PO)"
             placeholder="7 Hari"
-            type="number"
+            type="text" 
+            inputMode="numeric" 
             value={produkForm.poDuration || ''}
             variant={variant}
             disabled={isView}
-            onChange={(e) =>
-              setProdukForm({ ...produkForm, poDuration: e.target.value })
-            }
+            onChange={handleNumberInput}
           />
         </div>
       )}

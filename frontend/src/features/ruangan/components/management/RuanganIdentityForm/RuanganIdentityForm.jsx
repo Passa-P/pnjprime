@@ -7,39 +7,36 @@ import Textarea from '@/components/ui/Textarea/Textarea';
 import styles from './RuanganIdentityForm.module.css';
 
 const buildingOptions = [
-  { value: '', label: 'Pilih Gedung / Lokasi' },
-  { value: 'gedung_a', label: 'Gedung A' },
-  { value: 'gedung_b', label: 'Gedung B' },
-  { value: 'gedung_c', label: 'Gedung C' },
-  { value: 'gedung_d', label: 'Gedung D' },
-  { value: 'gedung_e', label: 'Gedung E' },
-  { value: 'gedung_f', label: 'Gedung F' },
-  { value: 'gedung_g', label: 'Gedung G' },
-  { value: 'gedung_h', label: 'Gedung H' },
-  { value: 'gedung_j', label: 'Gedung J' },
+  { value: 'Gedung A', label: 'Gedung A' },
+  { value: 'Gedung B', label: 'Gedung B' },
+  { value: 'Gedung C', label: 'Gedung C' },
+  { value: 'Gedung D', label: 'Gedung D' },
+  { value: 'Gedung E', label: 'Gedung E' },
+  { value: 'Gedung F', label: 'Gedung F' },
+  { value: 'Gedung G', label: 'Gedung G' },
+  { value: 'Gedung H', label: 'Gedung H' },
+  { value: 'Gedung J', label: 'Gedung J' },
 ];
 
 const ruanganTypeOptions = [
-  { value: '', label: 'Pilih Jenis Ruangan' },
-  { value: 'meeting_room', label: 'Ruang Rapat' },
-  { value: 'classroom', label: 'Ruang Kelas' },
-  { value: 'laboratory', label: 'Laboratorium' },
-  { value: 'auditorium', label: 'Auditorium' },
-  { value: 'seminar_room', label: 'Ruang Seminar' },
-  { value: 'conference_room', label: 'Ruang Konferensi' },
-  { value: 'workshop', label: 'Ruang Workshop' },
-  { value: 'multipurpose', label: 'Ruang Serbaguna' },
+  { value: 'Ruang Rapat', label: 'Ruang Rapat' },
+  { value: 'Ruang Kelas', label: 'Ruang Kelas' },
+  { value: 'Laboratorium', label: 'Laboratorium' },
+  { value: 'Auditorium', label: 'Auditorium' },
+  { value: 'Ruang Seminar', label: 'Ruang Seminar' },
+  { value: 'Ruang Konferensi', label: 'Ruang Konferensi' },
+  { value: 'Ruang Workshop', label: 'Ruang Workshop' },
+  { value: 'Ruang Serbaguna', label: 'Ruang Serbaguna' },
 ];
 
 const ruanganLayoutOptions = [
-  { value: '', label: 'Pilih Format Penataan' },
-  { value: 'theater', label: 'Theater' },
-  { value: 'classroom', label: 'Classroom' },
-  { value: 'u_shape', label: 'U-Shape' },
-  { value: 'boardroom', label: 'Boardroom' },
-  { value: 'round_table', label: 'Round Table' },
-  { value: 'hollow_square', label: 'Hollow Square' },
-  { value: 'standing', label: 'Standing / Cocktail' },
+  { value: 'Theater', label: 'Theater' },
+  { value: 'Classroom', label: 'Classroom' },
+  { value: 'U-Shape', label: 'U-Shape' },
+  { value: 'Boardroom', label: 'Boardroom' },
+  { value: 'Round Table', label: 'Round Table' },
+  { value: 'Hollow Square', label: 'Hollow Square' },
+  { value: 'Standing / Cocktail', label: 'Standing / Cocktail' },
 ];
 
 export default function RuanganIdentityForm({
@@ -50,6 +47,12 @@ export default function RuanganIdentityForm({
 }) {
   const isEdit = variant === 'edit';
   const isView = variant === 'view';
+
+  // 👇 HELPER: Membersihkan karakter selain angka 👇
+  const handleCapacityChange = (e) => {
+    const val = e.target.value.replace(/\D/g, ''); // Hanya angka 0-9
+    setRuanganForm({ ...ruanganForm, capacity: val });
+  };
 
   return (
     <div className={styles.formColumn}>
@@ -62,7 +65,7 @@ export default function RuanganIdentityForm({
         <Input
           label="Nama lengkap Ruangan"
           placeholder="Masukkan nama Ruangan"
-          value={ruanganForm.name}
+          value={ruanganForm.name || ''}
           variant={variant}
           disabled={isView}
           onChange={(e) =>
@@ -76,7 +79,7 @@ export default function RuanganIdentityForm({
               <span onClick={onRandomizeCode}>Acak Kode</span>
             ) : null
           }
-          value={ruanganForm.code}
+          value={ruanganForm.code || ''}
           disabled={isEdit || isView}
           variant={variant}
           onChange={(e) =>
@@ -90,6 +93,7 @@ export default function RuanganIdentityForm({
           label="Gedung / Lokasi"
           value={ruanganForm.location}
           options={buildingOptions}
+          placeholder="Pilih Gedung / Lokasi"
           variant={variant}
           disabled={isView}
           onChange={(val) => setRuanganForm({ ...ruanganForm, location: val })}
@@ -98,6 +102,7 @@ export default function RuanganIdentityForm({
           label="Jenis / Tipe Ruangan"
           value={ruanganForm.type}
           options={ruanganTypeOptions}
+          placeholder="Pilih Jenis Ruangan"
           variant={variant}
           disabled={isView}
           onChange={(val) => setRuanganForm({ ...ruanganForm, type: val })}
@@ -109,27 +114,29 @@ export default function RuanganIdentityForm({
           label="Format penataan ruangan"
           value={ruanganForm.layout}
           options={ruanganLayoutOptions}
+          placeholder="Pilih Format Penataan Ruangan"
           variant={variant}
           disabled={isView}
           onChange={(val) => setRuanganForm({ ...ruanganForm, layout: val })}
         />
+        
+        {/* 👇 INPUT KAPASITAS (DIPERBAIKI) 👇 */}
         <Input
-          type="number"
+          type="text" // 👈 Ubah ke text
+          inputMode="numeric" // 👈 Keyboard angka
           label="Kapasitas ruangan"
-          value={ruanganForm.capacity}
+          value={ruanganForm.capacity || ''}
           rightIcon={<span style={{ fontSize: 12 }}>org</span>}
           variant={variant}
           disabled={isView}
-          onChange={(e) =>
-            setRuanganForm({ ...ruanganForm, capacity: e.target.value })
-          }
+          onChange={handleCapacityChange} // 👈 Gunakan helper
         />
       </div>
 
       <Textarea
         label="Deskripsi"
         placeholder="Tulis Deskripsi Tentang Ruangan"
-        value={ruanganForm.description}
+        value={ruanganForm.description || ''}
         variant={variant}
         disabled={isView}
         onChange={(e) =>

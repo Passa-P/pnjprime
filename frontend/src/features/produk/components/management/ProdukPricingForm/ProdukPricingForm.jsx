@@ -24,6 +24,9 @@ export default function ProdukPricingForm({
 }) {
   const isView = variant === 'view';
 
+  // Helper untuk membersihkan karakter non-angka
+  const sanitizeNumber = (value) => value.replace(/\D/g, '');
+
   return (
     <>
       <div className={styles.sectionSubTitle}>
@@ -35,88 +38,67 @@ export default function ProdukPricingForm({
         <Input
           label="Harga Jual"
           placeholder="Rp xxx.xxx.xxx"
+          type="text"
+          inputMode="numeric"
           value={formatRupiah(produkForm.sellPrice)}
           variant={variant}
           disabled={isView}
           onChange={(e) =>
             setProdukForm({
               ...produkForm,
-              sellPrice: e.target.value.replace(/\D/g, ''),
+              sellPrice: sanitizeNumber(e.target.value),
             })
           }
         />
+        
         <Input
           label="Harga Modal (COGS)"
           placeholder="Rp xxx.xxx.xxx"
+          type="text"
+          inputMode="numeric"
           value={formatRupiah(produkForm.cogs)}
           variant={variant}
           disabled={isView}
           onChange={(e) =>
             setProdukForm({
               ...produkForm,
-              cogs: e.target.value.replace(/\D/g, ''),
+              cogs: sanitizeNumber(e.target.value),
             })
           }
         />
+        
         <Input
-          type="number"
           label="Jumlah Stok"
-          value={produkForm.stock}
+          placeholder="0"
+          type="text" // 👈 Ubah ke text
+          inputMode="numeric" // 👈 Agar keyboard HP muncul
+          value={produkForm.stock || ''}
           variant={variant}
           disabled={isView}
           onChange={(e) =>
-            setProdukForm({ ...produkForm, stock: e.target.value })
-          }
-        />
-        <Input
-          type="number"
-          label="Batas Alarm Minim Stok (Alert)"
-          value={produkForm.alertStock}
-          variant={variant}
-          disabled={isView}
-          onChange={(e) =>
-            setProdukForm({ ...produkForm, alertStock: e.target.value })
-          }
-        />
-      </div>
-
-      {/* <div className={styles.sectionSubTitle} style={{ marginTop: 12 }}>
-        <PiMoneyWavy size={20} color="var(--color-secondary)    " />
-        <span>Skema Harga Penyewaan</span>
-      </div>
-
-      <div className={styles.twoColumnRow}>
-        <Input
-          label="Harga Sewa"
-          placeholder="Rp xxx.xxx.xxx"
-          value={formatRupiah(produkForm.rentPrice)}
-          variant={variant}
-          onChange={(e) =>
-            setProdukForm({
-              ...produkForm,
-              rentPrice: e.target.value.replace(/\D/g, ''),
+            setProdukForm({ 
+              ...produkForm, 
+              stock: sanitizeNumber(e.target.value) // 👈 Filter hanya angka
             })
           }
         />
-        <Dropdown
-          label="Durasi Sewa"
-          value={produkForm.rentDuration}
-          options={rentDurationOptions}
+        
+        <Input
+          label="Batas Alarm Minim Stok (Alert)"
+          placeholder="0"
+          type="text"
+          inputMode="numeric"
+          value={produkForm.alertStock || ''}
           variant={variant}
-          onChange={(val) =>
-            setProdukForm({ ...produkForm, rentDuration: val })
+          disabled={isView}
+          onChange={(e) =>
+            setProdukForm({ 
+              ...produkForm, 
+              alertStock: sanitizeNumber(e.target.value) 
+            })
           }
         />
-      </div> */}
-
-      {/* {variant !== 'edit' && (
-        <MarginSummaryCard
-          totalRevenue="Rp 10.800.456"
-          totalProfit="Rp 8.765.662"
-          marginPercentage="47.7%"
-          subtext="Bulan ini terjual 38 produk"
-        />
-      )} */}
+      </div>
     </>
   );
 }
