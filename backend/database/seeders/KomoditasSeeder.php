@@ -19,12 +19,16 @@ class KomoditasSeeder extends Seeder
         $adminElektro = $users['admin.elektro@pnjprime.com'] ?? null;
         $adminTgp  = $users['admin.tgp@pnjprime.com'] ?? null;
 
-        // 1. SEED DATA PRODUK
+        // ============================================================
+        // 1. SEED DATA PRODUK (jual + sewa)
+        // ============================================================
         $produks = [
+            // ---------- PRODUK UNGGULAN (JUAL) ----------
             [
                 'id_user'            => $adminRtpu,
                 'nama_produk'        => 'Merchandise Resmi PNJ - Jaket Almamater & Polo Shirt',
                 'jenis_produk'       => 'Pakaian & Apparel',
+                'tipe_transaksi'     => 'jual',
                 'deskripsi'          => 'Paket merchandise eksklusif official Politeknik Negeri Jakarta bahan premium combed 24s.',
                 'spesifikasi'        => 'Bahan: Cotton Combed 24s, Bordir Komputer Presisi Tinggi, Ukuran M - XXL',
                 'kuantitas'          => 150,
@@ -40,6 +44,7 @@ class KomoditasSeeder extends Seeder
                 'id_user'            => $adminMesin,
                 'nama_produk'        => 'Mesin Pencacah Sampah Organik Portable (Riset Mesin PNJ)',
                 'jenis_produk'       => 'Peralatan & Mesin',
+                'tipe_transaksi'     => 'jual',
                 'deskripsi'          => 'Mesin pencacah sampah dedaunan dan limbah organik kapasitas 50kg/jam rancangan Jurusan Teknik Mesin (Sistem Pre-Order Manufaktur 14 hari).',
                 'spesifikasi'        => 'Motor: Bensin 5.5 HP, Pisau: Baja Karbon Tinggi, Rangka: Besi Hollow 40x40',
                 'kuantitas'          => 5,
@@ -55,6 +60,7 @@ class KomoditasSeeder extends Seeder
                 'id_user'            => $adminTik,
                 'nama_produk'        => 'Smart IoT Sensor Monitoring Kit (TIK PNJ)',
                 'jenis_produk'       => 'Elektronika & IoT',
+                'tipe_transaksi'     => 'jual',
                 'deskripsi'          => 'Perangkat sensor pintar berbasis ESP32 untuk monitoring suhu, kelembaban, dan kualitas udara ruangan secara realtime.',
                 'spesifikasi'        => 'ESP32 Wi-Fi & BLE, Sensor DHT22 + MQ-135, Web Dashboard ready, Casing 3D Printed',
                 'kuantitas'          => 35,
@@ -70,6 +76,7 @@ class KomoditasSeeder extends Seeder
                 'id_user'            => $adminTgp,
                 'nama_produk'        => 'Buku Ajar & Komik Edukasi Teknologi Grafika PNJ',
                 'jenis_produk'       => 'Penerbitan & Buku',
+                'tipe_transaksi'     => 'jual',
                 'deskripsi'          => 'Buku seri teknologi cetak modern dan desain grafis yang diterbitkan oleh Graphic & Publishing Engineering (Pre-Order Cetak Khusus).',
                 'spesifikasi'        => 'Full Color Art Paper 150gsm, Cover Softcover Doff Emboss, 220 Halaman',
                 'kuantitas'          => 80,
@@ -81,11 +88,63 @@ class KomoditasSeeder extends Seeder
                 'created_at'         => now(),
                 'updated_at'         => now(),
             ],
+
+            // ---------- PRODUK PENGUJIAN (SEWA) ----------
+            [
+                'id_user'            => $adminMesin,
+                'nama_produk'        => 'Universal Testing Machine (UTM) - Sewa Uji Tarik Material',
+                'jenis_produk'       => 'Alat Pengujian',
+                'tipe_transaksi'     => 'sewa',
+                'deskripsi'          => 'Alat uji tarik dan tekan material logam/non-logam kapasitas 100 kN. Tersedia untuk disewa per hari oleh industri dan mahasiswa.',
+                'spesifikasi'        => 'Standar ASTM E8/E8M, Kapasitas 100 kN, Kalibrasi KAN, Operator Lab Tersedia',
+                'kuantitas'          => 2,
+                'status_ketersediaan'=> 'ready',
+                'harga_produk'       => 500000.00,
+                'status_verifikasi'  => 'disetujui',
+                'tanggal_verifikasi' => '2026-10-20',
+                'catatan_verifikasi' => 'Disetujui untuk layanan sewa pengujian',
+                'created_at'         => now(),
+                'updated_at'         => now(),
+            ],
+            [
+                'id_user'            => $adminElektro,
+                'nama_produk'        => 'Power Quality Analyzer - Sewa Audit Kelistrikan',
+                'jenis_produk'       => 'Alat Pengujian',
+                'tipe_transaksi'     => 'sewa',
+                'deskripsi'          => 'Alat analisa kualitas daya listrik 3-phase untuk audit kelistrikan gedung/industri. Sewa per hari, termasuk operator.',
+                'spesifikasi'        => 'Fluke 435 Series II, 3-phase, Kalibrasi Berkala, Case & Aksesori Lengkap',
+                'kuantitas'          => 1,
+                'status_ketersediaan'=> 'ready',
+                'harga_produk'       => 750000.00,
+                'status_verifikasi'  => 'disetujui',
+                'tanggal_verifikasi' => '2026-10-20',
+                'catatan_verifikasi' => 'Disetujui',
+                'created_at'         => now(),
+                'updated_at'         => now(),
+            ],
+            [
+                'id_user'            => $adminTik,
+                'nama_produk'        => 'IoT Development Board - Sewa Praktik & Riset',
+                'jenis_produk'       => 'Alat Pengujian',
+                'tipe_transaksi'     => 'sewa',
+                'deskripsi'          => 'Board pengembangan IoT lengkap dengan sensor kit untuk praktik mahasiswa atau prototipe industri. Sewa per minggu.',
+                'spesifikasi'        => 'ESP32 DevKit, Sensor Kit Lengkap, Jumper & Breadboard, Dokumentasi Praktikum',
+                'kuantitas'          => 10,
+                'status_ketersediaan'=> 'ready',
+                'harga_produk'       => 150000.00,
+                'status_verifikasi'  => 'menunggu_verifikasi',
+                'tanggal_verifikasi' => null,
+                'catatan_verifikasi' => null,
+                'created_at'         => now(),
+                'updated_at'         => now(),
+            ],
         ];
 
         DB::table('produk')->insertOrIgnore($produks);
 
+        // ============================================================
         // 2. SEED DATA RUANGAN
+        // ============================================================
         $ruangans = [
             [
                 'id_user'            => $adminRtpu,
@@ -94,7 +153,7 @@ class KomoditasSeeder extends Seeder
                 'lokasi'             => 'Gedung Perpustakaan Pusat Lantai 3',
                 'kapasitas'          => 350,
                 'deskripsi'          => 'Auditorium ber-AC dengan perlengkapan sound system profesional, proyektor laser 4K, dan kursi teater bertingkat.',
-                'harga_sewa'         => 3500000.00, // per hari/sesi
+                'harga_sewa'         => 3500000.00,
                 'status_verifikasi'  => 'disetujui',
                 'tanggal_verifikasi' => '2026-10-01',
                 'catatan_verifikasi' => 'Fasilitas utama RTPU aktif',
@@ -147,7 +206,9 @@ class KomoditasSeeder extends Seeder
 
         DB::table('ruangan')->insertOrIgnore($ruangans);
 
+        // ============================================================
         // 3. SEED DATA JASA
+        // ============================================================
         $jenisJasaArray = $jenisJasa->all();
         $firstId = $jenisJasa->first();
 

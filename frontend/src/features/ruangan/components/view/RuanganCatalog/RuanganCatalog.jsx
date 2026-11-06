@@ -8,18 +8,25 @@ import RuanganFilterBar from '../RuanganFilterBar/RuanganFilterBar';
 import usePagination from '@/hooks/usePagination';
 import Pagination from '@/components/ui/Pagination/Pagination';
 
-import mockRuangan from '@/features/ruangan/data/mockRuangan';
+// 👇 GANTI IMPORT DUMMY DENGAN IMPORT API DATABASE
+import useCatalogList from '@/features/catalog/hooks/useCatalogList';
+import { getRoomsApi } from '@/features/catalog/services/catalogService';
+
 import { RUANGAN_FILTERS } from '@/constants/filterOptions';
 
 import styles from './RuanganCatalog.module.css';
 
-export default function ProdukCatalog() {
+export default function RuanganCatalog() {
   const navigate = useNavigate();
   const [selectedFilters, setSelectedFilters] = useState([]);
   const [activeChip, setActiveChip] = useState('Rekomendasi');
   const [searchValue, setSearchValue] = useState('');
 
-  const filteredRuangan = mockRuangan.filter((ruangan) => {
+  // 👇 1. TARIK DATA DARI DATABASE
+  const { items: ruanganData, loading, error } = useCatalogList(getRoomsApi);
+
+  // 👇 2. LOGIKA FILTER (Tetap dipertahankan, tapi pakai data dari API)
+  const filteredRuangan = (ruanganData || []).filter((ruangan) => {
     const selectedTypes = selectedFilters.filter((id) =>
       id.startsWith('jenis-ruangan-')
     );
@@ -28,9 +35,9 @@ export default function ProdukCatalog() {
       id.startsWith('kapasitas-')
     );
 
-    // Filter jenis ruangan
+    // Filter jenis ruangan (pastikan properti typeId atau type ada di API)
     const matchesType =
-      selectedTypes.length === 0 || selectedTypes.includes(ruangan.typeId);
+      selectedTypes.length === 0 || selectedTypes.includes(ruangan.typeId || ruangan.type);
 
     // Filter kapasitas
     const matchesCapacity =
@@ -55,19 +62,20 @@ export default function ProdukCatalog() {
     const keyword = searchValue.toLowerCase().trim();
 
     const matchesSearch =
-      ruangan.name.toLowerCase().includes(keyword) ||
-      ruangan.type.toLowerCase().includes(keyword);
+      ruangan.name?.toLowerCase().includes(keyword) ||
+      ruangan.type?.toLowerCase().includes(keyword);
 
     return matchesType && matchesCapacity && matchesSearch;
   });
 
+  // Logika Sorting
   const sortedRuangan = [...filteredRuangan].sort((a, b) => {
     if (activeChip === 'Rekomendasi') {
       return Number(b.isRecommended) - Number(a.isRecommended);
     }
 
     if (activeChip === 'Terbaru') {
-      return new Date(b.createdAt) - new Date(a.createdAt);
+      return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
     }
 
     return 0;
@@ -79,12 +87,22 @@ export default function ProdukCatalog() {
     setSearchValue('');
   };
 
+  // Pagination
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(sortedRuangan, 9);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [currentPage]);
+
+  // 👇 3. TAMPILAN LOADING & ERROR
+  if (loading) {
+    return <div style={{ textAlign: 'center', padding: '4rem' }}>Memuat data ruangan...</div>;
+  }
+
+  if (error) {
+    return <div style={{ textAlign: 'center', padding: '4rem', color: 'red' }}>{error}</div>;
+  }
 
   return (
     <section className={styles.catalogContainer}>
@@ -110,6 +128,7 @@ export default function ProdukCatalog() {
       />
 
       <div className={styles.ruanganGrid}>
+        {/* 👇 DATA DARI DATABASE RENDER KE SINI */}
         {paginatedData.map((item) => (
           <RuanganCard key={item.id} item={item} />
         ))}

@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Pembayaran extends Model
 {
+    use HasFactory;
+
     protected $table = 'pembayaran';
     protected $primaryKey = 'id_pembayaran';
 
@@ -14,26 +17,29 @@ class Pembayaran extends Model
         'id_metode_pembayaran',
         'tipe_alur',
         'jumlah_bayar',
+        'waktu_kadaluarsa', // 👈 Pastikan ini ada
         'tanggal_bayar',
         'bukti_pembayaran',
         'payment_gateway_url',
         'payment_gateway_token',
         'status_verifikasi',
-        'tanggal_veifikasi', // sesuai typo di migration
+        'tanggal_veifikasi', // sesuai typo di migration Anda
     ];
 
     protected function casts(): array
     {
         return [
             'jumlah_bayar'      => 'decimal:2',
+            'waktu_kadaluarsa'  => 'datetime', // 👈 Tambahkan ini agar format tanggal valid di Frontend
             'tanggal_bayar'     => 'date',
             'tanggal_veifikasi' => 'date',
         ];
     }
 
     // Relasi: Pembayaran milik satu PengajuanLayanan
-    public function pengajuanLayanan()
+    public function pengajuan()
     {
+        // 👆 Kita ganti namanya jadi 'pengajuan' agar sesuai standar pemanggilan di Controller/Model lain
         return $this->belongsTo(PengajuanLayanan::class, 'id_pengajuan', 'id_pengajuan');
     }
 

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Models\Produk;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProdukController extends Controller
 {
@@ -105,7 +107,7 @@ class ProdukController extends Controller
     }
 
     /**
-     * UC-15: Menambahkan Produk Baru (Admin RTPU, Admin Pengelola, Admin P3M, Super Admin)
+     * UC-15: Menambahkan Produk Baru
      */
     public function store(Request $request)
     {
@@ -117,7 +119,11 @@ class ProdukController extends Controller
             'kuantitas'           => 'required|integer|min:0',
             'status_ketersediaan' => 'nullable|string|in:ready,pre_order',
             'harga_produk'        => 'required|numeric|min:0',
-            'id_media'            => 'nullable|exists:media,id_media',
+            'tipe_transaksi'      => 'nullable|string|in:jual,sewa',
+            
+            'images'              => 'nullable|array',
+            'images.*'            => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'video'               => 'nullable|file|mimes:mp4,webm|max:20480',
         ]);
 
         $user = $request->user();
@@ -136,12 +142,56 @@ class ProdukController extends Controller
             'kuantitas'           => $validated['kuantitas'],
             'status_ketersediaan' => $validated['status_ketersediaan'] ?? ($validated['kuantitas'] > 0 ? 'ready' : 'pre_order'),
             'harga_produk'        => $validated['harga_produk'],
+            'tipe_transaksi'      => $validated['tipe_transaksi'] ?? 'jual',
             'status_verifikasi'   => $statusVerifikasi,
             'tanggal_verifikasi'  => $tanggalVerifikasi,
         ]);
 
-        if (!empty($validated['id_media'])) {
-            Media::where('id_media', $validated['id_media'])->update(['id_produk' => $produk->id_produk]);
+        // 👇 PROSES UPLOAD GAMBAR (NAMA ASLI & TAMBAH STORAGE) 👇
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $imageFile) {
+                $originalName = $imageFile->getClientOriginalName();
+                
+                // Cek jika nama file sudah ada, tambahkan timestamp
+                if (Storage::disk('public')->exists('produk/' . $originalName)) {
+                    $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+                    $ext = $imageFile->getClientOriginalExtension();
+                    $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
+                }
+                
+                $path = $imageFile->storeAs('produk', $originalName, 'public');
+                
+                Media::create([
+                    'id_produk'  => $produk->id_produk,
+                    'nama_file'  => $originalName,
+                    'tipe_file'  => 'image', 
+                    'url_file'   => 'storage/' . $path, // 👈 TAMBAHKAN 'storage/'
+                    'ukuran_file'=> $imageFile->getSize(),
+                ]);
+            }
+        }
+
+        // 👇 PROSES UPLOAD VIDEO (NAMA ASLI & TAMBAH STORAGE) 👇
+        if ($request->hasFile('video')) {
+            $videoFile = $request->file('video');
+            $originalName = $videoFile->getClientOriginalName();
+            
+            // Cek jika nama file sudah ada, tambahkan timestamp
+            if (Storage::disk('public')->exists('produk/' . $originalName)) {
+                $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+                $ext = $videoFile->getClientOriginalExtension();
+                $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
+            }
+
+            $path = $videoFile->storeAs('produk', $originalName, 'public');
+
+            Media::create([
+                'id_produk'  => $produk->id_produk,
+                'nama_file'  => $originalName,
+                'tipe_file'  => 'video',
+                'url_file'   => 'storage/' . $path, // 👈 TAMBAHKAN 'storage/'
+                'ukuran_file'=> $videoFile->getSize(),
+            ]);
         }
 
         return response()->json([
@@ -154,7 +204,7 @@ class ProdukController extends Controller
     }
 
     /**
-     * UC-15: Mengubah Data Produk & Stok (Admin RTPU atau Pemilik Produk)
+     * UC-15: Mengubah Data Produk & Stok
      */
     public function update(Request $request, $id)
     {
@@ -186,7 +236,11 @@ class ProdukController extends Controller
             'kuantitas'           => 'sometimes|required|integer|min:0',
             'status_ketersediaan' => 'nullable|string|in:ready,pre_order',
             'harga_produk'        => 'sometimes|required|numeric|min:0',
-            'id_media'            => 'nullable|exists:media,id_media',
+            'tipe_transaksi'      => 'nullable|string|in:jual,sewa',
+            
+            'images'              => 'nullable|array',
+            'images.*'            => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'video'               => 'nullable|file|mimes:mp4,webm|max:20480',
         ]);
 
         $produk->fill($validated);
@@ -199,8 +253,49 @@ class ProdukController extends Controller
 
         $produk->save();
 
-        if (!empty($validated['id_media'])) {
-            Media::where('id_media', $validated['id_media'])->update(['id_produk' => $produk->id_produk]);
+        // 👇 UPLOAD GAMBAR BARU (JIKA ADA) 👇
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $imageFile) {
+                $originalName = $imageFile->getClientOriginalName();
+                
+                if (Storage::disk('public')->exists('produk/' . $originalName)) {
+                    $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+                    $ext = $imageFile->getClientOriginalExtension();
+                    $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
+                }
+                
+                $path = $imageFile->storeAs('produk', $originalName, 'public');
+                
+                Media::create([
+                    'id_produk'  => $produk->id_produk,
+                    'nama_file'  => $originalName,
+                    'tipe_file'  => 'image', 
+                    'url_file'   => 'storage/' . $path, // 👈 TAMBAHKAN 'storage/'
+                    'ukuran_file'=> $imageFile->getSize(),
+                ]);
+            }
+        }
+
+        // 👇 UPLOAD VIDEO BARU (JIKA ADA) 👇
+        if ($request->hasFile('video')) {
+            $videoFile = $request->file('video');
+            $originalName = $videoFile->getClientOriginalName();
+            
+            if (Storage::disk('public')->exists('produk/' . $originalName)) {
+                $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+                $ext = $videoFile->getClientOriginalExtension();
+                $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
+            }
+
+            $path = $videoFile->storeAs('produk', $originalName, 'public');
+
+            Media::create([
+                'id_produk'  => $produk->id_produk,
+                'nama_file'  => $originalName,
+                'tipe_file'  => 'video',
+                'url_file'   => 'storage/' . $path, // 👈 TAMBAHKAN 'storage/'
+                'ukuran_file'=> $videoFile->getSize(),
+            ]);
         }
 
         return response()->json([

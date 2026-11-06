@@ -1,0 +1,259 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Jasa;
+use App\Models\JenisJasa;
+use App\Models\Produk;
+use App\Models\Ruangan;
+use Illuminate\Http\Request;
+
+class KatalogController extends Controller
+{
+    private function perPage(Request $r): int
+    {
+        return max(1, min((int) $r->query('per_page', 12), 50));
+    }
+
+    private function gambar($item, string $placeholder): string
+    {
+        $mediaAsli = $item->medias->first(function ($m) {
+            return !str_contains((string)$m->url_file, 'placeholder');
+        });
+
+        return asset($mediaAsli ? $mediaAsli->url_file : "images/{$placeholder}");
+    }
+
+    // Helper untuk mendapatkan nama unit pengunggah
+    private function getUnitName($item)
+    {
+        if (!$item->user) return 'PNJ';
+        // Prioritaskan jurusan, jika kosong pakai role
+        return $item->user->jurusan ?? $item->user->role->nama_role ?? 'PNJ';
+    }
+
+    public function produk(Request $request)
+    {
+        $query = Produk::query()
+            ->with(['medias', 'user.role'])
+            ->withSum('detailProduks as jumlah_pesanan', 'jumlah');
+
+        if ($q = trim((string) $request->query('q'))) {
+            $query->where(fn ($w) => $w
+                ->where('nama_produk', 'ilike', "%{$q}%")
+                ->orWhere('deskripsi', 'ilike', "%{$q}%")
+                ->orWhere('jenis_produk', 'ilike', "%{$q}%"));
+        }
+        if ($jenis = $request->query('jenis')) {
+            $query->where('jenis_produk', $jenis);
+        }
+        if ($tipe = $request->query('tipe')) {
+            $query->where('tipe_transaksi', $tipe);
+        }
+        if ($request->filled('harga_min')) $query->where('harga_produk', '>=', $request->query('harga_min'));
+        if ($request->filled('harga_max')) $query->where('harga_produk', '<=', $request->query('harga_max'));
+
+        match ($request->query('urut', 'rekomendasi')) {
+            'terbaru' => $query->orderByDesc('id_produk'),
+            default   => $query->orderByRaw('jumlah_pesanan DESC NULLS LAST')->orderByDesc('id_produk'),
+        };
+
+        return response()->json($query->paginate($this->perPage($request))->withQueryString()->through(fn ($p) => [
+            'id'             => $p->id_produk,
+            'nama_produk'    => $p->nama_produk,
+            'jenis_produk'   => $p->jenis_produk,
+            'deskripsi'      => $p->deskripsi,
+            'harga_produk'   => (float) $p->harga_produk,
+            'stok'           => $p->kuantitas,
+            'jumlah_pesanan' => (int) ($p->jumlah_pesanan ?? 0),
+            'gambar'         => $this->gambar($p, 'placeholder-produk.png'),
+            'tipe_transaksi' => $p->tipe_transaksi,
+            'department'     => $this->getUnitName($p),
+            'status_ketersediaan' => $p->status_ketersediaan ?? 'ready', // 👈 TAMBAHIN INI
+        ]));
+    }
+
+    public function ruangan(Request $request)
+    {
+        $query = Ruangan::query()
+            ->with(['medias', 'user.role'])
+            ->withCount('detailRuangans as jumlah_pesanan');
+
+        if ($q = trim((string) $request->query('q'))) {
+            $query->where(fn ($w) => $w
+                ->where('nama_ruangan', 'ilike', "%{$q}%")
+                ->orWhere('deskripsi', 'ilike', "%{$q}%")
+                ->orWhere('lokasi', 'ilike', "%{$q}%")
+                ->orWhere('jenis_ruangan', 'ilike', "%{$q}%"));
+        }
+        if ($jenis = $request->query('jenis')) $query->where('jenis_ruangan', $jenis);
+        if ($lokasi = $request->query('lokasi')) $query->where('lokasi', 'ilike', "%{$lokasi}%");
+        if ($request->filled('kapasitas_min')) $query->where('kapasitas', '>=', (int) $request->query('kapasitas_min'));
+        if ($request->filled('harga_max')) $query->where('harga_sewa', '<=', $request->query('harga_max'));
+
+        match ($request->query('urut', 'rekomendasi')) {
+            'terbaru' => $query->orderByDesc('id_ruangan'),
+            default   => $query->orderByDesc('jumlah_pesanan')->orderByDesc('id_ruangan'),
+        };
+
+        return response()->json($query->paginate($this->perPage($request))->withQueryString()->through(fn ($r) => [
+            'id'             => $r->id_ruangan,
+            'nama_ruangan'   => $r->nama_ruangan,
+            'jenis_ruangan'  => $r->jenis_ruangan,
+            'lokasi'         => $r->lokasi,
+            'kapasitas'      => $r->kapasitas,
+            'deskripsi'      => $r->deskripsi,
+            'harga_sewa'     => (float) $r->harga_sewa,
+            'jumlah_pesanan' => (int) $r->jumlah_pesanan,
+            'gambar'         => $this->gambar($r, 'placeholder-ruangan.png'),
+            'department'     => $this->getUnitName($r),
+        ]));
+    }
+
+    public function jasa(Request $request)
+    {
+        $query = Jasa::query()
+            ->where('status', 'aktif')
+            ->with(['jenisJasa', 'medias', 'user.role'])
+            ->withSum('detailJasas as jumlah_pesanan', 'jumlah');
+
+        if ($q = trim((string) $request->query('q'))) {
+            $query->where(fn ($w) => $w
+                ->where('nama_jasa', 'ilike', "%{$q}%")
+                ->orWhere('deskripsi', 'ilike', "%{$q}%"));
+        }
+        if ($jenis = $request->query('jenis')) {
+            $query->whereHas('jenisJasa', fn ($w) => $w->where('nama_jenis_jasa', $jenis));
+        }
+        if ($ketersediaan = $request->query('ketersediaan')) $query->where('ketersediaan', $ketersediaan);
+
+        match ($request->query('urut', 'rekomendasi')) {
+            'terbaru' => $query->orderByDesc('id_jasa'),
+            default   => $query->orderByRaw('jumlah_pesanan DESC NULLS LAST')->orderByDesc('id_jasa'),
+        };
+
+        return response()->json($query->paginate($this->perPage($request))->withQueryString()->through(fn ($j) => [
+            'id'             => $j->id_jasa,
+            'nama_jasa'      => $j->nama_jasa,
+            'jenis_jasa'     => $j->jenisJasa?->nama_jenis_jasa,
+            'deskripsi'      => $j->deskripsi,
+            'ketersediaan'   => $j->ketersediaan,
+            'jumlah_pesanan' => (int) ($j->jumlah_pesanan ?? 0),
+            'gambar'         => $this->gambar($j, 'placeholder-jasa.png'),
+            'department'     => $this->getUnitName($j),
+        ]));
+    }
+
+    public function jenis(string $tipe)
+    {
+        return response()->json(match ($tipe) {
+            'produk'  => Produk::distinct()->orderBy('jenis_produk')->pluck('jenis_produk'),
+            'ruangan' => Ruangan::distinct()->orderBy('jenis_ruangan')->pluck('jenis_ruangan'),
+            'jasa'    => JenisJasa::distinct()->orderBy('nama_jenis_jasa')->pluck('nama_jenis_jasa'),
+            default   => abort(404),
+        });
+    }
+
+    private function galeri($item, string $placeholder): array
+    {
+        $daftar = $item->medias
+            ->filter(fn ($m) => !str_contains((string)$m->url_file, 'placeholder'))
+            ->map(fn ($m) => asset($m->url_file))
+            ->values()
+            ->all();
+
+        return $daftar ?: [asset("images/{$placeholder}")];
+    }
+
+    private function mediaList($item, string $placeholder): array
+    {
+        $daftar = $item->medias
+            ->filter(fn ($m) => !str_contains((string)$m->url_file, 'placeholder'))
+            ->map(fn ($m) => [
+                'url'  => asset($m->url_file),
+                'tipe' => str_starts_with((string) $m->tipe_file, 'video') ? 'video' : 'image',
+            ])->values()->all();
+
+        return $daftar ?: [['url' => asset("images/{$placeholder}"), 'tipe' => 'image']];
+    }
+
+    public function produkDetail($id)
+    {
+        $p = Produk::with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
+            ->withSum('detailProduks as jumlah_pesanan', 'jumlah')
+            ->findOrFail($id);
+
+        return response()->json([
+            'id'             => $p->id_produk,
+            'nama_produk'    => $p->nama_produk,
+            'jenis_produk'   => $p->jenis_produk,
+            'deskripsi'      => $p->deskripsi,
+            'spesifikasi'    => $p->spesifikasi,
+            'harga_produk'   => (float) $p->harga_produk,
+            'stok'           => $p->kuantitas,
+            'jumlah_pesanan' => (int) ($p->jumlah_pesanan ?? 0),
+            'gambar'         => $this->gambar($p, 'placeholder-produk.png'),
+            'media'          => $this->mediaList($p, 'placeholder-produk.png'),
+            'galeri'         => $this->galeri($p, 'placeholder-produk.png'),
+            'tipe_transaksi' => $p->tipe_transaksi,
+            'department'     => $this->getUnitName($p),
+            'status_ketersediaan' => $p->status_ketersediaan ?? 'ready', // 👈 TAMBAHIN INI
+        ]);
+    }
+
+    public function ruanganDetail($id)
+    {
+        $r = Ruangan::with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
+            ->withCount('detailRuangans as jumlah_pesanan')
+            ->findOrFail($id);
+
+        return response()->json([
+            'id'             => $r->id_ruangan,
+            'nama_ruangan'   => $r->nama_ruangan,
+            'jenis_ruangan'  => $r->jenis_ruangan,
+            'lokasi'         => $r->lokasi,
+            'kapasitas'      => $r->kapasitas,
+            'deskripsi'      => $r->deskripsi,
+            'harga_sewa'     => (float) $r->harga_sewa,
+            'jumlah_pesanan' => (int) $r->jumlah_pesanan,
+            'gambar'         => $this->gambar($r, 'placeholder-ruangan.png'),
+            'media'          => $this->mediaList($r, 'placeholder-ruangan.png'),
+            'galeri'         => $this->galeri($r, 'placeholder-ruangan.png'),
+            'department'     => $this->getUnitName($r),
+        ]);
+    }
+
+    public function jasaDetail($id)
+    {
+        $j = Jasa::where('status', 'aktif')
+            ->with(['jenisJasa', 'medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
+            ->withSum('detailJasas as jumlah_pesanan', 'jumlah')
+            ->findOrFail($id);
+
+        return response()->json([
+            'id'             => $j->id_jasa,
+            'nama_jasa'      => $j->nama_jasa,
+            'jenis_jasa'     => $j->jenisJasa?->nama_jenis_jasa,
+            'deskripsi'      => $j->deskripsi,
+            'spesifikasi'    => $j->spesifikasi,
+            'ketersediaan'   => $j->ketersediaan,
+            'jumlah_pesanan' => (int) ($j->jumlah_pesanan ?? 0),
+            'gambar'         => $this->gambar($j, 'placeholder-jasa.png'),
+            'media'          => $this->mediaList($j, 'placeholder-jasa.png'),
+            'galeri'         => $this->galeri($j, 'placeholder-jasa.png'),
+            'department'     => $this->getUnitName($j),
+        ]);
+    }
+
+    public function ringkasan()
+    {
+        return response()->json([
+            'ruangan' => Ruangan::count(),
+            'produk'  => Produk::count(),
+            'produk_jual'    => Produk::where('tipe_transaksi', 'jual')->count(),
+            'pengujian' => Produk::where('tipe_transaksi', 'sewa')->count(),
+            'jasa'    => Jasa::where('status', 'aktif')->count(),
+        ]);
+    }
+}

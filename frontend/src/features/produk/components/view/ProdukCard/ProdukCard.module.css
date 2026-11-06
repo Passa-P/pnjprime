@@ -1,4 +1,4 @@
-.produkCard {
+  .produkCard {
   padding: 0;
   gap: 16px;
   position: relative;
@@ -134,6 +134,11 @@
   font-family: var(--font-sf);
   font-size: 12px;
   color: var(--color-subtitle);
+  display: -webkit-box;
+    -webkit-line-clamp: 3; /* Maksimal 3 baris */
+    -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .adminActions {
