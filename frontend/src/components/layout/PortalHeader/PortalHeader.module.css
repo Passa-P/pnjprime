@@ -1,12 +1,33 @@
 .header {
+  position: sticky;
+  top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   width: 100%;
-  padding: 32px 24px 32px 24px;
+  padding: 24px 24px 20px;
   box-sizing: border-box;
   z-index: 100;
+  flex-shrink: 0;
+  background-color: var(--color-white);
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: -48px;
+  right: -48px;
+  height: 12px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.08), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.scrolled::after {
+  opacity: 1;
 }
 
 .titleWrapper {
@@ -40,7 +61,7 @@
 
 .pageInfo p {
   font-size: 16px;
-  margin: 8px 0 0;
+  margin: 4px 0 0;
 }
 
 .breadcrumb {
@@ -151,6 +172,44 @@
   font-size: 12px;
 }
 
+.mobileMenuButton {
+  display: none;
+}
+
+@media (max-width: 1440px) {
+  .header {
+    z-index: 105;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .mobileMenuButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: var(--color-white);
+    color: var(--color-title);
+    cursor: pointer;
+  }
+
+  .mobileMenuButton:hover {
+    color: var(--color-primary);
+  }
+
+  .pageInfo {   
+    flex: 1;
+    min-width: 0;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 640px) {
   .header {
     align-items: flex-start;
@@ -158,7 +217,7 @@
   }
 
   .pageInfo h1 {
-    font-size: 20px;
+    font-size: 16px;
   }
 
   .pageInfo p {

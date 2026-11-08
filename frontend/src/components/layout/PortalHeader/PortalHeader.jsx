@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, Link, matchPath, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bell, MessageCircleMore } from 'lucide-react';
+import { ArrowLeft, Bell, MessageCircleMore, Menu } from 'lucide-react';
 import { FaUser } from 'react-icons/fa6';
 
 import { ROUTES } from '@/constants/routes.constants';
-import { ROLES, ROLE_LABELS } from '@/features/auth/constants/roles.constants';
+import { ROLES } from '@/features/auth/constants/roles.constants';
+import { ROLE_LABELS } from '@/features/auth/constants/roles.constants';
+import {
+  DASHBOARD_INFO,
+  CATALOG_SUBMISSION_INFO,
+  PAGE_INFO,
+} from './portalHeader.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
 import { MOCK_CATALOG_SUBMISSIONS } from '@/pages/admin-p3m/CatalogSubmissionHistory/catalogSubmissionData';
 import { MOCK_CATALOG_VERIFICATION } from '@/pages/pimpinan-rtpu/CatalogVerificationHistory/catalogVerificationData';
@@ -13,153 +19,33 @@ import NotificationPopover from './NotificationPopover';
 import ProfilePopover from './ProfilePopover';
 import styles from './PortalHeader.module.css';
 
-const DASHBOARD_INFO = {
-  [ROLES.CUSTOMER]: {
-    title: 'Dashboard',
-    subtitle: 'Selamat datang di PNJ PRIME',
-  },
-  [ROLES.SUPER_ADMIN]: {
-    title: 'Dashboard Super Admin',
-    subtitle: 'Selamat datang kembali, lihat ringkasan sistem hari ini',
-  },
-};
 
-const CATALOG_SUBMISSION_INFO = {
-  [ROLES.ADMIN_RTPU]: {
-    title: 'Pengajuan  Katalog Produk / Ruangan / Jasa',
-    subtitle: 'Ajukan katalog terbaru',
-  },
-  [ROLES.ADMIN_P3M]: {
-    title: 'Dashboard dan Pengajuan Katalog',
-    subtitle: 'Ajukan katalog terbaru',
-  },
-};
-
-const PAGE_INFO = [
-  {
-    path: ROUTES.PROFILE,
-    title: 'Profile Settings',
-    subtitle: 'Informasi lengkap data Anda',
-  },
-  {
-    path: ROUTES.PROFILE_EDIT,
-    title: 'Edit Profile',
-    subtitle: 'Kelola informasi profil Anda',
-    showBackButton: true,
-  },
-  {
-    path: ROUTES.MY_ORDERS,
-    title: 'Pesanan Saya & Riwayat Pesanan',
-    subtitle: 'Lihat dan kelola semua pesanan yang telah Anda buat',
-  },
-  {
-    path: ROUTES.PAYMENT,
-    title: 'Pembayaran & Tagihan',
-    subtitle: 'Kelola dan selesaikan semua tagihan pembayaran',
-  },
-  {
-    path: ROUTES.REFUNDS,
-    title: 'Pengembalian Dana',
-    subtitle: 'Pantau status pengajuan pengembalian dana',
-  },
-  {
-    path: ROUTES.CATALOG_MANAGEMENT,
-    title: 'Daftar Semua Katalog',
-    subtitle: 'Lihat dan kelola semua katalog',
-  },
-  {
-    path: ROUTES.LAYANAN_REQUESTS,
-    title: 'List Pengajuan Layanan (Katalog)',
-    subtitle: 'Verifikasi semua pengajuan layanan',
-  },
-  {
-    path: ROUTES.LAYANAN_VERIFICATION_HISTORY,
-    title: 'Riwayat Verifikasi Pengajuan Layanan (Katalog)',
-    subtitle: 'Lihat semua riwayat verifikasi pengajuan layanan',
-  },
-  {
-    path: ROUTES.CATALOG_SUBMISSION_HISTORY,
-    title: 'Riwayat Pengajuan Katalog',
-    subtitle: 'Lihat riwayat semua pengajuan katalog',
-  },
-  {
-    path: ROUTES.CATALOG_SUBMISSION_LIST,
-    title: 'List Pengajuan Katalog',
-    subtitle: 'Daftar pengajuan katalog, produk, dan jasa',
-  },
-  {
-    path: ROUTES.CATALOG_VERIFICATION_HISTORY,
-    title: 'Riwayat Verifikasi Katalog',
-    subtitle:
-      'Daftar riwayat verifikasi pengajuan katalog produk, ruangan, jasa',
-  },
-  {
-    path: ROUTES.MONITORING,
-    title: 'Pemantauan Riwayat Produk',
-    subtitle: 'Pantau dan kelola semua produk dan ruangan',
-  },
-  {
-    path: ROUTES.USER_MANAGEMENT,
-    title: 'Manajemen Pengguna',
-    subtitle: 'Lihat & kelola pengguna',
-  },
-  {
-    path: ROUTES.USER_CREATE,
-    title: 'Tambah Pengguna Baru',
-    breadcrumb: [
-      { label: 'Manajemen Pengguna', path: ROUTES.USER_MANAGEMENT },
-      { label: 'Tambah Pengguna' },
-    ],
-  },
-  {
-    path: ROUTES.USER_DETAIL,
-    title: 'Detail Pengguna',
-    breadcrumb: [
-      { label: 'Manajemen Pengguna', path: ROUTES.USER_MANAGEMENT },
-      { label: 'Detail Pengguna' },
-    ],
-  },
-  {
-    path: ROUTES.USER_EDIT,
-    title: 'Edit Pengguna',
-    breadcrumb: [
-      { label: 'Manajemen Pengguna', path: ROUTES.USER_MANAGEMENT },
-      { label: 'Edit Pengguna' },
-    ],
-  },
-  {
-    path: ROUTES.ROLE_MANAGEMENT,
-    title: 'Manajemen Role',
-    subtitle: 'Lihat, tambah & kelola role & hak akses',
-  },
-  {
-    path: ROUTES.ROLE_CREATE,
-    title: 'Tambah Role Baru',
-    breadcrumb: [
-      { label: 'Manajemen Role', path: ROUTES.ROLE_MANAGEMENT },
-      { label: 'Tambah Role' },
-    ],
-  },
-  {
-    path: ROUTES.ROLE_EDIT,
-    title: 'Edit Role',
-    breadcrumb: [
-      { label: 'Manajemen Role', path: ROUTES.ROLE_MANAGEMENT },
-      { label: 'Edit Role' },
-    ],
-  },
-  {
-    path: ROUTES.ACTIVITY_LOG,
-    title: 'Log Aktivitas',
-    subtitle: 'Lihat semua aktivitas',
-  },
-];
-
-export default function PortalHeader() {
+export default function PortalHeader({ isMobileMenuOpen, onToggleMobileMenu }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [activePopover, setActivePopover] = useState(null);
   const { user } = useAuth();
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const scrollContainer = document.getElementById('portal-scroll-container');
+
+    if (!scrollContainer) return;
+
+    const handleScroll = () => {
+      setIsScrolled(scrollContainer.scrollTop > 0);
+    };
+
+    handleScroll();
+
+    scrollContainer.addEventListener('scroll', handleScroll, {
+      passive: true,
+    });
+
+    return () => {
+      scrollContainer.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   const submissionDetailMatch = matchPath(
     {
@@ -249,7 +135,17 @@ export default function PortalHeader() {
       : page;
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${isScrolled ? styles.scrolled : ''}`}>
+      <button
+        type="button"
+        className={styles.mobileMenuButton}
+        onClick={onToggleMobileMenu}
+        aria-label="Buka menu"
+        aria-expanded={isMobileMenuOpen}
+      >
+        <Menu size={24} />
+      </button>
+
       <div className={styles.pageInfo}>
         {pageInfo.breadcrumb && (
           <div className={styles.breadcrumb}>

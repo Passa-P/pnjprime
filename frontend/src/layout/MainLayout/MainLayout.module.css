@@ -76,3 +76,9 @@
   z-index: 1;
   flex: 1;
 }
+
+@media (max-width: 1128px) {
+  .content {
+    margin-top: 80px;
+  }
+}
