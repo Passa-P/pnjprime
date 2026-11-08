@@ -14,6 +14,7 @@ class DetailProduk extends Model
         'id_produk',
         'jumlah',
         'harga_saat_pesan',
+        'id_metode_pengiriman', // 👈 DITAMBAH
     ];
 
     protected function casts(): array
@@ -34,5 +35,10 @@ class DetailProduk extends Model
     public function produk()
     {
         return $this->belongsTo(Produk::class, 'id_produk', 'id_produk');
+    }
+
+    public function metodePengiriman()
+    {
+        return $this->belongsTo(MetodePengiriman::class, 'id_metode_pengiriman', 'id_metode_pengiriman');
     }
 }

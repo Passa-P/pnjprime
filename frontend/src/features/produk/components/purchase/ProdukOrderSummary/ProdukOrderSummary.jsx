@@ -11,9 +11,12 @@ export default function ProdukOrderSummary({
   subtotal,
   shippingFee,
   discount,
+  tax,      // 👈 Tambahan prop pajak
+  showTax,  // 👈 Tambahan prop boolean tampil pajak
   total,
   showPromo,
   onNext,
+  isSubmitting, 
 }) {
   return (
     <Card className={styles.summaryCard} variant="noBorder">
@@ -67,6 +70,15 @@ export default function ProdukOrderSummary({
           <span>Diskon Voucher</span>
           <span className={styles.discountText}>{discount}</span>
         </div>
+
+        {/* 👇 BARIS PAJAK BARU 👇 */}
+        {showTax && (
+          <div className={styles.priceRow}>
+            <span>Total Pajak (PPN 11%)</span>
+            <span>{tax}</span>
+          </div>
+        )}
+
         <div className={`${styles.priceRow} ${styles.totalRow}`}>
           <span>Total Pembayaran</span>
           <span className={styles.totalPrice}>{total}</span>
@@ -79,8 +91,9 @@ export default function ProdukOrderSummary({
           variant="yellowDarkText"
           className={styles.nextBtn}
           onClick={onNext}
+          disabled={isSubmitting}
         >
-          Lanjut Pembayaran
+          {isSubmitting ? 'Memproses...' : 'Lanjut Pembayaran'}
         </Button>
       )}
     </Card>

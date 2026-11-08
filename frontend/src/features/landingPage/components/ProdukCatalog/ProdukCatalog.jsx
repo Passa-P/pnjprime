@@ -5,139 +5,14 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ROUTES } from '@/constants/routes.constants';
 import ProdukCard from '@/features/produk/components/view/ProdukCard/ProdukCard';
 import Button from '@/components/ui/Button/Button';
+import useCatalogList from '@/features/catalog/hooks/useCatalogList';
+import { getProductsApi } from '@/features/catalog/services/catalogService';
 import styles from './ProdukCatalog.module.css';
-
-const produkList = [
-  {
-    id: 1,
-    layananType: 'produkOrder',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
-  },
-  {
-    id: 2,
-    layananType: 'produkBooking',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-pengujian-image.png',
-  },
-  {
-    id: 3,
-    layananType: 'produkOrder',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
-  },
-  {
-    id: 4,
-    layananType: 'produkBooking',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk 4',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-pengujian-image.png',
-  },
-  {
-    id: 5,
-    layananType: 'produkOrder',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk 5',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
-  },
-  {
-    id: 6,
-    layananType: 'produkBooking',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk 6',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-pengujian-image.png',
-  },
-  {
-    id: 7,
-    layananType: 'produkOrder',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk 7',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
-  },
-  {
-    id: 8,
-    layananType: 'produkBooking',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk 8',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-pengujian-image.png',
-  },
-  {
-    id: 9,
-    layananType: 'produkOrder',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk 9',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
-  },
-];
 
 export default function ProdukCatalog() {
   const navigate = useNavigate();
+  // 👇 Ambil data dari API
+  const { items: produk, loading, error } = useCatalogList(getProductsApi);
 
   const trackRef = useRef(null);
   const firstGroupRef = useRef(null);
@@ -154,6 +29,8 @@ export default function ProdukCatalog() {
 
   // Mengukur lebar satu kelompok produk dan menentukan posisi awal.
   useEffect(() => {
+    if (loading || !produk?.length) return;
+
     const track = trackRef.current;
     const firstGroup = firstGroupRef.current;
 
@@ -161,26 +38,24 @@ export default function ProdukCatalog() {
 
     const measureSlider = () => {
       cycleWidthRef.current = firstGroup.scrollWidth;
-
       positionRef.current = -cycleWidthRef.current;
-
       track.style.transition = 'none';
       track.style.transform = `translateX(${positionRef.current}px)`;
     };
 
     measureSlider();
-
     window.addEventListener('resize', measureSlider);
 
     return () => {
       window.removeEventListener('resize', measureSlider);
     };
-  }, []);
+  }, [loading, produk]);
 
   // Menggerakkan carousel secara kontinu.
   useEffect(() => {
-    const track = trackRef.current;
+    if (loading || !produk?.length) return;
 
+    const track = trackRef.current;
     if (!track) return;
 
     let lastTimestamp = 0;
@@ -188,30 +63,22 @@ export default function ProdukCatalog() {
 
     const animate = (timestamp) => {
       if (!lastTimestamp) lastTimestamp = timestamp;
-
       const deltaTime = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
-
       lastTimestamp = timestamp;
 
       if (!isPausedRef.current && cycleWidthRef.current > 0) {
         positionRef.current -= speed * deltaTime;
-
         if (positionRef.current <= -2 * cycleWidthRef.current) {
           positionRef.current += cycleWidthRef.current;
         }
-
         track.style.transform = `translateX(${positionRef.current}px)`;
       }
-
       animationFrame = requestAnimationFrame(animate);
     };
 
     animationFrame = requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(animationFrame);
-    };
-  }, []);
+    return () => cancelAnimationFrame(animationFrame);
+  }, [loading, produk]);
 
   // Tombol navigasi menggeser.
   const handleManualSlide = (direction) => {
@@ -222,33 +89,22 @@ export default function ProdukCatalog() {
     if (!track || !firstGroup || !viewport) return;
 
     const firstCard = firstGroup.querySelector('[data-carousel-card]');
-
     if (!firstCard) return;
 
     isPausedRef.current = true;
-
     clearTimeout(resumeTimerRef.current);
     clearTimeout(transitionTimerRef.current);
 
     const cardWidth = firstCard.getBoundingClientRect().width;
     const gap = 24;
     const cardStep = cardWidth + gap;
-
     const viewportWidth = viewport.clientWidth - 32;
+    const visibleCards = Math.max(1, Math.floor((viewportWidth + gap) / cardStep));
 
-    const visibleCards = Math.max(
-      1,
-      Math.floor((viewportWidth + gap) / cardStep)
-    );
-
-    // Menyelaraskan posisi sekarang ke batas kartu terdekat.
     const currentCardIndex = Math.round(
       Math.abs(positionRef.current + cycleWidthRef.current) / cardStep
     );
-
-    // Menghitung posisi kartu tujuan.
     const targetCardIndex = currentCardIndex - direction * visibleCards;
-
     positionRef.current = -cycleWidthRef.current - targetCardIndex * cardStep;
 
     track.style.transition = 'transform 600ms ease-in-out';
@@ -256,16 +112,10 @@ export default function ProdukCatalog() {
 
     transitionTimerRef.current = setTimeout(() => {
       const cycleWidth = cycleWidthRef.current;
-
       if (cycleWidth <= 0) return;
 
-      while (positionRef.current > -cycleWidth) {
-        positionRef.current -= cycleWidth;
-      }
-
-      while (positionRef.current <= -2 * cycleWidth) {
-        positionRef.current += cycleWidth;
-      }
+      while (positionRef.current > -cycleWidth) positionRef.current -= cycleWidth;
+      while (positionRef.current <= -2 * cycleWidth) positionRef.current += cycleWidth;
 
       track.style.transition = 'none';
       track.style.transform = `translateX(${positionRef.current}px)`;
@@ -276,13 +126,20 @@ export default function ProdukCatalog() {
     }, 650);
   };
 
-  // Membersihkan timer ketika komponen dilepas.
   useEffect(() => {
     return () => {
       clearTimeout(resumeTimerRef.current);
       clearTimeout(transitionTimerRef.current);
     };
   }, []);
+
+  // Tampilan loading/error
+  if (loading) return <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat produk...</p>;
+  if (error) return <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error}</p>;
+  if (!produk?.length) return <p style={{ padding: '2rem', textAlign: 'center' }}>Belum ada produk.</p>;
+
+  // Batasi jumlah produk yang ditampilkan (misal 6)
+  const limitedProduk = produk.slice(0, 6);
 
   return (
     <section className={styles.fullSection}>
@@ -314,7 +171,8 @@ export default function ProdukCatalog() {
                   key={groupIndex}
                   ref={groupIndex === 0 ? firstGroupRef : null}
                 >
-                  {produkList.map((item) => (
+                  {/* 👇 Pakai data dari API (limitedProduk) 👇 */}
+                  {limitedProduk.map((item) => (
                     <div
                       className={styles.sliderItem}
                       data-carousel-card

@@ -9,7 +9,7 @@ import styles from './RuanganPricingForm.module.css';
 import { formatRupiah } from '@/utils/formatters';
 
 const durationOptions = [
-  { value: '', label: 'Pilih Durasi Sewa' },
+  // { value: '', label: 'Pilih Durasi Sewa' },
   { value: '1_hour', label: '1 Jam' },
   { value: '2_hours', label: '2 Jam' },
   { value: '3_hours', label: '3 Jam' },
@@ -30,6 +30,9 @@ export default function RuanganPricingForm({
 }) {
   const isView = variant === 'view';
 
+  // Helper untuk membersihkan karakter non-angka
+  const sanitizeNumber = (value) => value.replace(/\D/g, '');
+
   return (
     <>
       <div className={styles.sectionSubTitle}>
@@ -38,36 +41,46 @@ export default function RuanganPricingForm({
       </div>
 
       <div className={styles.threeColumnRow}>
+        {/* Tarif Publik */}
         <Input
           label="Tarif Sewa Publik (Per jam)"
           placeholder="Rp xxx.xxx.xxx"
+          type="text"
+          inputMode="numeric"
           value={formatRupiah(ruanganForm.publicRate)}
           variant={variant}
           disabled={isView}
           onChange={(e) =>
             setRuanganForm({
               ...ruanganForm,
-              publicRate: e.target.value.replace(/\D/g, ''),
+              publicRate: sanitizeNumber(e.target.value),
             })
           }
         />
+        
+        {/* Tarif Internal */}
         <Input
           label="Tarif Internal / Sivitas"
           placeholder="Rp xxx.xxx.xxx"
+          type="text"
+          inputMode="numeric"
           value={formatRupiah(ruanganForm.internalRate)}
           variant={variant}
           disabled={isView}
           onChange={(e) =>
             setRuanganForm({
               ...ruanganForm,
-              internalRate: e.target.value.replace(/\D/g, ''),
+              internalRate: sanitizeNumber(e.target.value),
             })
           }
         />
+        
+        {/* Durasi Sewa */}
         <Dropdown
           label="Durasi Sewa"
           value={ruanganForm.duration}
           options={durationOptions}
+          placeholder="Pilih Durasi Sewa"
           variant={variant}
           disabled={isView}
           onChange={(val) => setRuanganForm({ ...ruanganForm, duration: val })}

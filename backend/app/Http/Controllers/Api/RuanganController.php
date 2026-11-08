@@ -6,11 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Models\Ruangan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class RuanganController extends Controller
 {
     /**
-     * UC-14: Menampilkan Daftar Ruangan & Fasilitas (Publik / Customer & Filter Seller)
+     * UC-14: Menampilkan Daftar Ruangan & Fasilitas
      */
     public function index(Request $request)
     {
@@ -36,22 +37,18 @@ class RuanganController extends Controller
             $query->where('status_verifikasi', 'disetujui');
         }
 
-        // Filter berdasarkan jenis ruangan
         if ($request->filled('jenis_ruangan')) {
             $query->where('jenis_ruangan', $request->query('jenis_ruangan'));
         }
 
-        // Filter lokasi
         if ($request->filled('lokasi')) {
             $query->where('lokasi', 'like', "%{$request->query('lokasi')}%");
         }
 
-        // Filter kapasitas minimum
         if ($request->filled('min_kapasitas')) {
             $query->where('kapasitas', '>=', (int)$request->query('min_kapasitas'));
         }
 
-        // Pencarian nama ruangan / deskripsi
         if ($request->filled('search')) {
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
@@ -95,7 +92,7 @@ class RuanganController extends Controller
     }
 
     /**
-     * UC-14: Menambahkan Ruangan Baru (Admin RTPU, Admin Pengelola, Admin P3M, Super Admin)
+     * UC-14: Menambahkan Ruangan Baru
      */
     public function store(Request $request)
     {
@@ -106,7 +103,12 @@ class RuanganController extends Controller
             'kapasitas'     => 'nullable|integer|min:1',
             'deskripsi'     => 'nullable|string',
             'harga_sewa'    => 'required|numeric|min:0',
-            'id_media'      => 'nullable|exists:media,id_media',
+            'facilities' => 'nullable|array',
+            
+            // Validasi File
+            'images'        => 'nullable|array',
+            'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'video'         => 'nullable|file|mimes:mp4,webm|max:20480',
         ]);
 
         $user = $request->user();
@@ -126,15 +128,57 @@ class RuanganController extends Controller
             'harga_sewa'         => $validated['harga_sewa'],
             'status_verifikasi'  => $statusVerifikasi,
             'tanggal_verifikasi' => $tanggalVerifikasi,
+            'fasilitas' => isset($validated['facilities']) ? json_encode($validated['facilities']) : null,
         ]);
 
-        if (!empty($validated['id_media'])) {
-            Media::where('id_media', $validated['id_media'])->update(['id_ruangan' => $ruangan->id_ruangan]);
+        // 👇 PROSES UPLOAD GAMBAR 👇
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $imageFile) {
+                $originalName = $imageFile->getClientOriginalName();
+                
+                if (Storage::disk('public')->exists('ruangan/' . $originalName)) {
+                    $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+                    $ext = $imageFile->getClientOriginalExtension();
+                    $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
+                }
+                
+                $path = $imageFile->storeAs('ruangan', $originalName, 'public');
+                
+                Media::create([
+                    'id_ruangan' => $ruangan->id_ruangan,
+                    'nama_file'  => $originalName,
+                    'tipe_file'  => 'image', 
+                    'url_file'   => 'storage/' . $path, 
+                    'ukuran_file'=> $imageFile->getSize(),
+                ]);
+            }
+        }
+
+        // 👇 PROSES UPLOAD VIDEO 👇
+        if ($request->hasFile('video')) {
+            $videoFile = $request->file('video');
+            $originalName = $videoFile->getClientOriginalName();
+            
+            if (Storage::disk('public')->exists('ruangan/' . $originalName)) {
+                $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+                $ext = $videoFile->getClientOriginalExtension();
+                $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
+            }
+
+            $path = $videoFile->storeAs('ruangan', $originalName, 'public');
+
+            Media::create([
+                'id_ruangan' => $ruangan->id_ruangan,
+                'nama_file'  => $originalName,
+                'tipe_file'  => 'video',
+                'url_file'   => 'storage/' . $path,
+                'ukuran_file'=> $videoFile->getSize(),
+            ]);
         }
 
         return response()->json([
             'success' => true,
-            'message' => $isGlobalAdmin 
+            'message' => $isGlobalAdmin
                 ? 'Ruangan berhasil ditambahkan dan langsung aktif di katalog.'
                 : 'Ruangan berhasil diajukan dan menunggu verifikasi dari Pimpinan RTPU.',
             'data'    => $ruangan->load(['user:id_user,nama_user,jurusan', 'medias']),
@@ -142,7 +186,7 @@ class RuanganController extends Controller
     }
 
     /**
-     * UC-14: Mengubah Data Ruangan (Admin RTPU atau Pemilik Ruangan)
+     * UC-14: Mengubah Data Ruangan
      */
     public function update(Request $request, $id)
     {
@@ -166,6 +210,10 @@ class RuanganController extends Controller
             ], 403);
         }
 
+        if (isset($validated['facilities'])) {
+            $ruangan->fasilitas = json_encode($validated['facilities']);
+        }
+
         $validated = $request->validate([
             'nama_ruangan'  => 'sometimes|required|string|max:150',
             'jenis_ruangan' => 'nullable|string|max:100',
@@ -173,7 +221,11 @@ class RuanganController extends Controller
             'kapasitas'     => 'nullable|integer|min:1',
             'deskripsi'     => 'nullable|string',
             'harga_sewa'    => 'sometimes|required|numeric|min:0',
-            'id_media'      => 'nullable|exists:media,id_media',
+            'facilities' => 'nullable|array',
+            
+            'images'        => 'nullable|array',
+            'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'video'         => 'nullable|file|mimes:mp4,webm|max:20480',
         ]);
 
         $ruangan->fill($validated);
@@ -186,8 +238,47 @@ class RuanganController extends Controller
 
         $ruangan->save();
 
-        if (!empty($validated['id_media'])) {
-            Media::where('id_media', $validated['id_media'])->update(['id_ruangan' => $ruangan->id_ruangan]);
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $imageFile) {
+                $originalName = $imageFile->getClientOriginalName();
+                
+                if (Storage::disk('public')->exists('ruangan/' . $originalName)) {
+                    $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+                    $ext = $imageFile->getClientOriginalExtension();
+                    $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
+                }
+                
+                $path = $imageFile->storeAs('ruangan', $originalName, 'public');
+                
+                Media::create([
+                    'id_ruangan' => $ruangan->id_ruangan,
+                    'nama_file'  => $originalName,
+                    'tipe_file'  => 'image', 
+                    'url_file'   => 'storage/' . $path,
+                    'ukuran_file'=> $imageFile->getSize(),
+                ]);
+            }
+        }
+
+        if ($request->hasFile('video')) {
+            $videoFile = $request->file('video');
+            $originalName = $videoFile->getClientOriginalName();
+            
+            if (Storage::disk('public')->exists('ruangan/' . $originalName)) {
+                $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+                $ext = $videoFile->getClientOriginalExtension();
+                $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
+            }
+
+            $path = $videoFile->storeAs('ruangan', $originalName, 'public');
+
+            Media::create([
+                'id_ruangan' => $ruangan->id_ruangan,
+                'nama_file'  => $originalName,
+                'tipe_file'  => 'video',
+                'url_file'   => 'storage/' . $path,
+                'ukuran_file'=> $videoFile->getSize(),
+            ]);
         }
 
         return response()->json([
@@ -238,7 +329,7 @@ class RuanganController extends Controller
     }
 
     /**
-     * Daftar Ruangan yang Butuh Verifikasi untuk Pimpinan RTPU
+     * Daftar Ruangan yang Butuh Verifikasi
      */
     public function indexPimpinan(Request $request)
     {
@@ -269,7 +360,7 @@ class RuanganController extends Controller
     }
 
     /**
-     * Memverifikasi Ruangan (Pimpinan RTPU)
+     * Memverifikasi Ruangan
      */
     public function verifikasi(Request $request, $id)
     {

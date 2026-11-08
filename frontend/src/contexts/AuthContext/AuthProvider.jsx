@@ -1,17 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-
 import { AuthContext } from './AuthContext';
 import { loginApi, logoutApi, getMeApi } from '@/features/auth/services/authService';
 
 const TOKEN_KEY = 'auth_token';
 
-/**
- * Memetakan data user dari response API backend
- * ke shape yang dipakai oleh seluruh aplikasi frontend.
- * Backend mengembalikan: { id_user, nama, email, role: { nama_role }, permissions }
- */
 function normalizeUser(apiUser, permissions = {}) {
-  // Mapping nama role backend → konstanta role frontend
   const ROLE_NAME_MAP = {
     'Super Admin': 'super_admin',
     'Admin RTPU': 'admin_rtpu',
@@ -22,17 +15,18 @@ function normalizeUser(apiUser, permissions = {}) {
     Customer: 'customer',
   };
 
-  // Backend mengembalikan role sebagai string langsung, bukan objek
   const roleLabel = typeof apiUser.role === 'string' ? apiUser.role : (apiUser.role?.nama_role ?? '');
   const roleKey = ROLE_NAME_MAP[roleLabel] ?? roleLabel.toLowerCase().replace(/\s+/g, '_');
 
   return {
     id: apiUser.id_user,
-    // Backend menggunakan 'nama_user', bukan 'nama'
     name: apiUser.nama_user ?? apiUser.nama ?? '',
     email: apiUser.email,
     jurusan: apiUser.jurusan ?? null,
     noTelp: apiUser.no_telp ?? '',
+    alamat: apiUser.alamat ?? '', // 👈 INI HARUS ADA
+    noKtp: apiUser.no_ktp ?? '',
+    noNpwp: apiUser.no_npwp ?? '',
     status: apiUser.status ?? 'aktif',
     role: roleKey,
     roleLabel,
@@ -42,10 +36,23 @@ function normalizeUser(apiUser, permissions = {}) {
 
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  // true selama restore session dari localStorage (splash/loading awal)
   const [isLoading, setIsLoading] = useState(true);
 
-  // ─── Restore session saat aplikasi dibuka ────────────────────────────────
+  // 👇 Fungsi buat narik data user lengkap dari API
+  const fetchUserProfile = useCallback(async () => {
+    try {
+      const response = await getMeApi();
+      const payload = response.data ?? response;
+      const normalized = normalizeUser(payload.user, payload.permissions);
+      setUser(normalized);
+      return normalized;
+    } catch (error) {
+      console.error("Gagal narik profil user:", error);
+      throw error;
+    }
+  }, []);
+
+  // 👇 Restore session pas aplikasi dibuka
   useEffect(() => {
     const savedToken = localStorage.getItem(TOKEN_KEY);
     if (!savedToken) {
@@ -53,34 +60,34 @@ export default function AuthProvider({ children }) {
       return;
     }
 
-    getMeApi()
-      .then((response) => {
-        // GET /auth/me juga membungkus dalam { data: { user, permissions } }
-        const payload = response.data ?? response;
-        setUser(normalizeUser(payload.user, payload.permissions));
-      })
+    fetchUserProfile()
       .catch(() => {
-        // Token tidak valid / expired — bersihkan
         localStorage.removeItem(TOKEN_KEY);
       })
       .finally(() => {
         setIsLoading(false);
       });
-  }, []);
+  }, [fetchUserProfile]);
 
-  // ─── Login ───────────────────────────────────────────────────────────────
+  // 👇 LOGIN: Paksa narik data lengkap dari API dulu
   const login = useCallback(async (identifier, password) => {
     try {
       const response = await loginApi(identifier, password);
-
-      // Backend mengembalikan { success, message, data: { token, user, permissions } }
       const { token, user: apiUser, permissions } = response.data;
 
       localStorage.setItem(TOKEN_KEY, token);
+      
+      // 👇 SETELAH DAPET TOKEN, LANGSUNG TARIK DATA LENGKAP (termasuk alamat)
       const normalized = normalizeUser(apiUser, permissions);
       setUser(normalized);
 
-      return { success: true, user: normalized };
+      // 👇 Paksa narik data terbaru dari API buat mastiin alamatnya ada
+      try {
+        const freshUser = await fetchUserProfile();
+        return { success: true, user: freshUser };
+      } catch {
+        return { success: true, user: normalized };
+      }
     } catch (err) {
       const status = err.response?.status;
       const serverMessage = err.response?.data?.message;
@@ -96,21 +103,19 @@ export default function AuthProvider({ children }) {
 
       return { success: false, message };
     }
-  }, []);
+  }, [fetchUserProfile]);
 
-  // ─── Logout ──────────────────────────────────────────────────────────────
   const logout = useCallback(async () => {
     try {
       await logoutApi();
     } catch {
-      // Tetap logout meski request gagal (misal token sudah expired)
+      // ignore
     } finally {
       localStorage.removeItem(TOKEN_KEY);
       setUser(null);
     }
   }, []);
 
-  // ─── Context value ────────────────────────────────────────────────────────
   const value = useMemo(
     () => ({
       user,
@@ -123,4 +128,4 @@ export default function AuthProvider({ children }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
+} 

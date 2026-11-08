@@ -48,4 +48,6 @@ class Ruangan extends Model
     {
         return $this->hasMany(DetailRuangan::class, 'id_ruangan', 'id_ruangan');
     }
+
+
 }
