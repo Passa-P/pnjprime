@@ -25,9 +25,43 @@ export const ROUTE_ACCESS = {
 
   [ROUTES.USER_MANAGEMENT]: [ROLES.SUPER_ADMIN],
   [ROUTES.USER_CREATE]: [ROLES.SUPER_ADMIN],
+  [ROUTES.USER_DETAIL]: [ROLES.SUPER_ADMIN],
   [ROUTES.USER_EDIT]: [ROLES.SUPER_ADMIN],
   [ROUTES.ROLE_MANAGEMENT]: [ROLES.SUPER_ADMIN],
   [ROUTES.ROLE_CREATE]: [ROLES.SUPER_ADMIN],
   [ROUTES.ROLE_EDIT]: [ROLES.SUPER_ADMIN],
   [ROUTES.ACTIVITY_LOG]: [ROLES.SUPER_ADMIN],
+};
+
+/**
+ * Konfigurasi kode fitur (permission) yang dibutuhkan untuk setiap rute.
+ * Mengacu pada kode fitur di tabel `fitur` dan relasi `hak_akses`.
+ */
+export const ROUTE_PERMISSIONS = {
+  [ROUTES.DASHBOARD]: { permission: 'DASHBOARD_VIEW' },
+  [ROUTES.USER_MANAGEMENT]: { permission: 'USER_VIEW' },
+  [ROUTES.USER_CREATE]: { permission: 'USER_CREATE', action: 'tambah' },
+  [ROUTES.USER_DETAIL]: { permission: 'USER_VIEW' },
+  [ROUTES.USER_EDIT]: { permission: 'USER_EDIT', action: 'ubah' },
+  [ROUTES.ROLE_MANAGEMENT]: { permission: 'USER_VIEW' },
+  [ROUTES.ROLE_CREATE]: { permission: 'USER_VIEW' },
+  [ROUTES.ROLE_EDIT]: { permission: 'USER_VIEW' },
+  [ROUTES.ACTIVITY_LOG]: { permission: 'USER_VIEW' },
+
+  [ROUTES.MY_ORDERS]: { permission: 'LAYANAN_VIEW' },
+  [ROUTES.PAYMENT]: { permission: 'BAYAR_VIEW' },
+
+  [ROUTES.CATALOG_MANAGEMENT]: { permission: 'PRODUK_VIEW' },
+  [ROUTES.CATALOG_SUBMISSION]: { permission: 'PROD_UNG_CREATE' },
+  [ROUTES.LAYANAN_REQUESTS]: { permission: 'LAYANAN_VIEW' },
+  [ROUTES.LAYANAN_VERIFICATION_HISTORY]: { permission: 'LAYANAN_VERIFY' },
+
+  [ROUTES.CATALOG_SUBMISSION_HISTORY]: { permission: 'PROD_UNG_VIEW' },
+  [ROUTES.CATALOG_SUBMISSION_DETAIL]: { permission: 'PROD_UNG_VIEW' },
+
+  [ROUTES.CATALOG_SUBMISSION_LIST]: { permission: 'PROD_UNG_VERIFY' },
+  [ROUTES.CATALOG_VERIFICATION_HISTORY]: { permission: 'PROD_UNG_VERIFY' },
+  [ROUTES.CATALOG_VERIFICATION_DETAIL]: { permission: 'PROD_UNG_VERIFY' },
+
+  [ROUTES.MONITORING]: { permission: 'DASHBOARD_VIEW' },
 };

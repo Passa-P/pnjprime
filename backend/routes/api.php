@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\ProdukController;
 use App\Http\Controllers\Api\ProdukUnggulanController;
 use App\Http\Controllers\Api\RuanganController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\KatalogController;
 use Illuminate\Support\Facades\Route;
 use App\Models\MetodePengiriman;
@@ -180,12 +181,19 @@ Route::middleware('auth:sanctum')->group(function () {
 // =========================================================================
 Route::middleware(['auth:sanctum', 'role:Super Admin'])->prefix('admin')->group(function () {
     Route::get('/roles', [UserController::class, 'getRoles']);
-    Route::get('/users', [UserController::class, 'index']);
-    Route::post('/users', [UserController::class, 'store']);
-    Route::get('/users/{id}', [UserController::class, 'show']);
-    Route::put('/users/{id}', [UserController::class, 'update']);
-    Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleStatus']);
-    Route::delete('/users/{id}', [UserController::class, 'destroy']);
+    Route::get('/users', [UserController::class, 'index'])->middleware('permission:USER_VIEW');
+    Route::post('/users', [UserController::class, 'store'])->middleware('permission:USER_CREATE,tambah');
+    Route::get('/users/{id}', [UserController::class, 'show'])->middleware('permission:USER_VIEW');
+    Route::put('/users/{id}', [UserController::class, 'update'])->middleware('permission:USER_EDIT,ubah');
+    Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->middleware('permission:USER_EDIT,ubah');
+    Route::delete('/users/{id}', [UserController::class, 'destroy'])->middleware('permission:USER_DELETE,hapus');
+
+    // Manajemen Role & Konfigurasi Hak Akses
+    Route::get('/roles-permissions', [RolePermissionController::class, 'index']);
+    Route::post('/roles/permissions-matrix', [RolePermissionController::class, 'updatePermissionsMatrix']);
+    Route::post('/roles', [RolePermissionController::class, 'storeRole']);
+    Route::put('/roles/{id}', [RolePermissionController::class, 'updateRole']);
+    Route::delete('/roles/{id}', [RolePermissionController::class, 'destroyRole']);
 });
 
 Route::middleware(['auth:sanctum', 'role:Direktur,Pimpinan RTPU,Admin RTPU,Admin P3M,Admin Pengelola,Super Admin'])->prefix('dashboard')->group(function () {

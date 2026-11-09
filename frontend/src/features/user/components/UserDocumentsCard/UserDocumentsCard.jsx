@@ -10,31 +10,37 @@ export default function UserDocumentsCard({ documents = [], updatedAt = '' }) {
       <hr className={styles.divider} />
 
       <div className={styles.documentList}>
-        {documents.map((doc) => (
-          <div key={doc.id} className={styles.docItem}>
-            <div className={styles.docLeft}>
-              <div className={styles.iconBox}>
-                <ImageIcon size={20} color="var(--color-blue)" />
+        {documents.length === 0 ? (
+          <p style={{ color: 'var(--color-subtitle)', fontSize: '14px', margin: '0.5rem 0' }}>
+            Belum ada dokumen yang diunggah.
+          </p>
+        ) : (
+          documents.map((doc) => (
+            <div key={doc.id} className={styles.docItem}>
+              <div className={styles.docLeft}>
+                <div className={styles.iconBox}>
+                  <ImageIcon size={20} color="var(--color-blue)" />
+                </div>
+                <div className={styles.docInfo}>
+                  <span className={styles.docName}>{doc.name}</span>
+                  <span className={styles.docNumber}>No: {doc.docNumber}</span>
+                  <span className={styles.fileStatus}>
+                    {doc.fileAvailable ? 'File tersedia' : 'File tidak tersedia'}
+                  </span>
+                </div>
               </div>
-              <div className={styles.docInfo}>
-                <span className={styles.docName}>{doc.name}</span>
-                <span className={styles.docNumber}>No: {doc.docNumber}</span>
-                <span className={styles.fileStatus}>
-                  {doc.fileAvailable ? 'File tersedia' : 'File tidak tersedia'}
-                </span>
-              </div>
-            </div>
 
-            <div className={styles.docRight}>
-              <Badge variant="success" className={styles.badgeSuccess}>
-                {doc.status}
-              </Badge>
-              <a href={doc.downloadUrl || '#'} className={styles.downloadLink}>
-                Download
-              </a>
+              <div className={styles.docRight}>
+                <Badge variant="success" className={styles.badgeSuccess}>
+                  {doc.status}
+                </Badge>
+                <a href={doc.downloadUrl || '#'} className={styles.downloadLink}>
+                  Download
+                </a>
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
 
       <div className={styles.fullRow}>

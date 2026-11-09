@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { ArrowLeft, Save, Check } from 'lucide-react';
 import Button from '@/components/ui/Button/Button';
 import styles from './AccessConfigTable.module.css';
@@ -7,9 +7,14 @@ export default function AccessConfigTable({
   roles = [],
   modules = [],
   initialPermissions = {},
+  isSaving = false,
   onSave,
 }) {
   const [permissions, setPermissions] = useState(initialPermissions);
+
+  useEffect(() => {
+    setPermissions(initialPermissions);
+  }, [initialPermissions]);
 
   const handleTogglePermission = (roleId, featureId) => {
     setPermissions((prev) => {
@@ -51,9 +56,9 @@ export default function AccessConfigTable({
             Batal
           </Button>
 
-          <Button variant="blue" onClick={handleSave}>
+          <Button variant="blue" onClick={handleSave} disabled={isSaving}>
             <Save size={16} />
-            Simpan Perubahan
+            {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
           </Button>
         </div>
       </div>

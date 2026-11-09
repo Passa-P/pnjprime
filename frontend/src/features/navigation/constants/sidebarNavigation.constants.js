@@ -3,7 +3,6 @@ import {
   Package,
   History,
   CreditCard,
-  Wallet,
   ClipboardCheck,
   View,
   UserCog,
@@ -15,10 +14,24 @@ import { ROUTES } from '@/constants/routes.constants';
 
 export const SIDEBAR_NAVIGATION = {
   [ROLES.CUSTOMER]: [
-    { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
-    { label: 'Pesanan Saya', path: ROUTES.MY_ORDERS, Icon: History },
-    { label: 'Pembayaran', path: ROUTES.PAYMENT, Icon: CreditCard },
-    // { label: 'Pengembalian Dana', path: ROUTES.REFUNDS, Icon: Wallet },
+    {
+      label: 'Dashboard',
+      path: ROUTES.DASHBOARD,
+      Icon: LayoutDashboard,
+      requiredPermission: 'DASHBOARD_VIEW',
+    },
+    {
+      label: 'Pesanan Saya',
+      path: ROUTES.MY_ORDERS,
+      Icon: History,
+      requiredPermission: 'LAYANAN_VIEW',
+    },
+    {
+      label: 'Pembayaran',
+      path: ROUTES.PAYMENT,
+      Icon: CreditCard,
+      requiredPermission: 'BAYAR_VIEW',
+    },
   ],
 
   [ROLES.ADMIN_RTPU]: [
@@ -26,21 +39,25 @@ export const SIDEBAR_NAVIGATION = {
       label: 'Kelola Katalog',
       path: ROUTES.CATALOG_MANAGEMENT,
       Icon: LayoutDashboard,
+      requiredPermission: 'PRODUK_VIEW',
     },
     {
       label: 'Pengajuan Katalog',
       path: ROUTES.CATALOG_SUBMISSION,
       Icon: Package,
+      requiredPermission: 'PRODUK_CREATE',
     },
     {
       label: 'List Pengajuan Layanan',
       path: ROUTES.LAYANAN_REQUESTS,
       Icon: ClipboardCheck,
+      requiredPermission: 'LAYANAN_VIEW',
     },
     {
       label: 'Riwayat Verifikasi Pengajuan Layanan',
       path: ROUTES.LAYANAN_VERIFICATION_HISTORY,
       Icon: ClipboardCheck,
+      requiredPermission: 'LAYANAN_VERIFY',
     },
   ],
 
@@ -49,17 +66,42 @@ export const SIDEBAR_NAVIGATION = {
       label: 'Kelola Katalog',
       path: ROUTES.CATALOG_MANAGEMENT,
       Icon: LayoutDashboard,
+      requiredPermission: 'PRODUK_VIEW',
     },
     {
       label: 'Pengajuan Katalog',
       path: ROUTES.CATALOG_SUBMISSION,
       Icon: Package,
+      requiredPermission: 'PROD_UNG_CREATE',
     },
     {
       label: 'Riwayat Pengajuan',
       path: ROUTES.CATALOG_SUBMISSION_HISTORY,
       Icon: History,
       end: false,
+      requiredPermission: 'PROD_UNG_VIEW',
+    },
+  ],
+
+  [ROLES.ADMIN_PENGELOLA]: [
+    {
+      label: 'Kelola Katalog',
+      path: ROUTES.CATALOG_MANAGEMENT,
+      Icon: LayoutDashboard,
+      requiredPermission: 'PRODUK_VIEW',
+    },
+    {
+      label: 'Pengajuan Katalog',
+      path: ROUTES.CATALOG_SUBMISSION,
+      Icon: Package,
+      requiredPermission: 'PROD_UNG_CREATE',
+    },
+    {
+      label: 'Riwayat Pengajuan',
+      path: ROUTES.CATALOG_SUBMISSION_HISTORY,
+      Icon: History,
+      end: false,
+      requiredPermission: 'PROD_UNG_VIEW',
     },
   ],
 
@@ -68,43 +110,69 @@ export const SIDEBAR_NAVIGATION = {
       label: 'List Pengajuan Katalog',
       path: ROUTES.CATALOG_SUBMISSION_LIST,
       Icon: Package,
+      requiredPermission: 'PROD_UNG_VERIFY',
     },
     {
       label: 'Riwayat Verifikasi Katalog',
       path: ROUTES.CATALOG_VERIFICATION_HISTORY,
       Icon: History,
+      requiredPermission: 'PROD_UNG_VERIFY',
     },
-    { label: 'Pemantauan', path: ROUTES.MONITORING, Icon: View },
+    {
+      label: 'Pemantauan',
+      path: ROUTES.MONITORING,
+      Icon: View,
+      requiredPermission: 'DASHBOARD_VIEW',
+    },
   ],
 
   [ROLES.DIREKTUR]: [
-    { label: 'Pemantauan', path: ROUTES.MONITORING, Icon: View },
+    {
+      label: 'Pemantauan',
+      path: ROUTES.MONITORING,
+      Icon: View,
+      requiredPermission: 'DASHBOARD_VIEW',
+    },
   ],
 
   [ROLES.SUPER_ADMIN]: [
-    { label: 'Dashboard', path: ROUTES.DASHBOARD, Icon: LayoutDashboard },
+    {
+      label: 'Dashboard',
+      path: ROUTES.DASHBOARD,
+      Icon: LayoutDashboard,
+      requiredPermission: 'DASHBOARD_VIEW',
+    },
     {
       label: 'Manajemen Pengguna',
       path: ROUTES.USER_MANAGEMENT,
       Icon: UserCog,
       end: false,
+      requiredPermission: 'USER_VIEW',
     },
     {
       label: 'Manajemen Role',
       path: ROUTES.ROLE_MANAGEMENT,
       Icon: FaShieldAlt,
       end: false,
+      requiredPermission: 'USER_VIEW',
     },
-    { label: 'Log Aktivitas', path: ROUTES.ACTIVITY_LOG, Icon: History },
+    {
+      label: 'Log Aktivitas',
+      path: ROUTES.ACTIVITY_LOG,
+      Icon: History,
+      requiredPermission: 'USER_VIEW',
+    },
     {
       label: 'List Pengajuan Katalog',
       path: ROUTES.CATALOG_SUBMISSION_LIST,
       Icon: Package,
+      requiredPermission: 'PROD_UNG_VERIFY',
     },
     {
       label: 'Riwayat Verifikasi Katalog',
       path: ROUTES.CATALOG_VERIFICATION_HISTORY,
       Icon: History,
+      requiredPermission: 'PROD_UNG_VERIFY',
     },
   ],
 };
