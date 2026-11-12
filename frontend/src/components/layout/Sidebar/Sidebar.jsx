@@ -27,7 +27,11 @@ export default function Sidebar() {
     });
   };
 
-  const menuItems = SIDEBAR_NAVIGATION[user?.role] ?? [];
+  const rawMenuItems = SIDEBAR_NAVIGATION[user?.role] ?? [];
+  const menuItems = rawMenuItems.filter((item) => {
+    if (!item.requiredPermission) return true;
+    return Boolean(user?.permissions?.[item.requiredPermission]);
+  });
   const isCustomer = user?.role === ROLES.CUSTOMER;
 
   return (

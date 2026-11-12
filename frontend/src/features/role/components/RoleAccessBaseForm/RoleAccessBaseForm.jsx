@@ -24,20 +24,23 @@ export default function RoleAccessBaseForm({
 }) {
   const isEdit = variant === 'edit';
   const roleDropdownOptions = roleOptions.map((role) => {
+    const isSuper = role.roleName?.toLowerCase() === 'super admin';
     const permissionCount =
-      role.id === 'ROLE-001'
+      isSuper
         ? 'Full Access'
         : `${(permissionsMap[role.id] || []).length} permission`;
 
     return {
-      value: role.id,
+      value: String(role.id),
       label: `${role.roleName} (${permissionCount})`,
     };
   });
 
   const selectedRoleId = formData.sourceRoleId;
+  const selectedRole = roleOptions.find((r) => String(r.id) === String(selectedRoleId));
+  const isSelectedSuper = selectedRole?.roleName?.toLowerCase() === 'super admin';
   const permissionCount =
-    selectedRoleId === 'ROLE-001'
+    isSelectedSuper
       ? 'Semua'
       : (permissionsMap[selectedRoleId] || []).length;
 

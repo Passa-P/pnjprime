@@ -1,4 +1,9 @@
-import { FaPenToSquare, FaUserCheck, FaUserXmark } from 'react-icons/fa6';
+import {
+  FaPenToSquare,
+  FaUserCheck,
+  FaUserXmark,
+  FaTrashCan,
+} from 'react-icons/fa6';
 import Badge from '@/components/ui/Badge/Badge';
 import Pagination from '@/components/ui/Pagination/Pagination';
 import styles from './RoleTable.module.css';
@@ -7,6 +12,7 @@ export default function RoleTable({
   roles = [],
   onEdit,
   onToggleStatus,
+  onDelete,
   paginationProps,
 }) {
   return (
@@ -76,6 +82,15 @@ export default function RoleTable({
                   >
                     <FaPenToSquare size={18} />
                   </button>
+                  {onDelete && role.roleName?.toLowerCase() !== 'super admin' && (
+                    <button
+                      className={styles.iconBtnRed}
+                      title="Hapus Role"
+                      onClick={() => onDelete?.(role)}
+                    >
+                      <FaTrashCan size={18} />
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>

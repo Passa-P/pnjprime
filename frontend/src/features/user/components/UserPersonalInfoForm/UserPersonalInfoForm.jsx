@@ -4,21 +4,23 @@ import styles from './UserPersonalInfoForm.module.css';
 
 export default function UserPersonalInfoForm({
   formData,
+  errors,
   onFormChange,
   variant = 'default',
+  isEdit = false,
 }) {
-  const isEdit = variant === 'edit';
+  const editMode = variant === 'edit' || isEdit;
 
   const handlePhoneChange = (e) => {
     const onlyNums = e.target.value.replace(/[^0-9]/g, '');
-    onFormChange('phone', onlyNums);
+    onFormChange('no_telp', onlyNums);
   };
 
   return (
-    <div className={`${styles.card} ${isEdit ? styles.editVariant : ''}`}>
+    <div className={`${styles.card} ${editMode ? styles.editVariant : ''}`}>
       <div className={styles.titleRow}>
         <h3 className={styles.sectionTitle}>Informasi Personal</h3>
-        {isEdit && <SquarePen size={18} className={styles.editIcon} />}
+        {editMode && <SquarePen size={18} className={styles.editIcon} />}
       </div>
 
       <hr className={styles.divider} />
@@ -28,15 +30,18 @@ export default function UserPersonalInfoForm({
           label="Nama Lengkap"
           required
           placeholder="Masukkan nama lengkap"
-          value={formData.name}
+          value={formData.nama_user}
+          error={errors?.nama_user}
           variant={variant}
-          onChange={(e) => onFormChange('name', e.target.value)}
+          onChange={(e) => onFormChange('nama_user', e.target.value)}
         />
-        <Input
-          label="ID Pengguna (Auto)"
-          value={formData.userId || formData.id}
-          disabled
-        />
+        {editMode && (
+          <Input
+            label="ID Pengguna (Auto)"
+            value={formData.id_user || '-'}
+            disabled
+          />
+        )}
       </div>
 
       <div className={styles.gridTwo}>
@@ -44,29 +49,49 @@ export default function UserPersonalInfoForm({
           label="Email"
           type="email"
           required
-          placeholder="andini.putri@pnj.ac.id"
+          placeholder="contoh@pnj.ac.id"
           value={formData.email}
+          error={errors?.email}
           variant={variant}
           onChange={(e) => onFormChange('email', e.target.value)}
         />
         <Input
           label="Nomor Telepon"
           type="text"
-          required
-          placeholder="08213232423"
-          value={formData.phone}
+          placeholder="08xx-xxxx-xxxx"
+          value={formData.no_telp}
+          error={errors?.no_telp}
           variant={variant}
           onChange={handlePhoneChange}
         />
       </div>
 
+      <div className={styles.gridTwo}>
+        <Input
+          label="No. KTP"
+          placeholder="Masukkan nomor KTP"
+          value={formData.no_ktp}
+          error={errors?.no_ktp}
+          variant={variant}
+          onChange={(e) => onFormChange('no_ktp', e.target.value)}
+        />
+        <Input
+          label="No. NPWP"
+          placeholder="Masukkan nomor NPWP"
+          value={formData.no_npwp}
+          error={errors?.no_npwp}
+          variant={variant}
+          onChange={(e) => onFormChange('no_npwp', e.target.value)}
+        />
+      </div>
+
       <div className={styles.fullRow}>
         <Input
-          label="Identitas Tambahan (NIM/NIP)"
-          placeholder="Masukkan NIM atau NIP"
-          value={formData.identityNumber || formData.nipNim || ''}
+          label="Alamat"
+          placeholder="Masukkan alamat lengkap"
+          value={formData.alamat}
           variant={variant}
-          onChange={(e) => onFormChange('identityNumber', e.target.value)}
+          onChange={(e) => onFormChange('alamat', e.target.value)}
         />
       </div>
     </div>
