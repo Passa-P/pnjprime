@@ -1,26 +1,65 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
 import Button from '@/components/ui/Button/Button';
+import Alert from '@/components/ui/Alert/Alert';
 import RoleTable from '@/features/role/components/RoleTable/RoleTable';
 import AccessConfigTable from '@/features/role/components/AccessConfigTable/AccessConfigTable';
 import usePagination from '@/hooks/usePagination';
-
+import useAuth from '@/features/auth/hooks/useAuth';
 import {
-  MOCK_ROLES,
-  ACCESS_MODULES,
-  INITIAL_ROLE_PERMISSIONS,
-} from './roleData';
+  getRolesPermissionsApi,
+  updatePermissionsMatrixApi,
+  deleteRoleApi,
+} from '@/features/role/services/roleService';
+
 import styles from './RoleManagement.module.css';
 
 export default function RoleManagement() {
   const navigate = useNavigate();
-  const [roles, setRoles] = useState(MOCK_ROLES);
+  const { fetchUserProfile } = useAuth();
+
+  const [roles, setRoles] = useState([]);
+  const [modules, setModules] = useState([]);
+  const [permissionsMatrix, setPermissionsMatrix] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(roles, 5);
+
+  const fetchData = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+    try {
+      const res = await getRolesPermissionsApi();
+      const payload = res.data || {};
+
+      setRoles(payload.roles || []);
+      setModules(payload.modules || []);
+      setPermissionsMatrix(payload.permissions || {});
+    } catch (err) {
+      setError(
+        err.response?.data?.message || 'Gagal memuat konfigurasi role dan hak akses.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  useEffect(() => {
+    if (!successMsg) return;
+    const timer = setTimeout(() => setSuccessMsg(''), 4000);
+    return () => clearTimeout(timer);
+  }, [successMsg]);
 
   const handleToggleStatus = (targetRole) => {
     setRoles((prev) =>
@@ -35,12 +74,54 @@ export default function RoleManagement() {
     );
   };
 
-  const handleSavePermissions = (updatedMatrix) => {
-    console.log('Saved Permissions Matrix:', updatedMatrix);
+  const handleSavePermissions = async (updatedMatrix) => {
+    setIsSaving(true);
+    setError('');
+    try {
+      const res = await updatePermissionsMatrixApi(updatedMatrix);
+      setSuccessMsg(res.message || 'Konfigurasi hak akses berhasil disimpan.');
+
+      // Refresh permissions matrix dan jumlah permission di tabel
+      await fetchData();
+
+      // Perbarui profile user yang sedang login agar izin baru langsung aktif
+      try {
+        await fetchUserProfile();
+      } catch {
+        // ignore
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message || 'Gagal menyimpan konfigurasi hak akses.'
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDeleteRole = async (targetRole) => {
+    if (
+      !window.confirm(
+        `Apakah Anda yakin ingin menghapus role "${targetRole.roleName}"?`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      await deleteRoleApi(targetRole.id);
+      setSuccessMsg(`Role "${targetRole.roleName}" berhasil dihapus.`);
+      fetchData();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Gagal menghapus role.');
+    }
   };
 
   return (
     <div className={styles.pageWrapper}>
+      {error && <Alert type="error">{error}</Alert>}
+      {successMsg && <Alert type="success">{successMsg}</Alert>}
+
       {/* Card 1: Tabel Daftar Role */}
       <div className={styles.mainCard}>
         <div className={styles.headerRow}>
@@ -61,27 +142,43 @@ export default function RoleManagement() {
           </Button>
         </div>
 
-        <RoleTable
-          roles={paginatedData}
-          onEdit={(role) => navigate(ROUTES.ROLE_EDIT.replace(':id', role.id))}
-          onToggleStatus={handleToggleStatus}
-          paginationProps={{
-            currentPage,
-            totalPages,
-            totalItems,
-            onPageChange,
-          }}
-        />
+        {isLoading ? (
+          <p style={{ textAlign: 'center', padding: '2rem' }}>
+            Memuat daftar role...
+          </p>
+        ) : (
+          <RoleTable
+            roles={paginatedData}
+            onEdit={(role) =>
+              navigate(ROUTES.ROLE_EDIT.replace(':id', role.id))
+            }
+            onToggleStatus={handleToggleStatus}
+            onDelete={handleDeleteRole}
+            paginationProps={{
+              currentPage,
+              totalPages,
+              totalItems,
+              onPageChange,
+            }}
+          />
+        )}
       </div>
 
       {/* Card 2: Tabel Konfigurasi Hak Akses */}
       <div className={styles.mainCard}>
-        <AccessConfigTable
-          roles={roles}
-          modules={ACCESS_MODULES}
-          initialPermissions={INITIAL_ROLE_PERMISSIONS}
-          onSave={handleSavePermissions}
-        />
+        {isLoading ? (
+          <p style={{ textAlign: 'center', padding: '2rem' }}>
+            Memuat konfigurasi hak akses...
+          </p>
+        ) : (
+          <AccessConfigTable
+            roles={roles}
+            modules={modules}
+            initialPermissions={permissionsMatrix}
+            isSaving={isSaving}
+            onSave={handleSavePermissions}
+          />
+        )}
       </div>
     </div>
   );

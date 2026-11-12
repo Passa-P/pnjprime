@@ -57,7 +57,10 @@ class UserController extends Controller
      */
     public function getRoles()
     {
-        $roles = Role::select('id_role', 'nama_role')->get();
+        $roles = Role::select('id_role', 'nama_role')
+            ->get()
+            ->unique('nama_role')
+            ->values();
 
         return response()->json([
             'success' => true,

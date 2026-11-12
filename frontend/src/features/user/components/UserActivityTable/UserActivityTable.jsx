@@ -18,24 +18,32 @@ export default function UserActivityTable({ activities = [] }) {
             </tr>
           </thead>
           <tbody>
-            {activities.map((act) => (
-              <tr key={act.id}>
-                <td className={styles.dateCell}>{act.waktu}</td>
-                <td className={styles.bold}>{act.aktivitas}</td>
-                <td className={styles.descCell}>{act.keterangan}</td>
-                <td>
-                  <span
-                    className={
-                      act.hasil === 'Berhasil'
-                        ? styles.successText
-                        : styles.failedText
-                    }
-                  >
-                    {act.hasil}
-                  </span>
+            {activities.length === 0 ? (
+              <tr>
+                <td colSpan={4} style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--color-subtitle)' }}>
+                  Belum ada catatan aktivitas.
                 </td>
               </tr>
-            ))}
+            ) : (
+              activities.map((act) => (
+                <tr key={act.id}>
+                  <td className={styles.dateCell}>{act.waktu}</td>
+                  <td className={styles.bold}>{act.aktivitas}</td>
+                  <td className={styles.descCell}>{act.keterangan}</td>
+                  <td>
+                    <span
+                      className={
+                        act.hasil === 'Berhasil'
+                          ? styles.successText
+                          : styles.failedText
+                      }
+                    >
+                      {act.hasil}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

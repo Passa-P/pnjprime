@@ -6,7 +6,13 @@ import Button from '@/components/ui/Button/Button';
 import Badge from '@/components/ui/Badge/Badge';
 import styles from './UserHeaderCard.module.css';
 
-export default function UserHeaderCard({ user, onBack, variant = 'default' }) {
+export default function UserHeaderCard({
+  user,
+  onBack,
+  onToggleStatus,
+  canEdit = true,
+  variant = 'default',
+}) {
   const navigate = useNavigate();
   const isEdit = variant === 'edit';
 
@@ -50,7 +56,7 @@ export default function UserHeaderCard({ user, onBack, variant = 'default' }) {
           <KeyRound size={16} />
           Reset Password
         </Button>
-        {!isEdit && (
+        {!isEdit && canEdit && (
           <Button
             variant="blue"
             onClick={() => navigate(ROUTES.USER_EDIT.replace(':id', user.id))}
@@ -59,19 +65,22 @@ export default function UserHeaderCard({ user, onBack, variant = 'default' }) {
             Edit Pengguna
           </Button>
         )}
-        <Button
-          variant={user.status === 'active' ? 'outlineRed' : 'outlineGreen'}
-        >
-          {user.status === 'active' ? (
-            <>
-              <UserX size={16} /> Nonaktifkan Akun
-            </>
-          ) : (
-            <>
-              <UserCheck size={16} /> Aktifkan Akun
-            </>
-          )}
-        </Button>
+        {canEdit && (
+          <Button
+            variant={user.status === 'active' ? 'outlineRed' : 'outlineGreen'}
+            onClick={() => onToggleStatus?.(user)}
+          >
+            {user.status === 'active' ? (
+              <>
+                <UserX size={16} /> Nonaktifkan Akun
+              </>
+            ) : (
+              <>
+                <UserCheck size={16} /> Aktifkan Akun
+              </>
+            )}
+          </Button>
+        )}
       </div>
     </div>
   );

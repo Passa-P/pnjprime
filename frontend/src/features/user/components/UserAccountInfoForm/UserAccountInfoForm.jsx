@@ -2,26 +2,23 @@ import { Info, SquarePen } from 'lucide-react';
 import Input from '@/components/ui/Input/Input';
 import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import Switch from '@/components/ui/Switch/Switch';
-import Checkbox from '@/components/ui/Checkbox/Checkbox';
-import { USER_ROLE_OPTIONS } from '@/pages/super-admin/UserManagement/userData';
 import styles from './UserAccountInfoForm.module.css';
 
 export default function UserAccountInfoForm({
   formData,
   errors,
   onFormChange,
+  roleOptions = [],
   variant = 'default',
+  isEdit = false,
 }) {
-  const isEdit = variant === 'edit';
-  const roleDropdownOptions = USER_ROLE_OPTIONS.filter(
-    (item) => item.value !== 'all'
-  );
+  const editMode = variant === 'edit' || isEdit;
 
   return (
-    <div className={`${styles.card} ${isEdit ? styles.editVariant : ''}`}>
+    <div className={`${styles.card} ${editMode ? styles.editVariant : ''}`}>
       <div className={styles.titleRow}>
         <h3 className={styles.sectionTitle}>Informasi Akun</h3>
-        {isEdit && <SquarePen size={18} className={styles.editIcon} />}
+        {editMode && <SquarePen size={18} className={styles.editIcon} />}
       </div>
 
       <hr className={styles.divider} />
@@ -30,33 +27,36 @@ export default function UserAccountInfoForm({
         <Dropdown
           label="Role"
           required
-          value={formData.role}
-          options={roleDropdownOptions}
+          value={formData.id_role}
+          options={roleOptions}
           variant={variant}
+          placeholder="Pilih Role"
           hint="Menentukan role akan mengatur hak akses modul secara otomatis."
           hintIcon={Info}
           hintColor="#0F9D96"
-          onChange={(val) => onFormChange('role', val)}
+          error={errors?.id_role}
+          onChange={(val) => onFormChange('id_role', val)}
         />
       </div>
 
       <div className={styles.gridTwo}>
         <Input
-          label="Password Awal"
+          label={editMode ? 'Password Baru (opsional)' : 'Password Awal'}
           type="password"
-          required
-          placeholder="Password123"
+          required={!editMode}
+          placeholder="Minimal 6 karakter"
           value={formData.password}
+          error={errors?.password}
           variant={variant}
           onChange={(e) => onFormChange('password', e.target.value)}
         />
         <Input
           label="Konfirmasi Password"
           type="password"
-          required
-          placeholder="Password123"
+          required={!editMode}
+          placeholder="Ulangi password"
           value={formData.confirmPassword}
-          error={errors.confirmPassword}
+          error={errors?.confirmPassword}
           variant={variant}
           onChange={(e) => onFormChange('confirmPassword', e.target.value)}
         />
@@ -70,17 +70,6 @@ export default function UserAccountInfoForm({
             variant={variant}
             className={styles.switchWrapper}
             onChange={(checked) => onFormChange('isActive', checked)}
-          />
-        </div>
-
-        <div className={styles.checkboxGroup}>
-          <Checkbox
-            id="sendActivationEmail"
-            label="Kirim instruksi aktivasi melalui email"
-            checked={formData.sendActivationEmail}
-            onChange={(e) =>
-              onFormChange('sendActivationEmail', e.target.checked)
-            }
           />
         </div>
       </div>
