@@ -17,32 +17,160 @@ use App\Models\MetodePengiriman;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage; // 👈 BARU
-use Illuminate\Support\Str;             // 👈 BARU
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PengajuanLayananController extends Controller
 {
+    private const JAM_BUKA  = '07:00:00';
+    private const JAM_TUTUP = '17:00:00';
+
+    /**
+     * Jumlah jam dari paket durasi. null = Full Day (termasuk data lama yang kosong).
+     * Contoh: "3_jam" => 3, "full_day" => null
+     */
+    private function jamDurasi(?string $durasi): ?int
+    {
+        if (!$durasi || $durasi === 'full_day') {
+            return null;
+        }
+
+        return (int) explode('_', $durasi)[0];
+    }
+
+    /**
+     * Tentukan jam mulai & selesai sesuai paket ruangan.
+     * Full Day : otomatis 07:00 - 17:00.
+     * N Jam    : jam_mulai wajib diisi, jam_selesai = jam_mulai + N, tidak boleh lewat 17:00.
+     */
+    private function tentukanJam(Ruangan $ruangan, array $item, int $index): array
+    {
+        $jam = $this->jamDurasi($ruangan->durasi_sewa);
+
+        if ($jam === null) {
+            return [self::JAM_BUKA, self::JAM_TUTUP];
+        }
+
+        if (empty($item['jam_mulai'])) {
+            throw ValidationException::withMessages([
+                "ruangan_items.$index.jam_mulai" => "Jam mulai wajib diisi untuk paket {$jam} jam.",
+            ]);
+        }
+
+        $mulai   = Carbon::createFromFormat('H:i', $item['jam_mulai']);
+        $selesai = $mulai->copy()->addHours($jam);
+
+        $mulaiStr   = $mulai->format('H:i:s');
+        $selesaiStr = $selesai->format('H:i:s');
+
+        // addHours melewati tengah malam => tanggal berubah, dianggap melewati jam tutup
+        $lewatHari = $selesai->toDateString() !== $mulai->toDateString();
+
+        if ($mulaiStr < self::JAM_BUKA || $lewatHari || $selesaiStr > self::JAM_TUTUP) {
+            throw ValidationException::withMessages([
+                "ruangan_items.$index.jam_mulai" => 'Jam sewa harus berada dalam jam operasional 07:00 - 17:00.',
+            ]);
+        }
+
+        return [$mulaiStr, $selesaiStr];
+    }
+
+    /**
+     * Cek bentrok jadwal: tanggal beririsan DAN jam beririsan.
+     * Data lama tanpa jam dianggap Full Day. Pengajuan Ditolak/Dibatalkan diabaikan.
+     */
+    private function adaBentrok(int $idRuangan, string $tglMulai, string $tglSelesai, string $jamMulai, string $jamSelesai): bool
+    {
+        return DetailRuangan::where('id_ruangan', $idRuangan)
+            ->whereDate('tanggal_mulai', '<=', $tglSelesai)
+            ->whereDate('tanggal_selesai', '>=', $tglMulai)
+            ->where(function ($q) use ($jamMulai, $jamSelesai) {
+                $q->whereNull('jam_mulai')
+                  ->orWhere(function ($q2) use ($jamMulai, $jamSelesai) {
+                      $q2->where('jam_mulai', '<', $jamSelesai)
+                         ->where('jam_selesai', '>', $jamMulai);
+                  });
+            })
+            ->whereHas('pengajuanLayanan', function ($q) {
+                $q->whereNotIn('status_pengajuan', ['Ditolak', 'Dibatalkan']);
+            })
+            ->exists();
+    }
+
+    /**
+     * Hitung add-on yang dipilih customer.
+     * Harga & stok SELALU diambil dari ruangan.fasilitas, bukan dari frontend.
+     * Add-on dihitung sekali per booking (tidak dikali hari).
+     *
+     * @return array{0: array, 1: float} [snapshot add-on, total harga add-on]
+     */
+    private function hitungAddons(Ruangan $ruangan, array $addonsInput, int $index): array
+    {
+        $records = [];
+        $total   = 0.0;
+        $master  = collect($ruangan->fasilitas ?? []);
+
+        foreach ($addonsInput as $a) {
+            $found = $master->first(fn ($f) => strcasecmp($f['nama'] ?? '', $a['nama']) === 0);
+
+            if (!$found) {
+                throw ValidationException::withMessages([
+                    "ruangan_items.$index.addons" => "Add-on '{$a['nama']}' tidak tersedia untuk ruangan ini.",
+                ]);
+            }
+
+            if ($a['jumlah'] > ($found['jumlah'] ?? 1)) {
+                throw ValidationException::withMessages([
+                    "ruangan_items.$index.addons" => "Jumlah '{$a['nama']}' melebihi stok yang tersedia.",
+                ]);
+            }
+
+            $harga  = (float)($found['harga'] ?? 0);
+            $total += $harga * $a['jumlah'];
+
+            $records[] = [
+                'nama'         => $found['nama'],
+                'jumlah'       => $a['jumlah'],
+                'harga_satuan' => $harga, // snapshot: tidak berubah walau admin mengubah harga nanti
+            ];
+        }
+
+        return [$records, $total];
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
             'keterangan'      => 'nullable|string',
+            'tipe_pemesan'    => 'nullable|in:company,individual',
+            'no_ktp'          => 'nullable|string|max:32',
+            'no_npwp'         => 'nullable|string|max:32',
+            'kode_marketing'  => 'nullable|string|max:50',
+
             'produk_items'    => 'nullable|array',
             'produk_items.*.id_produk' => 'required_with:produk_items|exists:produk,id_produk',
             'produk_items.*.jumlah'    => 'required_with:produk_items|integer|min:1',
-            'produk_items.*.id_metode_pengiriman' => 'nullable|exists:metode_pengiriman,id_metode_pengiriman', 
+            'produk_items.*.id_metode_pengiriman' => 'nullable|exists:metode_pengiriman,id_metode_pengiriman',
 
             'ruangan_items'   => 'nullable|array',
-            'ruangan_items.*.id_ruangan'       => 'required_with:ruangan_items|exists:ruangan,id_ruangan',
-            'ruangan_items.*.tanggal_mulai'   => 'required_with:ruangan_items|date',
-            'ruangan_items.*.tanggal_selesai' => 'required_with:ruangan_items|date|after_or_equal:ruangan_items.*.tanggal_mulai',
-            'ruangan_items.*.jumlah'          => 'nullable|integer|min:1',
-            'ruangan_items.*.keperluan'       => 'nullable|string',
+            'ruangan_items.*.id_ruangan'          => 'required_with:ruangan_items|exists:ruangan,id_ruangan',
+            'ruangan_items.*.tanggal_mulai'       => 'required_with:ruangan_items|date',
+            'ruangan_items.*.tanggal_selesai'     => 'required_with:ruangan_items|date|after_or_equal:ruangan_items.*.tanggal_mulai',
+            'ruangan_items.*.jam_mulai'           => 'nullable|date_format:H:i',
+            'ruangan_items.*.jumlah'              => 'nullable|integer|min:1',
+            'ruangan_items.*.jumlah_peserta'      => 'nullable|integer|min:1',
+            'ruangan_items.*.keperluan'           => 'nullable|string',
+            'ruangan_items.*.permintaan_tambahan' => 'nullable|string',
+            'ruangan_items.*.addons'              => 'nullable|array',
+            'ruangan_items.*.addons.*.nama'       => 'required|string|distinct:ignore_case',
+            'ruangan_items.*.addons.*.jumlah'     => 'required|integer|min:1',
 
             'jasa_items'      => 'nullable|array',
             'jasa_items.*.id_jasa'  => 'required_with:jasa_items|exists:jasa,id_jasa',
             'jasa_items.*.jumlah'   => 'nullable|integer|min:1',
             'jasa_items.*.catatan'  => 'nullable|string',
-            
+
             'id_metode_pembayaran' => 'nullable|exists:metode_pembayaran,id_metode_pembayaran',
         ]);
 
@@ -93,22 +221,64 @@ class PengajuanLayananController extends Controller
             // 2. Ruangan
             $ruanganRecords = [];
             if ($hasRuangan) {
-                foreach ($validated['ruangan_items'] as $item) {
-                    $ruangan = Ruangan::find($item['id_ruangan']);
+                foreach ($validated['ruangan_items'] as $index => $item) {
+                    $ruangan = Ruangan::lockForUpdate()->find($item['id_ruangan']);
+
+                    if ($ruangan->status_verifikasi !== 'disetujui') {
+                        throw ValidationException::withMessages([
+                            "ruangan_items.$index.id_ruangan" => 'Ruangan ini belum tersedia untuk disewa.',
+                        ]);
+                    }
+
+                    $peserta = $item['jumlah_peserta'] ?? null;
+                    if ($peserta && $ruangan->kapasitas && $peserta > $ruangan->kapasitas) {
+                        throw ValidationException::withMessages([
+                            "ruangan_items.$index.jumlah_peserta" =>
+                                "Jumlah peserta melebihi kapasitas ruangan ({$ruangan->kapasitas} orang).",
+                        ]);
+                    }
+
+                    [$jamMulai, $jamSelesai] = $this->tentukanJam($ruangan, $item, $index);
+
+                    if ($this->adaBentrok(
+                        $ruangan->id_ruangan,
+                        $item['tanggal_mulai'],
+                        $item['tanggal_selesai'],
+                        $jamMulai,
+                        $jamSelesai
+                    )) {
+                        throw ValidationException::withMessages([
+                            "ruangan_items.$index.tanggal_mulai" =>
+                                "Ruangan '{$ruangan->nama_ruangan}' sudah dipesan pada tanggal/jam tersebut.",
+                        ]);
+                    }
 
                     $start = Carbon::parse($item['tanggal_mulai']);
                     $end   = Carbon::parse($item['tanggal_selesai']);
                     $days  = max(1, $start->diffInDays($end) + 1);
+                    $qty   = $item['jumlah'] ?? 1;
 
-                    $qty = $item['jumlah'] ?? 1;
+                    [$addonRecords, $totalAddon] = $this->hitungAddons($ruangan, $item['addons'] ?? [], $index);
+
+                    // Ruangan: harga flat per paket per hari. Add-on: sekali per booking.
                     $subtotal += (float)$ruangan->harga_sewa * $days * $qty;
+                    $subtotal += $totalAddon;
 
                     $ruanganRecords[] = [
-                        'id_ruangan'      => $ruangan->id_ruangan,
-                        'tanggal_mulai'   => $item['tanggal_mulai'],
-                        'tanggal_selesai' => $item['tanggal_selesai'],
-                        'jumlah'          => $qty,
-                        'keperluan'       => $item['keperluan'] ?? 'Sewa Fasilitas / Kegiatan',
+                        'id_ruangan'          => $ruangan->id_ruangan,
+                        'tanggal_mulai'       => $item['tanggal_mulai'],
+                        'tanggal_selesai'     => $item['tanggal_selesai'],
+                        'jam_mulai'           => $jamMulai,
+                        'jam_selesai'         => $jamSelesai,
+                        'jumlah'              => $qty,
+                        'jumlah_peserta'      => $peserta,
+                        'keperluan'           => $item['keperluan'] ?? 'Sewa Fasilitas / Kegiatan',
+                        'permintaan_tambahan' => $item['permintaan_tambahan'] ?? null,
+                        'kode_marketing'      => $validated['kode_marketing'] ?? null,
+                        'tipe_pemesan'        => $validated['tipe_pemesan'] ?? null,
+                        'no_ktp'              => $validated['no_ktp'] ?? null,
+                        'no_npwp'             => $validated['no_npwp'] ?? null,
+                        'addons'              => $addonRecords ?: null,
                     ];
                 }
             }
@@ -137,7 +307,7 @@ class PengajuanLayananController extends Controller
                 $persentasePajak = $pajak ? (float)$pajak->persentase_pajak : 11.00;
                 $nominalPajak    = round($subtotal * ($persentasePajak / 100), 2);
             }
-            
+
             $totalBayar = $subtotal + $nominalPajak;
 
             // 5. Jenis Pengajuan
@@ -161,6 +331,10 @@ class PengajuanLayananController extends Controller
                 'persentase_pajak'   => $persentasePajak,
             ]);
 
+            // Nomor booking dari id (unik). Assign langsung, jadi tidak perlu masuk $fillable.
+            $pengajuan->nomor_booking = sprintf('BKG-%s-%04d', now()->format('Y'), $pengajuan->id_pengajuan);
+            $pengajuan->save();
+
             // 7. Simpan Detail
             foreach ($produkRecords as $p) {
                 $p['id_pengajuan'] = $pengajuan->id_pengajuan;
@@ -178,7 +352,6 @@ class PengajuanLayananController extends Controller
             }
 
             // 8. Pembayaran
-            // 👈 DIUBAH: pre-order = transfer manual (rekening kampus), ready stock = payment gateway
             $tipeAlur = $hasPreOrder ? 'rekening_kampus' : 'payment_gateway';
             $gatewayToken = null;
             $gatewayUrl   = null;
@@ -188,7 +361,7 @@ class PengajuanLayananController extends Controller
                 $gatewayUrl   = "https://app.sandbox.midtrans.com/snap/v2/vtweb/{$gatewayToken}";
             }
 
-            $pembayaran = Pembayaran::create([
+            Pembayaran::create([
                 'id_pengajuan'          => $pengajuan->id_pengajuan,
                 'id_metode_pembayaran'  => $validated['id_metode_pembayaran'] ?? null,
                 'tipe_alur'             => $tipeAlur,
@@ -214,7 +387,7 @@ class PengajuanLayananController extends Controller
         });
     }
 
-    // 👈 BARU: upload bukti transfer manual -> status pembayaran jadi Lunas
+    // Upload bukti transfer manual -> status pembayaran jadi Lunas
     public function uploadBukti(Request $request, $id)
     {
         $request->validate([
@@ -273,9 +446,9 @@ class PengajuanLayananController extends Controller
 
         $query = PengajuanLayanan::with([
             'pajak:id_pajak,nama_pajak,persentase_pajak',
-            'detailProduks.produk:id_produk,nama_produk,harga_produk',
+            'detailProduks.produk:id_produk,nama_produk,harga_produk,tipe_transaksi,status_ketersediaan',
             'detailProduks.produk.medias',
-            'detailRuangans.ruangan:id_ruangan,nama_ruangan,harga_sewa',
+            'detailRuangans.ruangan:id_ruangan,nama_ruangan,jenis_ruangan,lokasi,kapasitas,harga_sewa,durasi_sewa',
             'detailRuangans.ruangan.medias',
             'detailJasas.jasa:id_jasa,nama_jasa',
             'pembayaran.metodePembayaran',
@@ -289,8 +462,8 @@ class PengajuanLayananController extends Controller
             $query->where('jenis_pengajuan', $request->query('jenis_pengajuan'));
         }
 
-        $perPage = (int)$request->query('per_page', 10);
-        $data = $query->orderBy('created_at', 'desc')->paginate($perPage);
+        // $perPage = (int)$request->query('per_page', 10);
+        $data = $query->orderBy('created_at', 'desc')->get();
 
         return response()->json([
             'success' => true,
@@ -382,80 +555,100 @@ class PengajuanLayananController extends Controller
         ]);
     }
 
-    public function indexAdmin(Request $request)
-    {
-        $query = PengajuanLayanan::with([
-            'user:id_user,nama_user,email,no_telp',
-            'pajak:id_pajak,nama_pajak,persentase_pajak',
-            'pembayaran.metodePembayaran',
-            'detailProduks.produk',
-            'detailRuangans.ruangan',
-            'detailJasas.jasa',
-        ]);
+public function indexAdmin(Request $request)
+{
+    $query = PengajuanLayanan::with([
+        'user:id_user,nama_user,email,no_telp',
+        'pajak:id_pajak,nama_pajak,persentase_pajak',
+        'pembayaran.metodePembayaran',
+        'detailProduks.produk.medias',
+        'detailRuangans.ruangan.medias',
+        'detailJasas.jasa',
+    ]);
 
-        if ($request->filled('status')) {
-            $query->where('status_pengajuan', $request->query('status'));
-        }
-        if ($request->filled('jenis_pengajuan')) {
-            $query->where('jenis_pengajuan', $request->query('jenis_pengajuan'));
-        }
-        if ($request->filled('search')) {
-            $search = $request->query('search');
-            $query->whereHas('user', function ($q) use ($search) {
-                $q->where('nama_user', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%");
-            });
-        }
-        if ($request->filled('start_date') && $request->filled('end_date')) {
-            $query->whereBetween('tanggal_pengajuan', [$request->query('start_date'), $request->query('end_date')]);
-        }
-
-        $perPage = (int)$request->query('per_page', 10);
-        $data = $query->orderBy('created_at', 'desc')->paginate($perPage);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Daftar seluruh pengajuan layanan berhasil diambil.',
-            'data'    => $data,
-        ]);
+    // status boleh dipisah koma: ?status=Disetujui,Ditolak
+    if ($request->filled('status')) {
+        $query->whereIn('status_pengajuan', array_map('trim', explode(',', $request->query('status'))));
     }
-
-    public function verifikasi(Request $request, $id)
-    {
-        $pengajuan = PengajuanLayanan::with('detailProduks')->find($id);
-
-        if (!$pengajuan) {
-            return response()->json(['success' => false, 'message' => 'Data tidak ditemukan.'], 404);
-        }
-
-        $validated = $request->validate([
-            'status_pengajuan'   => 'required|in:Disetujui,Ditolak,Revisi,Diproses,Selesai',
-            'catatan_verifikasi' => 'nullable|string',
-        ]);
-
-        DB::transaction(function () use ($pengajuan, $validated) {
-            if ($validated['status_pengajuan'] === 'Ditolak' && $pengajuan->status_pengajuan !== 'Ditolak') {
-                foreach ($pengajuan->detailProduks as $item) {
-                    Produk::where('id_produk', $item->id_produk)->increment('kuantitas', $item->jumlah);
-                }
-            }
-
-            $pengajuan->update([
-                'status_pengajuan'   => $validated['status_pengajuan'],
-                'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
-                'tanggal_verifikasi' => now()->toDateString(),
-            ]);
-
-            if ($validated['status_pengajuan'] === 'Disetujui' && $pengajuan->pembayaran) {
-                if ($pengajuan->pembayaran->status_verifikasi === 'Menunggu Pembayaran' || empty($pengajuan->pembayaran->status_verifikasi)) {
-                    $pengajuan->pembayaran->update(['status_verifikasi' => 'Menunggu Pembayaran']);
-                }
-            }
+    if ($request->filled('jenis_pengajuan')) {
+        $query->where('jenis_pengajuan', $request->query('jenis_pengajuan'));
+    }
+    if ($request->filled('search')) {
+        $search = $request->query('search');
+        $query->whereHas('user', function ($q) use ($search) {
+            $q->where('nama_user', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%");
         });
-
-        return response()->json([
-            'success' => true,
-            'message' => "Pengajuan layanan berhasil diverifikasi.",
-            'data'    => $pengajuan->load(['user:id_user,nama_user,email', 'pajak', 'pembayaran']),
-        ]);
     }
+    if ($request->filled('start_date') && $request->filled('end_date')) {
+        $query->whereBetween('tanggal_pengajuan', [$request->query('start_date'), $request->query('end_date')]);
+    }
+
+    // get(): paginasi dilakukan frontend (sama seperti myPengajuan)
+    $data = $query->orderBy('created_at', 'desc')->get();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Daftar seluruh pengajuan layanan berhasil diambil.',
+        'data'    => $data,
+    ]);
+}
+
+public function verifikasi(Request $request, $id)
+{
+    $pengajuan = PengajuanLayanan::with(['detailProduks', 'pembayaran'])->find($id);
+
+    if (!$pengajuan) {
+        return response()->json(['success' => false, 'message' => 'Data tidak ditemukan.'], 404);
+    }
+
+    $validated = $request->validate([
+        'status_pengajuan'   => 'required|in:Disetujui,Ditolak,Revisi,Diproses,Selesai',
+        'catatan_verifikasi' => 'required_if:status_pengajuan,Ditolak|nullable|string|max:500',
+    ], [
+        'catatan_verifikasi.required_if' => 'Alasan wajib diisi untuk penolakan / revisi.',
+    ]);
+
+    // Transisi status yang diizinkan
+    $allowed = [
+        'Menunggu Verifikasi' => ['Disetujui', 'Ditolak', 'Revisi'],
+        'Revisi'              => ['Disetujui', 'Ditolak'],
+        'Disetujui'           => ['Diproses', 'Selesai'],
+        'Diproses'            => ['Selesai'],
+    ];
+
+    $dari = $pengajuan->status_pengajuan;
+    $ke   = $validated['status_pengajuan'];
+
+    if (!in_array($ke, $allowed[$dari] ?? [], true)) {
+        return response()->json([
+            'success' => false,
+            'message' => "Status '{$dari}' tidak dapat diubah menjadi '{$ke}'.",
+        ], 422);
+    }
+
+    DB::transaction(function () use ($pengajuan, $validated, $ke) {
+        if ($ke === 'Ditolak') {
+            foreach ($pengajuan->detailProduks as $item) {
+                Produk::where('id_produk', $item->id_produk)->increment('kuantitas', $item->jumlah);
+            }
+
+            // Belum dibayar -> pembayaran ikut dibatalkan. Yang sudah Lunas dibiarkan (perlu proses refund manual)
+            if ($pengajuan->pembayaran && $pengajuan->pembayaran->status_verifikasi !== 'Lunas') {
+                $pengajuan->pembayaran->update(['status_verifikasi' => 'Dibatalkan']);
+            }
+        }
+
+        $pengajuan->update([
+            'status_pengajuan'   => $ke,
+            'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
+            'tanggal_verifikasi' => now()->toDateString(),
+        ]);
+    });
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Pengajuan layanan berhasil diverifikasi.',
+        'data'    => $pengajuan->fresh()->load(['user:id_user,nama_user,email', 'pajak', 'pembayaran']),
+    ]);
+}
 }

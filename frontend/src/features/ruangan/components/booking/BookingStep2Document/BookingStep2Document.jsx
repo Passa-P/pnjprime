@@ -30,13 +30,14 @@ export default function BookingStep2Document({
     bookingType: formData.bookingType || '',
     useSavedData: formData.useSavedData ?? null,
 
-    companyNpwpNumber: formData.companyNpwpNumber || '',
+    companyNpwpNumber:
+      formData.companyNpwpNumber || savedDocuments.companyNpwpNumber || '',
     companyNpwpFile: formData.companyNpwpFile || null,
 
-    ktpNumber: formData.ktpNumber || '',
+    ktpNumber: formData.ktpNumber || savedDocuments.ktpNumber || '',
     ktpFile: formData.ktpFile || null,
 
-    npwpNumber: formData.npwpNumber || '',
+    npwpNumber: formData.npwpNumber || savedDocuments.npwpNumber || '',
     npwpFile: formData.npwpFile || null,
   };
 

@@ -6,16 +6,25 @@ import Button from '@/components/ui/Button/Button';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
 import ProdukIdentityForm from '@/features/produk/components/management/ProdukIdentityForm/ProdukIdentityForm';
 import ProdukPricingForm from '@/features/produk/components/management/ProdukPricingForm/ProdukPricingForm';
-import initialEditProdukData from '@/features/produk/data/editProdukDetail';
+import apiClient from '@/lib/apiClient';
+import {
+  toUploaderImages,
+  appendNewMedia,
+  removedMediaIds,
+} from '@/utils/editMedia';
 
 import styles from './EditProdukModal.module.css';
 
-export default function EditProdukModal({ onClose, onSave }) {
+export default function EditProdukModal({ item, onClose, onSaved }) {
+  const raw = item?._raw;
+
   const [images, setImages] = useState([]);
   const [activeTab, setActiveTab] = useState('desc');
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const [produkForm, setProdukForm] = useState({
-    category: '',
+    category: 'featured',
     name: '',
     sku: '',
     type: '',
@@ -32,36 +41,75 @@ export default function EditProdukModal({ onClose, onSave }) {
   });
 
   useEffect(() => {
-    setProdukForm({
-      category: initialEditProdukData.category,
-      name: initialEditProdukData.name,
-      sku: initialEditProdukData.sku,
-      type: initialEditProdukData.type,
-      department: initialEditProdukData.department,
-      poDuration: initialEditProdukData.poDuration,
-      description: initialEditProdukData.description,
-      specification: initialEditProdukData.specification,
-      sellPrice: initialEditProdukData.sellPrice,
-      cogs: initialEditProdukData.cogs,
-      stock: initialEditProdukData.stock,
-      alertStock: initialEditProdukData.alertStock,
-      rentPrice: initialEditProdukData.rentPrice,
-      rentDuration: initialEditProdukData.rentDuration,
-    });
+    if (!raw) return;
 
-    setImages(initialEditProdukData.images);
-  }, []);
+    const isRent = raw.tipe_transaksi === 'sewa';
+    const price = String(Math.round(Number(raw.harga_produk) || 0));
 
-  const handleSubmit = (e) => {
+    setProdukForm((prev) => ({
+      ...prev,
+      category: isRent ? 'rental' : 'featured',
+      name: raw.nama_produk || '',
+      type: raw.jenis_produk || '',
+      department: raw.user?.jurusan || '',
+      description: raw.deskripsi || '',
+      specification: raw.spesifikasi || '',
+      sellPrice: isRent ? '' : price,
+      rentPrice: isRent ? price : '',
+      stock: String(raw.kuantitas ?? ''),
+    }));
+
+    setImages(toUploaderImages(raw.medias));
+  }, [raw]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSave?.({
-      ...produkForm,
-      images,
-    });
-    onClose?.();
+    if (isSaving || !raw) return;
+
+    setIsSaving(true);
+    setError('');
+
+    try {
+      const fd = new FormData();
+      fd.append('nama_produk', produkForm.name);
+      fd.append('jenis_produk', produkForm.type);
+      fd.append('deskripsi', produkForm.description);
+      fd.append('spesifikasi', produkForm.specification);
+      fd.append(
+        'harga_produk',
+        String(produkForm.sellPrice || produkForm.rentPrice || 0).replace(/\D/g, '') || '0'
+      );
+      fd.append('kuantitas', produkForm.stock || 0);
+      fd.append('tipe_transaksi', produkForm.category === 'featured' ? 'jual' : 'sewa');
+
+      appendNewMedia(fd, images);
+
+      const res = await apiClient.post(`/produk/${raw.id_produk}`, fd);
+
+      const toDelete = removedMediaIds(raw.medias, images);
+      await Promise.allSettled(toDelete.map((id) => apiClient.delete(`/media/${id}`)));
+
+      const updated = res.data.data;
+      if (toDelete.length) {
+        updated.medias = (updated.medias || []).filter(
+          (m) => !toDelete.includes(m.id_media)
+        );
+      }
+
+      onSaved?.(updated);
+      onClose?.();
+    } catch (err) {
+      const errs = err.response?.data?.errors;
+      setError(
+        errs
+          ? Object.values(errs).flat().join(' ')
+          : err.response?.data?.message || 'Gagal menyimpan perubahan.'
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  // Bungkus JSX modal dengan createPortal ke document.body
   return createPortal(
     <div className={styles.modalOverlay} onClick={onClose}>
       <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
@@ -111,12 +159,12 @@ export default function EditProdukModal({ onClose, onSave }) {
             />
           </div>
 
+          {error && (
+            <p style={{ color: 'red', fontSize: 14, margin: '0 0 12px' }}>{error}</p>
+          )}
+
           <div className={styles.actionRow}>
-            <Button
-              variant="outlineYellowDarkText"
-              onClick={onClose}
-              type="button"
-            >
+            <Button variant="outlineYellowDarkText" onClick={onClose} type="button">
               <ArrowLeft size={16} />
               Kembali
             </Button>
@@ -124,14 +172,15 @@ export default function EditProdukModal({ onClose, onSave }) {
               variant="yellowDarkText"
               onClick={handleSubmit}
               type="button"
+              disabled={isSaving}
             >
               <Send size={16} />
-              Simpan & Update Produk
+              {isSaving ? 'Menyimpan...' : 'Simpan & Update Produk'}
             </Button>
           </div>
         </div>
       </div>
     </div>,
-    document.body // <-- Dipindahkan langsung ke root body
+    document.body
   );
 }

@@ -17,6 +17,8 @@ class Ruangan extends Model
         'kapasitas',
         'deskripsi',
         'harga_sewa',
+        'durasi_sewa',
+        'fasilitas',
         'status_verifikasi',
         'tanggal_verifikasi',
         'catatan_verifikasi',
@@ -28,26 +30,22 @@ class Ruangan extends Model
             'kapasitas'          => 'integer',
             'harga_sewa'         => 'decimal:2',
             'tanggal_verifikasi' => 'date',
+            'fasilitas'          => 'array',
         ];
     }
 
-    // Relasi: Ruangan dimiliki oleh User (Admin Pengelola / P3M / RTPU)
     public function user()
     {
         return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 
-    // Relasi: Ruangan memiliki banyak Media
     public function medias()
     {
         return $this->hasMany(Media::class, 'id_ruangan', 'id_ruangan');
     }
 
-    // Relasi: Ruangan ada di banyak DetailRuangan
     public function detailRuangans()
     {
         return $this->hasMany(DetailRuangan::class, 'id_ruangan', 'id_ruangan');
     }
-
-
 }

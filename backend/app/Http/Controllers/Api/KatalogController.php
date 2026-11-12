@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 
 class KatalogController extends Controller
 {
+    // Hanya item yang sudah disetujui Pimpinan RTPU / Super Admin yang tampil di katalog
+    private const DISETUJUI = 'disetujui';
+
     private function perPage(Request $r): int
     {
         return max(1, min((int) $r->query('per_page', 12), 50));
@@ -25,17 +28,16 @@ class KatalogController extends Controller
         return asset($mediaAsli ? $mediaAsli->url_file : "images/{$placeholder}");
     }
 
-    // Helper untuk mendapatkan nama unit pengunggah
     private function getUnitName($item)
     {
         if (!$item->user) return 'PNJ';
-        // Prioritaskan jurusan, jika kosong pakai role
         return $item->user->jurusan ?? $item->user->role->nama_role ?? 'PNJ';
     }
 
     public function produk(Request $request)
     {
         $query = Produk::query()
+            ->where('status_verifikasi', self::DISETUJUI)
             ->with(['medias', 'user.role'])
             ->withSum('detailProduks as jumlah_pesanan', 'jumlah');
 
@@ -70,13 +72,14 @@ class KatalogController extends Controller
             'gambar'         => $this->gambar($p, 'placeholder-produk.png'),
             'tipe_transaksi' => $p->tipe_transaksi,
             'department'     => $this->getUnitName($p),
-            'status_ketersediaan' => $p->status_ketersediaan ?? 'ready', // 👈 TAMBAHIN INI
+            'status_ketersediaan' => $p->status_ketersediaan ?? 'ready',
         ]));
     }
 
     public function ruangan(Request $request)
     {
         $query = Ruangan::query()
+            ->where('status_verifikasi', self::DISETUJUI)
             ->with(['medias', 'user.role'])
             ->withCount('detailRuangans as jumlah_pesanan');
 
@@ -105,6 +108,7 @@ class KatalogController extends Controller
             'kapasitas'      => $r->kapasitas,
             'deskripsi'      => $r->deskripsi,
             'harga_sewa'     => (float) $r->harga_sewa,
+            'durasi_sewa'    => $r->durasi_sewa ?? 'full_day',
             'jumlah_pesanan' => (int) $r->jumlah_pesanan,
             'gambar'         => $this->gambar($r, 'placeholder-ruangan.png'),
             'department'     => $this->getUnitName($r),
@@ -115,6 +119,7 @@ class KatalogController extends Controller
     {
         $query = Jasa::query()
             ->where('status', 'aktif')
+            ->where('status_verifikasi', self::DISETUJUI)
             ->with(['jenisJasa', 'medias', 'user.role'])
             ->withSum('detailJasas as jumlah_pesanan', 'jumlah');
 
@@ -148,8 +153,8 @@ class KatalogController extends Controller
     public function jenis(string $tipe)
     {
         return response()->json(match ($tipe) {
-            'produk'  => Produk::distinct()->orderBy('jenis_produk')->pluck('jenis_produk'),
-            'ruangan' => Ruangan::distinct()->orderBy('jenis_ruangan')->pluck('jenis_ruangan'),
+            'produk'  => Produk::where('status_verifikasi', self::DISETUJUI)->distinct()->orderBy('jenis_produk')->pluck('jenis_produk'),
+            'ruangan' => Ruangan::where('status_verifikasi', self::DISETUJUI)->distinct()->orderBy('jenis_ruangan')->pluck('jenis_ruangan'),
             'jasa'    => JenisJasa::distinct()->orderBy('nama_jenis_jasa')->pluck('nama_jenis_jasa'),
             default   => abort(404),
         });
@@ -180,7 +185,8 @@ class KatalogController extends Controller
 
     public function produkDetail($id)
     {
-        $p = Produk::with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
+        $p = Produk::where('status_verifikasi', self::DISETUJUI)
+            ->with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
             ->withSum('detailProduks as jumlah_pesanan', 'jumlah')
             ->findOrFail($id);
 
@@ -198,13 +204,14 @@ class KatalogController extends Controller
             'galeri'         => $this->galeri($p, 'placeholder-produk.png'),
             'tipe_transaksi' => $p->tipe_transaksi,
             'department'     => $this->getUnitName($p),
-            'status_ketersediaan' => $p->status_ketersediaan ?? 'ready', // 👈 TAMBAHIN INI
+            'status_ketersediaan' => $p->status_ketersediaan ?? 'ready',
         ]);
     }
 
     public function ruanganDetail($id)
     {
-        $r = Ruangan::with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
+        $r = Ruangan::where('status_verifikasi', self::DISETUJUI)
+            ->with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
             ->withCount('detailRuangans as jumlah_pesanan')
             ->findOrFail($id);
 
@@ -216,6 +223,8 @@ class KatalogController extends Controller
             'kapasitas'      => $r->kapasitas,
             'deskripsi'      => $r->deskripsi,
             'harga_sewa'     => (float) $r->harga_sewa,
+            'durasi_sewa'    => $r->durasi_sewa ?? 'full_day',
+            'fasilitas'      => $r->fasilitas ?? [],
             'jumlah_pesanan' => (int) $r->jumlah_pesanan,
             'gambar'         => $this->gambar($r, 'placeholder-ruangan.png'),
             'media'          => $this->mediaList($r, 'placeholder-ruangan.png'),
@@ -227,6 +236,7 @@ class KatalogController extends Controller
     public function jasaDetail($id)
     {
         $j = Jasa::where('status', 'aktif')
+            ->where('status_verifikasi', self::DISETUJUI)
             ->with(['jenisJasa', 'medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
             ->withSum('detailJasas as jumlah_pesanan', 'jumlah')
             ->findOrFail($id);
@@ -249,11 +259,11 @@ class KatalogController extends Controller
     public function ringkasan()
     {
         return response()->json([
-            'ruangan' => Ruangan::count(),
-            'produk'  => Produk::count(),
-            'produk_jual'    => Produk::where('tipe_transaksi', 'jual')->count(),
-            'pengujian' => Produk::where('tipe_transaksi', 'sewa')->count(),
-            'jasa'    => Jasa::where('status', 'aktif')->count(),
+            'ruangan'     => Ruangan::where('status_verifikasi', self::DISETUJUI)->count(),
+            'produk'      => Produk::where('status_verifikasi', self::DISETUJUI)->count(),
+            'produk_jual' => Produk::where('status_verifikasi', self::DISETUJUI)->where('tipe_transaksi', 'jual')->count(),
+            'pengujian'   => Produk::where('status_verifikasi', self::DISETUJUI)->where('tipe_transaksi', 'sewa')->count(),
+            'jasa'        => Jasa::where('status', 'aktif')->where('status_verifikasi', self::DISETUJUI)->count(),
         ]);
     }
 }

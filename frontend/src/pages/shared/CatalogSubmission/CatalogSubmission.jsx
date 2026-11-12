@@ -160,8 +160,18 @@ export default function CatalogSubmission() {
         formData.append('kapasitas', ruanganForm.capacity);
         formData.append('deskripsi', ruanganForm.description);
         formData.append('harga_sewa', ruanganForm.publicRate || 0);
-        formData.append('facilities', JSON.stringify(facilities));
+        formData.append('durasi_sewa', ruanganForm.duration || 'full_day'); // BARU
 
+        // UBAH: petakan ke key yang dibaca backend (nama, jumlah, harga)
+        const facilitiesPayload = facilities
+          .filter((f) => f.checked && f.name.trim() !== '')
+          .map((f) => ({
+            nama: f.name.trim(),
+            jumlah: Number(f.qty) || 1,
+            harga: Number(String(f.price).replace(/\D/g, '')) || 0,
+          }));
+
+        formData.append('facilities', JSON.stringify(facilitiesPayload));
       } else {
         endpoint = '/jasa';
         formData.append('nama_jasa', jasaForm.name);

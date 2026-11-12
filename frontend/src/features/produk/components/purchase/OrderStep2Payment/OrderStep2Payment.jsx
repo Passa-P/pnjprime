@@ -8,6 +8,8 @@ import styles from './OrderStep2Payment.module.css';
 import { getManualPaymentMethodsApi, createMidtransVaApi } from '@/features/catalog/services/paymentService';
 import apiClient from '@/lib/apiClient';
 
+const PAYMENT_BANK = 'bca'; // 👈 BARU: bank yang diminta ke Midtrans
+
 export default function OrderStep2Payment({
   vaDetails: vaDetailsProps = {},
   paymentProof,
@@ -18,25 +20,32 @@ export default function OrderStep2Payment({
   const [manualMethods, setManualMethods] = useState([]);
   const [midtransVa, setMidtransVa] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(24 * 60 * 60);
   const [isChecking, setIsChecking] = useState(false);
-  const [submitting, setSubmitting] = useState(false);   // 👈 BARU
-  const [submitError, setSubmitError] = useState('');    // 👈 BARU
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  // 👈 DIUBAH: utamakan paymentFlow dari database (tipe_alur), fallback ke nama metode
+  // Penentu manual / gateway: utamakan paymentFlow dari database (tipe_alur), fallback ke nama metode
   const flow = vaDetailsProps.paymentFlow; // 'manual' | 'gateway' | null
   const nameLower = vaDetailsProps.paymentMethod?.toLowerCase() || '';
   const isManual = flow ? flow === 'manual' : nameLower.includes('manual');
   const isGateway = flow ? flow === 'gateway' : nameLower.includes('gateway');
 
-  // Timer Countdown
+  // 👈 DIUBAH: Timer dihitung dari waktu_kadaluarsa di database.
+  // Kalau kosong, hitung mundur 24 jam dari saat komponen dibuka.
+  const [fallbackDeadline] = useState(() => Date.now() + 24 * 60 * 60 * 1000);
+  const deadlineMs = vaDetailsProps.expiresAt
+    ? new Date(vaDetailsProps.expiresAt).getTime()
+    : fallbackDeadline;
+
+  const calcTimeLeft = () => Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000));
+  const [timeLeft, setTimeLeft] = useState(calcTimeLeft);
+
   useEffect(() => {
-    if (timeLeft <= 0) return;
-    const timerId = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
-    }, 1000);
+    setTimeLeft(calcTimeLeft());
+    const timerId = setInterval(() => setTimeLeft(calcTimeLeft()), 1000);
     return () => clearInterval(timerId);
-  }, [timeLeft]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deadlineMs]);
 
   const formatTime = (seconds) => {
     const h = Math.floor(seconds / 3600);
@@ -56,22 +65,31 @@ export default function OrderStep2Payment({
           const data = await getManualPaymentMethodsApi();
           if (isMounted) setManualMethods(data);
         } else if (isGateway) {
-          // 👈 PASTIIN orderId (ANGKA) ADA
-          const uniqueOrderId = `${vaDetailsProps.orderId || Date.now()}-${Date.now().toString().slice(-4)}`;
-          
-          const payload = {
-            order_id: uniqueOrderId,
-            gross_amount: parseInt(String(vaDetailsProps.totalBill).replace(/[^0-9]/g, '')),
-            bank: 'bca', 
-          };
-          
-          const response = await createMidtransVaApi(payload);
-          const dataVa = response.data || response;
-          
-          if (isMounted) setMidtransVa(dataVa);
+          if (vaDetailsProps.savedVaNumber) {
+            // 👈 BARU: pakai VA yang sudah tersimpan di database
+            if (isMounted) {
+              setMidtransVa({
+                va_numbers: [{ bank: PAYMENT_BANK, va_number: vaDetailsProps.savedVaNumber }],
+              });
+            }
+          } else {
+            // Belum ada VA -> minta ke backend (backend menyimpan & memakai ulang VA yang sama)
+            const uniqueOrderId = `${vaDetailsProps.orderId || Date.now()}-${Date.now().toString().slice(-4)}`;
+
+            const payload = {
+              order_id: uniqueOrderId,
+              gross_amount: parseInt(String(vaDetailsProps.totalBill).replace(/[^0-9]/g, '')),
+              bank: PAYMENT_BANK,
+            };
+
+            const response = await createMidtransVaApi(payload);
+            const dataVa = response.data || response;
+
+            if (isMounted) setMidtransVa(dataVa);
+          }
         }
       } catch (err) {
-        console.error("API Error:", err);
+        console.error("API Error:", err.response?.data || err);
         if (isGateway && isMounted) {
           setMidtransVa({
             va_numbers: [{ bank: 'bca', va_number: '8808 1234 5678 9012 (Simulasi)' }]
@@ -85,7 +103,7 @@ export default function OrderStep2Payment({
 
     fetchData();
     return () => { isMounted = false; };
-  }, [isManual, isGateway, vaDetailsProps.orderId, vaDetailsProps.totalBill]);
+  }, [isManual, isGateway, vaDetailsProps.orderId, vaDetailsProps.totalBill, vaDetailsProps.savedVaNumber]);
 
   // 2. LOGIKA AUTO-REDIRECT: CEK STATUS KE BACKEND TIAP 3 DETIK
   useEffect(() => {
@@ -111,7 +129,7 @@ export default function OrderStep2Payment({
     }
   }, [isGateway, vaDetailsProps.orderId, onNext]);
 
-  // 👈 BARU: kirim bukti ke server, status jadi Lunas, baru lanjut ke Step 3
+  // Kirim bukti ke server, status jadi Lunas, baru lanjut ke Step 3
   const handleConfirmManual = async () => {
     if (!paymentProof) return;
     setSubmitting(true);
@@ -257,7 +275,6 @@ export default function OrderStep2Payment({
             </div>
             <div className={styles.summaryItem}>
               <span className={styles.summaryLabel}>Metode Pembayaran</span>
-              {/* 👈 DIUBAH: tidak lagi otomatis jatuh ke "Payment Gateway" */}
               <span className={styles.summaryValue}>
                 {isManual
                   ? 'Transfer Bank Manual'
@@ -287,7 +304,7 @@ export default function OrderStep2Payment({
               <Button
                 variant="yellowDarkText"
                 className={styles.confirmBtn}
-                onClick={handleConfirmManual} // 👈 DIUBAH: sebelumnya langsung onNext
+                onClick={handleConfirmManual}
                 disabled={!paymentProof || submitting}
               >
                 {submitting ? 'Mengirim...' : 'Konfirmasi Pesanan'} <CheckCircle2 size={16} />

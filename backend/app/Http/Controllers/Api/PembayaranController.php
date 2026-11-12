@@ -302,6 +302,34 @@ class PembayaranController extends Controller
             'bank' => 'required|string',
         ]);
 
+        // 👈 BARU: order_id berformat "{id_pengajuan}-{suffix}" -> ambil id_pengajuan
+        $idPengajuan = (int) explode('-', $request->order_id)[0];
+
+        $pengajuan = PengajuanLayanan::find($idPengajuan);
+        if (!$pengajuan || $pengajuan->id_user !== $request->user()->id_user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data pengajuan tidak ditemukan.',
+            ], 404);
+        }
+
+        $pembayaran = Pembayaran::where('id_pengajuan', $idPengajuan)->first();
+
+        // 👈 BARU: VA sudah pernah dibuat untuk pesanan ini -> pakai yang sama, jangan buat baru
+        if ($pembayaran && $pembayaran->va_number) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Nomor VA sudah tersedia.',
+                'data' => [
+                    'status_code' => '201',
+                    'order_id'    => $request->order_id,
+                    'va_numbers'  => [
+                        ['bank' => $request->bank, 'va_number' => $pembayaran->va_number],
+                    ],
+                ],
+            ]);
+        }
+
         $serverKey = env('MIDTRANS_SERVER_KEY');
         $isProduction = env('MIDTRANS_IS_PRODUCTION', false);
         $baseUrl = $isProduction 
@@ -339,10 +367,23 @@ class PembayaranController extends Controller
 
         $result = json_decode($response, true);
 
-        if ($httpCode != 201 && $httpCode != 200) {
+        // 👈 DIUBAH: Midtrans kadang membalas HTTP 200 tapi status_code di body-nya error
+        //            (mis. 406 duplicate order id), jadi cek juga isi body dan nomor VA-nya
+        $statusCode = (string) ($result['status_code'] ?? '');
+        $vaNumber = $result['va_numbers'][0]['va_number']
+            ?? $result['permata_va_number']
+            ?? null;
+
+        if (!in_array($httpCode, [200, 201]) || !in_array($statusCode, ['200', '201']) || !$vaNumber) {
+            \Log::error('Midtrans create VA gagal', [
+                'order_id'  => $request->order_id,
+                'http_code' => $httpCode,
+                'response'  => $result,
+            ]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal membuat transaksi Midtrans',
+                'message' => $result['status_message'] ?? 'Gagal membuat transaksi Midtrans',
                 'http_code' => $httpCode,       
                 'curl_error' => $curlError,     
                 'midtrans_response' => $result, 
@@ -350,12 +391,8 @@ class PembayaranController extends Controller
             ], 500);
         }
 
-        // 👇 SIMPEN NOMOR VA KE DATABASE
-        $vaNumber = $result['va_numbers'][0]['va_number'] ?? null;
-        $idPengajuan = explode('-', $request->order_id)[0];
-        $pembayaran = Pembayaran::where('id_pengajuan', $idPengajuan)->first();
-        
-        if ($pembayaran && $vaNumber) {
+        // 👇 SIMPEN NOMOR VA KE DATABASE (sekarang berhasil karena va_number sudah ada di $fillable)
+        if ($pembayaran) {
             $pembayaran->update([
                 'va_number' => $vaNumber,
             ]);

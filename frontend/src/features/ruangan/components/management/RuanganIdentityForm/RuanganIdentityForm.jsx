@@ -29,28 +29,36 @@ const ruanganTypeOptions = [
   { value: 'Ruang Serbaguna', label: 'Ruang Serbaguna' },
 ];
 
-const ruanganLayoutOptions = [
-  { value: 'Theater', label: 'Theater' },
-  { value: 'Classroom', label: 'Classroom' },
-  { value: 'U-Shape', label: 'U-Shape' },
-  { value: 'Boardroom', label: 'Boardroom' },
-  { value: 'Round Table', label: 'Round Table' },
-  { value: 'Hollow Square', label: 'Hollow Square' },
-  { value: 'Standing / Cocktail', label: 'Standing / Cocktail' },
-];
+// DIKOMEN: belum ada kolom "format penataan" di database
+// const ruanganLayoutOptions = [
+//   { value: 'Theater', label: 'Theater' },
+//   { value: 'Classroom', label: 'Classroom' },
+//   { value: 'U-Shape', label: 'U-Shape' },
+//   { value: 'Boardroom', label: 'Boardroom' },
+//   { value: 'Round Table', label: 'Round Table' },
+//   { value: 'Hollow Square', label: 'Hollow Square' },
+//   { value: 'Standing / Cocktail', label: 'Standing / Cocktail' },
+// ];
+
+// Data lama di database tidak seragam (mis. "gedung_a", "conference_room").
+// Kalau nilainya belum ada di opsi, tambahkan supaya dropdown tidak tampil kosong.
+const withCurrentValue = (options, current) => {
+  if (!current || options.some((o) => o.value === current)) return options;
+  return [...options, { value: current, label: current }];
+};
 
 export default function RuanganIdentityForm({
   ruanganForm,
   setRuanganForm,
-  onRandomizeCode,
+  // eslint-disable-next-line no-unused-vars
+  onRandomizeCode, // dipakai lagi kalau kolom kode ruangan sudah ada
   variant = 'default',
 }) {
-  const isEdit = variant === 'edit';
   const isView = variant === 'view';
 
-  // 👇 HELPER: Membersihkan karakter selain angka 👇
+  // Hanya angka 0-9
   const handleCapacityChange = (e) => {
-    const val = e.target.value.replace(/\D/g, ''); // Hanya angka 0-9
+    const val = e.target.value.replace(/\D/g, '');
     setRuanganForm({ ...ruanganForm, capacity: val });
   };
 
@@ -72,6 +80,8 @@ export default function RuanganIdentityForm({
             setRuanganForm({ ...ruanganForm, name: e.target.value })
           }
         />
+
+        {/* DIKOMEN: belum ada kolom "kode ruangan" di database
         <Input
           label="Kode Ruangan"
           labelAction={
@@ -86,13 +96,25 @@ export default function RuanganIdentityForm({
             setRuanganForm({ ...ruanganForm, code: e.target.value })
           }
         />
+        */}
+
+        <Input
+          type="text"
+          inputMode="numeric"
+          label="Kapasitas ruangan"
+          value={ruanganForm.capacity || ''}
+          rightIcon={<span style={{ fontSize: 12 }}>org</span>}
+          variant={variant}
+          disabled={isView}
+          onChange={handleCapacityChange}
+        />
       </div>
 
       <div className={styles.twoColumnRow}>
         <Dropdown
           label="Gedung / Lokasi"
           value={ruanganForm.location}
-          options={buildingOptions}
+          options={withCurrentValue(buildingOptions, ruanganForm.location)}
           placeholder="Pilih Gedung / Lokasi"
           variant={variant}
           disabled={isView}
@@ -101,7 +123,7 @@ export default function RuanganIdentityForm({
         <Dropdown
           label="Jenis / Tipe Ruangan"
           value={ruanganForm.type}
-          options={ruanganTypeOptions}
+          options={withCurrentValue(ruanganTypeOptions, ruanganForm.type)}
           placeholder="Pilih Jenis Ruangan"
           variant={variant}
           disabled={isView}
@@ -109,29 +131,17 @@ export default function RuanganIdentityForm({
         />
       </div>
 
-      <div className={styles.twoColumnRow}>
-        <Dropdown
-          label="Format penataan ruangan"
-          value={ruanganForm.layout}
-          options={ruanganLayoutOptions}
-          placeholder="Pilih Format Penataan Ruangan"
-          variant={variant}
-          disabled={isView}
-          onChange={(val) => setRuanganForm({ ...ruanganForm, layout: val })}
-        />
-        
-        {/* 👇 INPUT KAPASITAS (DIPERBAIKI) 👇 */}
-        <Input
-          type="text" // 👈 Ubah ke text
-          inputMode="numeric" // 👈 Keyboard angka
-          label="Kapasitas ruangan"
-          value={ruanganForm.capacity || ''}
-          rightIcon={<span style={{ fontSize: 12 }}>org</span>}
-          variant={variant}
-          disabled={isView}
-          onChange={handleCapacityChange} // 👈 Gunakan helper
-        />
-      </div>
+      {/* DIKOMEN: belum ada kolom "format penataan" di database
+      <Dropdown
+        label="Format penataan ruangan"
+        value={ruanganForm.layout}
+        options={ruanganLayoutOptions}
+        placeholder="Pilih Format Penataan Ruangan"
+        variant={variant}
+        disabled={isView}
+        onChange={(val) => setRuanganForm({ ...ruanganForm, layout: val })}
+      />
+      */}
 
       <Textarea
         label="Deskripsi"
