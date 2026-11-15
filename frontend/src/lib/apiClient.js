@@ -27,14 +27,8 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       // Hapus token yang sudah tidak valid dari storage
       localStorage.removeItem('auth_token');
-      // Redirect ke login jika saat ini bukan di halaman auth
-      const isAuthPage = ['/login', '/register'].some((path) =>
-        window.location.pathname.startsWith(path)
-      );
-      if (!isAuthPage) {
-        window.location.href = '/login';
-      }
     }
+
     return Promise.reject(error);
   }
 );

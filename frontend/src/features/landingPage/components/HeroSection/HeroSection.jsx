@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 
 import Button from '@/components/ui/Button/Button';
 import { ROUTES } from '@/constants/routes.constants';
@@ -40,11 +40,16 @@ const catalogShortcuts = [
 ];
 
 // Sub-komponen Counter Item
-function StatItem({ title, targetValue, path }) {
-  const count = useCountUp(targetValue, 1500);
+function StatItem({ title, targetValue, path, isLandingVisible, index }) {
+  const [shouldCount, setShouldCount] = useState(false);
+  const count = useCountUp(shouldCount ? targetValue : 0, 1500);
 
   return (
-    <div className={styles.statCard}>
+    <div
+      className={`${styles.statCard} ${isLandingVisible ? 'slide-down' : ''}`}
+      style={{ animationDelay: `${0.9 + index * 0.2}s` }}
+      onAnimationStart={() => setShouldCount(true)}
+    >
       <div className={styles.statHeader}>
         <span className={styles.statTitle}>{title}</span>
         <Link to={path} className={styles.statLink}>
@@ -57,6 +62,7 @@ function StatItem({ title, targetValue, path }) {
 }
 
 export default function HeroSection() {
+  const { isLandingVisible } = useOutletContext();
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
@@ -89,16 +95,27 @@ export default function HeroSection() {
       {/* Content Wrapper */}
       <div className={styles.contentWrapper}>
         <div className={styles.textContent}>
-          <h1 className={styles.title}>
+          <h1
+            className={`${styles.title} ${isLandingVisible ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.2s' }}
+          >
             Products, Research, Innovation,
             <br />
             <span className={styles.highlightText}>and Market Excellence</span>
           </h1>
-          <p className={styles.description}>
+
+          <p
+            className={`${styles.description} ${isLandingVisible ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.4s' }}
+          >
             Penyedia Layanan Marketplace Produk, Layanan, Fasilitas, dan Inovasi
             Unggulan PNJ
           </p>
-          <div>
+
+          <div
+            className={isLandingVisible ? 'slide-down' : ''}
+            style={{ animationDelay: '0.6s' }}
+          >
             <Button variant="circleHover" onClick={handleExplore}>
               Jelajahi Sekarang
             </Button>
@@ -107,12 +124,14 @@ export default function HeroSection() {
 
         {/* Bar Shortcut Katalog & Counter Angka */}
         <div className={styles.shortcutGrid}>
-          {catalogShortcuts.map((item) => (
+          {catalogShortcuts.map((item, index) => (
             <StatItem
               key={item.id}
               title={item.title}
               targetValue={item.targetValue}
               path={item.path}
+              isLandingVisible={isLandingVisible}
+              index={index}
             />
           ))}
         </div>

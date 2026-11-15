@@ -3,44 +3,57 @@ import { Outlet } from 'react-router-dom';
 
 import styles from './HomeTransition.module.css';
 import SplashScreen from '@/features/splashScreen/components/SplashScreen';
+import useAuth from '@/features/auth/hooks/useAuth';
+
+const SPLASH_SESSION_KEY = 'pnjprime_splash_shown';
 
 function HomeTransition() {
-  const [isSplashVisible, setIsSplashVisible] = useState(true);
+  const { isLoading } = useAuth();
+
+  const [shouldShowSplash] = useState(
+    () => sessionStorage.getItem(SPLASH_SESSION_KEY) !== 'true'
+  );
+
+  const [isSplashVisible, setIsSplashVisible] = useState(shouldShowSplash);
   const [isExiting, setIsExiting] = useState(false);
-  const [isLandingVisible, setIsLandingVisible] = useState(false);
+  const [isLandingVisible, setIsLandingVisible] = useState(!shouldShowSplash);
+
+  const [isAnimationComplete, setIsAnimationComplete] = useState(false);
 
   useLayoutEffect(() => {
-    const previousOverflow = document.body.style.overflow;
+    if (!shouldShowSplash) return;
 
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, []);
+  }, [shouldShowSplash]);
 
   useEffect(() => {
-    // Animasi selesai: 2450ms
-    // Jeda: 2000ms
-    const landingTimer = setTimeout(() => {
-      setIsLandingVisible(true);
+    if (!shouldShowSplash) return;
+
+    const animationTimer = setTimeout(() => {
+      setIsAnimationComplete(true);
     }, 4450);
 
-    const exitTimer = setTimeout(() => {
-      setIsExiting(true);
-    }, 4450);
+    return () => clearTimeout(animationTimer);
+  }, [shouldShowSplash]);
 
-    // Durasi transisi: 1400ms
+  useEffect(() => {
+    if (!shouldShowSplash || !isAnimationComplete || isLoading) return;
+
+    setIsExiting(true);
+    setIsLandingVisible(true);
+
     const removeTimer = setTimeout(() => {
+      sessionStorage.setItem(SPLASH_SESSION_KEY, 'true');
       setIsSplashVisible(false);
-    }, 5950);
+    }, 1800);
 
-    return () => {
-      clearTimeout(landingTimer);
-      clearTimeout(exitTimer);
-      clearTimeout(removeTimer);
-    };
-  }, []);
+    return () => clearTimeout(removeTimer);
+  }, [shouldShowSplash, isAnimationComplete, isLoading]);
 
   return (
     <div
@@ -49,7 +62,7 @@ function HomeTransition() {
       } ${isLandingVisible ? styles.landingVisible : ''}`}
     >
       <div className={styles.landingContent}>
-        <Outlet />
+        <Outlet context={{ isLandingVisible }} />
       </div>
 
       {isSplashVisible && <SplashScreen isExiting={isExiting} />}

@@ -118,7 +118,10 @@ export default function ExternalRegisterForm({ accountType, onSubmit }) {
       noValidate
     >
       {/* Banner Syarat Dokumen */}
-      <div>
+      <div
+        className={`${styles.animateItem} slide-down`}
+        style={{ animationDelay: '0.9s' }}
+      >
         <h3 className={styles.requirementsTitle}>Sebelum melanjutkan</h3>
         <p>Siapkan dokumen berikut dalam format JPG atau PNG.</p>
         <div className={styles.requirementsGrid}>
@@ -148,7 +151,10 @@ export default function ExternalRegisterForm({ accountType, onSubmit }) {
       <hr className={styles.divider} />
 
       {/* Inputs Form Informasi Akun */}
-      <div className={styles.formSection}>
+      <div
+        className={`${styles.formSection} ${styles.animateItem} slide-down`}
+        style={{ animationDelay: '1.2s' }}
+      >
         <h3>Informasi akun</h3>
         <p>Data kontak utama yang akan digunakan untuk akun Anda.</p>
 
@@ -235,7 +241,10 @@ export default function ExternalRegisterForm({ accountType, onSubmit }) {
       <hr className={styles.divider} />
 
       {/* Inputs Form Detail Profil */}
-      <div className={styles.formSection}>
+      <div
+        className={`${styles.formSection} ${styles.animateItem} slide-down`}
+        style={{ animationDelay: '1.5s' }}
+      >
         <h3>Detail profil</h3>
         <p>
           Informasi berikut disesuaikan dengan profil pendaftaran yang dipilih.
@@ -303,7 +312,10 @@ export default function ExternalRegisterForm({ accountType, onSubmit }) {
       <hr className={styles.divider} />
 
       {/* Inputs Form Dokumen Pendukung */}
-      <div className={styles.formSection}>
+      <div
+        className={`${styles.formSection} ${styles.animateItem} slide-down`}
+        style={{ animationDelay: '1.8s' }}
+      >
         <h3>Dokumen pendukung</h3>
         <p>
           Dokumen digunakan untuk verifikasi dan disimpan sesuai kebijakan
@@ -461,7 +473,10 @@ export default function ExternalRegisterForm({ accountType, onSubmit }) {
       <hr className={styles.divider} />
 
       {/* Section Kode Referral */}
-      <div className={styles.formSection}>
+      <div
+        className={`${styles.formSection} ${styles.animateItem} slide-down`}
+        style={{ animationDelay: '2.1s' }}
+      >
         <div>
           <h3>
             Kode referral{' '}
@@ -493,7 +508,10 @@ export default function ExternalRegisterForm({ accountType, onSubmit }) {
       <hr className={styles.divider} />
 
       {/* Bottom Action Footer */}
-      <div className={styles.submitSection}>
+      <div
+        className={`${styles.submitSection} ${styles.animateItem} slide-down`}
+        style={{ animationDelay: '2.4s' }}
+      >
         <div>
           <p>
             Setelah mendaftar, tautan verifikasi akan dikirim ke alamat email

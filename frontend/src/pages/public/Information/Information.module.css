@@ -4,9 +4,23 @@
   padding: 0 24px;
 }
 
+/* Animation */
+.hero,
+.filter,
+.produkCard {
+  opacity: 0;
+  transform: translateY(60px);
+}
+
 .produkGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.produkRow {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -16,13 +30,13 @@
 }
 
 @media (max-width: 1024px) {
-  .produkGrid {
-    grid-template-columns: repeat(2, 1fr);
+  .produkRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .produkGrid {
-    grid-template-columns: 1fr;
+  .produkRow {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

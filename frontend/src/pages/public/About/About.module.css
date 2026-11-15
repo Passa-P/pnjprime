@@ -84,6 +84,15 @@
   margin-top: 32px;
 }
 
+/* Animation */
+.breadcrumb,
+.hero,
+.title,
+.descriptionCard {
+  opacity: 0;
+  transform: translateY(60px);
+}
+
 /* Tablet */
 @media (max-width: 1024px) {
   .page {

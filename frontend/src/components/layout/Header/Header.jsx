@@ -60,10 +60,6 @@ export default function Header() {
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
-  const togglePopover = (name) => {
-    setActivePopover((current) => (current === name ? null : name));
-  };
-
   return (
     <>
       <header className={styles.header}>
@@ -131,6 +127,7 @@ export default function Header() {
                         key={item.id}
                         to={item.path}
                         className={styles.dropdownItem}
+                        onClick={() => setIsLayananOpen(false)}
                       >
                         <div className={styles.iconContainer}>
                           <IconComponent size={20} />

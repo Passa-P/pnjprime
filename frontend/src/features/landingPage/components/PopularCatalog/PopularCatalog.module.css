@@ -20,10 +20,6 @@
   will-change: transform, opacity;
 }
 
-.cShapeWrapper.slideIn {
-  animation: slideFromRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 .svgBg {
   position: absolute;
   inset: 0;
@@ -119,7 +115,7 @@
 }
 
 .cardContainer.slideInContent {
-  animation: slideFromRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+  animation: slideFromRight 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
 }
 
 .produkGrid {
@@ -132,10 +128,12 @@
   from {
     opacity: 0;
     transform: translateX(120px);
+    filter: blur(5px);
   }
   to {
     opacity: 1;
     transform: translateX(0);
+    filter: blur(0px);
   }
 }
 

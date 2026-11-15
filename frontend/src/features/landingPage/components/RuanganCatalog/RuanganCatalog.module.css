@@ -6,12 +6,27 @@
 
 .headerGroup {
   margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(60px);
 }
 
+/* Container seluruh baris */
 .ruanganGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Setiap baris card */
+.ruanganRow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
+}
+
+.ruanganCard {
+  opacity: 0;
+  transform: translateY(60px);
 }
 
 .linkText {
@@ -38,7 +53,7 @@
     padding: 0 24px;
   }
 
-  .ruanganGrid {
+  .ruanganRow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
@@ -50,7 +65,7 @@
     padding: 0 16px;
   }
 
-  .ruanganGrid {
+  .ruanganRow {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }

@@ -52,7 +52,7 @@ export default function AuthProvider({ children }) {
     }
   }, []);
 
-  // 👇 Restore session pas aplikasi dibuka
+  // Restore session saat aplikasi pertama kali dibuka
   useEffect(() => {
     const savedToken = localStorage.getItem(TOKEN_KEY);
     if (!savedToken) {
@@ -61,8 +61,16 @@ export default function AuthProvider({ children }) {
     }
 
     fetchUserProfile()
-      .catch(() => {
-        localStorage.removeItem(TOKEN_KEY);
+      .catch((error) => {
+        if (error.response?.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          setUser(null);
+          return;
+        }
+
+        // Gangguan server atau jaringan:
+        // jangan menganggap pengguna otomatis logout.
+        console.error('Gagal memulihkan sesi:', error);
       })
       .finally(() => {
         setIsLoading(false);

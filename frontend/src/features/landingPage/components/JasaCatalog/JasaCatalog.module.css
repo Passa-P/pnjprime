@@ -17,7 +17,7 @@
 }
 
 .uShapeWrapper.slideDown {
-  animation: slideFromTop 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideFromBottom 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .svgBg {
@@ -58,12 +58,41 @@
 
 .headerGroup {
   margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(60px);
 }
 
 .jasaGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 20px;
+}
+
+.jasaRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.jasaCard {
+  opacity: 0;
+  transform: translateY(60px);
+}
+
+.animate {
+  animation: slideDown 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .linkText {
@@ -85,10 +114,10 @@
 }
 
 /* Animation */
-@keyframes slideFromTop {
+@keyframes slideFromBottom {
   from {
     opacity: 0;
-    transform: translateY(-80px);
+    transform: translateY(80px);
   }
 
   to {
@@ -111,7 +140,7 @@
     padding: 0 16px;
   }
 
-  .jasaGrid {
+  .jasaRow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
@@ -130,7 +159,7 @@
     padding: 0 8px;
   }
 
-  .jasaGrid {
+  .jasaRow {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }

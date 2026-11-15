@@ -1,7 +1,12 @@
+import { useNavigate } from 'react-router-dom';
+
+import { ROUTES } from '@/constants/routes.constants';
 import Button from '@/components/ui/Button/Button';
 import styles from './RecentActivityFeed.module.css';
 
 export default function RecentActivityFeed({ activities = [] }) {
+  const navigate = useNavigate();
+
   return (
     <div className={styles.card}>
       <div className={styles.header}>
@@ -36,7 +41,11 @@ export default function RecentActivityFeed({ activities = [] }) {
 
       <hr className={styles.divider} />
 
-      <Button variant="default" className={styles.fullLogBtn}>
+      <Button
+        variant="default"
+        className={styles.fullLogBtn}
+        onClick={() => navigate(ROUTES.ACTIVITY_LOG)}
+      >
         LIHAT LOG LENGKAP
       </Button>
     </div>

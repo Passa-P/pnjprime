@@ -23,47 +23,65 @@ export default function SsoLoginForm() {
 
   return (
     <div
-      className={`container ${styles.container}`}
+      className={`container ${styles.container} ${styles.animateItem} slide-down`}
       style={{ '--sso-bg-image': `url(${ssoBgImage})` }}
     >
       <div className={styles.overlay} />
 
       <Card variant="noBorder" className={styles.ssoCard}>
-        <div className={styles.cardHeader}>
+        <div
+          className={`${styles.cardHeader} ${styles.animateItem} slide-down`}
+          style={{ animationDelay: '0.3s' }}
+        >
           <h1 className={`yellow ${styles.title}`}>SSO</h1>
           <p className={styles.subtitle}>Single Sign On</p>
         </div>
 
         <form className={styles.form}>
-          <Input
-            label="Email atau Username"
-            name="identifier"
-            placeholder="Masukkan email atau username"
-            value={formData.identifier}
-            onChange={(e) => handleChange('identifier', e.target.value)}
-            leftIcon={<Mail size={18} />}
-            required
-          />
-
-          <Input
-            label="Kata Sandi"
-            name="password"
-            type="password"
-            placeholder="Masukkan kata sandi"
-            value={formData.password}
-            onChange={(e) => handleChange('password', e.target.value)}
-            leftIcon={<Lock size={18} />}
-            required
-          />
-
-          <Button
-            type="submit"
-            variant="yellow"
-            icon="arrow"
-            className={styles.submitBtn}
+          <div
+            className={`${styles.animateItem} slide-down`}
+            style={{ animationDelay: '0.6s' }}
           >
-            Masuk
-          </Button>
+            <Input
+              label="Email atau Username"
+              name="identifier"
+              placeholder="Masukkan email atau username"
+              value={formData.identifier}
+              onChange={(e) => handleChange('identifier', e.target.value)}
+              leftIcon={<Mail size={18} />}
+              required
+            />
+          </div>
+
+          <div
+            className={`${styles.animateItem} slide-down`}
+            style={{ animationDelay: '0.9s' }}
+          >
+            <Input
+              label="Kata Sandi"
+              name="password"
+              type="password"
+              placeholder="Masukkan kata sandi"
+              value={formData.password}
+              onChange={(e) => handleChange('password', e.target.value)}
+              leftIcon={<Lock size={18} />}
+              required
+            />
+          </div>
+
+          <div
+            className={`${styles.animateItem} slide-down`}
+            style={{ animationDelay: '1.2s' }}
+          >
+            <Button
+              type="submit"
+              variant="yellow"
+              icon="arrow"
+              className={styles.submitBtn}
+            >
+              Masuk
+            </Button>
+          </div>
         </form>
       </Card>
     </div>

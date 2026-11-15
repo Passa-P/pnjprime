@@ -26,7 +26,10 @@ const ACCOUNT_OPTIONS = [
 export default function AccountTypeCard({ selectedType, onSelect }) {
   return (
     <Card variant="noBorder" className={styles.typeCard}>
-      <div className={styles.cardHeader}>
+      <div
+        className={`${styles.cardHeader} ${styles.animateItem} slide-down`}
+        style={{ animationDelay: '0.9s' }}
+      >
         <h3>Pilih pendaftaran</h3>
         <p>
           Pilihan ini menentukan informasi dan dokumen yang perlu Anda lengkapi.
@@ -41,7 +44,10 @@ export default function AccountTypeCard({ selectedType, onSelect }) {
           return (
             <div
               key={opt.id}
-              className={`${styles.optionItem} ${isActive ? styles.activeOption : ''}`}
+              className={`${styles.optionItem} ${styles.animateItem} slide-down ${isActive ? styles.activeOption : ''}`}
+              style={{
+                animationDelay: `${1.2 + ACCOUNT_OPTIONS.indexOf(opt) * 0.3}s`,
+              }}
               onClick={() => onSelect(opt.id)}
             >
               <div className={styles.optionIconWrapper}>
