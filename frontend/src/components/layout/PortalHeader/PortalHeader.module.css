@@ -19,8 +19,18 @@
   top: 100%;
   left: -48px;
   right: -48px;
-  height: 12px;
+  height: 30px;
+
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.08), transparent);
+
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q0 0 2 0 H98 Q100 0 100 30 V30 Z' fill='white'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q0 0 2 0 H98 Q100 0 100 30 V30 Z' fill='white'/%3E%3C/svg%3E");
+
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
@@ -200,7 +210,7 @@
     color: var(--color-primary);
   }
 
-  .pageInfo {   
+  .pageInfo {
     flex: 1;
     min-width: 0;
   }

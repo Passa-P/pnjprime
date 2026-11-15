@@ -1,0 +1,17 @@
+.homeTransition {
+  min-height: 100vh;
+}
+
+.splashActive {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.landingContent {
+  opacity: 0;
+  transition: opacity 1800ms ease;
+}
+
+.landingVisible .landingContent {
+  opacity: 1;
+}

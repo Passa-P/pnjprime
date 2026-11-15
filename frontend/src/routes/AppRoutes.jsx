@@ -13,6 +13,7 @@ import LandingLayout from '@/layout/LandingLayout/LandingLayout';
 import MainLayout from '@/layout/MainLayout/MainLayout';
 import PortalLayout from '@/layout/PortalLayout/PortalLayout';
 
+import HomeTransition from '@/routes/HomeTransition';
 import LandingPage from '@/pages/public/LandingPage/LandingPage';
 import ProfilePage from '@/pages/shared/ProfilePage/ProfilePage';
 import ProfileEditPage from '@/pages/shared/ProfileEditPage/ProfileEditPage';
@@ -108,9 +109,11 @@ export default function AppRoutes() {
 
   return (
     <Routes>
-      {/* Landing Route dengan LandingLayout */}
-      <Route path={ROUTES.HOME} element={<LandingLayout />}>
-        <Route index element={<LandingPage />} />
+      {/* Home Route dengan Splash Transition */}
+      <Route path={ROUTES.HOME} element={<HomeTransition />}>
+        <Route element={<LandingLayout />}>
+          <Route index element={<LandingPage />} />
+        </Route>
       </Route>
 
       {/* Public Routes dengan MainLayout */}
