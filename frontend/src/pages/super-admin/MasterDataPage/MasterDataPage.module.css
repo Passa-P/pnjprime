@@ -1,0 +1,57 @@
+.pageContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  padding-bottom: 40px;
+}
+
+.groupsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.groupsGrid > :only-child {
+  grid-column: 1 / -1;
+}
+
+.emptyStateCard {
+  background-color: var(--color-white, #ffffff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 20px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--color-subtitle, #6b7280);
+  font-size: 14px;
+}
+
+.infoBanner {
+  background-color: var(--color-light-surface);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.infoBannerTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-title, #111827);
+  margin: 0 0 2px 0;
+}
+
+.infoBannerDesc {
+  font-size: 13px;
+  color: var(--color-subtitle, #6b7280);
+  margin: 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 1024px) {
+  .groupsGrid {
+    grid-template-columns: 1fr;
+  }
+}

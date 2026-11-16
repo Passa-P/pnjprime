@@ -1,0 +1,165 @@
+.card {
+  background-color: var(--color-white, #ffffff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 24px 20px 24px;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-title, #111827);
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--color-subtitle, #6b7280);
+}
+
+.tableResponsive {
+  width: 100%;
+  overflow-x: auto;
+  flex: 1;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  background-color: #2cb5a8;
+  color: var(--color-white, #ffffff);
+  font-weight: 600;
+  padding: 14px 20px;
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.table th:first-child {
+  padding-left: 24px;
+}
+
+.table th:last-child {
+  padding-right: 32px;
+}
+
+.colNo {
+  width: 64px;
+}
+
+.right {
+  text-align: right !important;
+}
+
+.table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+  vertical-align: middle;
+  color: var(--color-body, #374151);
+}
+
+.table td:first-child {
+  padding-left: 24px;
+}
+
+.table td:last-child {
+  padding-right: 24px;
+}
+
+.table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: #e5f8f6;
+}
+
+.noCell {
+  color: var(--color-subtitle, #9ca3af);
+  font-weight: 500;
+}
+
+.clickableRow {
+  cursor: pointer;
+}
+
+.bold {
+  font-weight: 700;
+  color: var(--color-title, #111827) !important;
+}
+
+.statusActive {
+  color: #2dbb4e;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statusInactive {
+  color: #ff1e38;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.actionCell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.actionCell button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+}
+
+.actionCell button:hover {
+  opacity: 0.75;
+}
+
+.iconBtnPurple {
+  color: #9200a9;
+}
+
+.iconBtnRed {
+  color: #ff1e38;
+}
+
+.emptyCell {
+  text-align: center;
+  color: var(--color-subtitle, #9ca3af);
+  padding: 32px 20px !important;
+}
+
+.cardFooter {
+  padding: 18px 24px;
+  font-size: 13px;
+  color: var(--color-subtitle, #6b7280);
+  margin-top: auto;
+}

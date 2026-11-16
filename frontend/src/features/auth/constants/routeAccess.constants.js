@@ -31,6 +31,7 @@ export const ROUTE_ACCESS = {
   [ROUTES.ROLE_CREATE]: [ROLES.SUPER_ADMIN],
   [ROUTES.ROLE_EDIT]: [ROLES.SUPER_ADMIN],
   [ROUTES.ACTIVITY_LOG]: [ROLES.SUPER_ADMIN],
+  [ROUTES.MASTER_DATA]: [ROLES.SUPER_ADMIN],
 };
 
 /**
@@ -47,6 +48,7 @@ export const ROUTE_PERMISSIONS = {
   [ROUTES.ROLE_CREATE]: { permission: 'USER_VIEW' },
   [ROUTES.ROLE_EDIT]: { permission: 'USER_VIEW' },
   [ROUTES.ACTIVITY_LOG]: { permission: 'USER_VIEW' },
+  [ROUTES.MASTER_DATA]: { permission: 'USER_VIEW' },
 
   [ROUTES.MY_ORDERS]: { permission: 'LAYANAN_VIEW' },
   [ROUTES.PAYMENT]: { permission: 'BAYAR_VIEW' },

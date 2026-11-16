@@ -141,4 +141,9 @@ export const PAGE_INFO = [
     title: 'Log Aktivitas',
     subtitle: 'Lihat semua aktivitas',
   },
+  {
+    path: ROUTES.MASTER_DATA,
+    title: 'Master Data',
+    subtitle: 'Kelola pilihan dropdown untuk katalog produk, ruangan, dan jasa.',
+  },
 ];

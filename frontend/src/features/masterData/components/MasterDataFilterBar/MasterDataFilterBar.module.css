@@ -1,0 +1,109 @@
+.filterContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.tabsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.tabButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tabButton:hover {
+  border-color: var(--color-secondary);
+}
+
+.tabActive {
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+}
+
+.tabLabel {
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--font-inter);
+  color: var(--color-title);
+}
+
+.tabActive .tabLabel {
+  font-weight: 700;
+}
+
+.tabBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-inter);
+  color: var(--color-title);
+  background-color: #f3f4f6;
+}
+
+.tabActive .tabBadge {
+  background-color: var(--color-white, #ffffff);
+}
+
+.searchBarRow {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.searchInputWrapper {
+  flex: 1;
+  max-width: 680px;
+}
+
+.summaryText {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-subtitle, #6b7280);
+  white-space: nowrap;
+}
+
+.dot {
+  font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+  .tabsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .tabsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .searchBarRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .searchInputWrapper {
+    width: 100%;
+  }
+}
