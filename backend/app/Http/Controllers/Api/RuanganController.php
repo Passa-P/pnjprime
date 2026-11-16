@@ -6,10 +6,62 @@ use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Models\Ruangan;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 
 class RuanganController extends Controller
 {
+    private const DURASI_VALID = '1_jam,2_jam,3_jam,4_jam,5_jam,6_jam,full_day';
+
+    /**
+     * FormData tidak bisa membawa array of object, jadi frontend mengirim
+     * `facilities` sebagai JSON string. Ubah kembali menjadi array sebelum validasi.
+     */
+    private function decodeFacilities(Request $request): void
+    {
+        $raw = $request->input('facilities');
+
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            $request->merge(['facilities' => is_array($decoded) ? $decoded : []]);
+        }
+    }
+
+    private function simpanFile(UploadedFile $file, Ruangan $ruangan, string $tipe): void
+    {
+        $originalName = $file->getClientOriginalName();
+
+        if (Storage::disk('public')->exists('ruangan/' . $originalName)) {
+            $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+            $ext = $file->getClientOriginalExtension();
+            $originalName = $nameWithoutExt . '-' . time() . '-' . uniqid() . '.' . $ext;
+        }
+
+        $path = $file->storeAs('ruangan', $originalName, 'public');
+
+        Media::create([
+            'id_ruangan'  => $ruangan->id_ruangan,
+            'nama_file'   => $originalName,
+            'tipe_file'   => $tipe,
+            'url_file'    => 'storage/' . $path,
+            'ukuran_file' => $file->getSize(),
+        ]);
+    }
+
+    private function simpanMedia(Request $request, Ruangan $ruangan): void
+    {
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $imageFile) {
+                $this->simpanFile($imageFile, $ruangan, 'image');
+            }
+        }
+
+        if ($request->hasFile('video')) {
+            $this->simpanFile($request->file('video'), $ruangan, 'video');
+        }
+    }
+
     /**
      * UC-14: Menampilkan Daftar Ruangan & Fasilitas
      */
@@ -96,6 +148,8 @@ class RuanganController extends Controller
      */
     public function store(Request $request)
     {
+        $this->decodeFacilities($request);
+
         $validated = $request->validate([
             'nama_ruangan'  => 'required|string|max:150',
             'jenis_ruangan' => 'nullable|string|max:100',
@@ -103,9 +157,13 @@ class RuanganController extends Controller
             'kapasitas'     => 'nullable|integer|min:1',
             'deskripsi'     => 'nullable|string',
             'harga_sewa'    => 'required|numeric|min:0',
-            'facilities' => 'nullable|array',
-            
-            // Validasi File
+            'durasi_sewa'   => 'required|in:' . self::DURASI_VALID,
+
+            'facilities'          => 'nullable|array',
+            'facilities.*.nama'   => 'required|string|max:100|distinct:ignore_case',
+            'facilities.*.jumlah' => 'nullable|integer|min:1',
+            'facilities.*.harga'  => 'nullable|numeric|min:0',
+
             'images'        => 'nullable|array',
             'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120',
             'video'         => 'nullable|file|mimes:mp4,webm|max:20480',
@@ -126,55 +184,14 @@ class RuanganController extends Controller
             'kapasitas'          => $validated['kapasitas'] ?? null,
             'deskripsi'          => $validated['deskripsi'] ?? null,
             'harga_sewa'         => $validated['harga_sewa'],
+            'durasi_sewa'        => $validated['durasi_sewa'],
             'status_verifikasi'  => $statusVerifikasi,
             'tanggal_verifikasi' => $tanggalVerifikasi,
-            'fasilitas' => isset($validated['facilities']) ? json_encode($validated['facilities']) : null,
+            // Tanpa json_encode: cast 'array' di model sudah meng-encode otomatis
+            'fasilitas'          => $validated['facilities'] ?? null,
         ]);
 
-        // 👇 PROSES UPLOAD GAMBAR 👇
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $imageFile) {
-                $originalName = $imageFile->getClientOriginalName();
-                
-                if (Storage::disk('public')->exists('ruangan/' . $originalName)) {
-                    $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
-                    $ext = $imageFile->getClientOriginalExtension();
-                    $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
-                }
-                
-                $path = $imageFile->storeAs('ruangan', $originalName, 'public');
-                
-                Media::create([
-                    'id_ruangan' => $ruangan->id_ruangan,
-                    'nama_file'  => $originalName,
-                    'tipe_file'  => 'image', 
-                    'url_file'   => 'storage/' . $path, 
-                    'ukuran_file'=> $imageFile->getSize(),
-                ]);
-            }
-        }
-
-        // 👇 PROSES UPLOAD VIDEO 👇
-        if ($request->hasFile('video')) {
-            $videoFile = $request->file('video');
-            $originalName = $videoFile->getClientOriginalName();
-            
-            if (Storage::disk('public')->exists('ruangan/' . $originalName)) {
-                $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
-                $ext = $videoFile->getClientOriginalExtension();
-                $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
-            }
-
-            $path = $videoFile->storeAs('ruangan', $originalName, 'public');
-
-            Media::create([
-                'id_ruangan' => $ruangan->id_ruangan,
-                'nama_file'  => $originalName,
-                'tipe_file'  => 'video',
-                'url_file'   => 'storage/' . $path,
-                'ukuran_file'=> $videoFile->getSize(),
-            ]);
-        }
+        $this->simpanMedia($request, $ruangan);
 
         return response()->json([
             'success' => true,
@@ -210,9 +227,7 @@ class RuanganController extends Controller
             ], 403);
         }
 
-        if (isset($validated['facilities'])) {
-            $ruangan->fasilitas = json_encode($validated['facilities']);
-        }
+        $this->decodeFacilities($request);
 
         $validated = $request->validate([
             'nama_ruangan'  => 'sometimes|required|string|max:150',
@@ -221,14 +236,24 @@ class RuanganController extends Controller
             'kapasitas'     => 'nullable|integer|min:1',
             'deskripsi'     => 'nullable|string',
             'harga_sewa'    => 'sometimes|required|numeric|min:0',
-            'facilities' => 'nullable|array',
-            
+            'durasi_sewa'   => 'sometimes|required|in:' . self::DURASI_VALID,
+
+            'facilities'          => 'nullable|array',
+            'facilities.*.nama'   => 'required|string|max:100|distinct:ignore_case',
+            'facilities.*.jumlah' => 'nullable|integer|min:1',
+            'facilities.*.harga'  => 'nullable|numeric|min:0',
+
             'images'        => 'nullable|array',
             'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120',
             'video'         => 'nullable|file|mimes:mp4,webm|max:20480',
         ]);
 
-        $ruangan->fill($validated);
+        // Field non-kolom dikeluarkan dulu supaya fill() hanya menerima kolom asli
+        $ruangan->fill(Arr::except($validated, ['facilities', 'images', 'video']));
+
+        if (array_key_exists('facilities', $validated)) {
+            $ruangan->fasilitas = $validated['facilities'];
+        }
 
         if (!$isGlobalAdmin) {
             $ruangan->status_verifikasi = 'menunggu_verifikasi';
@@ -238,48 +263,7 @@ class RuanganController extends Controller
 
         $ruangan->save();
 
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $imageFile) {
-                $originalName = $imageFile->getClientOriginalName();
-                
-                if (Storage::disk('public')->exists('ruangan/' . $originalName)) {
-                    $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
-                    $ext = $imageFile->getClientOriginalExtension();
-                    $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
-                }
-                
-                $path = $imageFile->storeAs('ruangan', $originalName, 'public');
-                
-                Media::create([
-                    'id_ruangan' => $ruangan->id_ruangan,
-                    'nama_file'  => $originalName,
-                    'tipe_file'  => 'image', 
-                    'url_file'   => 'storage/' . $path,
-                    'ukuran_file'=> $imageFile->getSize(),
-                ]);
-            }
-        }
-
-        if ($request->hasFile('video')) {
-            $videoFile = $request->file('video');
-            $originalName = $videoFile->getClientOriginalName();
-            
-            if (Storage::disk('public')->exists('ruangan/' . $originalName)) {
-                $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
-                $ext = $videoFile->getClientOriginalExtension();
-                $originalName = $nameWithoutExt . '-' . time() . '.' . $ext;
-            }
-
-            $path = $videoFile->storeAs('ruangan', $originalName, 'public');
-
-            Media::create([
-                'id_ruangan' => $ruangan->id_ruangan,
-                'nama_file'  => $originalName,
-                'tipe_file'  => 'video',
-                'url_file'   => 'storage/' . $path,
-                'ukuran_file'=> $videoFile->getSize(),
-            ]);
-        }
+        $this->simpanMedia($request, $ruangan);
 
         return response()->json([
             'success' => true,

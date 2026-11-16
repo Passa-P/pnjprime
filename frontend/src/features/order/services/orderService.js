@@ -1,10 +1,12 @@
 import apiClient from '@/lib/apiClient';
 
+// Menerima array biasa ATAU paginasi Laravel ({ data: [...] })
+const toList = (payload) =>
+  Array.isArray(payload) ? payload : (payload?.data ?? []);
+
 export async function getProductDetailApi(id) {
   const response = await apiClient.get(`/katalog/produk/${id}`);
-  // Tergantung backend, biasanya data produk ada di response.data.data
-  const productData = response.data.data || response.data;
-  return productData;
+  return response.data.data || response.data;
 }
 
 export async function createPengajuanApi(payload) {
@@ -17,20 +19,28 @@ export async function konfirmasiPembayaranApi(payload) {
   return data.data;
 }
 
-// Mengambil riwayat pesanan milik user yang sedang login
+// Riwayat pesanan milik user yang sedang login
 export async function getMyOrdersApi(params = {}) {
   const { data } = await apiClient.get('/pengajuan-layanan/my', { params });
-  return data.data.data; // Mengambil array dari pagination Laravel
+  return data.data;
 }
 
-// Mengambil semua pengajuan untuk Admin RTPU
+// Semua pengajuan untuk admin. params.status boleh "A,B" (dipisah koma)
 export async function getAdminPengajuanApi(params = {}) {
   const { data } = await apiClient.get('/admin/pengajuan-layanan', { params });
-  return data.data.data; // Array dari pagination Laravel
+  return toList(data.data);
 }
 
-// Fungsi untuk Admin RTPU menyetujui/menolak pesanan
+// Admin RTPU menyetujui / menolak pesanan
 export async function verifikasiPengajuanApi(id, payload) {
-  const { data } = await apiClient.patch(`/admin/pengajuan-layanan/${id}/verifikasi`, payload);
+  const { data } = await apiClient.patch(
+    `/admin/pengajuan-layanan/${id}/verifikasi`,
+    payload
+  );
   return data;
+}
+
+export async function getPengajuanDetailApi(id) {
+  const { data } = await apiClient.get(`/pengajuan-layanan/${id}`);
+  return data.data;
 }

@@ -5,42 +5,104 @@ import { Send, ArrowLeft, Edit3, X } from 'lucide-react';
 import Button from '@/components/ui/Button/Button';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
 import JasaForm from '@/features/jasa/components/management/JasaForm/JasaForm';
-import initialEditJasaData from '@/features/jasa/data/editJasaDetail';
+import apiClient from '@/lib/apiClient';
 
 import styles from './EditJasaModal.module.css';
 
-export default function EditJasaModal({ onClose, onSave }) {
+export default function EditJasaModal({ item, onClose, onSaved }) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [images, setImages] = useState([]);
 
   const [jasaForm, setJasaForm] = useState({
     name: '',
-    type: '',
+    typeId: '',
     department: '',
     isActive: true,
     description: '',
     baseRate: '',
   });
 
+  // 1. PRE-FILL DATA SAAT MODAL DIBUKA
   useEffect(() => {
-    setJasaForm({
-      name: initialEditJasaData.name,
-      type: initialEditJasaData.type,
-      department: initialEditJasaData.department,
-      isActive: initialEditJasaData.isActive,
-      description: initialEditJasaData.description,
-      baseRate: initialEditJasaData.baseRate,
-    });
+    if (item) {
+      // Karena item dari CatalogManagement adalah _raw, kita ambil data aslinya
+      const raw = item._raw || item;
 
-    setImages(initialEditJasaData.images);
-  }, []);
+      setJasaForm({
+        name: raw.nama_jasa || '',
+        typeId: String(raw.id_jenis_jasa || ''), // Harus String agar cocok dgn Dropdown
+        department: raw.user?.jurusan || '',
+        isActive: raw.status === 'aktif',
+        description: raw.deskripsi || '',
+        baseRate: String(raw.harga_jasa || ''),
+      });
 
-  const handleSubmit = (e) => {
+      // 2. LOAD GAMBAR LAMA (jika ada)
+      if (raw.medias && raw.medias.length > 0) {
+        const existingImages = raw.medias.map((m) => ({
+          id: m.id_media,
+          preview: m.url_file?.startsWith('http') 
+            ? m.url_file 
+            : `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'}/${m.url_file?.replace(/^\/+/, '')}`,
+          type: m.tipe_file?.includes('video') ? 'video' : 'image',
+          isExisting: true,
+        }));
+        setImages(existingImages);
+      } else {
+        setImages([]);
+      }
+    }
+  }, [item]);
+
+  // 3. SUBMIT KE BACKEND
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSave?.({
-      ...jasaForm,
-      images,
-    });
-    onClose?.();
+    if (isSubmitting) return;
+
+    try {
+      setIsSubmitting(true);
+      const formData = new FormData();
+      
+      // Gunakan method spoofing karena FormData tidak bisa dikirim via PUT secara native di PHP
+      formData.append('_method', 'PUT');
+      
+      formData.append('nama_jasa', jasaForm.name);
+      formData.append('id_jenis_jasa', jasaForm.typeId);
+      formData.append('deskripsi', jasaForm.description);
+      formData.append('harga_jasa', jasaForm.baseRate || 0);
+      formData.append('status', jasaForm.isActive ? 'aktif' : 'nonaktif');
+      formData.append('ketersediaan', 'Tersedia'); // Sesuaikan jika ada state ketersediaan
+
+      // Filter hanya file BARU yang di-upload user
+      images.forEach((media) => {
+        if (media.file) {
+          if (media.type === 'video') {
+            formData.append('video', media.file);
+          } else {
+            formData.append('images[]', media.file);
+          }
+        }
+      });
+
+      const res = await apiClient.post(`/jasa/${item.id}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      alert('Data jasa berhasil diperbarui!');
+      
+      // Kirim data terbaru dari server ke parent (CatalogManagement)
+      if (onSaved && res.data?.data) {
+        // Gabungkan dengan id agar tabel bisa update
+        onSaved({ ...res.data.data, id_jasa: item.id }); 
+      }
+      
+      onClose?.();
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || 'Gagal memperbarui data jasa.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return createPortal(
@@ -95,9 +157,10 @@ export default function EditJasaModal({ onClose, onSave }) {
               variant="yellowDarkText"
               onClick={handleSubmit}
               type="button"
+              disabled={isSubmitting}
             >
               <Send size={16} />
-              Simpan & Update Jasa
+              {isSubmitting ? 'Menyimpan...' : 'Simpan & Update Jasa'}
             </Button>
           </div>
         </div>

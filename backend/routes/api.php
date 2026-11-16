@@ -6,12 +6,13 @@ use App\Http\Controllers\Api\JasaController;
 use App\Http\Controllers\Api\JenisJasaController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\PembayaranController;
+use App\Http\Controllers\Api\PemesananController;
 use App\Http\Controllers\Api\PengajuanLayananController;
 use App\Http\Controllers\Api\ProdukController;
 use App\Http\Controllers\Api\ProdukUnggulanController;
+use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\RuanganController;
 use App\Http\Controllers\Api\UserController;
-use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\KatalogController;
 use Illuminate\Support\Facades\Route;
 use App\Models\MetodePengiriman;
@@ -31,7 +32,7 @@ Route::get('/master/addons', function () {
         ['id' => 'snack', 'name' => 'Snack & Coffee Break', 'category' => 'Snack & Coffee Break', 'stockAvailable' => 386, 'stockTotal' => 386, 'price' => 25000, 'formattedPrice' => 'Rp 25.000'],
         ['id' => 'technician', 'name' => 'Tim Teknis', 'category' => 'Teknisi, Kebersihan, Keamanan', 'stockAvailable' => 36, 'stockTotal' => 36, 'price' => 200000, 'formattedPrice' => 'Rp 200.000'],
     ];
-    
+
     return response()->json(['success' => true, 'data' => $addons]);
 });
 
@@ -97,10 +98,10 @@ Route::prefix('katalog')->group(function () {
 Route::middleware(['auth:sanctum', 'role:Admin RTPU,Admin Pengelola,Admin P3M,Super Admin'])->group(function () {
     Route::apiResource('jasa', JasaController::class)->only(['store', 'update', 'destroy']);
     Route::post('/jasa/{id}', [JasaController::class, 'update']);
-    
+
     Route::apiResource('ruangan', RuanganController::class)->only(['store', 'update', 'destroy']);
     Route::post('/ruangan/{id}', [RuanganController::class, 'update']);
-    
+
     Route::apiResource('produk', ProdukController::class)->only(['store', 'update', 'destroy']);
     Route::post('/produk/{id}', [ProdukController::class, 'update']);
 });
@@ -123,8 +124,13 @@ Route::middleware('auth:sanctum')->prefix('pengajuan-layanan')->group(function (
     Route::post('/', [PengajuanLayananController::class, 'store']);
     Route::get('/my', [PengajuanLayananController::class, 'myPengajuan']);
     Route::get('/{id}', [PengajuanLayananController::class, 'show']);
-    Route::post('/{id}/bukti-pembayaran', [PengajuanLayananController::class, 'uploadBukti']); // 👈 BARU
+    Route::post('/{id}/bukti-pembayaran', [PengajuanLayananController::class, 'uploadBukti']);
     Route::patch('/{id}/batal', [PengajuanLayananController::class, 'batal']);
+});
+
+Route::middleware('auth:sanctum')->prefix('pemesan')->group(function () {
+    Route::get('/profil', [PemesananController::class, 'profil']);
+    Route::post('/dokumen', [PemesananController::class, 'simpanDokumen']);
 });
 
 Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU,Direktur'])->prefix('admin/pengajuan-layanan')->group(function () {
@@ -136,19 +142,19 @@ Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU,Di
 // TAHAP 3: MODUL PEMBAYARAN (Manual & Midtrans)
 // =========================================================================
 
-// 💡 Route public untuk melihat metode (bisa difilter ?kategori=rekening_kampus / payment_gateway)
+// Route public untuk melihat metode (bisa difilter ?kategori=rekening_kampus / payment_gateway)
 Route::get('/metode-pembayaran', [PembayaranController::class, 'getMetodePembayaran']);
 
-// 👇 WEBHOOK MIDTRANS (Harus di luar auth:sanctum karena dipanggil server Midtrans)
+// WEBHOOK MIDTRANS (Harus di luar auth:sanctum karena dipanggil server Midtrans)
 Route::post('/midtrans/callback', [PembayaranController::class, 'midtransCallback']);
 
 Route::middleware('auth:sanctum')->prefix('pembayaran')->group(function () {
     Route::get('/{id_pengajuan}', [PembayaranController::class, 'getInvoice']);
     Route::post('/konfirmasi', [PembayaranController::class, 'konfirmasiPembayaran']);
-    
-    // 👇 Route untuk minta nomor VA ke Midtrans (Wajib Login)
+
+    // Route untuk minta nomor VA ke Midtrans (Wajib Login)
     Route::post('/midtrans/create-va', [PembayaranController::class, 'createMidtransVa']);
-        Route::get('/status/{id_pengajuan}', [PembayaranController::class, 'checkStatus']);
+    Route::get('/status/{id_pengajuan}', [PembayaranController::class, 'checkStatus']);
 });
 
 Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU,Direktur'])->prefix('admin/pembayaran')->group(function () {
@@ -207,4 +213,3 @@ Route::middleware('auth:sanctum')->prefix('media')->group(function () {
     Route::post('/upload', [MediaController::class, 'upload']);
     Route::delete('/{id}', [MediaController::class, 'destroy'])->middleware('role:Admin RTPU,Super Admin');
 });
-

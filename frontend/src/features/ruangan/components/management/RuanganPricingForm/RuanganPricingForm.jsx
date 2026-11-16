@@ -3,21 +3,11 @@ import { PiMoneyWavy } from 'react-icons/pi';
 import Input from '@/components/ui/Input/Input';
 import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import FacilitySelector from '@/features/ruangan/components/management/FacilitySelector/FacilitySelector';
-import MarginSummaryCard from '@/features/produk/components/management/MarginSummaryCard/MarginSummaryCard';
 
-import styles from './RuanganPricingForm.module.css';
+import { durasiOptions } from '@/constants/durasiSewa';
 import { formatRupiah } from '@/utils/formatters';
 
-const durationOptions = [
-  // { value: '', label: 'Pilih Durasi Sewa' },
-  { value: '1_hour', label: '1 Jam' },
-  { value: '2_hours', label: '2 Jam' },
-  { value: '3_hours', label: '3 Jam' },
-  { value: '4_hours', label: '4 Jam' },
-  { value: '5_hours', label: '5 Jam' },
-  { value: '6_hours', label: '6 Jam' },
-  { value: 'fullDay', label: 'Full Day (08:00 - 17:00)' },
-];
+import styles from './RuanganPricingForm.module.css';
 
 export default function RuanganPricingForm({
   ruanganForm,
@@ -30,7 +20,6 @@ export default function RuanganPricingForm({
 }) {
   const isView = variant === 'view';
 
-  // Helper untuk membersihkan karakter non-angka
   const sanitizeNumber = (value) => value.replace(/\D/g, '');
 
   return (
@@ -41,9 +30,9 @@ export default function RuanganPricingForm({
       </div>
 
       <div className={styles.threeColumnRow}>
-        {/* Tarif Publik */}
+        {/* Tarif Publik: harga flat untuk satu paket durasi (per hari) */}
         <Input
-          label="Tarif Sewa Publik (Per jam)"
+          label="Tarif Sewa Publik (per paket durasi)"
           placeholder="Rp xxx.xxx.xxx"
           type="text"
           inputMode="numeric"
@@ -57,8 +46,8 @@ export default function RuanganPricingForm({
             })
           }
         />
-        
-        {/* Tarif Internal */}
+
+        {/* DIKOMEN: belum ada kolom tarif internal di database
         <Input
           label="Tarif Internal / Sivitas"
           placeholder="Rp xxx.xxx.xxx"
@@ -74,12 +63,13 @@ export default function RuanganPricingForm({
             })
           }
         />
-        
-        {/* Durasi Sewa */}
+        */}
+
+        {/* Durasi Sewa: value = "1_jam" ... "full_day" */}
         <Dropdown
           label="Durasi Sewa"
           value={ruanganForm.duration}
-          options={durationOptions}
+          options={durasiOptions}
           placeholder="Pilih Durasi Sewa"
           variant={variant}
           disabled={isView}
@@ -94,15 +84,6 @@ export default function RuanganPricingForm({
         onRemoveFacility={onRemoveFacility}
         variant={variant}
       />
-
-      {/* {variant !== 'edit' && (
-        <MarginSummaryCard
-          totalRevenue="Rp 10.800.456"
-          totalProfit="Rp 8.765.662"
-          marginPercentage="47.7%"
-          subtext="Bulan ini telah di booking 38 kali"
-        />
-      )} */}
     </>
   );
 }

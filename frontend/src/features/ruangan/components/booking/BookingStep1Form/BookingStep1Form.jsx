@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { ChevronRight } from 'lucide-react';
 
 import Input from '@/components/ui/Input/Input';
@@ -7,36 +8,77 @@ import Button from '@/components/ui/Button/Button';
 import Card from '@/components/ui/Card/Card';
 
 import useForm from '@/hooks/useForm';
-import { validateRequired, validateEmail } from '@/utils/validators';
+import { validateRequired } from '@/utils/validators';
+import { durasiOptions, JAM_BUKA, JAM_TUTUP } from '@/constants/durasiSewa';
 
 import styles from './BookingStep1Form.module.css';
 
-const sessionOptions = [
-  { value: 'morning', label: 'Sesi Pagi (07:00 - 12:00)' },
-  { value: 'afternoon', label: 'Sesi Siang (13:00 - 17:00)' },
-  { value: 'full_day', label: 'Full Day (07:00 - 17:00)' },
-];
+const pad = (n) => String(n).padStart(2, '0');
+const jamBuka = parseInt(JAM_BUKA, 10); // 7
+const jamTutup = parseInt(JAM_TUTUP, 10); // 17
 
-const validators = {
-  fullName: (data) => validateRequired(data.fullName, 'Nama pemesan'),
-  email: (data) => validateEmail(data.email),
-  bookingDate: (data) => validateRequired(data.bookingDate, 'Tanggal booking'),
-  checkInTime: (data) => validateRequired(data.checkInTime, 'Waktu check-in'),
-  checkOutTime: (data) =>
-    validateRequired(data.checkOutTime, 'Waktu check-out'),
-  session: (data) => validateRequired(data.session, 'Sesi booking'),
-  purpose: (data) => validateRequired(data.purpose, 'Tujuan pemesanan'),
-  participants: (data) => validateRequired(data.participants, 'Jumlah peserta'),
-};
+export default function BookingStep1Form({
+  ruangan,
+  pemesan = {},
+  formData,
+  onNext,
+}) {
+  const durasi =
+    durasiOptions.find((d) => d.value === ruangan.durasiSewa) ||
+    durasiOptions[durasiOptions.length - 1];
+  const isFullDay = durasi.value === 'full_day';
 
-export default function BookingStep1Form({ ruangan, formData, onNext }) {
+  // Jam mulai yang valid: dari jam buka sampai (jam tutup - durasi)
+  const startTimeOptions = useMemo(() => {
+    if (isFullDay) return [];
+    const options = [];
+    for (let h = jamBuka; h + durasi.jam <= jamTutup; h += 1) {
+      options.push({
+        value: `${pad(h)}:00`,
+        label: `${pad(h)}:00 - ${pad(h + durasi.jam)}:00`,
+      });
+    }
+    return options;
+  }, [isFullDay, durasi.jam]);
+
+  const capacity = Number(ruangan.capacity) || 0;
+
+  const validators = useMemo(() => {
+    const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD (waktu lokal)
+
+    return {
+      fullName: (data) => validateRequired(data.fullName, 'Nama pemesan'),
+      email: (data) => validateRequired(data.email, 'Email pemesan'),
+      bookingDate: (data) => {
+        const required = validateRequired(data.bookingDate, 'Tanggal booking');
+        if (required) return required;
+        return data.bookingDate < today
+          ? 'Tanggal booking tidak boleh di masa lalu'
+          : '';
+      },
+      startTime: (data) =>
+        isFullDay ? '' : validateRequired(data.startTime, 'Jam mulai'),
+      purpose: (data) => validateRequired(data.purpose, 'Tujuan pemesanan'),
+      participants: (data) => {
+        const required = validateRequired(data.participants, 'Jumlah peserta');
+        if (required) return required;
+
+        const n = Number(data.participants);
+        if (!Number.isInteger(n) || n < 1) return 'Jumlah peserta minimal 1';
+        if (capacity && n > capacity) {
+          return `Melebihi kapasitas ruangan (${capacity} orang)`;
+        }
+        return '';
+      },
+    };
+  }, [isFullDay, capacity]);
+
   const initialValues = {
-    fullName: formData.fullName || '',
-    email: formData.email || '',
+    // Nama & email selalu dari akun yang login
+    fullName: pemesan.nama || formData.fullName || '',
+    email: pemesan.email || formData.email || '',
     bookingDate: formData.bookingDate || '',
-    checkInTime: formData.checkInTime || '',
-    checkOutTime: formData.checkOutTime || '',
-    session: formData.session || '',
+    startTime: formData.startTime || '',
     purpose: formData.purpose || '',
     participants: formData.participants || '',
     marketingCode: formData.marketingCode || '',
@@ -56,7 +98,22 @@ export default function BookingStep1Form({ ruangan, formData, onNext }) {
 
     if (!validate()) return;
 
-    onNext(values);
+    const startTime = isFullDay ? JAM_BUKA : values.startTime;
+    const endTime = isFullDay
+      ? JAM_TUTUP
+      : `${pad(parseInt(startTime, 10) + durasi.jam)}:00`;
+
+    onNext({
+      ...values,
+      fullName: initialValues.fullName,
+      email: initialValues.email,
+      startTime,
+      endTime,
+      // kompatibilitas dengan step berikutnya yang membaca field lama
+      checkInTime: startTime,
+      checkOutTime: endTime,
+      session: durasi.value,
+    });
   };
 
   return (
@@ -64,13 +121,23 @@ export default function BookingStep1Form({ ruangan, formData, onNext }) {
       <Card variant="noBorder" className={styles.formCard}>
         <div className={styles.formHeader}>
           <h2>Detail Booking</h2>
-          <p>Pilih tanggal, sesi, dan informasi pemesanan Anda</p>
+          <p>
+            Nama dan email diambil dari akun Anda. Pilih tanggal, jam, dan
+            lengkapi informasi pemesanan.
+          </p>
         </div>
 
         <div className={styles.ruanganInfoBanner}>
           <span className={styles.ruanganName}>{ruangan.name}</span>
           <span className={styles.ruanganSubtext}>
-            {ruangan.type} · Kapasitas {ruangan.capacity}
+            {[
+              ruangan.type,
+              ruangan.location,
+              capacity ? `Kapasitas ${capacity} orang` : null,
+              durasi.label,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </span>
         </div>
 
@@ -80,17 +147,10 @@ export default function BookingStep1Form({ ruangan, formData, onNext }) {
               <Input
                 label="Nama Pemesan"
                 name="fullName"
-                placeholder="Masukkan nama"
                 value={values.fullName}
-                onChange={(e) =>
-                  handleChange(
-                    'fullName',
-                    e.target.value.replace(/[^\p{L}\s]/gu, '')
-                  )
-                }
-                onBlur={() => handleBlur('fullName')}
+                onChange={() => {}}
                 error={errors.fullName}
-                required
+                disabled
               />
             </div>
 
@@ -99,19 +159,17 @@ export default function BookingStep1Form({ ruangan, formData, onNext }) {
                 type="email"
                 label="Email Pemesan"
                 name="email"
-                placeholder="Masukkan email"
                 value={values.email}
-                onChange={(e) => handleChange('email', e.target.value)}
-                onBlur={() => handleBlur('email')}
+                onChange={() => {}}
                 error={errors.email}
-                required
+                disabled
               />
             </div>
 
             <div className={styles.fullRow}>
               <Input
                 type="date"
-                label="Tanggal Mulai Booking"
+                label="Tanggal Booking"
                 name="bookingDate"
                 value={values.bookingDate}
                 onChange={(e) => handleChange('bookingDate', e.target.value)}
@@ -122,42 +180,24 @@ export default function BookingStep1Form({ ruangan, formData, onNext }) {
             </div>
 
             <div className={styles.fullRow}>
-              <Input
-                type="time"
-                label="Waktu Check-in"
-                name="checkInTime"
-                value={values.checkInTime}
-                onChange={(e) => handleChange('checkInTime', e.target.value)}
-                onBlur={() => handleBlur('checkInTime')}
-                error={errors.checkInTime}
-                required
-              />
-            </div>
-
-            <div className={styles.fullRow}>
-              <Input
-                type="time"
-                label="Waktu Check-out"
-                name="checkOutTime"
-                value={values.checkOutTime}
-                onChange={(e) => handleChange('checkOutTime', e.target.value)}
-                onBlur={() => handleBlur('checkOutTime')}
-                error={errors.checkOutTime}
-                required
-              />
-            </div>
-
-            <div className={styles.fullRow}>
-              <Dropdown
-                label="Pilih Sesi"
-                required
-                options={sessionOptions}
-                value={values.session}
-                placeholder="Pilih Sesi"
-                onChange={(value) => handleChange('session', value)}
-                onBlur={() => handleBlur('session')}
-                error={errors.session}
-              />
+              {isFullDay ? (
+                <Input
+                  label="Jam Sewa"
+                  value={`Full Day (${JAM_BUKA} - ${JAM_TUTUP})`}
+                  disabled
+                />
+              ) : (
+                <Dropdown
+                  label={`Jam Mulai (paket ${durasi.label})`}
+                  required
+                  options={startTimeOptions}
+                  value={values.startTime}
+                  placeholder="Pilih jam sewa"
+                  onChange={(value) => handleChange('startTime', value)}
+                  onBlur={() => handleBlur('startTime')}
+                  error={errors.startTime}
+                />
+              )}
             </div>
 
             <div className={styles.fullRow}>
@@ -176,9 +216,9 @@ export default function BookingStep1Form({ ruangan, formData, onNext }) {
             <div className={styles.fullRow}>
               <Input
                 type="number"
-                label="Jumlah Peserta"
+                label={`Jumlah Peserta${capacity ? ` (maks. ${capacity})` : ''}`}
                 name="participants"
-                placeholder="10"
+                placeholder="Contoh: 10"
                 value={values.participants}
                 onChange={(e) => handleChange('participants', e.target.value)}
                 onBlur={() => handleBlur('participants')}

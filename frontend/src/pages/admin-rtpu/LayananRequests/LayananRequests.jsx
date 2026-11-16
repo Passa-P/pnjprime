@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
 import OrderTable from '@/components/table/OrderTable/OrderTable';
 import Pagination from '@/components/ui/Pagination/Pagination';
 
-import getOrderNavigation from '@/features/order/utils/orderNavigation';
 import { getAdminPengajuanApi } from '@/features/order/services/orderService';
+import getOrderNavigation from '@/features/order/utils/orderNavigation';
+import formatOrderNumber from '@/utils/formatOrderNumber';
+import getMediaUrl from '@/utils/getMediaUrl';
 import ruanganImg from '@/assets/images/ruangan-image.png';
 import produkImg from '@/assets/images/produk-image.png';
 
@@ -16,17 +18,103 @@ const adminCategories = [
   { id: 'all', label: 'Semua' },
   { id: 'ruangan', label: 'Ruangan' },
   { id: 'produk', label: 'Produk' },
-  { id: 'testing', label: 'Produk Pengujian' },
 ];
+
+const ITEMS_PER_PAGE = 5;
 
 const formatRupiah = (value) =>
   `Rp${new Intl.NumberFormat('id-ID').format(Number(value) || 0)}`;
 
 const formatDate = (dateString) => {
   if (!dateString) return '-';
-  return new Date(dateString).toLocaleDateString('id-ID', {
-    day: 'numeric', month: 'long', year: 'numeric'
+  const date = new Date(`${String(dateString).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   });
+};
+
+// Jual/sewa HANYA dari kolom tipe_transaksi
+const getProdukLayananType = (produk) =>
+  String(produk?.tipe_transaksi ?? '').toLowerCase() === 'sewa'
+    ? 'produkBooking'
+    : 'produkOrder';
+
+const mapRow = (item) => {
+  let title = 'Pesanan Kustom';
+  let image = produkImg;
+  let location = '-';
+  let schedule = '';
+  let layananId = item.id_pengajuan;
+  let layananType = 'produkOrder';
+
+  if (item.jenis_pengajuan === 'Produk' && item.detail_produks?.length > 0) {
+    const detail = item.detail_produks[0];
+    title = detail.produk?.nama_produk || 'Produk';
+    schedule = `Dipesan ${formatDate(item.created_at)}`;
+    image = getMediaUrl(detail.produk?.medias?.[0]) || produkImg;
+    layananId = detail.id_produk;
+    layananType = getProdukLayananType(detail.produk);
+  } else if (item.jenis_pengajuan === 'Ruangan' && item.detail_ruangans?.length > 0) {
+    const detail = item.detail_ruangans[0];
+    title = detail.ruangan?.nama_ruangan || 'Ruangan';
+    location = detail.ruangan?.lokasi || '-';
+    image = getMediaUrl(detail.ruangan?.medias?.[0]) || ruanganImg;
+    schedule = `${formatDate(detail.tanggal_mulai)} - ${formatDate(detail.tanggal_selesai)}`;
+    layananId = detail.id_ruangan;
+    layananType = 'ruanganBooking';
+  }
+
+  let orderStatus = 'pending';
+  if (['Disetujui', 'Diproses'].includes(item.status_pengajuan)) orderStatus = 'approved';
+  if (item.status_pengajuan === 'Selesai') orderStatus = 'completed';
+  if (['Dibatalkan', 'Ditolak'].includes(item.status_pengajuan)) orderStatus = 'cancelled';
+
+  let paymentStatus = 'waiting';
+  const statusBayar = item.pembayaran?.status_verifikasi;
+  if (['Lunas', 'Terverifikasi', 'Disetujui'].includes(statusBayar)) paymentStatus = 'paid';
+  else if (statusBayar === 'Dibatalkan') paymentStatus = 'failed';
+
+  return {
+    id: item.id_pengajuan,
+    layananType,
+    layananId,
+    bookingNo: item.nomor_booking || formatOrderNumber(item.id_pengajuan, item.created_at),
+    customerName: item.user?.nama_user || '-',
+    title,
+    location,
+    image,
+    schedule,
+    totalPrice: formatRupiah(item.pembayaran?.jumlah_bayar || 0),
+    orderStatus,
+    paymentStatus,
+    bankName: item.pembayaran?.metode_pembayaran?.nama_metode || 'Transfer Bank',
+    accountNo:
+      item.pembayaran?.va_number ||
+      item.pembayaran?.metode_pembayaran?.nomor_rekening ||
+      '-',
+    canViewDetail: true,
+  };
+};
+
+const filterRows = (rows, { category = 'all', search = '' }) => {
+  let result = rows;
+
+  if (category === 'ruangan') result = result.filter((r) => r.layananType === 'ruanganBooking');
+  if (category === 'produk') result = result.filter((r) => r.layananType !== 'ruanganBooking');
+
+  const q = String(search).trim().toLowerCase();
+  if (q) {
+    result = result.filter(
+      (r) =>
+        r.title.toLowerCase().includes(q) ||
+        String(r.bookingNo).toLowerCase().includes(q) ||
+        r.customerName.toLowerCase().includes(q)
+    );
+  }
+  return result;
 };
 
 export default function LayananRequests() {
@@ -34,102 +122,41 @@ export default function LayananRequests() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
-  // Paginasi manual
+  const [filters, setFilters] = useState({ category: 'all', search: '' });
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
 
   useEffect(() => {
-    getAdminPengajuanApi()
-      .then((data) => {
-        const mappedData = data.map((item) => {
-          const isProduk = item.jenis_pengajuan === 'Produk';
-          const isRuangan = item.jenis_pengajuan === 'Ruangan';
-          
-          let title = 'Pesanan Kustom';
-          let image = produkImg;
-          let location = '-';
-          let schedule = '';
-          
-          // 👇 AMBIL ID PRODUK / RUANGAN ASLI 👇
-          let originalLayananId = item.id_pengajuan; 
-
-          if (isProduk && item.detail_produks?.length > 0) {
-            title = item.detail_produks[0].produk?.nama_produk || 'Produk';
-            schedule = `Dipesan ${formatDate(item.created_at)}`;
-            originalLayananId = item.detail_produks[0].id_produk; // Gunakan ID Produk asli
-          } else if (isRuangan && item.detail_ruangans?.length > 0) {
-            title = item.detail_ruangans[0].ruangan?.nama_ruangan || 'Ruangan';
-            location = item.detail_ruangans[0].ruangan?.lokasi || '-';
-            image = ruanganImg;
-            schedule = `${formatDate(item.detail_ruangans[0].tanggal_mulai)} - ${formatDate(item.detail_ruangans[0].tanggal_selesai)}`;
-            originalLayananId = item.detail_ruangans[0].id_ruangan; // Gunakan ID Ruangan asli
-          }
-
-          // Mapping Status
-          let orderStatus = 'pending';
-          if (item.status_pengajuan === 'Disetujui' || item.status_pengajuan === 'Diproses') orderStatus = 'approved';
-          if (item.status_pengajuan === 'Selesai') orderStatus = 'completed';
-          if (item.status_pengajuan === 'Dibatalkan' || item.status_pengajuan === 'Ditolak') orderStatus = 'cancelled';
-
-          let paymentStatus = 'waiting';
-          if (
-            item.pembayaran?.status_verifikasi === 'Lunas' || 
-            item.pembayaran?.status_verifikasi === 'Terverifikasi' ||
-            item.pembayaran?.status_verifikasi === 'Disetujui'
-          ) {
-            paymentStatus = 'paid';
-          } else if (item.pembayaran?.status_verifikasi === 'Dibatalkan') {
-            paymentStatus = 'failed';
-          }
-
-          return {
-            id: item.id_pengajuan, // ID Pengajuan
-            layananType: isProduk ? 'produkOrder' : 'ruanganBooking',
-            layananId: originalLayananId, // 👈 Kirim ID Produk Asli untuk navigasi
-            bookingNo: `PRJ-${item.id_pengajuan}`,
-            title,
-            location,
-            image,
-            schedule,
-            totalPrice: formatRupiah(item.pembayaran?.jumlah_bayar || 0),
-            orderStatus,
-            paymentStatus,
-            bankName: item.pembayaran?.metode_pembayaran?.nama_metode || 'Transfer Bank',
-            accountNo: item.pembayaran?.metode_pembayaran?.nomor_rekening || '-',
-            canViewDetail: true,
-          };
-        });
-
-        setRequests(mappedData);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message || 'Gagal memuat data pengajuan');
-        setLoading(false);
-      });
+    getAdminPengajuanApi({ status: 'Menunggu Verifikasi' })
+      .then((data) => setRequests(data.map(mapRow)))
+      .catch((err) => setError(err.message || 'Gagal memuat data pengajuan'))
+      .finally(() => setLoading(false));
   }, []);
 
-  const totalPages = Math.ceil(requests.length / itemsPerPage);
-  const paginatedData = requests.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const filtered = useMemo(() => filterRows(requests, filters), [requests, filters]);
+  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
 
+  useEffect(() => {
+    if (totalPages > 0 && currentPage > totalPages) setCurrentPage(totalPages);
+  }, [totalPages, currentPage]);
+
+  const paginatedData = filtered.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   const handleViewDetail = (row) => {
     const destination = getOrderNavigation(row);
     if (!destination) return;
 
-    // 👇 ADMIN: Mengirim flag isAdmin dan ID Pengajuan 👇
     navigate(destination.pathname, {
-      state: {
-        ...destination.state,
-        isAdmin: true,
-        pengajuanId: row.id, // row.id adalah ID Pengajuan (PRJ)
-      },
+      state: { ...destination.state, orderId: row.id, isAdmin: true },
     });
   };
 
-  if (loading) return <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat permohonan...</p>;
-  if (error) return <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error}</p>;
+  if (loading)
+    return <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat permohonan...</p>;
+  if (error)
+    return <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error}</p>;
 
   return (
     <div className={styles.container}>
@@ -137,22 +164,28 @@ export default function LayananRequests() {
         <OrderFilterBar
           variant="adminVerification"
           categories={adminCategories}
-          totalSubmission={requests.length}
+          totalSubmission={filtered.length}
+          onFilterChange={(next) => {
+            setFilters(next);
+            setCurrentPage(1);
+          }}
         />
 
         {paginatedData.length > 0 ? (
           <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
         ) : (
-          <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>Belum ada pengajuan.</p>
+          <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
+            Tidak ada pengajuan yang menunggu verifikasi.
+          </p>
         )}
       </div>
-      
+
       {totalPages > 1 && (
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
-          totalItems={requests.length}
-          itemsPerPage={itemsPerPage}
+          totalItems={filtered.length}
+          itemsPerPage={ITEMS_PER_PAGE}
           onPageChange={setCurrentPage}
           className={styles.paginationWrapper}
         />

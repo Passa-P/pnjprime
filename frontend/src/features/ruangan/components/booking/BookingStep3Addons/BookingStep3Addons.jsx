@@ -1,38 +1,38 @@
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { Info, ChevronLeft, ChevronRight } from 'lucide-react';
 
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import Checkbox from '@/components/ui/Checkbox/Checkbox';
-import apiClient from '@/lib/apiClient';
 
 import styles from './BookingStep3Addons.module.css';
 
+const rupiah = (n) =>
+  `Rp${new Intl.NumberFormat('id-ID').format(Number(n) || 0)}`;
+
 export default function BookingStep3Addons({
+  ruangan,
   formData = {},
   onChange,
   onPrev,
   onNext,
 }) {
   const selectedAddons = formData.selectedAddons || [];
-  
-  // State untuk data dari API
-  const [addonsList, setAddonsList] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  // Tarik data saat komponen dimuat
-  useEffect(() => {
-    apiClient.get('/master/addons')
-      .then((res) => {
-        setAddonsList(res.data.data || []);
-      })
-      .catch((err) => {
-        console.error("Gagal memuat add-ons:", err);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+  // Add-on berasal dari data ruangan (ruangan.fasilitas), bukan dari /master/addons
+  const addonsList = useMemo(
+    () =>
+      (ruangan?.addons || []).map((a) => ({
+        id: a.nama, // nama unik per ruangan (divalidasi distinct di backend)
+        name: a.nama,
+        category: 'Add-on ruangan',
+        price: a.harga,
+        formattedPrice: `${rupiah(a.harga)} / unit`,
+        stockAvailable: a.jumlah,
+        stockTotal: a.jumlah,
+      })),
+    [ruangan]
+  );
 
   const handleToggleAddon = (addon) => {
     const isSelected = selectedAddons.some((item) => item.id === addon.id);
@@ -50,39 +50,38 @@ export default function BookingStep3Addons({
           },
         ];
 
-    if (onChange) onChange('selectedAddons', updatedList);
+    onChange?.('selectedAddons', updatedList);
   };
 
   const handleQuantityChange = (addon, quantity) => {
     const updatedList = selectedAddons.map((item) => {
-      if (item.id === addon.id) {
-        if (quantity === '') {
-          return { ...item, quantity: '', totalPrice: 0 };
-        }
+      if (item.id !== addon.id) return item;
 
-        const qty = Math.min(
-          addon.stockAvailable,
-          Math.max(1, parseInt(quantity, 10))
-        );
-
-        return { ...item, quantity: qty, totalPrice: qty * addon.price };
+      if (quantity === '') {
+        return { ...item, quantity: '', totalPrice: 0 };
       }
-      return item;
+
+      const qty = Math.min(
+        addon.stockAvailable,
+        Math.max(1, parseInt(quantity, 10) || 1)
+      );
+
+      return { ...item, quantity: qty, totalPrice: qty * addon.price };
     });
 
     onChange?.('selectedAddons', updatedList);
   };
 
-  // Tampilan Loading
-  if (loading) {
-    return (
-      <div className={styles.stepContainer}>
-        <Card variant="noBorder" className={styles.formCard}>
-          <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat data add-ons...</p>
-        </Card>
-      </div>
+  // Kolom jumlah yang dikosongkan dikembalikan ke 1 sebelum lanjut
+  const handleNext = () => {
+    const fixed = selectedAddons.map((item) =>
+      item.quantity === ''
+        ? { ...item, quantity: 1, totalPrice: item.unitPrice }
+        : item
     );
-  }
+    onChange?.('selectedAddons', fixed);
+    onNext?.();
+  };
 
   return (
     <div className={styles.stepContainer}>
@@ -97,22 +96,22 @@ export default function BookingStep3Addons({
             Add-ons Opsional ({selectedAddons.length})
           </h3>
 
-          {/* 👇 KONDISI JIKA TIDAK ADA ADD-ONS 👇 */}
           {addonsList.length === 0 ? (
-            <div style={{ 
-              padding: '2rem', 
-              textAlign: 'center', 
-              backgroundColor: '#f9fafb', 
-              borderRadius: '8px',
-              border: '1px dashed #d1d5db',
-              marginTop: '1rem'
-            }}>
+            <div
+              style={{
+                padding: '2rem',
+                textAlign: 'center',
+                backgroundColor: '#f9fafb',
+                borderRadius: '8px',
+                border: '1px dashed #d1d5db',
+                marginTop: '1rem',
+              }}
+            >
               <p style={{ margin: 0, color: '#6b7280', fontSize: '14px' }}>
-                Tidak ada layanan add-ons yang tersedia.
+                Ruangan ini tidak memiliki add-ons berbayar.
               </p>
             </div>
           ) : (
-            // 👇 KONDISI JIKA ADA ADD-ONS 👇
             <div className={styles.addonsGrid}>
               {addonsList.map((addon) => {
                 const selectedItem = selectedAddons.find(
@@ -133,11 +132,11 @@ export default function BookingStep3Addons({
                       <p>{addon.category}</p>
 
                       <p>
-                        Stok Tersedia:{' '}
+                        Maks. per booking:{' '}
                         <strong className={styles.stockValue}>
                           {addon.stockAvailable}
                         </strong>{' '}
-                        / {addon.stockTotal}
+                        unit
                       </p>
 
                       {isSelected && (
@@ -170,19 +169,18 @@ export default function BookingStep3Addons({
           )}
         </div>
 
-        {/* Info Banner */}
         <div className={styles.infoBanner}>
           <Info size={18} className={styles.infoIcon} />
           <div className={styles.infoBannerContent}>
             <span className={styles.infoBannerHeader}>Catatan:</span>
             <ul className={styles.infoList}>
               <li>Add-ons opsional dapat dilewati jika tidak diperlukan</li>
-              <li>Pastikan jumlah tidak melebihi stok yang tersedia</li>
+              <li>Harga add-on dihitung sekali per booking</li>
+              <li>Jumlah tidak boleh melebihi batas yang ditentukan ruangan</li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom Nav Buttons */}
         <div className={styles.navigationRow}>
           <Button
             variant="outlineYellowDarkText"
@@ -195,7 +193,7 @@ export default function BookingStep3Addons({
           <Button
             variant="yellowDarkText"
             className={styles.nextBtn}
-            onClick={onNext}
+            onClick={handleNext}
           >
             Lanjut ke Review <ChevronRight size={18} />
           </Button>

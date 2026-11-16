@@ -6,12 +6,21 @@ import Button from '@/components/ui/Button/Button';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
 import RuanganIdentityForm from '@/features/ruangan/components/management/RuanganIdentityForm/RuanganIdentityForm';
 import RuanganPricingForm from '@/features/ruangan/components/management/RuanganPricingForm/RuanganPricingForm';
-import initialEditRuanganData from '@/features/ruangan/data/editRuanganDetail';
+import apiClient from '@/lib/apiClient';
+import {
+  toUploaderImages,
+  appendNewMedia,
+  removedMediaIds,
+} from '@/utils/editMedia';
 
 import styles from './EditRuanganModal.module.css';
 
-export default function EditRuanganModal({ onClose, onSave }) {
+export default function EditRuanganModal({ item, onClose, onSaved }) {
+  const raw = item?._raw;
+
   const [images, setImages] = useState([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const [ruanganForm, setRuanganForm] = useState({
     name: '',
@@ -23,49 +32,105 @@ export default function EditRuanganModal({ onClose, onSave }) {
     description: '',
     publicRate: '',
     internalRate: '',
-    duration: '',
+    duration: 'full_day',
   });
 
   const [facilities, setFacilities] = useState([]);
 
+  // Isi form dari data asli di database
   useEffect(() => {
-    setRuanganForm({
-      name: initialEditRuanganData.name,
-      code: initialEditRuanganData.code,
-      location: initialEditRuanganData.location,
-      type: initialEditRuanganData.type,
-      layout: initialEditRuanganData.layout,
-      capacity: initialEditRuanganData.capacity,
-      description: initialEditRuanganData.description,
-      publicRate: initialEditRuanganData.publicRate,
-      internalRate: initialEditRuanganData.internalRate,
-      duration: initialEditRuanganData.duration,
-    });
+    if (!raw) return;
 
-    setImages(initialEditRuanganData.images);
-    setFacilities(initialEditRuanganData.facilities);
-  }, []);
+    setRuanganForm((prev) => ({
+      ...prev,
+      name: raw.nama_ruangan || '',
+      location: raw.lokasi || '',
+      type: raw.jenis_ruangan || '',
+      capacity: raw.kapasitas ? String(raw.kapasitas) : '',
+      description: raw.deskripsi || '',
+      publicRate: String(Math.round(Number(raw.harga_sewa) || 0)),
+      duration: raw.durasi_sewa || 'full_day',
+    }));
+
+    const list = Array.isArray(raw.fasilitas) ? raw.fasilitas : [];
+    setFacilities(
+      list.map((f, i) => ({
+        id: `fas-${i}`,
+        name: f.nama || '',
+        price: String(f.harga ?? ''),
+        qty: Number(f.jumlah) || 1,
+        checked: true,
+      }))
+    );
+
+    setImages(toUploaderImages(raw.medias));
+  }, [raw]);
 
   const handleAddFacility = () => {
-    const newId = Date.now();
     setFacilities((prev) => [
       ...prev,
-      { id: newId, name: '', price: '', qty: 1, checked: true },
+      { id: Date.now(), name: '', price: '', qty: 1, checked: true },
     ]);
   };
 
   const handleRemoveFacility = (id) => {
-    setFacilities((prev) => prev.filter((item) => item.id !== id));
+    setFacilities((prev) => prev.filter((f) => f.id !== id));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSave?.({
-      ...ruanganForm,
-      images,
-      facilities,
-    });
-    onClose?.();
+    if (isSaving || !raw) return;
+
+    setIsSaving(true);
+    setError('');
+
+    try {
+      const fd = new FormData();
+      fd.append('nama_ruangan', ruanganForm.name);
+      fd.append('jenis_ruangan', ruanganForm.type);
+      fd.append('lokasi', ruanganForm.location);
+      fd.append('kapasitas', ruanganForm.capacity);
+      fd.append('deskripsi', ruanganForm.description);
+      fd.append('harga_sewa', String(ruanganForm.publicRate || 0).replace(/\D/g, '') || '0');
+      fd.append('durasi_sewa', ruanganForm.duration || 'full_day');
+
+      const facilitiesPayload = facilities
+        .filter((f) => f.checked && String(f.name).trim() !== '')
+        .map((f) => ({
+          nama: String(f.name).trim(),
+          jumlah: Number(f.qty) || 1,
+          harga: Number(String(f.price).replace(/\D/g, '')) || 0,
+        }));
+      fd.append('facilities', JSON.stringify(facilitiesPayload));
+
+      appendNewMedia(fd, images);
+
+      // Route POST /ruangan/{id} sudah ada di api.php (mengarah ke update)
+      const res = await apiClient.post(`/ruangan/${raw.id_ruangan}`, fd);
+
+      // Foto lama yang dibuang user. Kegagalan di sini tidak menggagalkan simpan.
+      const toDelete = removedMediaIds(raw.medias, images);
+      await Promise.allSettled(toDelete.map((id) => apiClient.delete(`/media/${id}`)));
+
+      const updated = res.data.data;
+      if (toDelete.length) {
+        updated.medias = (updated.medias || []).filter(
+          (m) => !toDelete.includes(m.id_media)
+        );
+      }
+
+      onSaved?.(updated);
+      onClose?.();
+    } catch (err) {
+      const errs = err.response?.data?.errors;
+      setError(
+        errs
+          ? Object.values(errs).flat().join(' ')
+          : err.response?.data?.message || 'Gagal menyimpan perubahan.'
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return createPortal(
@@ -81,7 +146,6 @@ export default function EditRuanganModal({ onClose, onSave }) {
         </button>
 
         <div className={styles.container}>
-          {/* Section 1: Identitas & Upload Ruangan */}
           <div className={styles.cardContainer}>
             <div className={styles.sectionHeader}>
               <div className={styles.titleRow}>
@@ -108,7 +172,6 @@ export default function EditRuanganModal({ onClose, onSave }) {
             </div>
           </div>
 
-          {/* Section 2: Pricing & Fasilitas */}
           <div className={styles.cardContainerBorder}>
             <RuanganPricingForm
               ruanganForm={ruanganForm}
@@ -121,13 +184,12 @@ export default function EditRuanganModal({ onClose, onSave }) {
             />
           </div>
 
-          {/* Action Buttons */}
+          {error && (
+            <p style={{ color: 'red', fontSize: 14, margin: '0 0 12px' }}>{error}</p>
+          )}
+
           <div className={styles.actionRow}>
-            <Button
-              variant="outlineYellowDarkText"
-              onClick={onClose}
-              type="button"
-            >
+            <Button variant="outlineYellowDarkText" onClick={onClose} type="button">
               <ArrowLeft size={16} />
               Kembali
             </Button>
@@ -135,9 +197,10 @@ export default function EditRuanganModal({ onClose, onSave }) {
               variant="yellowDarkText"
               onClick={handleSubmit}
               type="button"
+              disabled={isSaving}
             >
               <Send size={16} />
-              Simpan & Update Ruangan
+              {isSaving ? 'Menyimpan...' : 'Simpan & Update Ruangan'}
             </Button>
           </div>
         </div>

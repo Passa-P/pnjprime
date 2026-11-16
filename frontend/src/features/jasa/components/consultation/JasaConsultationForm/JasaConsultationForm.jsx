@@ -42,7 +42,7 @@ const validators = {
     validateRequired(data.consultationMethod, 'Metode konsultasi'),
 };
 
-export default function JasaConsultationForm({ onBack, onSubmit }) {
+export default function JasaConsultationForm({ jasaId, onBack, onSubmit }) {
   const [showErrorAlert, setShowErrorAlert] = useState(false);
 
   const initialValues = {
@@ -87,12 +87,14 @@ export default function JasaConsultationForm({ onBack, onSubmit }) {
     event.preventDefault();
 
     const isValid = validate();
-
     setShowErrorAlert(!isValid);
-
     if (!isValid) return;
 
-    onSubmit(event, values);
+    // 👇 Masukkan jasaId ke dalam data yang dikirim
+    onSubmit(event, { 
+      ...values, 
+      jasaId: jasaId 
+    });
   };
 
   return (

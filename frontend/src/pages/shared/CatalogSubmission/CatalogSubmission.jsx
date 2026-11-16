@@ -106,7 +106,7 @@ export default function CatalogSubmission() {
 
   const [jasaForm, setJasaForm] = useState({
     name: '',
-    type: '',
+    ttypeId: '',
     department: '',
     isActive: true,
     description: '',
@@ -160,15 +160,32 @@ export default function CatalogSubmission() {
         formData.append('kapasitas', ruanganForm.capacity);
         formData.append('deskripsi', ruanganForm.description);
         formData.append('harga_sewa', ruanganForm.publicRate || 0);
-        formData.append('facilities', JSON.stringify(facilities));
+        formData.append('durasi_sewa', ruanganForm.duration || 'full_day'); // BARU
 
+        // UBAH: petakan ke key yang dibaca backend (nama, jumlah, harga)
+        const facilitiesPayload = facilities
+          .filter((f) => f.checked && f.name.trim() !== '')
+          .map((f) => ({
+            nama: f.name.trim(),
+            jumlah: Number(f.qty) || 1,
+            harga: Number(String(f.price).replace(/\D/g, '')) || 0,
+          }));
+
+        formData.append('facilities', JSON.stringify(facilitiesPayload));
       } else {
         endpoint = '/jasa';
         formData.append('nama_jasa', jasaForm.name);
+        formData.append('id_jenis_jasa', jasaForm.typeId); 
         formData.append('deskripsi', jasaForm.description);
         formData.append('harga_jasa', jasaForm.baseRate || 0);
         formData.append('ketersediaan', 'Tersedia');
         formData.append('status', 'aktif');
+      }
+
+      if (layananType === 'jasa' && !jasaForm.typeId) {
+        alert('Pilih Jenis Jasa terlebih dahulu.');
+        setIsSubmitting(false);
+        return;
       }
 
       // 👇 PISAHKAN GAMBAR DAN VIDEO SAAT MENGIRIM 👇

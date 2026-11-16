@@ -10,11 +10,16 @@ import Button from '@/components/ui/Button/Button';
 import Textarea from '@/components/ui/Textarea/Textarea';
 import Badge from '@/components/ui/Badge/Badge';
 import apiClient from '@/lib/apiClient';
-import formatOrderNumber from '@/utils/formatOrderNumber'; // 👈 BARU
+import formatOrderNumber from '@/utils/formatOrderNumber';
 import styles from './OrderStep3Success.module.css';
 
+// Origin backend tanpa "/api" (path bukti dari DB berbentuk /storage/...)
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
+const toFileUrl = (path) =>
+  !path ? null : /^https?:/.test(path) ? path : `${API_ORIGIN}${path}`;
+
 export default function OrderStep3Success({
-  idPengajuan, // 👈 TERIMA PROP INI DARI PARENT
+  idPengajuan,
   orderDetails: orderDetailsProps = {},
   paymentProof,
   bookingStatus,
@@ -29,15 +34,12 @@ export default function OrderStep3Success({
   const [detailData, setDetailData] = useState(null);
   const [loading, setLoading] = useState(!!idPengajuan);
 
-  // 👇 TARIK DATA DARI API KALO ADA ID
   useEffect(() => {
     if (idPengajuan) {
       setLoading(true);
       apiClient.get(`/pengajuan-layanan/${idPengajuan}`)
-        .then((res) => {
-          setDetailData(res.data.data);
-        })
-        .catch((err) => console.error("Gagal narik detail:", err))
+        .then((res) => setDetailData(res.data.data))
+        .catch((err) => console.error('Gagal narik detail:', err))
         .finally(() => setLoading(false));
     }
   }, [idPengajuan]);
@@ -55,10 +57,7 @@ export default function OrderStep3Success({
     ...orderDetailsProps,
   };
 
-  // 👇 KALO ADA DATA DARI API, TIMPA PROPS
-  // Fallback ke nilai props kalau field dari API kosong, bukan langsung '-'
   if (detailData) {
-    // 👈 DIUBAH: nomor pesanan dari helper (konsisten di semua halaman)
     const nomorPesanan = formatOrderNumber(detailData.id_pengajuan, detailData.created_at);
     orderDetails.orderId = nomorPesanan;
     orderDetails.bookingNumber = nomorPesanan;
@@ -68,20 +67,43 @@ export default function OrderStep3Success({
         })
       : orderDetails.orderDate;
 
-    // Laravel mengubah relasi metodePembayaran jadi metode_pembayaran di JSON.
     const metode =
       detailData.pembayaran?.metode_pembayaran ||
       detailData.pembayaran?.metodePembayaran;
 
     orderDetails.paymentMethod = metode?.nama_metode || orderDetails.paymentMethod;
     orderDetails.shippingMethod = detailData.shipping_method_name || orderDetails.shippingMethod;
-
     orderDetails.recipientName = detailData.user?.nama_user || orderDetails.recipientName;
     orderDetails.recipientPhone = detailData.user?.no_telp || orderDetails.recipientPhone;
     orderDetails.shippingAddress = detailData.user?.alamat || orderDetails.shippingAddress;
     orderDetails.notes = detailData.keterangan || orderDetails.notes;
   }
 
+  // Bukti dari database (dilihat admin) -> fallback ke file lokal milik customer
+  const proofUrl = toFileUrl(detailData?.pembayaran?.bukti_pembayaran);
+  const proofIsImage = proofUrl ? /\.(jpe?g|png|webp|gif)$/i.test(proofUrl) : false;
+  const proofName = proofUrl ? decodeURIComponent(proofUrl.split('/').pop()) : '';
+
+  // Penolakan admin
+  const [isRejecting, setIsRejecting] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectError, setRejectError] = useState('');
+  const [sentReason, setSentReason] = useState('');
+  const shownReason = sentReason || detailData?.catatan_verifikasi || '';
+
+  const handleSendReject = () => {
+    const text = rejectReason.trim();
+    if (!text) {
+      setRejectError('Alasan penolakan wajib diisi');
+      return;
+    }
+    setRejectError('');
+    setSentReason(text);
+    onRejectOrder?.(text);
+    setIsRejecting(false);
+  };
+
+  // Pembatalan oleh customer
   const [isCanceling, setIsCanceling] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelError, setCancelError] = useState('');
@@ -190,7 +212,46 @@ export default function OrderStep3Success({
           <p className={styles.addressFull}>{orderDetails.notes}</p>
         </div>
 
-        {paymentProof && (
+        {/* Bukti pembayaran dari database (admin & customer yang membuka ulang pesanan) */}
+        {proofUrl && (
+          <div className={styles.proofSection}>
+            <span className={styles.labelHint}>Bukti Pembayaran</span>
+
+            {proofIsImage && (
+              <a href={proofUrl} target="_blank" rel="noreferrer">
+                <img
+                  src={proofUrl}
+                  alt="Bukti pembayaran"
+                  style={{ maxWidth: 280, width: '100%', borderRadius: 8, margin: '8px 0', display: 'block' }}
+                />
+              </a>
+            )}
+
+            <div className={styles.fileCard}>
+              <div className={styles.fileCardLeft}>
+                <div className={styles.extensionBadge}>{proofName.split('.').pop().toUpperCase()}</div>
+                <div className={styles.fileDetails}>
+                  <span className={styles.fileName}>{proofName}</span>
+                </div>
+              </div>
+              <div className={styles.fileActions}>
+                <a
+                  href={proofUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  download
+                  className={styles.iconBtn}
+                  title="Buka / unduh"
+                >
+                  <Download size={16} />
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Fallback: file lokal customer yang belum tersimpan di database */}
+        {!proofUrl && paymentProof && (
           <div className={styles.proofSection}>
             <span className={styles.labelHint}>Bukti Pembayaran</span>
             <div className={styles.fileCard}>
@@ -201,14 +262,36 @@ export default function OrderStep3Success({
                   <span className={styles.fileSize}>{(paymentProof.size / 1024).toFixed(2)} KB</span>
                 </div>
               </div>
-              <div className={styles.fileActions}>
-                <button type="button" className={styles.iconBtn} title="Download"><Download size={16} /></button>
-              </div>
             </div>
           </div>
         )}
 
-        {!isCanceling ? (
+        {/* Alasan penolakan yang sudah tersimpan */}
+        {bookingStatus === 'cancelled' && shownReason && (
+          <div className={styles.cancelFormBox}>
+            <span className={styles.cancelTitle}>Alasan Penolakan / Pembatalan:</span>
+            <p className={styles.addressFull}>{shownReason}</p>
+          </div>
+        )}
+
+        {/* Kolom alasan saat admin menekan "Tolak Pesanan" */}
+        {isAdmin && isRejecting && bookingStatus === 'pending' && (
+          <div className={styles.cancelFormBox}>
+            <span className={styles.cancelTitle}>Alasan Penolakan:</span>
+            <Textarea
+              placeholder="Tuliskan alasan penolakan pesanan ini..."
+              value={rejectReason}
+              onChange={(e) => {
+                setRejectReason(e.target.value);
+                if (e.target.value.trim()) setRejectError('');
+              }}
+              className={styles.inputWrapper}
+              error={rejectError}
+            />
+          </div>
+        )}
+
+        {!isCanceling && !isRejecting && bookingStatus !== 'cancelled' && (
           <div className={styles.submittedInfoCard}>
             <div className={styles.submittedInfoIconBox}><Megaphone size={18} /></div>
             <div className={styles.submittedInfoText}>
@@ -216,7 +299,9 @@ export default function OrderStep3Success({
               <p>{bookingStatus === 'approved' ? 'Pesanan telah disetujui admin, cek pesanan segera.' : ' Pembayaran berhasil, pesanan sedang menunggu persetujuan dan segera diproses.'}</p>
             </div>
           </div>
-        ) : (
+        )}
+
+        {isCanceling && (
           <div className={styles.cancelFormBox}>
             <span className={styles.cancelTitle}>Alasan Pembatalan Pesanan:</span>
             <Textarea
@@ -235,10 +320,21 @@ export default function OrderStep3Success({
           )}
 
           {isAdmin && bookingStatus === 'pending' ? (
-            <div className={styles.adminActionGroup}>
-              <Button variant="red" onClick={onRejectOrder}>Tolak Pesanan <Send size={16} /></Button>
-              <Button variant="yellowDarkText" onClick={onApproveOrder}>Setujui Pesanan <CircleCheck size={16} /></Button>
-            </div>
+            isRejecting ? (
+              <div className={styles.adminActionGroup}>
+                <Button variant="outlineYellowDarkText" onClick={() => { setIsRejecting(false); setRejectError(''); }}>
+                  Batal
+                </Button>
+                <Button variant="red" onClick={handleSendReject} disabled={!rejectReason.trim()}>
+                  Kirim Penolakan <Send size={16} />
+                </Button>
+              </div>
+            ) : (
+              <div className={styles.adminActionGroup}>
+                <Button variant="red" onClick={() => setIsRejecting(true)}>Tolak Pesanan <Send size={16} /></Button>
+                <Button variant="yellowDarkText" onClick={onApproveOrder}>Setujui Pesanan <CircleCheck size={16} /></Button>
+              </div>
+            )
           ) : isAdmin && bookingStatus === 'approved' ? (
             <Badge variant="successBorderless" size="large" icon={CheckCircle2}>Pesanan Disetujui</Badge>
           ) : isDirektur && bookingStatus === 'approved' ? (

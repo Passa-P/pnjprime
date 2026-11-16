@@ -20,6 +20,7 @@ class Produk extends Model
         'kuantitas',
         'status_ketersediaan',
         'harga_produk',
+        'tipe_transaksi', // 👈 DITAMBAH
         'status_verifikasi',
         'tanggal_verifikasi',
         'catatan_verifikasi',

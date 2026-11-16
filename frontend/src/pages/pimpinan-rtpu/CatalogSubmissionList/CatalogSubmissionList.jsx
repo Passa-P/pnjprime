@@ -1,30 +1,57 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import useAuth from '@/features/auth/hooks/useAuth';
 
 import { ROLES } from '@/features/auth/constants/roles.constants';
+import { ROUTES } from '@/constants/routes.constants';
 import DashboardHero from '@/features/dashboard/components/DashboardHero/DashboardHero';
 import CatalogSubmissionFilterBar from '@/features/catalogSubmissions/components/CatalogSubmissionFilterBar/CatalogSubmissionFilterBar';
 import CatalogSubmissionTable from '@/features/catalogSubmissions/components/CatalogSubmissionTable/CatalogSubmissionTable';
 import Pagination from '@/components/ui/Pagination/Pagination';
 import usePagination from '@/hooks/usePagination';
+import { getPimpinanSubmissionsApi } from '@/features/catalogSubmissions/services/catalogSubmissionService';
 
-import {
-  SUBMISSION_HERO_CHIPS,
-  MOCK_CATALOG_SUBMISSIONS,
-} from './catalogSubmissionData';
+import { SUBMISSION_HERO_CHIPS } from './catalogSubmissionData';
 
 import styles from './CatalogSubmissionList.module.css';
 
+// ⚠️ SESUAIKAN: nama konstanta route halaman detail verifikasi di routes.constants.js
+const DETAIL_ROUTE = ROUTES.CATALOG_VERIFICATION_DETAIL;
+
 export default function CatalogSubmissionList() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const { user } = useAuth();
   const isPimpinanRTPU = user?.role === ROLES.PIMPINAN_RTPU;
+
+  useEffect(() => {
+    let alive = true;
+
+    getPimpinanSubmissionsApi({ status: 'menunggu_verifikasi' })
+      .then((data) => {
+        if (alive) setRows(data);
+      })
+      .catch((err) => {
+        console.error('Gagal memuat pengajuan:', err.response?.data || err.message);
+        if (alive) setError('Gagal memuat daftar pengajuan katalog.');
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Filter Data
   const keyword = search.trim().toLowerCase();
 
-  const filteredData = MOCK_CATALOG_SUBMISSIONS.filter((item) => {
+  const filteredData = rows.filter((item) => {
     const matchesSearch =
       String(item.title ?? '')
         .toLowerCase()
@@ -53,13 +80,19 @@ export default function CatalogSubmissionList() {
     onPageChange(1);
   };
 
+  const heroChips = SUBMISSION_HERO_CHIPS.map((chip) =>
+    chip.id === 1
+      ? { ...chip, label: `${rows.length} Katalog Perlu Verifikasi` }
+      : chip
+  );
+
   return (
     <main className={styles.container}>
       {isPimpinanRTPU && (
         <DashboardHero
           userName="Pimpinan RTPU"
           dateText="Senin, 7 September 2026"
-          monitoringChips={SUBMISSION_HERO_CHIPS}
+          monitoringChips={heroChips}
           variant="submission"
         />
       )}
@@ -73,10 +106,22 @@ export default function CatalogSubmissionList() {
           totalSubmissions={filteredData.length}
         />
 
-        <CatalogSubmissionTable
-          data={paginatedData}
-          onViewDetail={(item) => console.log('Detail Clicked:', item)}
-        />
+        {loading ? (
+          <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat pengajuan...</p>
+        ) : error ? (
+          <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error}</p>
+        ) : filteredData.length === 0 ? (
+          <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
+            Tidak ada pengajuan yang perlu diverifikasi.
+          </p>
+        ) : (
+          <CatalogSubmissionTable
+            data={paginatedData}
+            onViewDetail={(item) =>
+              navigate(DETAIL_ROUTE.replace(':id', item.id))
+            }
+          />
+        )}
       </section>
 
       <Pagination

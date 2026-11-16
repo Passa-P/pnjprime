@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { CgTag } from 'react-icons/cg';
 import { PiMoneyWavy } from 'react-icons/pi';
 
@@ -5,16 +6,10 @@ import Input from '@/components/ui/Input/Input';
 import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import Textarea from '@/components/ui/Textarea/Textarea';
 import Switch from '@/components/ui/Switch/Switch';
+import apiClient from '@/lib/apiClient';
 import { formatRupiah } from '@/utils/formatters';
 
 import styles from './JasaForm.module.css';
-
-const jasaTypeOptions = [
-  { value: '', label: 'Pilih Jenis Jasa' },
-  { value: 'pengujian', label: 'Pengujian Bahan' },
-  { value: 'kalibrasi', label: 'Kalibrasi Alat' },
-  { value: 'konsultasi', label: 'Konsultasi Teknik' },
-];
 
 const departmentOptions = [
   { value: '', label: 'Pilih Jurusan' },
@@ -39,6 +34,41 @@ export default function JasaForm({
   variant = 'default',
 }) {
   const isView = variant === 'view';
+  const [jenisJasaOptions, setJenisJasaOptions] = useState([
+    { value: '', label: 'Memuat jenis jasa...' },
+  ]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    apiClient
+      .get('/jenis-jasa')
+      .then((res) => {
+        if (!mounted) return;
+
+        // Respons backend: { success, message, data: [{ id_jenis_jasa, nama_jenis_jasa, ... }] }
+        const list = res.data?.data ?? [];
+
+        setJenisJasaOptions([
+          { value: '', label: 'Pilih Jenis Jasa' },
+          ...list.map((j) => ({
+            value: String(j.id_jenis_jasa),
+            label: j.nama_jenis_jasa,
+          })),
+        ]);
+      })
+      .catch(() => {
+        if (mounted) {
+          setJenisJasaOptions([
+            { value: '', label: 'Gagal memuat jenis jasa' },
+          ]);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <div className={styles.formColumn}>
@@ -60,11 +90,11 @@ export default function JasaForm({
         />
         <Dropdown
           label="Jenis Jasa"
-          value={jasaForm.type}
-          options={jasaTypeOptions}
+          value={jasaForm.typeId}                              // ← typeId
+          options={jenisJasaOptions}                           // ← dari API
           variant={variant}
           disabled={isView}
-          onChange={(val) => setJasaForm({ ...jasaForm, type: val })}
+          onChange={(val) => setJasaForm({ ...jasaForm, typeId: val })}  // ← typeId
         />
       </div>
 

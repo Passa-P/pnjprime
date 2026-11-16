@@ -23,6 +23,7 @@ class Pembayaran extends Model
         'payment_gateway_url',
         'payment_gateway_token',
         'status_verifikasi',
+        'va_number',        // 👈 DITAMBAH
         'tanggal_veifikasi', // sesuai typo di migration Anda
     ];
 

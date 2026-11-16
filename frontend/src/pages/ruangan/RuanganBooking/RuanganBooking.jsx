@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useParams } from 'react-router-dom';
 import { Megaphone } from 'lucide-react';
+
+import apiClient from '@/lib/apiClient';
 import useMultiStep from '@/hooks/useMultiStep';
+import usePersistedState from '@/features/catalog/hooks/usePersistedState';
+import { mapRoomDetail } from '@/features/catalog/utils/catalogMapper';
 
 import Stepper from '@/components/ui/Stepper/Stepper';
 import RuanganBookingSummary from '@/features/ruangan/components/booking/RuanganBookingSummary/RuanganBookingSummary';
@@ -13,107 +17,315 @@ import styles from './RuanganBooking.module.css';
 
 const STEP_LABELS = ['Detail Booking', 'Dokumen', 'Add-ons', 'Review'];
 
-const mockRuanganBooking = {
-  name: 'Nama Ruangan',
-  type: 'Ruang Rapat',
-  capacity: '10',
-  price: 'Rp 550.000',
-  image: '/src/assets/images/ruangan-image.png',
+const mapProfile = (p) => ({
+  pemesan: { nama: p.nama || '', email: p.email || '' },
+  savedDocuments: {
+    ktpNumber: p.dokumen?.no_ktp || '',
+    hasKtpFile: Boolean(p.dokumen?.has_file_ktp),
+    npwpNumber: p.dokumen?.no_npwp || '',
+    hasNpwpFile: Boolean(p.dokumen?.has_file_npwp),
+    companyNpwpNumber: p.dokumen?.no_npwp_perusahaan || '',
+    hasCompanyNpwpFile: Boolean(p.dokumen?.has_file_npwp_perusahaan),
+  },
+});
+
+const getErrorMessage = (err) => {
+  const data = err?.response?.data;
+  const firstValidation = data?.errors
+    ? Object.values(data.errors).flat()[0]
+    : null;
+  return (
+    firstValidation ||
+    data?.message ||
+    'Gagal menyimpan booking. Silakan coba lagi.'
+  );
 };
 
-const savedDocuments = {
-  companyNpwpNumber: '12.345.678.9-012.000',
-  hasCompanyNpwpFile: true,
+const resolveDocNumbers = (form, saved) => {
+  const useSaved = form.useSavedData !== false;
 
-  ktpNumber: '5555555555555555',
-  hasKtpFile: true,
+  if (form.bookingType === 'company') {
+    const npwp = useSaved
+      ? saved.companyNpwpNumber || saved.npwpNumber
+      : form.companyNpwpNumber;
+    return { no_ktp: null, no_npwp: npwp || null };
+  }
 
-  npwpNumber: '55.555.555.5-555.555',
-  hasNpwpFile: true,
+  return {
+    no_ktp: (useSaved ? saved.ktpNumber : form.ktpNumber) || null,
+    no_npwp: (useSaved ? saved.npwpNumber : form.npwpNumber) || null,
+  };
 };
 
 export default function RuanganBooking() {
-  const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(4);
+  const { id } = useParams();
   const location = useLocation();
+  const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(4);
+
+  const isAdmin = location.state?.isAdmin ?? false;
   const isDirektur = location.state?.isDirektur ?? false;
+  const existingOrderId = location.state?.orderId;
+
+  const [ruangan, setRuangan] = useState(null);
+  const [pemesan, setPemesan] = useState({ nama: '', email: '' });
+  const [savedDocuments, setSavedDocuments] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
   const [paymentProof, setPaymentProof] = useState(null);
-  const [rejectReason, setRejectReason] = useState('Ruangan tidak tersedia');
+  const [rejectReason] = useState('Ruangan tidak tersedia');
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   const [bookingStatus, setBookingStatus] = useState(
     location.state?.bookingStatus || 'review'
-  ); // 'review' | 'pending' | 'approved' | 'cancelled'
+  );
+
+  const [formData, setFormData, clearDraft] = usePersistedState(
+    `booking-draft-${id}`,
+    {
+      bookingNumber: '', fullName: '', email: '', bookingDate: '', orderDate: '',
+      startTime: '', endTime: '', checkInTime: '', checkOutTime: '', session: '',
+      purpose: '', participants: '', marketingCode: '', additionalRequests: '',
+      bookingType: '', useSavedData: true, ktpNumber: '', ktpFile: null,
+      npwpNumber: '', npwpFile: null, companyNpwpNumber: '', companyNpwpFile: null,
+      selectedAddons: [], taxAmount: 0,
+    }
+  );
+
+  const [persistedStep, setPersistedStep] = usePersistedState(
+    `booking-step-${id}`,
+    1
+  );
+
+  useEffect(() => {
+    if (persistedStep !== currentStep) {
+      goToStep(persistedStep);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    setPersistedStep(currentStep);
+  }, [currentStep, setPersistedStep]);
+
+  const [finalTotal, setFinalTotal] = useState(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [currentStep]);
 
-  const [formData, setFormData] = useState({
-    bookingNumber: '',
-    fullName: '',
-    email: '',
-    bookingDate: '',
-    orderDate: '',
-    checkInTime: '',
-    checkOutTime: '',
-    session: '',
-    purpose: '',
-    participants: '',
-    marketingCode: '',
-    additionalRequests: '',
-    bookingType: '',
-    useSavedData: true,
-    ktpNumber: '',
-    ktpFile: null,
-    npwpNumber: '',
-    npwpFile: null,
-    companyNpwpNumber: '',
-    companyNpwpFile: null,
-    selectedAddons: [],
-    totalPrice: 0,
-  });
+  useEffect(() => {
+    if (currentStep > 1 && !formData.bookingDate && !isAdmin) {
+      goToStep(1);
+      setPersistedStep(1);
+    }
+  }, [currentStep, formData.bookingDate, goToStep, setPersistedStep, isAdmin]);
 
-  const ruanganPrice =
-    typeof mockRuanganBooking.price === 'number'
-      ? mockRuanganBooking.price
-      : Number(mockRuanganBooking.price.replace(/\D/g, ''));
+  // 👇 FETCH DATA (ROOM, PROFILE, & DETAIL RIWAYAT)
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
+      setIsLoading(true);
+      setLoadError('');
+      try {
+        // Tarik data ruangan (selalu, biar nama ruangan muncul di Review)
+        const roomRes = await apiClient.get(`/ruangan/${id}`);
+        if (cancelled) return;
+        setRuangan(mapRoomDetail(roomRes.data.data));
+
+        // Tarik data profil (Cuma kalau bukan admin)
+        if (!isAdmin) {
+           const profileRes = await apiClient.get('/pemesan/profil');
+           if (cancelled) return;
+           const profile = mapProfile(profileRes.data.data);
+           setPemesan(profile.pemesan);
+           setSavedDocuments(profile.savedDocuments);
+        }
+
+        // Kalau dari riwayat, tarik data detail pengajuan
+        if (existingOrderId) {
+          const detailRes = await apiClient.get(`/pengajuan-layanan/${existingOrderId}`);
+          if (cancelled) return;
+          const data = detailRes.data.data;
+          const detail = data.detail_ruangans?.[0];
+          
+          setFormData(prev => ({ 
+            ...prev, 
+            bookingDate: detail?.tanggal_mulai || '', 
+            startTime: detail?.jam_mulai || '',
+            endTime: detail?.jam_selesai || '',
+            purpose: detail?.keperluan || '',
+            participants: detail?.jumlah_peserta || '',
+            bookingNumber: data.nomor_booking || '',
+            totalPrice: data.pembayaran?.jumlah_bayar || 0,
+            bookingType: detail?.tipe_pemesan || 'individual',
+            ktpNumber: detail?.no_ktp || '',
+            npwpNumber: detail?.no_npwp || '',
+            useSavedData: false,
+          }));
+          
+          if (data.status_pengajuan === 'Menunggu Verifikasi') setBookingStatus('pending');
+          if (data.status_pengajuan === 'Disetujui') setBookingStatus('approved');
+          if (data.status_pengajuan === 'Ditolak' || data.status_pengajuan === 'Dibatalkan') setBookingStatus('cancelled');
+
+          goToStep(4);
+        }
+
+      } catch (err) {
+        if (!cancelled) {
+          setLoadError(
+            err?.response?.status === 404
+              ? 'Data ruangan atau profil tidak ditemukan.'
+              : 'Gagal memuat data booking.'
+          );
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [id, existingOrderId, isAdmin, goToStep, setFormData]);
+
+  if (isLoading) {
+    return <div className={styles.pageWrapper}>Memuat data booking...</div>;
+  }
+
+  if (loadError || !ruangan) {
+    return (
+      <div className={styles.pageWrapper}>
+        <div className={styles.errorBanner}>
+          {loadError || 'Ruangan tidak ditemukan.'}
+        </div>
+      </div>
+    );
+  }
 
   const addonTotal = (formData.selectedAddons || []).reduce(
-    (total, addon) => total + addon.totalPrice,
+    (total, addon) => total + (Number(addon.totalPrice) || 0),
     0
   );
-
-  const totalBooking = ruanganPrice + addonTotal;
+  const totalBooking = ruangan.rawPrice + addonTotal;
 
   const handleFormChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleStepNext = (stepData) => {
-    setFormData((prev) => ({
-      ...prev,
-      ...stepData,
-    }));
-
+    setFormData((prev) => ({ ...prev, ...stepData }));
     nextStep();
   };
 
-  const handleSubmitBooking = () => {
-    setFormData((prev) => ({
-      ...prev,
-      bookingNumber: 'BKG-2026-0081',
-      orderDate: new Date().toISOString(),
-    }));
+  const saveDocumentsToProfile = async () => {
+    const fd = new FormData();
+    fd.append('tipe_pemesan', formData.bookingType);
 
-    setBookingStatus('pending');
+    if (formData.bookingType === 'company') {
+      fd.append('no_npwp_perusahaan', formData.companyNpwpNumber || '');
+      if (formData.companyNpwpFile) {
+        fd.append('file_npwp_perusahaan', formData.companyNpwpFile);
+      }
+    } else {
+      fd.append('no_ktp', formData.ktpNumber || '');
+      fd.append('no_npwp', formData.npwpNumber || '');
+      if (formData.ktpFile) fd.append('file_ktp', formData.ktpFile);
+      if (formData.npwpFile) fd.append('file_npwp', formData.npwpFile);
+    }
+
+    await apiClient.post('/pemesan/dokumen', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  };
+
+  const handleSubmitBooking = async () => {
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
+    setSubmitError('');
+
+    try {
+      if (formData.useSavedData === false && !isAdmin) {
+        await saveDocumentsToProfile();
+      }
+
+      const docNumbers = resolveDocNumbers(formData, savedDocuments);
+
+      const payload = {
+        keterangan: formData.additionalRequests || null,
+        tipe_pemesan: formData.bookingType || null,
+        no_ktp: docNumbers.no_ktp,
+        no_npwp: docNumbers.no_npwp,
+        kode_marketing: formData.marketingCode || null,
+        ruangan_items: [
+          {
+            id_ruangan: ruangan.id,
+            tanggal_mulai: formData.bookingDate,
+            tanggal_selesai: formData.bookingDate,
+            jam_mulai: formData.startTime || null,
+            jumlah: 1,
+            jumlah_peserta: Number(formData.participants) || null,
+            keperluan: formData.purpose,
+            permintaan_tambahan: formData.additionalRequests || null,
+            addons: (formData.selectedAddons || []).map((a) => ({
+              nama: a.name,
+              jumlah: Number(a.quantity) || 1,
+            })),
+          },
+        ],
+      };
+
+      const res = await apiClient.post('/pengajuan-layanan', payload);
+      const pengajuan = res.data.data;
+
+      setFinalTotal(Number(pengajuan.pembayaran?.jumlah_bayar) || totalBooking);
+      setFormData((prev) => ({
+        ...prev,
+        bookingNumber: pengajuan.nomor_booking || '',
+        orderDate: pengajuan.tanggal_pengajuan || new Date().toISOString(),
+        taxAmount: Number(pengajuan.nominal_pajak) || 0,
+      }));
+
+      setBookingStatus('pending');
+      clearDraft();
+      setPersistedStep(1);
+    } catch (err) {
+      setSubmitError(getErrorMessage(err));
+      window.scrollTo(0, 0);
+    } finally {
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
+  // 👇 FUNGSI VERIFIKASI ADMIN
+  const handleAdminVerifikasi = async (status) => {
+    if (!existingOrderId) return;
+    setIsSubmitting(true);
+    try {
+      await apiClient.patch(`/admin/pengajuan-layanan/${existingOrderId}/verifikasi`, {
+        status_pengajuan: status,
+        catatan_verifikasi: status === 'Ditolak' ? 'Ruangan tidak tersedia' : null,
+      });
+      alert(`Pengajuan berhasil di-${status}`);
+      window.location.href = '/pengajuan-layanan'; 
+    } catch (error) {
+      alert('Gagal memverifikasi pengajuan');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className={styles.pageWrapper}>
       {bookingStatus === 'cancelled' && (
         <div className={styles.cancelledAlertBanner}>
-          <div className={styles.alertIconWrapper}>
-            <Megaphone size={18} />
-          </div>
+          <div className={styles.alertIconWrapper}><Megaphone size={18} /></div>
           <div className={styles.alertContent}>
             <h4>Pesanan Ditolak Admin!</h4>
             <p>Pesan : {rejectReason}</p>
@@ -121,68 +333,56 @@ export default function RuanganBooking() {
         </div>
       )}
 
-      <Stepper
-        className={styles.stepperWrapper}
-        steps={STEP_LABELS}
-        currentStep={currentStep}
-        completedStep={
-          currentStep === 4 &&
-          (bookingStatus === 'approved' || bookingStatus === 'cancelled')
-            ? 4
-            : 0
-        }
-      />
+      {submitError && <div className={styles.errorBanner}>{submitError}</div>}
+
+      {!isAdmin && (
+        <Stepper
+          className={styles.stepperWrapper}
+          steps={STEP_LABELS}
+          currentStep={currentStep}
+          completedStep={currentStep === 4 && (bookingStatus === 'approved' || bookingStatus === 'cancelled') ? 4 : 0}
+        />
+      )}
 
       <div className={styles.checkoutGrid}>
         <div className={styles.leftColumn}>
-          {currentStep === 1 && (
-            <BookingStep1Form
-              ruangan={mockRuanganBooking}
-              formData={formData}
-              onNext={handleStepNext}
-            />
+          {!isAdmin && currentStep === 1 && (
+            <BookingStep1Form ruangan={ruangan} pemesan={pemesan} formData={formData} onNext={handleStepNext} />
           )}
 
-          {currentStep === 2 && (
-            <BookingStep2Document
-              formData={formData}
-              onPrev={prevStep}
-              onNext={handleStepNext}
-              savedDocuments={savedDocuments}
-            />
+          {!isAdmin && currentStep === 2 && (
+            <BookingStep2Document formData={formData} onPrev={prevStep} onNext={handleStepNext} savedDocuments={savedDocuments} />
           )}
 
-          {currentStep === 3 && (
-            <BookingStep3Addons
-              formData={formData}
-              onChange={handleFormChange}
-              onPrev={prevStep}
-              onNext={nextStep}
-            />
+          {!isAdmin && currentStep === 3 && (
+            <BookingStep3Addons ruangan={ruangan} formData={formData} onChange={handleFormChange} onPrev={prevStep} onNext={nextStep} />
           )}
 
-          {currentStep === 4 && (
+          {(currentStep === 4 || isAdmin) && (
             <BookingStep4Review
-              ruangan={mockRuanganBooking}
-              formData={{ ...formData, totalPrice: totalBooking }}
+              ruangan={ruangan}
+              formData={{ ...formData, totalPrice: finalTotal ?? totalBooking }}
               savedDocuments={savedDocuments}
               bookingStatus={bookingStatus}
               paymentProof={paymentProof}
               isDirektur={isDirektur}
+              isAdmin={isAdmin} 
+              isSubmitting={isSubmitting}
               onUploadProof={setPaymentProof}
               onGoToStep={goToStep}
               onPrev={prevStep}
-              onSubmit={handleSubmitBooking}
+              onSubmit={isAdmin ? () => handleAdminVerifikasi('Disetujui') : handleSubmitBooking}
+              onReject={isAdmin ? () => handleAdminVerifikasi('Ditolak') : undefined}
             />
           )}
         </div>
 
         <div className={styles.rightColumn}>
           <RuanganBookingSummary
-            ruangan={mockRuanganBooking}
+            ruangan={ruangan}
             selectedAddons={formData.selectedAddons}
-            totalBooking={totalBooking}
-            showAddons={currentStep >= 3}
+            totalBooking={finalTotal ?? totalBooking}
+            showAddons={currentStep >= 3 || isAdmin}
           />
         </div>
       </div>

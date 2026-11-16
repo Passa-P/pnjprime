@@ -14,26 +14,35 @@ class DetailRuangan extends Model
         'id_ruangan',
         'tanggal_mulai',
         'tanggal_selesai',
+        'jam_mulai',
+        'jam_selesai',
         'jumlah',
+        'jumlah_peserta',
         'keperluan',
+        'permintaan_tambahan',
+        'kode_marketing',
+        'tipe_pemesan',
+        'no_ktp',
+        'no_npwp',
+        'addons',
     ];
 
     protected function casts(): array
     {
         return [
-            'tanggal_mulai'   => 'date',
-            'tanggal_selesai' => 'date',
+            'tanggal_mulai'   => 'date:Y-m-d',
+            'tanggal_selesai' => 'date:Y-m-d',
             'jumlah'          => 'integer',
+            'jumlah_peserta'  => 'integer',
+            'addons'          => 'array',
         ];
     }
 
-    // Relasi: DetailRuangan milik satu PengajuanLayanan
     public function pengajuanLayanan()
     {
         return $this->belongsTo(PengajuanLayanan::class, 'id_pengajuan', 'id_pengajuan');
     }
 
-    // Relasi: DetailRuangan merujuk ke satu Ruangan
     public function ruangan()
     {
         return $this->belongsTo(Ruangan::class, 'id_ruangan', 'id_ruangan');

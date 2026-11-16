@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Building2,
   User,
@@ -18,14 +19,18 @@ import Alert from '@/components/ui/Alert/Alert';
 import useForm from '@/hooks/useForm';
 import { validateRequired } from '@/utils/validators';
 
+import { getMeApi } from '@/features/auth/services/authService'; 
+
 import styles from './BookingStep2Document.module.css';
 
 export default function BookingStep2Document({
   formData = {},
   onPrev,
   onNext,
-  savedDocuments = {},
 }) {
+  const [savedDocuments, setSavedDocuments] = useState({});
+  const [fetchingDocs, setFetchingDocs] = useState(true);
+
   const initialValues = {
     bookingType: formData.bookingType || '',
     useSavedData: formData.useSavedData ?? null,
@@ -40,7 +45,35 @@ export default function BookingStep2Document({
     npwpFile: formData.npwpFile || null,
   };
 
+  useEffect(() => {
+    const fetchUserDocs = async () => {
+      try {
+        const response = await getMeApi();
+        const user = response?.data?.user || response?.user || response;
+
+        if (user) {
+          setSavedDocuments({
+            ktpNumber: user.no_ktp || '',
+            hasKtpFile: Boolean(user.foto_ktp), 
+            npwpNumber: user.no_npwp || '',
+            hasNpwpFile: Boolean(user.foto_npwp), 
+            companyNpwpNumber: user.no_npwp || '',
+            hasCompanyNpwpFile: Boolean(user.foto_npwp),
+          });
+        }
+      } catch (error) {
+        console.error("Gagal ambil dokumen user:", error);
+      } finally {
+        setFetchingDocs(false);
+      }
+    };
+
+    fetchUserDocs();
+  }, []);
+
   const checkSavedDocuments = (bookingType) => {
+    if (!savedDocuments) return false;
+
     if (bookingType === 'company') {
       return Boolean(
         (savedDocuments.companyNpwpNumber || savedDocuments.npwpNumber) &&
@@ -67,7 +100,6 @@ export default function BookingStep2Document({
       if (!data.bookingType || !checkSavedDocuments(data.bookingType)) {
         return '';
       }
-
       return data.useSavedData === null
         ? 'Silakan pilih sumber data dokumen'
         : '';
@@ -128,26 +160,71 @@ export default function BookingStep2Document({
   const hasSavedDocuments = checkSavedDocuments(values.bookingType);
 
   const handleTypeSelect = (type) => {
-    setFormData((prev) => ({
-      ...prev,
-      bookingType: type,
-      useSavedData: checkSavedDocuments(type) ? true : false,
-    }));
+    setFormData((prev) => {
+      const updated = {
+        ...prev,
+        bookingType: type,
+        useSavedData: checkSavedDocuments(type) ? true : false,
+      };
+
+      // AUTO-FILL KOLOM KALAU DATA PROFIL LENGKAP
+      if (checkSavedDocuments(type)) {
+        if (type === 'company') {
+          updated.companyNpwpNumber = savedDocuments.companyNpwpNumber;
+        } else if (type === 'individual') {
+          updated.ktpNumber = savedDocuments.ktpNumber;
+          updated.npwpNumber = savedDocuments.npwpNumber;
+        }
+      }
+
+      return updated;
+    });
   };
 
+  // 👇 LOGIKA RADIO BUTTON YANG LEBIH BERSIH & GAK NGELOCK
   const handleSourceChange = (useSaved) => {
-    handleChange('useSavedData', useSaved);
+    setFormData((prev) => {
+      const updated = {
+        ...prev,
+        useSavedData: useSaved,
+      };
+
+      // Kalau pilih "Gunakan data profil", otomatis isi form
+      if (useSaved) {
+        if (prev.bookingType === 'company') {
+          updated.companyNpwpNumber = savedDocuments.companyNpwpNumber;
+          updated.companyNpwpFile = null; // Reset file manual
+        } else if (prev.bookingType === 'individual') {
+          updated.ktpNumber = savedDocuments.ktpNumber;
+          updated.npwpNumber = savedDocuments.npwpNumber;
+          updated.ktpFile = null; // Reset file manual
+          updated.npwpFile = null; // Reset file manual
+        }
+      } else {
+        // Kalau pilih "Gunakan data berbeda", kosongin form biar user isi manual
+        if (prev.bookingType === 'company') {
+          updated.companyNpwpNumber = '';
+        } else if (prev.bookingType === 'individual') {
+          updated.ktpNumber = '';
+          updated.npwpNumber = '';
+        }
+      }
+
+      return updated;
+    });
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-
     if (!validate()) return;
-
     onNext(values);
   };
 
   const selectionError = errors.bookingType || errors.useSavedData;
+
+  if (fetchingDocs) {
+    return <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat data dokumen...</p>;
+  }
 
   return (
     <form onSubmit={handleSubmit} noValidate>
@@ -185,7 +262,6 @@ export default function BookingStep2Document({
                     </span>
                   </div>
                 </div>
-
                 <div className={styles.reqInfo}>
                   Memerlukan: <strong>NPWP Perusahaan</strong>
                 </div>
@@ -208,7 +284,6 @@ export default function BookingStep2Document({
                     <span className={styles.typeSubtitle}>Perorangan</span>
                   </div>
                 </div>
-
                 <div className={styles.reqInfo}>
                   Memerlukan: <strong>KTP + NPWP Pribadi</strong>
                 </div>
@@ -231,9 +306,7 @@ export default function BookingStep2Document({
                       <div className={styles.metaRow}>
                         <span>No. NPWP:</span>
                         <strong>
-                          {savedDocuments.companyNpwpNumber ||
-                            savedDocuments.npwpNumber ||
-                            '-'}
+                          {savedDocuments.companyNpwpNumber || '-'}
                         </strong>
                       </div>
                       <div className={styles.metaRow}>

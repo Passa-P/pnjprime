@@ -6,12 +6,54 @@ use App\Http\Controllers\Controller;
 use App\Models\Jasa;
 use App\Models\Media;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
 
 class JasaController extends Controller
 {
-    /**
-     * UC-13: Menampilkan Katalog Jasa (Publik / Customer & Filter Seller)
-     */
+    // =========================================================
+    // HELPER — dipakai store() & update()
+    // =========================================================
+
+    private function simpanFile(UploadedFile $file, Jasa $jasa, string $tipe): void
+    {
+        $originalName = $file->getClientOriginalName();
+
+        // Hindari tabrakan nama file
+        if (Storage::disk('public')->exists('jasa/' . $originalName)) {
+            $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+            $ext            = $file->getClientOriginalExtension();
+            $originalName   = $nameWithoutExt . '-' . time() . '-' . uniqid() . '.' . $ext;
+        }
+
+        $path = $file->storeAs('jasa', $originalName, 'public');
+
+        Media::create([
+            'id_jasa'     => $jasa->id_jasa,
+            'nama_file'   => $originalName,
+            'tipe_file'   => $tipe,               // 'image' | 'video'
+            'url_file'    => 'storage/' . $path,
+            'ukuran_file' => $file->getSize(),
+        ]);
+    }
+
+    private function simpanMedia(Request $request, Jasa $jasa): void
+    {
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $imageFile) {
+                $this->simpanFile($imageFile, $jasa, 'image');
+            }
+        }
+
+        if ($request->hasFile('video')) {
+            $this->simpanFile($request->file('video'), $jasa, 'video');
+        }
+    }
+
+    // =========================================================
+    // UC-13: Menampilkan Katalog Jasa (Publik / Customer & Filter Seller)
+    // =========================================================
     public function index(Request $request)
     {
         $query = Jasa::with([
@@ -70,9 +112,9 @@ class JasaController extends Controller
         ]);
     }
 
-    /**
-     * UC-13: Menampilkan Detail Jasa
-     */
+    // =========================================================
+    // UC-13: Menampilkan Detail Jasa
+    // =========================================================
     public function show($id)
     {
         $jasa = Jasa::with([
@@ -94,9 +136,9 @@ class JasaController extends Controller
         ]);
     }
 
-    /**
-     * UC-13: Menambahkan Jasa Baru (Admin RTPU, Admin Pengelola, Admin P3M, Super Admin)
-     */
+    // =========================================================
+    // UC-13: Menambahkan Jasa Baru
+    // =========================================================
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -104,9 +146,13 @@ class JasaController extends Controller
             'nama_jasa'     => 'required|string|max:150',
             'deskripsi'     => 'required|string',
             'spesifikasi'   => 'nullable|string',
+            'harga_jasa'    => 'nullable|numeric|min:0',              // ← BARU
             'ketersediaan'  => 'nullable|string|max:100',
             'status'        => 'nullable|string|max:50',
             'id_media'      => 'nullable|exists:media,id_media',
+            'images'        => 'nullable|array',                       // ← BARU
+            'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120', // ← BARU
+            'video'         => 'nullable|file|mimes:mp4,webm|max:20480', // ← BARU
         ]);
 
         $user = $request->user();
@@ -125,6 +171,7 @@ class JasaController extends Controller
             'nama_jasa'          => $validated['nama_jasa'],
             'deskripsi'          => $validated['deskripsi'],
             'spesifikasi'        => $validated['spesifikasi'] ?? null,
+            'harga_jasa'         => $validated['harga_jasa'] ?? null,  // ← BARU
             'ketersediaan'       => $validated['ketersediaan'] ?? 'Tersedia',
             'status'             => $validated['status'] ?? 'aktif',
             'status_verifikasi'  => $statusVerifikasi,
@@ -136,18 +183,21 @@ class JasaController extends Controller
             Media::where('id_media', $validated['id_media'])->update(['id_jasa' => $jasa->id_jasa]);
         }
 
+        // Simpan file upload baru (images[] + video)          // ← BARU
+        $this->simpanMedia($request, $jasa);
+
         return response()->json([
             'success' => true,
-            'message' => $isGlobalAdmin 
+            'message' => $isGlobalAdmin
                 ? 'Jasa berhasil ditambahkan dan langsung aktif di katalog.'
                 : 'Jasa berhasil diajukan dan menunggu verifikasi dari Pimpinan RTPU.',
             'data'    => $jasa->load(['jenisJasa', 'user:id_user,nama_user,jurusan', 'medias']),
         ], 201);
     }
 
-    /**
-     * UC-13: Mengubah Data Jasa (Admin RTPU atau Pemilik Jasa)
-     */
+    // =========================================================
+    // UC-13: Mengubah Data Jasa (Admin RTPU atau Pemilik Jasa)
+    // =========================================================
     public function update(Request $request, $id)
     {
         $jasa = Jasa::find($id);
@@ -176,12 +226,17 @@ class JasaController extends Controller
             'nama_jasa'     => 'sometimes|required|string|max:150',
             'deskripsi'     => 'sometimes|required|string',
             'spesifikasi'   => 'nullable|string',
+            'harga_jasa'    => 'nullable|numeric|min:0',              // ← BARU
             'ketersediaan'  => 'nullable|string|max:100',
             'status'        => 'nullable|string|max:50',
             'id_media'      => 'nullable|exists:media,id_media',
+            'images'        => 'nullable|array',                       // ← BARU
+            'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120', // ← BARU
+            'video'         => 'nullable|file|mimes:mp4,webm|max:20480', // ← BARU
         ]);
 
-        $jasa->fill($validated);
+        // KUNCI: jangan masukkan images/video ke fill()
+        $jasa->fill(Arr::except($validated, ['images', 'video']));
 
         // Jika diedit oleh Pengelola / P3M, kembalikan ke menunggu_verifikasi untuk verifikasi ulang
         if (!$isGlobalAdmin) {
@@ -196,6 +251,9 @@ class JasaController extends Controller
             Media::where('id_media', $validated['id_media'])->update(['id_jasa' => $jasa->id_jasa]);
         }
 
+        // Simpan file upload baru (images[] + video)          // ← BARU
+        $this->simpanMedia($request, $jasa);
+
         return response()->json([
             'success' => true,
             'message' => 'Data jasa berhasil diperbarui.',
@@ -203,9 +261,9 @@ class JasaController extends Controller
         ]);
     }
 
-    /**
-     * UC-13: Menghapus Jasa
-     */
+    // =========================================================
+    // UC-13: Menghapus Jasa
+    // =========================================================
     public function destroy(Request $request, $id)
     {
         $jasa = Jasa::find($id);
@@ -244,9 +302,9 @@ class JasaController extends Controller
         ]);
     }
 
-    /**
-     * Daftar Jasa yang Butuh Verifikasi untuk Pimpinan RTPU
-     */
+    // =========================================================
+    // Daftar Jasa yang Butuh Verifikasi untuk Pimpinan RTPU
+    // =========================================================
     public function indexPimpinan(Request $request)
     {
         $query = Jasa::with([
@@ -276,9 +334,9 @@ class JasaController extends Controller
         ]);
     }
 
-    /**
-     * Memverifikasi Jasa (Pimpinan RTPU)
-     */
+    // =========================================================
+    // Memverifikasi Jasa (Pimpinan RTPU)
+    // =========================================================
     public function verifikasi(Request $request, $id)
     {
         $jasa = Jasa::find($id);

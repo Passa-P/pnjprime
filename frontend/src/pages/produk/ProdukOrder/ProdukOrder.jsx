@@ -17,16 +17,27 @@ import styles from './ProdukOrder.module.css';
 
 const STEP_LABELS = ['Data Pesanan', 'Pembayaran', 'Selesai'];
 
-// 👈 BARU: ubah tipe_alur dari database menjadi 'manual' / 'gateway'
 const flowFromTipeAlur = (tipeAlur) => {
   if (tipeAlur === 'rekening_kampus') return 'manual';
   if (tipeAlur === 'payment_gateway') return 'gateway';
   return null;
 };
 
+const paymentInfoFrom = (pembayaran) => ({
+  expiresAt: pembayaran?.waktu_kadaluarsa ?? null,
+  vaNumber: pembayaran?.va_number ?? null,
+});
+
+const bookingStatusFrom = (statusPengajuan) => {
+  if (['Disetujui', 'Diproses', 'Selesai'].includes(statusPengajuan)) return 'approved';
+  if (['Dibatalkan', 'Ditolak'].includes(statusPengajuan)) return 'cancelled';
+  return 'pending';
+};
+
 export default function ProdukOrder() {
   const navigate = useNavigate();
   const orderFormRef = useRef(null);
+  const verifyingRef = useRef(false);
   const location = useLocation();
   const { id } = useParams();
   const { user, isLoading } = useAuth();
@@ -37,13 +48,13 @@ export default function ProdukOrder() {
   const [paymentProof, setPaymentProof] = useState(null);
   const quantity = location.state?.quantity ?? 1;
 
-  // ambil orderId dari navigasi (tombol Detail / Bayar / hasil refresh)
   const [idPengajuan, setIdPengajuan] = useState(location.state?.orderId ?? null);
   const { item: produk, loading } = useCatalogDetail(getProductDetailApi, id);
 
-  // 👈 BARU: alur pembayaran dari database + status loading saat membuka pesanan yang sudah ada
   const [paymentFlow, setPaymentFlow] = useState(null);
+  const [paymentInfo, setPaymentInfo] = useState({ expiresAt: null, vaNumber: null });
   const [flowLoading, setFlowLoading] = useState(Boolean(location.state?.orderId));
+  const [bookingStatus, setBookingStatus] = useState(location.state?.bookingStatus || 'pending');
 
   const [formData, setFormData] = useState({
     fullName: user?.name || user?.nama_user || '',
@@ -52,6 +63,15 @@ export default function ProdukOrder() {
     address: user?.alamat || user?.address || '',
     postalCode: '', notes: '', shippingMethod: '', paymentMethod: '',
   });
+
+  const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(3);
+
+  // 👇 KALAU ADMIN, LANGSUNG LOMPAT KE STEP 3
+  useEffect(() => {
+    if (isAdmin && location.state?.orderId) {
+      goToStep(3);
+    }
+  }, [isAdmin, location.state?.orderId, goToStep]);
 
   useEffect(() => {
     if (user) {
@@ -65,7 +85,7 @@ export default function ProdukOrder() {
     }
   }, [user]);
 
-  // 👈 BARU: pesanan sudah ada (dari daftar pesanan / refresh) -> ambil alur & nama metode dari database
+  // 👇 TARIK DATA DETAIL KALAU BUKA DARI RIWAYAT
   useEffect(() => {
     const resumeId = location.state?.orderId;
     if (!resumeId) return;
@@ -78,6 +98,8 @@ export default function ProdukOrder() {
         const metode = data.pembayaran?.metode_pembayaran || data.pembayaran?.metodePembayaran;
 
         setPaymentFlow(flowFromTipeAlur(data.pembayaran?.tipe_alur));
+        setPaymentInfo(paymentInfoFrom(data.pembayaran));
+        setBookingStatus(bookingStatusFrom(data.status_pengajuan)); 
         setFormData((prev) => ({
           ...prev,
           paymentMethod: prev.paymentMethod || metode?.nama_metode || '',
@@ -88,8 +110,7 @@ export default function ProdukOrder() {
       .finally(() => { if (alive) setFlowLoading(false); });
 
     return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [location.state?.orderId]);
 
   const orderMetadata = useRef((() => {
     const now = new Date();
@@ -100,9 +121,6 @@ export default function ProdukOrder() {
       orderDate: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) 
     };
   })()).current;
-
-  const { currentStep, nextStep, prevStep, resetSteps } = useMultiStep(3);
-  const [bookingStatus] = useState(location.state?.bookingStatus || 'pending');
 
   useEffect(() => { window.scrollTo(0, 0); }, [currentStep]);
 
@@ -119,10 +137,10 @@ export default function ProdukOrder() {
           {
             id_produk: produk.id, 
             jumlah: quantity,
-            id_metode_pengiriman: values.shippingMethodId, // 👈 PASTIKAN ADA
+            id_metode_pengiriman: values.shippingMethodId,
           }
         ],
-        id_metode_pembayaran: values.paymentMethodId, // 👈 PASTIKAN ADA
+        id_metode_pembayaran: values.paymentMethodId,
       };
 
       const response = await apiClient.post('/pengajuan-layanan', payload);
@@ -130,9 +148,9 @@ export default function ProdukOrder() {
       const dataBaru = response.data.data;
       const idBaru = dataBaru.id_pengajuan;
       setIdPengajuan(idBaru);
-      setPaymentFlow(flowFromTipeAlur(dataBaru.pembayaran?.tipe_alur)); // 👈 BARU
+      setPaymentFlow(flowFromTipeAlur(dataBaru.pembayaran?.tipe_alur));
+      setPaymentInfo(paymentInfoFrom(dataBaru.pembayaran));
 
-      // simpan orderId ke history state supaya bertahan saat refresh
       navigate(location.pathname, {
         replace: true,
         state: { ...location.state, orderId: idBaru },
@@ -145,6 +163,31 @@ export default function ProdukOrder() {
     }
   };
 
+  const handleVerify = async (status, catatan = null) => {
+    if (!idPengajuan || verifyingRef.current) return;
+    verifyingRef.current = true;
+
+    try {
+      await apiClient.patch(`/admin/pengajuan-layanan/${idPengajuan}/verifikasi`, {
+        status_pengajuan: status,
+        catatan_verifikasi: catatan,
+      });
+      setBookingStatus(status === 'Disetujui' ? 'approved' : 'cancelled');
+    } catch (error) {
+      console.error('Gagal verifikasi:', error.response?.data || error.message);
+      alert(error.response?.data?.message || 'Gagal memproses pengajuan.');
+    } finally {
+      verifyingRef.current = false;
+    }
+  };
+
+  const handleApprove = () => handleVerify('Disetujui');
+   const handleReject = (alasan) => {
+     const text = typeof alasan === 'string' ? alasan : window.prompt('Alasan penolakan:');
+     if (!text || !text.trim()) return;
+     handleVerify('Ditolak', text.trim());
+   };
+
   if (isLoading || !user) {
     return <div style={{ padding: '5rem', textAlign: 'center' }}>Memuat data user...</div>;
   }
@@ -152,16 +195,16 @@ export default function ProdukOrder() {
   if (loading) return <div style={{ padding: '5rem', textAlign: 'center' }}>Memuat data...</div>;
   if (!produk) return <div style={{ padding: '5rem', textAlign: 'center' }}>Produk tidak ditemukan.</div>;
 
-  const isProdukBooking = produk.offeringsType === 'productBooking';
-  if (isProdukBooking) {
-    return (
-      <div style={{ padding: '5rem 2rem', textAlign: 'center', maxWidth: '600px', margin: '0 auto' }}>
-        <AlertCircle size={48} color="#FFA500" style={{ margin: '0 auto 1rem' }} />
-        <h2>Produk Ini Bukan Untuk Dibeli</h2>
-        <button onClick={() => navigate(`/produk-pengujian/${id}/penyewaan`)} style={{ padding: '12px 24px', backgroundColor: '#FFDF20', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>Pindah ke Halaman Penyewaan</button>
-      </div>
-    );
-  }
+  // const isProdukBooking = produk.offeringsType === 'productBooking';
+  // if (isProdukBooking && !isAdmin) {
+  //   return (
+  //     <div style={{ padding: '5rem 2rem', textAlign: 'center', maxWidth: '600px', margin: '0 auto' }}>
+  //       <AlertCircle size={48} color="#FFA500" style={{ margin: '0 auto 1rem' }} />
+  //       <h2>Produk Ini Bukan Untuk Dibeli</h2>
+  //       <button onClick={() => navigate(`/produk-pengujian/${id}/penyewaan`)} style={{ padding: '12px 24px', backgroundColor: '#FFDF20', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>Pindah ke Halaman Penyewaan</button>
+  //     </div>
+  //   );
+  // }
 
   const unitPrice = Number(produk.price.replace(/[^0-9]/g, ''));
   const subtotal = unitPrice * quantity;
@@ -173,19 +216,22 @@ export default function ProdukOrder() {
   const statusKetersediaan = produk.statusKetersediaan || 'ready';
   const isPreOrder = statusKetersediaan !== 'ready';
   
-  // 👇 UBAH PAKE ID ANGKA (SESUAI DATABASE: 1 = MANUAL, 7 = GATEWAY)
-  // 👇 PAKE ID ASLI DARI DATABASE (SESUAI TABEL METODE_PEMBAYARAN)
   const currentPaymentOptions = isPreOrder 
-    ? [{ value: 1, title: 'Transfer Bank Manual', subtitle: 'Instruksi manual' }] // 👈 ID 1
-    : [{ value: 7, title: 'Payment Gateway (QRIS/Midtrans)', subtitle: 'Pembayaran otomatis' }]; // 👈 ID 7
+    ? [{ value: 1, title: 'Transfer Bank Manual', subtitle: 'Instruksi manual' }]
+    : [{ value: 7, title: 'Payment Gateway (QRIS/Midtrans)', subtitle: 'Pembayaran otomatis' }];
 
   return (
     <div className={styles.pageWrapper}>
       <div className={styles.OrderGrid}>
         <div className={styles.leftColumn}>
-          <Stepper steps={STEP_LABELS} currentStep={currentStep} completedStep={currentStep === 3 ? 3 : 0} />
           
-          {currentStep === 1 && (
+          {/* SEMBUNYIIN STEPPER KALAU ADMIN */}
+          {!isAdmin && (
+            <Stepper steps={STEP_LABELS} currentStep={currentStep} completedStep={currentStep === 3 ? 3 : 0} />
+          )}
+          
+          {/* SEMBUNYIIN STEP 1 & 2 KALAU ADMIN */}
+          {!isAdmin && currentStep === 1 && (
             <OrderStep1Form 
               ref={orderFormRef} 
               formData={formData} 
@@ -194,17 +240,14 @@ export default function ProdukOrder() {
             />
           )}
 
-          {/* 👈 DIUBAH: tunggu data pesanan dulu supaya Step 2 tidak salah memilih gateway */}
-          {currentStep === 2 && flowLoading && (
-            <div style={{ padding: '3rem', textAlign: 'center' }}>Memuat data pembayaran...</div>
-          )}
-
-          {currentStep === 2 && !flowLoading && (
+          {!isAdmin && currentStep === 2 && !flowLoading && (
             <OrderStep2Payment
               vaDetails={{ 
                 totalBill: formatRupiah(total), 
                 paymentMethod: formData.paymentMethod, 
-                paymentFlow, // 👈 BARU
+                paymentFlow,
+                expiresAt: paymentInfo.expiresAt,
+                savedVaNumber: paymentInfo.vaNumber,
                 shippingMethod: formData.shippingMethod, 
                 orderId: idPengajuan,
                 displayOrderId: idPengajuan ? formatOrderNumber(idPengajuan) : orderMetadata.orderId,
@@ -216,7 +259,8 @@ export default function ProdukOrder() {
             />
           )}
 
-          {currentStep === 3 && (
+          {/* TAMPILIN STEP 3 KALAU ADMIN ATAU UDAH DI STEP 3 */}
+          {(currentStep === 3 || isAdmin) && !flowLoading && (
             <OrderStep3Success
               idPengajuan={idPengajuan}
               orderDetails={{
@@ -231,6 +275,8 @@ export default function ProdukOrder() {
               paymentProof={paymentProof}
               bookingStatus={bookingStatus}
               onCheckOrder={() => navigate(ROUTES.MY_ORDERS)}
+              onApproveOrder={handleApprove}
+              onRejectOrder={handleReject}
               isAdmin={isAdmin}
               isDirektur={isDirektur}
             />
@@ -246,8 +292,8 @@ export default function ProdukOrder() {
             tax={formatRupiah(nominalPajak)} 
             showTax={isKenaPajak} 
             total={formatRupiah(total)} 
-            showPromo={currentStep === 1} 
-            onNext={currentStep === 1 ? handleNext : null} 
+            showPromo={currentStep === 1 && !isAdmin} 
+            onNext={currentStep === 1 && !isAdmin ? handleNext : null} 
             promoCode={promoCode} 
             onPromoChange={setPromoCode} 
           />

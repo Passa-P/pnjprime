@@ -75,7 +75,7 @@ export default function RuanganDetailSummary({
           </div>
 
           <div className={styles.infoList}>
-            {ruanganInfo.facility && (
+            {/* {ruanganInfo.facility && (
               <div className={styles.infoItem}>
                 <div className={styles.iconBox}>
                   <BuildingComplex size={20} className={styles.iconBuilding} />
@@ -87,7 +87,7 @@ export default function RuanganDetailSummary({
                   </span>
                 </div>
               </div>
-            )}
+            )} */}
 
             {ruanganInfo.type && (
               <div className={styles.infoItem}>

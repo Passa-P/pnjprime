@@ -1,102 +1,93 @@
 import { generatePath } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants.js';
 
+// Nilai bisa berupa angka/string langsung, atau objek per status pembayaran
+// ({ waiting, paid, failed }). `fallback` dipakai jika kombinasi tidak terdaftar.
 const ORDER_FLOW_CONFIG = {
+  // 1. BELI PRODUK (Jual): /produk/:id/pemesanan
   produkOrder: {
     route: ROUTES.PRODUK_ORDER,
     stepMapping: {
-      pending: { waiting: 2, paid: 3 },
-      approved: { paid: 3 },
-      cancelled: { paid: 3, failed: 3 },
-      verified: 3,
-      rejected: 3,
+      pending: { waiting: 2, paid: 3, fallback: 2 },
+      approved: { waiting: 2, paid: 3, fallback: 3 },
+      cancelled: { fallback: 3 },
+      completed: 3,
     },
     statusMapping: {
-      pending: { paid: 'pending' },
-      approved: { paid: 'approved' },
-      cancelled: { paid: 'cancelled', failed: 'cancelled' },
-      verified: 'approved',
-      rejected: 'cancelled',
+      pending: 'pending',
+      approved: 'approved',
+      cancelled: 'cancelled',
+      completed: 'approved',
     },
   },
 
+  // 2. SEWA PRODUK: /produk-pengujian/:id/penyewaan
   produkBooking: {
     route: ROUTES.PRODUK_BOOKING,
     stepMapping: {
-      pending: { unpaid: 3 },
-      approved: { waiting: 3, paid: 3 },
-      cancelled: { unpaid: 3, waiting: 3, paid: 3, expired: 4 },
-      verified: 3,
-      rejected: 3,
+      pending: 3,
+      approved: 3,
+      cancelled: 3,
+      completed: 3,
     },
     statusMapping: {
-      pending: { unpaid: 'review' },
-      approved: { waiting: 'approved', paid: 'approved' },
-      cancelled: {
-        unpaid: 'cancelled',
-        waiting: 'cancelled',
-        paid: 'cancelled',
-        expired: 'cancelled',
-      },
-      verified: 'approved',
-      rejected: 'cancelled',
+      pending: 'pending',
+      approved: 'approved',
+      cancelled: 'cancelled',
+      completed: 'approved',
     },
   },
 
+  // 3. SEWA RUANGAN: /ruangan/:id/penyewaan
   ruanganBooking: {
     route: ROUTES.RUANGAN_BOOKING,
     stepMapping: {
-      pending: { unpaid: 4 },
-      approved: { waiting: 4, paid: 4 },
-      cancelled: { unpaid: 4, waiting: 4, paid: 4, expired: 4 },
-      verified: 4,
-      rejected: 4,
+      pending: 4,
+      approved: 4,
+      cancelled: 4,
+      completed: 4,
     },
     statusMapping: {
-      pending: { unpaid: 'pending' },
-      approved: { waiting: 'approved', paid: 'approved' },
-      cancelled: {
-        unpaid: 'cancelled',
-        waiting: 'cancelled',
-        paid: 'cancelled',
-        expired: 'cancelled',
-      },
-      verified: 'approved',
-      rejected: 'cancelled',
+      pending: 'pending',
+      approved: 'approved',
+      cancelled: 'cancelled',
+      completed: 'approved',
     },
   },
 };
 
+// Ambil nilai dari mapping; kalau berupa objek, pilih berdasarkan status pembayaran
+const resolve = (mapping, orderStatus, paymentStatus) => {
+  const entry = mapping?.[orderStatus];
+  if (entry && typeof entry === 'object') {
+    return entry[paymentStatus] ?? entry.fallback;
+  }
+  return entry;
+};
+
 export default function getOrderNavigation(row) {
-  const config = ORDER_FLOW_CONFIG[row.layananType];
-  const orderStatus = row.orderStatus ?? row.verificationStatus;
+  const config = ORDER_FLOW_CONFIG[row?.layananType];
 
   if (!config || !row.layananId || !row.id) {
     return null;
   }
 
-  const stepMapping = config.stepMapping[orderStatus];
-
-  const currentStep =
-    typeof stepMapping === 'number'
-      ? stepMapping
-      : stepMapping?.[row.paymentStatus];
+  const currentStep = resolve(
+    config.stepMapping,
+    row.orderStatus,
+    row.paymentStatus
+  );
 
   if (!currentStep) {
     return null;
   }
 
-  const statusMapping = config.statusMapping[orderStatus];
-  
   const bookingStatus =
-    typeof statusMapping === 'string'
-      ? statusMapping
-      : statusMapping?.[row.paymentStatus];
+    resolve(config.statusMapping, row.orderStatus, row.paymentStatus) ||
+    'pending';
 
   return {
-    pathname: generatePath(config.route, {
-      id: row.layananId,
-    }),
+    pathname: generatePath(config.route, { id: row.layananId }),
     state: {
       orderId: row.id,
       currentStep,

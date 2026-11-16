@@ -13,8 +13,12 @@ const TAB_ITEMS = [
   { id: 'reviews', label: 'Ulasan' },
 ];
 
+const rupiah = (n) =>
+  `Rp${new Intl.NumberFormat('id-ID').format(Number(n) || 0)}`;
+
 export default function RuanganDetailTabs({
   description,
+  facilities = [],
   availabilityData,
   reviewsStats,
 }) {
@@ -43,16 +47,28 @@ export default function RuanganDetailTabs({
                 </ul>
               </>
             )}
+
+            {facilities.length > 0 && (
+              <>
+                <p className={styles.featureTitle}>Fasilitas & Add-on:</p>
+
+                <ul>
+                  {facilities.map((f) => (
+                    <li key={f.nama}>
+                      {f.nama} ({f.jumlah} unit) ·{' '}
+                      {f.harga > 0 ? `${rupiah(f.harga)} / unit` : 'Gratis'}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         )}
 
         {/* Ketersediaan */}
         {activeTab === 'availability' && (
           <div className={styles.availabilityContent}>
-            <Calendar
-              mode="view"
-              availabilityData={availabilityData}
-            />
+            <Calendar mode="view" availabilityData={availabilityData} />
           </div>
         )}
 

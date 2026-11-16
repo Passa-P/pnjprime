@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 
 import Input from '@/components/ui/Input/Input';
@@ -8,20 +9,24 @@ import Card from '@/components/ui/Card/Card';
 import useForm from '@/hooks/useForm';
 import { validateRequired, validateEmail } from '@/utils/validators';
 
+// 👇 IMPORT API UNTUK AUTO-FILL
+import { getMeApi } from '@/features/auth/services/authService'; 
+
 import styles from './BookingStep1Form.module.css';
 
 const validators = {
   fullName: (data) => validateRequired(data.fullName, 'Nama pemesan'),
   email: (data) => validateEmail(data.email),
-  bookingDate: (data) =>
-    validateRequired(data.bookingDate, 'Tanggal mulai booking'),
+  bookingDate: (data) => validateRequired(data.bookingDate, 'Tanggal mulai booking'),
   bookingTime: (data) => validateRequired(data.bookingTime, 'Waktu booking'),
-  returnTime: (data) =>
-    validateRequired(data.returnTime, 'Waktu pengembalian barang'),
+  returnTime: (data) => validateRequired(data.returnTime, 'Waktu pengembalian barang'),
   purpose: (data) => validateRequired(data.purpose, 'Tujuan pemesanan'),
 };
 
 export default function BookingStep1Form({ produk, formData, onNext }) {
+  
+  const [fetchingUser, setFetchingUser] = useState(true);
+
   const initialValues = {
     fullName: formData.fullName || '',
     email: formData.email || '',
@@ -35,19 +40,46 @@ export default function BookingStep1Form({ produk, formData, onNext }) {
 
   const {
     formData: values,
+    setFormData, 
     errors,
     handleChange,
     handleBlur,
     validate,
   } = useForm(initialValues, validators);
 
+  // 👇 FUNGSI AUTO-FILL DARI API
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        const response = await getMeApi();
+        const user = response?.data?.user || response?.user || response;
+
+        if (user) {
+          setFormData((prev) => ({
+            ...prev,
+            // Isi otomatis hanya kalau sebelumnya kosong
+            fullName: prev.fullName || user.nama_user || user.name || '',
+            email: prev.email || user.email || '',
+          }));
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data user:", error);
+      } finally {
+        setFetchingUser(false);
+      }
+    };
+
+    fetchUserProfile();
+  }, [setFormData]);
+
   const handleSubmit = (event) => {
     event.preventDefault();
-
     if (!validate()) return;
-
     onNext(values);
   };
+
+  // Cek apakah data diambil dari profil (read-only)
+  const isProfileData = Boolean(values.fullName && values.email);
 
   return (
     <div className={styles.stepContainer}>
@@ -68,17 +100,13 @@ export default function BookingStep1Form({ produk, formData, onNext }) {
               <Input
                 label="Nama Pemesan"
                 name="fullName"
-                placeholder="Masukkan nama"
+                placeholder={fetchingUser ? "Memuat nama..." : "Masukkan nama"}
                 value={values.fullName}
-                onChange={(e) =>
-                  handleChange(
-                    'fullName',
-                    e.target.value.replace(/[^\p{L}\s]/gu, '')
-                  )
-                }
+                onChange={(e) => handleChange('fullName', e.target.value.replace(/[^\p{L}\s]/gu, ''))}
                 onBlur={() => handleBlur('fullName')}
                 error={errors.fullName}
                 required
+                disabled={isProfileData} // 👈 Disable kalau udah keisi otomatis
               />
             </div>
 
@@ -87,12 +115,13 @@ export default function BookingStep1Form({ produk, formData, onNext }) {
                 type="email"
                 label="Email Pemesan"
                 name="email"
-                placeholder="Masukkan email"
+                placeholder={fetchingUser ? "Memuat email..." : "Masukkan email"}
                 value={values.email}
                 onChange={(e) => handleChange('email', e.target.value)}
                 onBlur={() => handleBlur('email')}
                 error={errors.email}
                 required
+                disabled={isProfileData} // 👈 Disable kalau udah keisi otomatis
               />
             </div>
 
@@ -165,9 +194,7 @@ export default function BookingStep1Form({ produk, formData, onNext }) {
                 name="additionalRequests"
                 placeholder="Ketik permintaan tambahan jika ada"
                 value={values.additionalRequests}
-                onChange={(e) =>
-                  handleChange('additionalRequests', e.target.value)
-                }
+                onChange={(e) => handleChange('additionalRequests', e.target.value)}
                 onBlur={() => handleBlur('additionalRequests')}
               />
             </div>
@@ -178,8 +205,10 @@ export default function BookingStep1Form({ produk, formData, onNext }) {
               variant="yellowDarkText"
               className={styles.nextBtn}
               type="submit"
+              disabled={fetchingUser} // 👈 Biar gak bisa klik pas loading
             >
-              Lanjut ke Verifikasi Dokumen <ChevronRight size={18} />
+              {fetchingUser ? 'Memuat data...' : 'Lanjut ke Verifikasi Dokumen'} 
+              {!fetchingUser && <ChevronRight size={18} />}
             </Button>
           </div>
         </form>
