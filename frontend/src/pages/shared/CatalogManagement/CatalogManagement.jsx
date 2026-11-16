@@ -367,9 +367,12 @@ export default function CatalogManagement() {
         />
       )}
 
-      {/* Jasa belum dikerjakan: modal masih versi lama (data contoh) */}
       {editingJasa && (
-        <EditJasaModal onClose={() => setEditingJasa(null)} onSave={() => {}} />
+        <EditJasaModal 
+          item={editingJasa} 
+          onClose={() => setEditingJasa(null)} 
+          onSaved={handleSaved('jasa')} 
+        />
       )}
 
       {totalPages > 1 && (

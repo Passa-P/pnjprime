@@ -1,4 +1,8 @@
+import { useEffect, useState } from 'react';
+
 import useAuth from '@/features/auth/hooks/useAuth';
+import apiClient from '@/lib/apiClient';
+import { getMyOrdersApi } from '@/features/order/services/orderService';
 import ProfileHero from '@/features/profile/components/view/ProfileHero/ProfileHero';
 import ProfileInfoSection from '@/features/profile/components/view/ProfileInfoSection/ProfileInfoSection';
 import ProfileActivitySection from '@/features/profile/components/view/ProfileActivitySection/ProfileActivitySection';
@@ -6,62 +10,132 @@ import ProfileExternalInfoSection from '@/features/profile/components/view/Profi
 import UserDocumentsCard from '@/features/profile/components/view/UserDocumentsCard/UserDocumentsCard';
 import UploadDocumentForm from '@/features/profile/components/view/UploadDocumentForm/UploadDocumentForm';
 import ProfileBackground from '@/features/profile/components/view/ProfileBackground/ProfileBackground';
+import getMediaUrl from '@/utils/getMediaUrl';
 import avatarImg from '@/assets/images/avatar-placeholder.png';
 import styles from './ProfilePage.module.css';
 
-const MOCK_USER_ACTIVITIES = [
-  {
-    id: 'act-1',
-    title: 'Booking Lab Dibuat',
-    description:
-      'FE-SEM-EDX (Field Emission-Scanning Electron Microscope - Energy Dispersive X-Ray Spectroscopy)',
-    timeAgo: '1 bulan yang lalu',
-    type: 'blue',
-  },
-  {
-    id: 'act-2',
-    title: 'Login terakhir',
-    description: 'Login dari IP: 114.12.3.32',
-    timeAgo: '1 bulan yang lalu',
-    type: 'green',
-  },
-];
+// Ambil nilai pertama yang terisi dari beberapa kemungkinan nama field
+const pick = (obj, keys, fallback = '-') => {
+  for (const key of keys) {
+    const value = obj?.[key];
+    if (value !== undefined && value !== null && value !== '') return value;
+  }
+  return fallback;
+};
 
-const MOCK_USER_DOCUMENTS = [
-  {
-    id: 'doc-1',
-    name: 'Identity Document',
-    docNumber: '5555555',
-    status: 'Verified',
-    fileAvailable: true,
-    downloadUrl: '#',
-  },
-  {
-    id: 'doc-2',
-    name: 'NPWP Document',
-    docNumber: '5555555',
-    status: 'Verified',
-    fileAvailable: true,
-    downloadUrl: '#',
-  },
-];
+const formatJoinDate = (value) => {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
+const formatTimeAgo = (value) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+
+  const diffSeconds = Math.round((date.getTime() - Date.now()) / 1000);
+  const units = [
+    ['year', 31536000],
+    ['month', 2592000],
+    ['day', 86400],
+    ['hour', 3600],
+    ['minute', 60],
+  ];
+  const rtf = new Intl.RelativeTimeFormat('id', { numeric: 'auto' });
+
+  for (const [unit, seconds] of units) {
+    if (Math.abs(diffSeconds) >= seconds) {
+      return rtf.format(Math.round(diffSeconds / seconds), unit);
+    }
+  }
+  return 'baru saja';
+};
+
+const JENIS_LABEL = {
+  Produk: 'Pesanan Produk',
+  Ruangan: 'Booking Ruangan',
+  Jasa: 'Konsultasi Jasa',
+  Campuran: 'Pesanan Layanan',
+};
+
+const mapActivity = (order) => ({
+  id: `order-${order.id_pengajuan}`,
+  title: `${JENIS_LABEL[order.jenis_pengajuan] ?? 'Pesanan'} Dibuat`,
+  description: `${order.nomor_booking ?? `Pesanan #${order.id_pengajuan}`} · ${order.status_pengajuan}`,
+  timeAgo: formatTimeAgo(order.created_at),
+  type: 'blue',
+});
+
+const mapDocument = (doc, index) => ({
+  id: doc.id_dokumen ?? doc.id ?? `doc-${index}`,
+  name: pick(doc, ['nama_dokumen', 'tipe_dokumen', 'jenis_dokumen', 'name'], 'Dokumen'),
+  docNumber: pick(doc, ['nomor_dokumen', 'nomor', 'no_dokumen', 'docNumber']),
+  status: pick(doc, ['status_verifikasi', 'status'], 'Pending'),
+  fileAvailable: Boolean(doc.url_file ?? doc.file ?? doc.path_file),
+  downloadUrl: getMediaUrl({ url_file: doc.url_file ?? doc.file ?? doc.path_file }) || '#',
+});
 
 export default function ProfilePage() {
   const { user } = useAuth();
 
+  const [profil, setProfil] = useState(null);
+  const [documents, setDocuments] = useState([]);
+  const [activities, setActivities] = useState([]);
+
+  const loadData = () => {
+    let alive = true;
+
+    Promise.allSettled([
+      apiClient.get('/pemesan/profil'),
+      getMyOrdersApi(),
+    ]).then(([profilRes, ordersRes]) => {
+      if (!alive) return;
+
+      if (profilRes.status === 'fulfilled') {
+        const data = profilRes.value.data?.data ?? {};
+        setProfil(data);
+        const docs = data.dokumen ?? data.documents ?? data.dokumens ?? [];
+        setDocuments(Array.isArray(docs) ? docs.map(mapDocument) : []);
+      } else {
+        console.error(
+          'Gagal memuat profil:',
+          profilRes.reason?.response?.data || profilRes.reason?.message
+        );
+      }
+
+      if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value)) {
+        setActivities(ordersRes.value.slice(0, 5).map(mapActivity));
+      }
+    });
+
+    return () => {
+      alive = false;
+    };
+  };
+
+  useEffect(loadData, []);
+
+  // Data profil dari server; useAuth hanya cadangan
+  const source = { ...user, ...(profil?.user ?? {}), ...(profil ?? {}) };
+
   const profileData = {
-    fullName: user?.name || user?.nama_user || 'Putra Nugraha',
-    email: user?.email || 'Putrangr@gmail.com',
-    username: user?.username || 'Putrangr',
-    phone: user?.noTelp || user?.no_telp || '08232124238',
-    nipNim: user?.nipNim || user?.nim || user?.nip || '2407411070',
-    joinedDate: user?.joinedDate || '06 Sep 2026',
-    avatar: user?.avatar || avatarImg,
-    userCategory: user?.userCategory || 'eksternal', // 'civitas_pnj' | 'eksternal'
-    userType: 'Individual',
-    identityNumber: '5555555',
-    address: 'Jl. Keramat',
-    npwpNumber: '5555555',
+    fullName: pick(source, ['nama_user', 'name', 'nama']),
+    email: pick(source, ['email']),
+    username: pick(source, ['username']),
+    phone: pick(source, ['no_telp', 'noTelp', 'phone']),
+    nipNim: pick(source, ['nim', 'nip', 'nipNim']),
+    joinedDate: formatJoinDate(source.created_at),
+    avatar: source.avatar ? getMediaUrl({ url_file: source.avatar }) || avatarImg : avatarImg,
+    userCategory: pick(source, ['userCategory', 'kategori_user'], 'eksternal'),
+    userType: pick(source, ['tipe_pemesan', 'userType']),
+    identityNumber: pick(source, ['no_ktp', 'identityNumber']),
+    address: pick(source, ['alamat', 'address']),
+    npwpNumber: pick(source, ['no_npwp', 'npwpNumber']),
   };
 
   const isCivitas = profileData.userCategory === 'civitas_pnj';
@@ -74,21 +148,18 @@ export default function ProfilePage() {
         <ProfileHero profileData={profileData} />
 
         {isCivitas ? (
-          /* Single Column untuk Civitas PNJ */
           <ProfileInfoSection profileData={profileData} />
         ) : (
-          /* 2 Column Layout untuk External User */
           <div className={styles.twoColumnGrid}>
             <ProfileInfoSection profileData={profileData} />
             <ProfileExternalInfoSection profileData={profileData} />
 
-            <UserDocumentsCard documents={MOCK_USER_DOCUMENTS} />
+            <UserDocumentsCard documents={documents} />
             <UploadDocumentForm />
           </div>
         )}
 
-        {/* Aktivitas Terbaru */}
-        <ProfileActivitySection activities={MOCK_USER_ACTIVITIES} />
+        <ProfileActivitySection activities={activities} />
       </div>
     </div>
   );

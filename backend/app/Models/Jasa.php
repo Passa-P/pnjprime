@@ -15,6 +15,7 @@ class Jasa extends Model
         'nama_jasa',
         'deskripsi',
         'spesifikasi',
+        'harga_jasa',        
         'ketersediaan',
         'status',
         'status_verifikasi',
@@ -26,6 +27,7 @@ class Jasa extends Model
     {
         return [
             'tanggal_verifikasi' => 'date',
+            'harga_jasa'         => 'decimal:2',
         ];
     }
 

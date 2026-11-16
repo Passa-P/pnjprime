@@ -14,6 +14,7 @@ import OrderTable from '@/components/table/OrderTable/OrderTable';
 import { getMyOrdersApi } from '@/features/order/services/orderService';
 import ruanganImg from '@/assets/images/ruangan-image.png';
 import produkImg from '@/assets/images/produk-image.png';
+import jasaImg from '@/assets/images/jasa-image.png';
 
 import styles from './CustomerOrders.module.css';
 
@@ -41,18 +42,18 @@ const getProdukLayananType = (produk) =>
 const mapOrder = (item) => {
   const isProduk = item.jenis_pengajuan === 'Produk';
   const isRuangan = item.jenis_pengajuan === 'Ruangan';
+  const isJasa = item.jenis_pengajuan === 'Jasa';
 
   let title = 'Pesanan Kustom';
   let image = produkImg;
   let location = '-';
-  let schedule = '';
+  let schedule = `Dipesan ${formatDate(item.created_at)}`;
   let originalLayananId = item.id_pengajuan;
   let layananType = 'produkOrder';
 
   if (isProduk && item.detail_produks?.length > 0) {
     const detail = item.detail_produks[0];
     title = detail.produk?.nama_produk || 'Produk';
-    schedule = `Dipesan ${formatDate(item.created_at)}`;
     image = getMediaUrl(detail.produk?.medias?.[0]) || produkImg;
     originalLayananId = detail.id_produk;
     layananType = getProdukLayananType(detail.produk);
@@ -64,6 +65,12 @@ const mapOrder = (item) => {
     schedule = `${formatDate(detail.tanggal_mulai)} - ${formatDate(detail.tanggal_selesai)}`;
     originalLayananId = detail.id_ruangan;
     layananType = 'ruanganBooking';
+  } else if (isJasa && item.detail_jasas?.length > 0) {
+    const detail = item.detail_jasas[0];
+    title = `Konsultasi: ${detail.jasa?.nama_jasa || 'Jasa'}`;
+    image = getMediaUrl(detail.jasa?.medias?.[0]) || jasaImg;
+    originalLayananId = detail.id_jasa;
+    layananType = 'jasa';
   }
 
   let orderStatus = 'pending';
@@ -73,7 +80,10 @@ const mapOrder = (item) => {
   if (item.status_pengajuan === 'Dibatalkan' || item.status_pengajuan === 'Ditolak')
     orderStatus = 'cancelled';
 
-  let paymentStatus = 'waiting';
+  // Pesanan tanpa tagihan (konsultasi jasa) tidak punya pembayaran
+  const hasPayment = Boolean(item.pembayaran);
+
+  let paymentStatus = hasPayment ? 'waiting' : 'none';
   const statusBayar = item.pembayaran?.status_verifikasi;
   if (
     statusBayar === 'Lunas' ||
@@ -97,14 +107,17 @@ const mapOrder = (item) => {
     location,
     image,
     schedule,
-    totalPrice: formatRupiah(item.pembayaran?.jumlah_bayar || 0),
+    totalPrice: hasPayment ? formatRupiah(item.pembayaran.jumlah_bayar) : '-',
     orderStatus,
     paymentStatus,
-    bankName: item.pembayaran?.metode_pembayaran?.nama_metode || 'Transfer Bank',
-    accountNo:
-      item.pembayaran?.va_number ||
-      item.pembayaran?.metode_pembayaran?.nomor_rekening ||
-      '-',
+    bankName: hasPayment
+      ? item.pembayaran?.metode_pembayaran?.nama_metode || 'Transfer Bank'
+      : '',
+    accountNo: hasPayment
+      ? item.pembayaran?.va_number ||
+        item.pembayaran?.metode_pembayaran?.nomor_rekening ||
+        '-'
+      : '',
     canViewDetail: true,
     canPay: paymentStatus === 'waiting',
   };
@@ -197,10 +210,7 @@ export default function CustomerOrders() {
   );
 
   const handleViewDetail = (row) => {
-    console.log('ROW', row.layananType, row.layananId);
     const destination = getOrderNavigation(row);
-    console.log('DEST', destination);
-    // const destination = getOrderNavigation(row);
     if (!destination) return;
 
     navigate(destination.pathname, {

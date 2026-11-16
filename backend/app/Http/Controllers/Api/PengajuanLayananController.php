@@ -193,8 +193,15 @@ class PengajuanLayananController extends Controller
             // 1. Produk
             $produkRecords = [];
             if ($hasProduk) {
-                foreach ($validated['produk_items'] as $item) {
+                foreach ($validated['produk_items'] as $index => $item) {
                     $produk = Produk::lockForUpdate()->find($item['id_produk']);
+
+                    // Produk yang belum diverifikasi tidak boleh dipesan
+                    if ($produk->status_verifikasi !== 'disetujui') {
+                        throw ValidationException::withMessages([
+                            "produk_items.$index.id_produk" => 'Produk ini belum tersedia untuk dipesan.',
+                        ]);
+                    }
 
                     if (($produk->status_ketersediaan ?? 'ready') === 'pre_order') {
                         $hasPreOrder = true;
@@ -286,8 +293,15 @@ class PengajuanLayananController extends Controller
             // 3. Jasa
             $jasaRecords = [];
             if ($hasJasa) {
-                foreach ($validated['jasa_items'] as $item) {
+                foreach ($validated['jasa_items'] as $index => $item) {
                     $jasa = Jasa::find($item['id_jasa']);
+
+                    // Jasa yang belum diverifikasi atau nonaktif tidak boleh diajukan
+                    if ($jasa->status_verifikasi !== 'disetujui' || $jasa->status !== 'aktif') {
+                        throw ValidationException::withMessages([
+                            "jasa_items.$index.id_jasa" => 'Jasa ini belum tersedia untuk diajukan.',
+                        ]);
+                    }
 
                     $jasaRecords[] = [
                         'id_jasa' => $jasa->id_jasa,
@@ -352,30 +366,36 @@ class PengajuanLayananController extends Controller
             }
 
             // 8. Pembayaran
-            $tipeAlur = $hasPreOrder ? 'rekening_kampus' : 'payment_gateway';
-            $gatewayToken = null;
-            $gatewayUrl   = null;
+            // Pengajuan yang hanya berisi jasa (konsultasi) tidak punya harga,
+            // jadi tidak dibuatkan tagihan.
+            if ($hasProduk || $hasRuangan) {
+                $tipeAlur = $hasPreOrder ? 'rekening_kampus' : 'payment_gateway';
+                $gatewayToken = null;
+                $gatewayUrl   = null;
 
-            if (!$hasPreOrder) {
-                $gatewayToken = 'SNAP-' . strtoupper(Str::random(12));
-                $gatewayUrl   = "https://app.sandbox.midtrans.com/snap/v2/vtweb/{$gatewayToken}";
+                if (!$hasPreOrder) {
+                    $gatewayToken = 'SNAP-' . strtoupper(Str::random(12));
+                    $gatewayUrl   = "https://app.sandbox.midtrans.com/snap/v2/vtweb/{$gatewayToken}";
+                }
+
+                Pembayaran::create([
+                    'id_pengajuan'          => $pengajuan->id_pengajuan,
+                    'id_metode_pembayaran'  => $validated['id_metode_pembayaran'] ?? null,
+                    'tipe_alur'             => $tipeAlur,
+                    'jumlah_bayar'          => $totalBayar,
+                    'waktu_kadaluarsa'      => now()->addHours(24),
+                    'payment_gateway_token' => $gatewayToken,
+                    'payment_gateway_url'   => $gatewayUrl,
+                    'status_verifikasi'     => 'Menunggu Pembayaran',
+                    'va_number'             => null,
+                ]);
             }
-
-            Pembayaran::create([
-                'id_pengajuan'          => $pengajuan->id_pengajuan,
-                'id_metode_pembayaran'  => $validated['id_metode_pembayaran'] ?? null,
-                'tipe_alur'             => $tipeAlur,
-                'jumlah_bayar'          => $totalBayar,
-                'waktu_kadaluarsa'      => now()->addHours(24),
-                'payment_gateway_token' => $gatewayToken,
-                'payment_gateway_url'   => $gatewayUrl,
-                'status_verifikasi'     => 'Menunggu Pembayaran',
-                'va_number'             => null,
-            ]);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Pengajuan layanan berhasil dibuat.',
+                'message' => ($hasJasa && !$hasProduk && !$hasRuangan)
+                    ? 'Permintaan konsultasi berhasil dikirim. Tim kami akan menghubungi Anda.'
+                    : 'Pengajuan layanan berhasil dibuat.',
                 'data'    => $pengajuan->load([
                     'pajak',
                     'detailProduks.produk',
@@ -451,6 +471,7 @@ class PengajuanLayananController extends Controller
             'detailRuangans.ruangan:id_ruangan,nama_ruangan,jenis_ruangan,lokasi,kapasitas,harga_sewa,durasi_sewa',
             'detailRuangans.ruangan.medias',
             'detailJasas.jasa:id_jasa,nama_jasa',
+            'detailJasas.jasa.medias', // BARU: foto jasa untuk Pesanan Saya
             'pembayaran.metodePembayaran',
         ])->where('id_user', $user->id_user);
 
@@ -555,100 +576,100 @@ class PengajuanLayananController extends Controller
         ]);
     }
 
-public function indexAdmin(Request $request)
-{
-    $query = PengajuanLayanan::with([
-        'user:id_user,nama_user,email,no_telp',
-        'pajak:id_pajak,nama_pajak,persentase_pajak',
-        'pembayaran.metodePembayaran',
-        'detailProduks.produk.medias',
-        'detailRuangans.ruangan.medias',
-        'detailJasas.jasa',
-    ]);
+    public function indexAdmin(Request $request)
+    {
+        $query = PengajuanLayanan::with([
+            'user:id_user,nama_user,email,no_telp',
+            'pajak:id_pajak,nama_pajak,persentase_pajak',
+            'pembayaran.metodePembayaran',
+            'detailProduks.produk.medias',
+            'detailRuangans.ruangan.medias',
+            'detailJasas.jasa',
+        ]);
 
-    // status boleh dipisah koma: ?status=Disetujui,Ditolak
-    if ($request->filled('status')) {
-        $query->whereIn('status_pengajuan', array_map('trim', explode(',', $request->query('status'))));
-    }
-    if ($request->filled('jenis_pengajuan')) {
-        $query->where('jenis_pengajuan', $request->query('jenis_pengajuan'));
-    }
-    if ($request->filled('search')) {
-        $search = $request->query('search');
-        $query->whereHas('user', function ($q) use ($search) {
-            $q->where('nama_user', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%");
-        });
-    }
-    if ($request->filled('start_date') && $request->filled('end_date')) {
-        $query->whereBetween('tanggal_pengajuan', [$request->query('start_date'), $request->query('end_date')]);
-    }
-
-    // get(): paginasi dilakukan frontend (sama seperti myPengajuan)
-    $data = $query->orderBy('created_at', 'desc')->get();
-
-    return response()->json([
-        'success' => true,
-        'message' => 'Daftar seluruh pengajuan layanan berhasil diambil.',
-        'data'    => $data,
-    ]);
-}
-
-public function verifikasi(Request $request, $id)
-{
-    $pengajuan = PengajuanLayanan::with(['detailProduks', 'pembayaran'])->find($id);
-
-    if (!$pengajuan) {
-        return response()->json(['success' => false, 'message' => 'Data tidak ditemukan.'], 404);
-    }
-
-    $validated = $request->validate([
-        'status_pengajuan'   => 'required|in:Disetujui,Ditolak,Revisi,Diproses,Selesai',
-        'catatan_verifikasi' => 'required_if:status_pengajuan,Ditolak|nullable|string|max:500',
-    ], [
-        'catatan_verifikasi.required_if' => 'Alasan wajib diisi untuk penolakan / revisi.',
-    ]);
-
-    // Transisi status yang diizinkan
-    $allowed = [
-        'Menunggu Verifikasi' => ['Disetujui', 'Ditolak', 'Revisi'],
-        'Revisi'              => ['Disetujui', 'Ditolak'],
-        'Disetujui'           => ['Diproses', 'Selesai'],
-        'Diproses'            => ['Selesai'],
-    ];
-
-    $dari = $pengajuan->status_pengajuan;
-    $ke   = $validated['status_pengajuan'];
-
-    if (!in_array($ke, $allowed[$dari] ?? [], true)) {
-        return response()->json([
-            'success' => false,
-            'message' => "Status '{$dari}' tidak dapat diubah menjadi '{$ke}'.",
-        ], 422);
-    }
-
-    DB::transaction(function () use ($pengajuan, $validated, $ke) {
-        if ($ke === 'Ditolak') {
-            foreach ($pengajuan->detailProduks as $item) {
-                Produk::where('id_produk', $item->id_produk)->increment('kuantitas', $item->jumlah);
-            }
-
-            // Belum dibayar -> pembayaran ikut dibatalkan. Yang sudah Lunas dibiarkan (perlu proses refund manual)
-            if ($pengajuan->pembayaran && $pengajuan->pembayaran->status_verifikasi !== 'Lunas') {
-                $pengajuan->pembayaran->update(['status_verifikasi' => 'Dibatalkan']);
-            }
+        // status boleh dipisah koma: ?status=Disetujui,Ditolak
+        if ($request->filled('status')) {
+            $query->whereIn('status_pengajuan', array_map('trim', explode(',', $request->query('status'))));
+        }
+        if ($request->filled('jenis_pengajuan')) {
+            $query->where('jenis_pengajuan', $request->query('jenis_pengajuan'));
+        }
+        if ($request->filled('search')) {
+            $search = $request->query('search');
+            $query->whereHas('user', function ($q) use ($search) {
+                $q->where('nama_user', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal_pengajuan', [$request->query('start_date'), $request->query('end_date')]);
         }
 
-        $pengajuan->update([
-            'status_pengajuan'   => $ke,
-            'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
-            'tanggal_verifikasi' => now()->toDateString(),
-        ]);
-    });
+        // get(): paginasi dilakukan frontend (sama seperti myPengajuan)
+        $data = $query->orderBy('created_at', 'desc')->get();
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Pengajuan layanan berhasil diverifikasi.',
-        'data'    => $pengajuan->fresh()->load(['user:id_user,nama_user,email', 'pajak', 'pembayaran']),
-    ]);
-}
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar seluruh pengajuan layanan berhasil diambil.',
+            'data'    => $data,
+        ]);
+    }
+
+    public function verifikasi(Request $request, $id)
+    {
+        $pengajuan = PengajuanLayanan::with(['detailProduks', 'pembayaran'])->find($id);
+
+        if (!$pengajuan) {
+            return response()->json(['success' => false, 'message' => 'Data tidak ditemukan.'], 404);
+        }
+
+        $validated = $request->validate([
+            'status_pengajuan'   => 'required|in:Disetujui,Ditolak,Revisi,Diproses,Selesai',
+            'catatan_verifikasi' => 'required_if:status_pengajuan,Ditolak|nullable|string|max:500',
+        ], [
+            'catatan_verifikasi.required_if' => 'Alasan wajib diisi untuk penolakan / revisi.',
+        ]);
+
+        // Transisi status yang diizinkan
+        $allowed = [
+            'Menunggu Verifikasi' => ['Disetujui', 'Ditolak', 'Revisi'],
+            'Revisi'              => ['Disetujui', 'Ditolak'],
+            'Disetujui'           => ['Diproses', 'Selesai'],
+            'Diproses'            => ['Selesai'],
+        ];
+
+        $dari = $pengajuan->status_pengajuan;
+        $ke   = $validated['status_pengajuan'];
+
+        if (!in_array($ke, $allowed[$dari] ?? [], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => "Status '{$dari}' tidak dapat diubah menjadi '{$ke}'.",
+            ], 422);
+        }
+
+        DB::transaction(function () use ($pengajuan, $validated, $ke) {
+            if ($ke === 'Ditolak') {
+                foreach ($pengajuan->detailProduks as $item) {
+                    Produk::where('id_produk', $item->id_produk)->increment('kuantitas', $item->jumlah);
+                }
+
+                // Belum dibayar -> pembayaran ikut dibatalkan. Yang sudah Lunas dibiarkan (perlu proses refund manual)
+                if ($pengajuan->pembayaran && $pengajuan->pembayaran->status_verifikasi !== 'Lunas') {
+                    $pengajuan->pembayaran->update(['status_verifikasi' => 'Dibatalkan']);
+                }
+            }
+
+            $pengajuan->update([
+                'status_pengajuan'   => $ke,
+                'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
+                'tanggal_verifikasi' => now()->toDateString(),
+            ]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengajuan layanan berhasil diverifikasi.',
+            'data'    => $pengajuan->fresh()->load(['user:id_user,nama_user,email', 'pajak', 'pembayaran']),
+        ]);
+    }
 }

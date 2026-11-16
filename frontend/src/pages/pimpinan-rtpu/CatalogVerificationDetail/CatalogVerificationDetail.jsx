@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -20,7 +20,10 @@ import RuanganPricingForm from '@/features/ruangan/components/management/Ruangan
 
 import JasaForm from '@/features/jasa/components/management/JasaForm/JasaForm';
 
-import { MOCK_CATALOG_VERIFICATION } from '../CatalogVerificationHistory/catalogVerificationData';
+import {
+  getSubmissionDetailApi,
+  verifySubmissionApi,
+} from '@/features/catalogSubmissions/services/catalogSubmissionService';
 
 import styles from './CatalogVerificationDetail.module.css';
 import Textarea from '@/components/ui/Textarea/Textarea';
@@ -43,18 +46,48 @@ const submissionTypeConfig = {
 const noop = () => {};
 
 export default function CatalogVerificationDetail() {
-  const { id } = useParams();
+  const { id } = useParams(); // format: "produk-12" | "ruangan-3" | "jasa-5"
   const navigate = useNavigate();
+
+  const [submission, setSubmission] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [currentStatus, setCurrentStatus] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [activeTab, setActiveTab] = useState('desc');
   const [isRejecting, setIsRejecting] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
 
-  const submission = MOCK_CATALOG_VERIFICATION.find(
-    (item) => item.id === Number(id)
-  );
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
 
-  const [currentStatus, setCurrentStatus] = useState(submission?.status);
+    getSubmissionDetailApi(id)
+      .then((data) => {
+        if (!alive) return;
+        setSubmission(data);
+        setCurrentStatus(data.status);
+      })
+      .catch((err) => {
+        console.error('Gagal memuat pengajuan:', err.response?.data || err.message);
+        if (alive) setSubmission(null);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  if (loading) {
+    return (
+      <main className={styles.container}>
+        <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat pengajuan...</p>
+      </main>
+    );
+  }
 
   if (!submission) {
     return (
@@ -93,11 +126,30 @@ export default function CatalogVerificationDetail() {
     navigate(-1);
   };
 
-  const handleVerify = () => {
-    setCurrentStatus('verified');
+  // Kirim keputusan ke backend; true kalau berhasil
+  const submitVerification = async (status, catatan = null) => {
+    if (isSubmitting) return false;
+    setIsSubmitting(true);
+
+    try {
+      await verifySubmissionApi(id, status, catatan);
+      return true;
+    } catch (err) {
+      console.error('Gagal verifikasi:', err.response?.data || err.message);
+      alert(err.response?.data?.message || 'Gagal memproses verifikasi.');
+      return false;
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleReject = () => {
+  const handleVerify = async () => {
+    if (await submitVerification('disetujui')) {
+      setCurrentStatus('verified');
+    }
+  };
+
+  const handleReject = async () => {
     if (!isRejecting) {
       setIsRejecting(true);
       return;
@@ -105,8 +157,10 @@ export default function CatalogVerificationDetail() {
 
     if (!rejectionReason.trim()) return;
 
-    setCurrentStatus('rejected');
-    setIsRejecting(false);
+    if (await submitVerification('ditolak', rejectionReason.trim())) {
+      setCurrentStatus('rejected');
+      setIsRejecting(false);
+    }
   };
 
   return (
@@ -212,14 +266,18 @@ export default function CatalogVerificationDetail() {
 
         {isProcess && !isRejecting && (
           <div className={styles.actionGroup}>
-            <Button variant="red" onClick={handleReject}>
+            <Button variant="red" onClick={handleReject} disabled={isSubmitting}>
               <Send size={16} />
               Tolak Katalog
             </Button>
 
-            <Button variant="yellowDarkText" onClick={handleVerify}>
+            <Button
+              variant="yellowDarkText"
+              onClick={handleVerify}
+              disabled={isSubmitting}
+            >
               <Send size={16} />
-              Verifikasi Katalog
+              {isSubmitting ? 'Memproses...' : 'Verifikasi Katalog'}
             </Button>
           </div>
         )}
@@ -228,10 +286,10 @@ export default function CatalogVerificationDetail() {
           <Button
             variant="red"
             onClick={handleReject}
-            disabled={!rejectionReason.trim()}
+            disabled={!rejectionReason.trim() || isSubmitting}
           >
             <Send size={16} />
-            Tolak Katalog & Kirim
+            {isSubmitting ? 'Memproses...' : 'Tolak Katalog & Kirim'}
           </Button>
         )}
 

@@ -76,7 +76,7 @@ export default function JasaCard({
 
         {/* Price & Orders */}
         <div className={styles.priceRow}>
-          <span className="price">{item.price}</span>
+          {/* <span className="price">{item.price}</span> */}
           <span className={styles.orders}>{item.orders}</span>
         </div>
 

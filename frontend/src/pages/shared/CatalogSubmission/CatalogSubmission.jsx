@@ -106,7 +106,7 @@ export default function CatalogSubmission() {
 
   const [jasaForm, setJasaForm] = useState({
     name: '',
-    type: '',
+    ttypeId: '',
     department: '',
     isActive: true,
     description: '',
@@ -175,10 +175,17 @@ export default function CatalogSubmission() {
       } else {
         endpoint = '/jasa';
         formData.append('nama_jasa', jasaForm.name);
+        formData.append('id_jenis_jasa', jasaForm.typeId); 
         formData.append('deskripsi', jasaForm.description);
         formData.append('harga_jasa', jasaForm.baseRate || 0);
         formData.append('ketersediaan', 'Tersedia');
         formData.append('status', 'aktif');
+      }
+
+      if (layananType === 'jasa' && !jasaForm.typeId) {
+        alert('Pilih Jenis Jasa terlebih dahulu.');
+        setIsSubmitting(false);
+        return;
       }
 
       // 👇 PISAHKAN GAMBAR DAN VIDEO SAAT MENGIRIM 👇
