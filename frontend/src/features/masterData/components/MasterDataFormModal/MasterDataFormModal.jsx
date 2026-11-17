@@ -13,6 +13,7 @@ export default function MasterDataFormModal({
   categoryLabel = '',
   groupTitle = '',
   initialData = null,
+  isSubmitting = false,
   onClose,
   onSubmit,
 }) {
@@ -156,13 +157,13 @@ export default function MasterDataFormModal({
             </Button>
 
             {isEdit ? (
-              <Button type="submit" variant="purple">
+              <Button type="submit" variant="purple" disabled={isSubmitting}>
                 <Save size={16} />
-                <span>Simpan perubahan</span>
+                <span>{isSubmitting ? 'Menyimpan...' : 'Simpan perubahan'}</span>
               </Button>
             ) : (
-              <Button type="submit" variant="yellowDarkText">
-                Simpan
+              <Button type="submit" variant="yellowDarkText" disabled={isSubmitting}>
+                {isSubmitting ? 'Menyimpan...' : 'Simpan'}
               </Button>
             )}
           </div>

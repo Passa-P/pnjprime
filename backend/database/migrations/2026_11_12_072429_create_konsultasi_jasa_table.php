@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('konsultasi_jasa', function (Blueprint $table) {
             $table->id();
             $table->foreignId('id_jasa')->constrained('jasa', 'id_jasa')->onDelete('cascade');
-            $table->foreignId('id_user')->nullable()->constrained('users', 'id_user')->onDelete('set null');
+            $table->foreignId('id_user')->nullable()->constrained('user', 'id_user')->onDelete('set null');
             
             // Section 1
             $table->string('institution_name');
