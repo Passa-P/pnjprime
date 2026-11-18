@@ -34,8 +34,8 @@
 
 .tableResponsive {
   width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .table {
@@ -48,7 +48,7 @@
 
 .table th {
   position: sticky;
-  top: 0;
+  top: 100px;
   background-color: var(--color-white);
   color: var(--color-subtitle);
   font-size: 13px;

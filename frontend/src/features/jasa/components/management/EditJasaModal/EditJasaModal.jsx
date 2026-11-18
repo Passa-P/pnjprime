@@ -12,6 +12,7 @@ import styles from './EditJasaModal.module.css';
 export default function EditJasaModal({ item, onClose, onSaved }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [images, setImages] = useState([]);
+  const [videoLink, setVideoLink] = useState('');
 
   const [jasaForm, setJasaForm] = useState({
     name: '',
@@ -132,6 +133,8 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
                 images={images}
                 onChange={setImages}
                 label="Upload Foto Layanan & Video"
+                videoLink={videoLink}
+                onVideoLinkChange={setVideoLink}
                 variant="edit"
               />
               <div className={styles.cardContainerBorder}>

@@ -260,6 +260,14 @@ export default function CatalogManagement() {
           subtextLeftIcon={TrendingUp}
         />
         <StatCard
+          title="Katalog Terjual"
+          count={0}
+          subtext="Produk terjual"
+          icon={PackageCheck}
+          iconVariant="blue"
+          subtextLeftIcon={CheckCircle2}
+        />
+        <StatCard
           title="Katalog Siap Jual"
           count={stats.ready}
           subtext="Produk Siap"

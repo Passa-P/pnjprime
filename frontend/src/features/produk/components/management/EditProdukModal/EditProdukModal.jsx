@@ -19,6 +19,7 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
   const raw = item?._raw;
 
   const [images, setImages] = useState([]);
+  const [videoLink, setVideoLink] = useState('');
   const [activeTab, setActiveTab] = useState('desc');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
@@ -77,17 +78,25 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
       fd.append('spesifikasi', produkForm.specification);
       fd.append(
         'harga_produk',
-        String(produkForm.sellPrice || produkForm.rentPrice || 0).replace(/\D/g, '') || '0'
+        String(produkForm.sellPrice || produkForm.rentPrice || 0).replace(
+          /\D/g,
+          ''
+        ) || '0'
       );
       fd.append('kuantitas', produkForm.stock || 0);
-      fd.append('tipe_transaksi', produkForm.category === 'featured' ? 'jual' : 'sewa');
+      fd.append(
+        'tipe_transaksi',
+        produkForm.category === 'featured' ? 'jual' : 'sewa'
+      );
 
       appendNewMedia(fd, images);
 
       const res = await apiClient.post(`/produk/${raw.id_produk}`, fd);
 
       const toDelete = removedMediaIds(raw.medias, images);
-      await Promise.allSettled(toDelete.map((id) => apiClient.delete(`/media/${id}`)));
+      await Promise.allSettled(
+        toDelete.map((id) => apiClient.delete(`/media/${id}`))
+      );
 
       const updated = res.data.data;
       if (toDelete.length) {
@@ -137,6 +146,8 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
                 images={images}
                 onChange={setImages}
                 label="Upload Foto Produk & Video"
+                videoLink={videoLink}
+                onVideoLinkChange={setVideoLink}
                 variant="edit"
               />
               <div className={styles.cardContainerBorder}>
@@ -160,11 +171,17 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
           </div>
 
           {error && (
-            <p style={{ color: 'red', fontSize: 14, margin: '0 0 12px' }}>{error}</p>
+            <p style={{ color: 'red', fontSize: 14, margin: '0 0 12px' }}>
+              {error}
+            </p>
           )}
 
           <div className={styles.actionRow}>
-            <Button variant="outlineYellowDarkText" onClick={onClose} type="button">
+            <Button
+              variant="outlineYellowDarkText"
+              onClick={onClose}
+              type="button"
+            >
               <ArrowLeft size={16} />
               Kembali
             </Button>

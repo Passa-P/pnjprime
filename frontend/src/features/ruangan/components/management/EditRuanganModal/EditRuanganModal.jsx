@@ -19,6 +19,7 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
   const raw = item?._raw;
 
   const [images, setImages] = useState([]);
+  const [videoLink, setVideoLink] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -160,6 +161,8 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
                 images={images}
                 onChange={setImages}
                 label="Upload Foto Ruangan & Video"
+                videoLink={videoLink}
+                onVideoLinkChange={setVideoLink}
                 variant="edit"
               />
               <div className={styles.cardContainerBorder}>
