@@ -10,6 +10,7 @@ export default function MasterDataGroupCard({
   onAdd,
   onEdit,
   onDelete,
+  onToggleStatus,
 }) {
   const displayTotal = totalItemsCount ?? items.length;
 
@@ -60,6 +61,14 @@ export default function MasterDataGroupCard({
                           ? styles.statusActive
                           : styles.statusInactive
                       }
+                      style={{ cursor: onToggleStatus ? 'pointer' : 'default' }}
+                      title={onToggleStatus ? 'Klik untuk mengubah status' : undefined}
+                      onClick={(e) => {
+                        if (onToggleStatus) {
+                          e.stopPropagation();
+                          onToggleStatus(item);
+                        }
+                      }}
                     >
                       ● {item.status === 'active' ? 'Aktif' : 'Nonaktif'}
                     </span>

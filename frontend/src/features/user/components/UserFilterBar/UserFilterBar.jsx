@@ -22,10 +22,12 @@ export default function UserFilterBar({
   filterType = 'user', // 'user' | 'activityLog'
   roleOptions,
   statusOptions,
+  activityOptions,
 }) {
   const isUser = filterType === 'user';
   const effectiveRoleOptions = roleOptions || USER_ROLE_OPTIONS;
   const effectiveStatusOptions = statusOptions || USER_STATUS_OPTIONS;
+  const effectiveActivityOptions = activityOptions || ACTIVITY_TYPE_OPTIONS;
 
   return (
     <div className={styles.filterWrapper}>
@@ -59,7 +61,7 @@ export default function UserFilterBar({
           </label>
           <Dropdown
             value={isUser ? filters.role : filters.activity}
-            options={isUser ? effectiveRoleOptions : ACTIVITY_TYPE_OPTIONS}
+            options={isUser ? effectiveRoleOptions : effectiveActivityOptions}
             onChange={(val) =>
               onFilterChange(isUser ? 'role' : 'activity', val)
             }

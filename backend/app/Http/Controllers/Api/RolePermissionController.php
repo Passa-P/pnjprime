@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Fitur;
 use App\Models\HakAkses;
 use App\Models\Modul;
@@ -177,6 +178,14 @@ class RolePermissionController extends Controller
 
             DB::commit();
 
+            ActivityLog::record(
+                auth()->id(),
+                'Konfigurasi Hak Akses',
+                'Matriks hak akses role berhasil diperbarui',
+                null,
+                'green'
+            );
+
             return response()->json([
                 'success' => true,
                 'message' => 'Konfigurasi hak akses berhasil disimpan dan segera berlaku.',
@@ -232,6 +241,14 @@ class RolePermissionController extends Controller
             }
 
             DB::commit();
+
+            ActivityLog::record(
+                auth()->id(),
+                'Konfigurasi Hak Akses',
+                'Matriks hak akses role berhasil diperbarui',
+                null,
+                'green'
+            );
 
             return response()->json([
                 'success' => true,
