@@ -6,35 +6,38 @@ import { ROUTES } from '@/constants/routes.constants';
 import useCountUp from '@/hooks/useCountUp';
 import styles from './HeroSection.module.css';
 
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
+
 const bannerImages = [
   '/src/assets/images/landing-page-hero-1.png',
   '/src/assets/images/landing-page-hero-2.png',
   '/src/assets/images/landing-page-hero-3.png',
 ];
 
+// statKey = key dari GET /api/katalog/ringkasan
 const catalogShortcuts = [
   {
     id: 1,
     title: 'Pinjaman Ruangan',
-    targetValue: 12,
+    statKey: 'ruangan',
     path: ROUTES.RUANGAN,
   },
   {
     id: 2,
     title: 'Produk Unggulan',
-    targetValue: 26,
+    statKey: 'produk_jual', // tipe_transaksi = 'jual'
     path: ROUTES.PRODUK_CATALOG,
   },
   {
     id: 3,
     title: 'Produk Pengujian',
-    targetValue: 18,
+    statKey: 'pengujian', // tipe_transaksi = 'sewa'
     path: ROUTES.PRODUK_BOOKING_CATALOG,
   },
   {
     id: 4,
     title: 'Pelayanan Jasa',
-    targetValue: 7,
+    statKey: 'jasa',
     path: ROUTES.JASA,
   },
 ];
@@ -58,12 +61,33 @@ function StatItem({ title, targetValue, path }) {
 
 export default function HeroSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [stats, setStats] = useState(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % bannerImages.length);
     }, 3000);
     return () => clearInterval(timer);
+  }, []);
+
+  // Ambil jumlah katalog dari database
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch(`${API_URL}/katalog/ringkasan`, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Gagal memuat ringkasan katalog');
+        return res.json();
+      })
+      .then(setStats)
+      .catch((err) => {
+        if (err.name !== 'AbortError') console.error(err);
+      });
+
+    return () => controller.abort();
   }, []);
 
   const handleExplore = () => {
@@ -107,14 +131,17 @@ export default function HeroSection() {
 
         {/* Bar Shortcut Katalog & Counter Angka */}
         <div className={styles.shortcutGrid}>
-          {catalogShortcuts.map((item) => (
-            <StatItem
-              key={item.id}
-              title={item.title}
-              targetValue={item.targetValue}
-              path={item.path}
-            />
-          ))}
+          {catalogShortcuts.map((item) => {
+            const value = stats?.[item.statKey] ?? 0;
+            return (
+              <StatItem
+                key={`${item.id}-${value}`}
+                title={item.title}
+                targetValue={value}
+                path={item.path}
+              />
+            );
+          })}
         </div>
       </div>
     </section>
