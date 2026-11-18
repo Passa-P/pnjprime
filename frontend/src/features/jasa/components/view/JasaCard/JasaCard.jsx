@@ -67,7 +67,7 @@ export default function JasaCard({
 
       {/* Jasa Info */}
       <div className={styles.jasaInfo}>
-        <h3>{item.name}</h3>
+        <h3 className={styles.itemName}>{item.name}</h3>
 
         <div className={styles.metaRow}>
           <PackageSearch size={14} className={styles.metaIcon} />

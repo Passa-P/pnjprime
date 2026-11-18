@@ -1,99 +1,197 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, AlertCircle, RefreshCw } from 'lucide-react';
 
+import useInView from '@/hooks/useInView';
+import useResponsiveColumns from '@/hooks/useResponsiveColumns';
 import { ROUTES } from '@/constants/routes.constants';
 import ProdukCard from '@/features/produk/components/view/ProdukCard/ProdukCard';
+import ProdukFilterBar from '@/features/produk/components/view/ProdukFilterBar/ProdukFilterBar';
 import useCatalogList from '@/features/catalog/hooks/useCatalogList';
 import { getProductsApi } from '@/features/catalog/services/catalogService';
 import usePagination from '@/hooks/usePagination';
 import Pagination from '@/components/ui/Pagination/Pagination';
+import { JURUSAN_FILTERS } from '@/constants/filterOptions';
 
-// 👇 IMPORT FILTER BAR DARI RUANGAN (Biar 100% SAMA BENTUKNYA)
-import RuanganFilterBar from '@/features/ruangan/components/view/RuanganFilterBar/RuanganFilterBar';
-import { JURUSAN_FILTERS } from '@/constants/filterOptions'; // Atau pakai array manual di bawah jika kosong
+import styles from './ProdukBookingCatalog.module.css';
 
 export default function ProdukBookingCatalog() {
   const navigate = useNavigate();
   const { items: produk, loading, error } = useCatalogList(getProductsApi);
-  
+
+  const [selectedFilters, setSelectedFilters] = useState([]);
   const [activeChip, setActiveChip] = useState('Rekomendasi');
   const [searchValue, setSearchValue] = useState('');
-  const [selectedFilters, setSelectedFilters] = useState([]);
 
-  // 1. Filter Produk Sewa (Pengujian)
-  let dataProduk = produk?.filter(p => p.offeringsType === 'productBooking') || [];
+  const { ref: sectionRef, isInView } = useInView();
 
-  // 2. Search
-  if (searchValue) {
-    dataProduk = dataProduk.filter(p => 
-      p.name?.toLowerCase().includes(searchValue.toLowerCase()) || 
-      p.category?.toLowerCase().includes(searchValue.toLowerCase())
+  const columns = useResponsiveColumns([
+    { maxWidth: 640, columns: 1 },
+    { maxWidth: 1024, columns: 2 },
+    { maxWidth: Infinity, columns: 3 },
+  ]);
+
+  const filterOptions = JURUSAN_FILTERS;
+
+  const handleReset = () => {
+    setSelectedFilters([]);
+    setActiveChip('Rekomendasi');
+    setSearchValue('');
+  };
+
+  // 1. Filter Produk Sewa
+  let dataProduk =
+    produk?.filter((p) => p.offeringsType === 'productBooking') || [];
+
+  // 2. Filter Jurusan
+  const selectedDepartments = selectedFilters.filter((id) =>
+    filterOptions.some((filter) => filter.id === id)
+  );
+
+  if (selectedDepartments.length > 0) {
+    dataProduk = dataProduk.filter((item) =>
+      selectedDepartments.includes(item.departmentId)
     );
   }
 
-  // 3. Sort
+  // 3. Search
+  if (searchValue) {
+    dataProduk = dataProduk.filter(
+      (p) =>
+        p.name?.toLowerCase().includes(searchValue.toLowerCase()) ||
+        p.category?.toLowerCase().includes(searchValue.toLowerCase())
+    );
+  }
+
+  // 4. Sort
   dataProduk.sort((a, b) => {
     if (activeChip === 'Rekomendasi') {
       return (parseInt(b.orders) || 0) - (parseInt(a.orders) || 0);
     }
+
     if (activeChip === 'Terbaru') return b.id - a.id;
+
     return 0;
   });
 
-  // 4. Pagination
-  const { currentPage, totalPages, totalItems, paginatedData, onPageChange } = usePagination(dataProduk, 9);
+  // 5. Pagination
+  const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
+    usePagination(dataProduk, 9);
 
-  useEffect(() => { window.scrollTo(0, 0); }, [currentPage]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage]);
 
-  const handleReset = () => {
-    setActiveChip('Rekomendasi');
-    setSearchValue('');
-    setSelectedFilters([]);
-  };
+  if (loading) {
+    return (
+      <section className={styles.catalogContainer}>
+        <div className={styles.loadingHeader}>
+          <div className={styles.loadingSpinner} />
+          <div>
+            <h3>Memuat katalog pengujian</h3>
+            <p>Sedang mengambil data terbaru...</p>
+          </div>
+        </div>
 
-  if (loading) return <div style={{ textAlign: 'center', padding: '5rem' }}>Memuat katalog pengujian...</div>;
-  if (error) return <div style={{ textAlign: 'center', padding: '5rem', color: 'red' }}>{error}</div>;
+        <div className={styles.produkGrid}>
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div className={styles.skeletonCard} key={index}>
+              <div className={styles.skeletonImage} />
+              <div className={styles.skeletonContent}>
+                <div className={styles.skeletonTitle} />
+                <div className={styles.skeletonLine} />
+                <div className={styles.skeletonLineShort} />
+                <div className={styles.skeletonFooter}>
+                  <div className={styles.skeletonButton} />
+                  <div className={styles.skeletonPrice} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className={styles.catalogContainer}>
+        <div className={styles.errorContainer}>
+          <div className={styles.errorIcon}>
+            <AlertCircle size={28} />
+          </div>
+
+          <h3>Gagal memuat katalog produk pengujian</h3>
+          <p>{error}</p>
+
+          <button
+            type="button"
+            className={styles.retryBtn}
+            onClick={() => window.location.reload()}
+          >
+            <RefreshCw size={16} />
+            Coba Lagi
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' }}>
-      
+    <section ref={sectionRef} className={styles.catalogContainer}>
       <button
         type="button"
+        className={`${styles.backBtn} ${isInView ? 'slide-down' : ''}`}
+        style={{ animationDelay: '0.1s' }}
         onClick={() => navigate(ROUTES.HOME)}
-        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'none', border: 'none', cursor: 'pointer', marginBottom: '2rem', fontSize: '14px', color: '#444' }}
       >
-        <ArrowLeft size={16} /> Kembali ke beranda
+        <ArrowLeft size={16} />
+        Kembali ke beranda
       </button>
 
-      {/* 👇 PAKAI KOMPONEN FILTER BAR DARI RUANGAN 👇 */}
-      <RuanganFilterBar
-        totalRuangan={totalItems} 
-        filterOptions={JURUSAN_FILTERS || []} // Bisa diganti manual kalau JURUSAN_FILTERS kosong
-        selectedFilters={selectedFilters}
-        onFilterChange={setSelectedFilters}
-        activeChip={activeChip}
-        onChipChange={setActiveChip}
-        searchValue={searchValue}
-        onSearchChange={(value) => setSearchValue(value)}
-        onReset={handleReset}
-        placeholderSearch="Cari nama alat atau jenis produk"
-      />
+      <div
+        className={`${styles.filter} ${isInView ? 'slide-down' : ''}`}
+        style={{ animationDelay: '0.2s' }}
+      >
+        <ProdukFilterBar
+          totalProduk={totalItems}
+          filterOptions={filterOptions}
+          selectedFilters={selectedFilters}
+          onFilterChange={setSelectedFilters}
+          activeChip={activeChip}
+          onChipChange={setActiveChip}
+          searchValue={searchValue}
+          onSearchChange={setSearchValue}
+          onReset={handleReset}
+        />
+      </div>
 
-      {/* 👇 GRID PRODUK 👇 */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem', marginTop: '2rem' }}>
+      <div className={styles.produkGrid}>
         {paginatedData.length > 0 ? (
-          paginatedData.map((item) => (
-            <ProdukCard key={item.id} item={item} />
-          ))
+          paginatedData.map((item, index) => {
+            const rowIndex = Math.floor(index / columns);
+            const itemIndex = index % columns;
+            const stage = rowIndex + itemIndex;
+
+            return (
+              <div
+                key={item.id}
+                className={`${styles.produkCard} ${isInView ? 'slide-down' : ''}`}
+                style={{
+                  animationDelay: `${0.3 + stage * 0.3}s`,
+                }}
+              >
+                <ProdukCard item={item} />
+              </div>
+            );
+          })
         ) : (
-          <p style={{ color: '#666', gridColumn: '1 / -1', textAlign: 'center' }}>Alat tidak ditemukan.</p>
+          <p className={styles.emptyMessage}>Alat tidak ditemukan.</p>
         )}
       </div>
 
-      {/* 👇 PAGINATION 👇 */}
       {totalPages > 1 && (
-        <div style={{ marginTop: '2rem', display: 'flex', justifyContent: 'center' }}>
+        <div className={styles.paginationWrapper}>
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
@@ -103,6 +201,6 @@ export default function ProdukBookingCatalog() {
           />
         </div>
       )}
-    </div>
+    </section>
   );
 }

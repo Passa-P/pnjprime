@@ -1,13 +1,23 @@
+import { useNavigate } from 'react-router-dom';
 import { SquarePen } from 'lucide-react';
 import Badge from '@/components/ui/Badge/Badge';
+import { ROUTES } from '@/constants/routes.constants';
+import avatarPlaceholder from '@/assets/images/avatar-placeholder.png';
 import styles from './RecentUsersTable.module.css';
 
 export default function RecentUsersTable({ users = [] }) {
+  const navigate = useNavigate();
+
   return (
     <div className={styles.card}>
       <div className={styles.header}>
         <h3>Pengguna Terbaru</h3>
-        <button className={styles.viewAllBtn}>Lihat Semua</button>
+        <button
+          className={styles.viewAllBtn}
+          onClick={() => navigate(ROUTES.USER_MANAGEMENT)}
+        >
+          Lihat Semua
+        </button>
       </div>
 
       <div className={styles.tableWrapper}>
@@ -22,37 +32,53 @@ export default function RecentUsersTable({ users = [] }) {
             </tr>
           </thead>
           <tbody>
-            {users.map((user) => (
-              <tr key={user.id}>
-                <td>
-                  <div className={styles.userCell}>
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className={styles.avatar}
-                    />
-                    <div className={styles.userText}>
-                      <span className={styles.userId}>{user.id}</span>
-                      <span className={styles.userName}>{user.name}</span>
+            {users.length > 0 ? (
+              users.map((user) => (
+                <tr key={user.id}>
+                  <td>
+                    <div className={styles.userCell}>
+                      <img
+                        src={user.avatar || avatarPlaceholder}
+                        alt={user.name}
+                        className={styles.avatar}
+                      />
+                      <div className={styles.userText}>
+                        <span className={styles.userId}>{user.id}</span>
+                        <span className={styles.userName}>{user.name}</span>
+                      </div>
                     </div>
-                  </div>
-                </td>
-                <td className={styles.roleCell}>{user.role}</td>
-                <td>
-                  <Badge
-                    variant={user.status === 'active' ? 'success' : 'danger'}
-                  >
-                    {user.status === 'active' ? 'Aktif' : 'Nonaktif'}
-                  </Badge>
-                </td>
-                <td className={styles.dateCell}>{user.date}</td>
-                <td>
-                  <button className={styles.actionBtn}>
-                    <SquarePen size={18} />
-                  </button>
+                  </td>
+                  <td className={styles.roleCell}>{user.role}</td>
+                  <td>
+                    <Badge
+                      variant={user.status === 'active' ? 'success' : 'danger'}
+                    >
+                      {user.status === 'active' ? 'Aktif' : 'Nonaktif'}
+                    </Badge>
+                  </td>
+                  <td className={styles.dateCell}>{user.date}</td>
+                  <td>
+                    <button
+                      className={styles.actionBtn}
+                      title="Edit Pengguna"
+                      onClick={() =>
+                        navigate(
+                          ROUTES.USER_EDIT.replace(':id', user.raw_id || user.id)
+                        )
+                      }
+                    >
+                      <SquarePen size={18} />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={5} style={{ textAlign: 'center', padding: '24px', color: '#6b7280' }}>
+                  Belum ada data pengguna terbaru.
                 </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>

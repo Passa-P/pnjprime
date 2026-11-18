@@ -53,6 +53,7 @@ export const ROUTES = {
   ROLE_CREATE: '/manajemen-role/tambah-role',
   ROLE_EDIT: '/manajemen-role/edit/:id',
   ACTIVITY_LOG: '/log-aktivitas',
+  MASTER_DATA: '/master-data',
 
   NOT_FOUND: '*',
 };

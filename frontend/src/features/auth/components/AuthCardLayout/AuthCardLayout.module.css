@@ -11,6 +11,33 @@
   overflow: hidden;
 }
 
+.formAnimate {
+  opacity: 0;
+  transform: translateY(60px);
+  filter: blur(5px);
+}
+
+.illustrationAnimate {
+  opacity: 0;
+  transform: translateX(100px);
+  filter: blur(5px);
+  animation: illustrationEnter 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+}
+
+@keyframes illustrationEnter {
+  from {
+    opacity: 0;
+    transform: translateX(100px);
+    filter: blur(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
 .formSection {
   flex: 1;
   display: flex;

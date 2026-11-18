@@ -66,39 +66,57 @@ export default function LoginForm() {
   };
 
   return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>Masuk</h1>
+    <div className={`${styles.container}`}>
+      <h1
+        className={`${styles.title} ${styles.animateItem} slide-down`}
+        style={{ animationDelay: '0.3s' }}
+      >
+        Masuk
+      </h1>
 
       <form onSubmit={handleSubmit} className={styles.formContent}>
-        <Input
-          label="Email"
-          name="username"
-          type="email"
-          autoComplete="username"
-          placeholder="Masukkan email"
-          leftIcon={<Mail />}
-          value={identifier}
-          onChange={(event) => setIdentifier(event.target.value)}
-          disabled={isSubmitting}
-          required
-        />
+        <div
+          className={`${styles.animateItem} slide-down`}
+          style={{ animationDelay: '0.6s' }}
+        >
+          <Input
+            label="Email"
+            name="username"
+            type="email"
+            autoComplete="username"
+            placeholder="Masukkan email"
+            leftIcon={<Mail />}
+            value={identifier}
+            onChange={(event) => setIdentifier(event.target.value)}
+            disabled={isSubmitting}
+            required
+          />
+        </div>
 
-        <Input
-          label="Kata Sandi"
-          name="password"
-          type="password"
-          placeholder="Masukkan kata sandi"
-          autoComplete="current-password"
-          leftIcon={<Lock />}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          disabled={isSubmitting}
-          required
-        />
+        <div
+          className={`${styles.animateItem} slide-down`}
+          style={{ animationDelay: '0.9s' }}
+        >
+          <Input
+            label="Kata Sandi"
+            name="password"
+            type="password"
+            placeholder="Masukkan kata sandi"
+            autoComplete="current-password"
+            leftIcon={<Lock />}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            disabled={isSubmitting}
+            required
+          />
+        </div>
 
         {error && <Alert type="error">{error}</Alert>}
 
-        <div className={styles.optionsRow}>
+        <div
+          className={`${styles.optionsRow} ${styles.animateItem} slide-down`}
+          style={{ animationDelay: '1.2s' }}
+        >
           <Checkbox id="remember" label="Ingat saya" />
 
           <a href="#" className={styles.forgotPassword}>
@@ -106,38 +124,56 @@ export default function LoginForm() {
           </a>
         </div>
 
-        <Button
-          variant="yellow"
-          type="submit"
-          className={styles.actionBtn}
-          icon="arrow"
-          loading={isSubmitting}
+        <div
+          className={`${styles.animateItem} ${styles.buttonAnimate} slide-down`}
+          style={{ animationDelay: '1.5s' }}
         >
-          Masuk
-        </Button>
-
-        <div className={styles.separator}>
-          <span>Atau</span>
+          <Button
+            variant="yellow"
+            type="submit"
+            className={styles.actionBtn}
+            icon="arrow"
+            loading={isSubmitting}
+          >
+            Masuk
+          </Button>
         </div>
 
-        <Button
-          variant="light-green"
-          className={styles.actionBtnSso}
-          disabled={isSubmitting}
-          onClick={() =>
-            navigate(ROUTES.REGISTER_SSO, {
-              state: location.state,
-            })
-          }
+        <div
+          className={`${styles.animateItem} slide-down`}
+          style={{ animationDelay: '1.5s' }}
         >
-          <div className={styles.ssoIcon}>
-            <UserRound size={16} />
+          <div className={styles.separator}>
+            <span>Atau</span>
           </div>
-          Masuk dengan SSO PNJ
-        </Button>
+        </div>
+
+        <div
+          className={`${styles.animateItem} ${styles.buttonAnimate} slide-down`}
+          style={{ animationDelay: '1.8s' }}
+        >
+          <Button
+            variant="light-green"
+            className={styles.actionBtnSso}
+            disabled={isSubmitting}
+            onClick={() =>
+              navigate(ROUTES.REGISTER_SSO, {
+                state: location.state,
+              })
+            }
+          >
+            <div className={styles.ssoIcon}>
+              <UserRound size={16} />
+            </div>
+            Masuk dengan SSO PNJ
+          </Button>
+        </div>
       </form>
 
-      <div className={styles.footerText}>
+      <div
+        className={`${styles.footerText} ${styles.animateItem} slide-down`}
+        style={{ animationDelay: '1.8s' }}
+      >
         <span>Belum memiliki akun? </span>
         <Link to={ROUTES.REGISTER} className={styles.registerLink}>
           Daftar sekarang <ArrowRight size={12} />

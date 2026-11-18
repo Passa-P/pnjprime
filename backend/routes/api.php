@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\JasaController;
 use App\Http\Controllers\Api\JenisJasaController;
+use App\Http\Controllers\Api\MasterDataController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\PembayaranController;
 use App\Http\Controllers\Api\PemesananController;
@@ -44,20 +46,32 @@ Route::get('/metode-pengiriman', function () {
 });
 
 Route::get('/master/jurusan', function () {
-    $jurusan = User::whereNotNull('jurusan')
-        ->distinct()
-        ->pluck('jurusan')
-        ->filter()
-        ->values();
+    $jurusan = \App\Models\MasterData::where('group_id', 'jurusan-unit')
+        ->where('status', 'active')
+        ->orderBy('sort_order')
+        ->pluck('name');
+    if ($jurusan->isEmpty()) {
+        $jurusan = User::whereNotNull('jurusan')
+            ->distinct()
+            ->pluck('jurusan')
+            ->filter()
+            ->values();
+    }
     return response()->json(['success' => true, 'data' => $jurusan]);
 });
 
 Route::get('/master/jenis-produk', function () {
-    $jenis = Produk::whereNotNull('jenis_produk')
-        ->distinct()
-        ->pluck('jenis_produk')
-        ->filter()
-        ->values();
+    $jenis = \App\Models\MasterData::where('group_id', 'jenis-produk')
+        ->where('status', 'active')
+        ->orderBy('sort_order')
+        ->pluck('name');
+    if ($jenis->isEmpty()) {
+        $jenis = Produk::whereNotNull('jenis_produk')
+            ->distinct()
+            ->pluck('jenis_produk')
+            ->filter()
+            ->values();
+    }
     return response()->json(['success' => true, 'data' => $jenis]);
 });
 
@@ -186,6 +200,9 @@ Route::middleware('auth:sanctum')->group(function () {
 // TAHAP 5-7: MANAJEMEN USER, DASHBOARD, MEDIA
 // =========================================================================
 Route::middleware(['auth:sanctum', 'role:Super Admin'])->prefix('admin')->group(function () {
+    // Dashboard Super Admin
+    Route::get('/dashboard', [DashboardController::class, 'superAdminDashboard']);
+
     Route::get('/roles', [UserController::class, 'getRoles']);
     Route::get('/users', [UserController::class, 'index'])->middleware('permission:USER_VIEW');
     Route::post('/users', [UserController::class, 'store'])->middleware('permission:USER_CREATE,tambah');
@@ -200,6 +217,32 @@ Route::middleware(['auth:sanctum', 'role:Super Admin'])->prefix('admin')->group(
     Route::post('/roles', [RolePermissionController::class, 'storeRole']);
     Route::put('/roles/{id}', [RolePermissionController::class, 'updateRole']);
     Route::delete('/roles/{id}', [RolePermissionController::class, 'destroyRole']);
+
+    // Manajemen Master Data (Super Admin)
+    Route::get('/master-data', [MasterDataController::class, 'index']);
+    Route::post('/master-data', [MasterDataController::class, 'store']);
+    Route::put('/master-data/{id}', [MasterDataController::class, 'update']);
+    Route::patch('/master-data/{id}/toggle-status', [MasterDataController::class, 'toggleStatus']);
+    Route::delete('/master-data/{id}', [MasterDataController::class, 'destroy']);
+
+    // Log Aktivitas Sistem (Super Admin)
+    Route::get('/activity-logs', [ActivityLogController::class, 'index']);
+
+    // Uji Coba Pengiriman Gmail SMTP
+    Route::post('/test-email', function (\Illuminate\Http\Request $request) {
+        $email = $request->input('email', config('mail.admin_address') ?: env('MAIL_FROM_ADDRESS'));
+        if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return response()->json(['success' => false, 'message' => 'Alamat email tujuan tidak valid.'], 422);
+        }
+        try {
+            \Illuminate\Support\Facades\Mail::raw("Halo!\n\nIni adalah email uji coba dari sistem PNJ Prime.\nKoneksi Gmail SMTP berhasil terhubung dan siap digunakan.\n\nWaktu: " . now()->toDateTimeString(), function ($message) use ($email) {
+                $message->to($email)->subject("[PNJ Prime] Uji Coba Koneksi Gmail SMTP Berhasil!");
+            });
+            return response()->json(['success' => true, 'message' => "Email percobaan berhasil dikirim ke {$email}"]);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false, 'message' => "Gagal mengirim email: " . $e->getMessage()], 500);
+        }
+    });
 });
 
 Route::middleware(['auth:sanctum', 'role:Direktur,Pimpinan RTPU,Admin RTPU,Admin P3M,Admin Pengelola,Super Admin'])->prefix('dashboard')->group(function () {

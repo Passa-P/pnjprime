@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -120,6 +121,14 @@ class UserController extends Controller
             'status'    => $validated['status'] ?? 'aktif',
         ]);
 
+        ActivityLog::record(
+            auth()->id(),
+            'Pendaftaran Pengguna',
+            "Mendaftarkan user '{$user->nama_user}'",
+            sprintf('PNJ-2024-%03d', $user->id_user),
+            'blue'
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Pengguna baru berhasil didaftarkan.',
@@ -161,6 +170,14 @@ class UserController extends Controller
         $user->fill($validated);
         $user->save();
 
+        ActivityLog::record(
+            auth()->id(),
+            'Pembaruan Pengguna',
+            "Memperbarui profil pengguna '{$user->nama_user}'",
+            sprintf('PNJ-2024-%03d', $user->id_user),
+            'blue'
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Data pengguna berhasil diperbarui.',
@@ -185,6 +202,14 @@ class UserController extends Controller
         $newStatus = strtolower($user->status) === 'aktif' ? 'nonaktif' : 'aktif';
         $user->status = $newStatus;
         $user->save();
+
+        ActivityLog::record(
+            auth()->id(),
+            'Ubah Status Pengguna',
+            "Mengubah status akun '{$user->nama_user}' menjadi {$newStatus}",
+            sprintf('PNJ-2024-%03d', $user->id_user),
+            $newStatus === 'aktif' ? 'green' : 'red'
+        );
 
         return response()->json([
             'success' => true,
@@ -218,9 +243,20 @@ class UserController extends Controller
             ], 422);
         }
 
+        $deletedName = $user->nama_user;
+        $deletedId = $user->id_user;
+
         // Hapus token aktif jika ada
         $user->tokens()->delete();
         $user->delete();
+
+        ActivityLog::record(
+            auth()->id(),
+            'Penghapusan Pengguna',
+            "Menghapus akun '{$deletedName}'",
+            sprintf('PNJ-2024-%03d', $deletedId),
+            'red'
+        );
 
         return response()->json([
             'success' => true,

@@ -68,6 +68,7 @@
   position: relative;
   z-index: 1;
   flex: 1;
+  min-width: 0;
   margin-left: 280px;
   padding: 24px 0;
   height: 100vh;
@@ -79,6 +80,7 @@
 
 .portalContainer {
   width: 100%;
+  min-width: 0;
   flex: 1;
   min-height: 0;
   box-sizing: border-box;
@@ -94,7 +96,43 @@
 
 .content {
   flex: 1 0 auto;
+  min-width: 0;
   min-height: 0;
   padding: 24px 24px 32px 24px;
   box-sizing: border-box;
+}
+
+.mobileOverlay {
+  display: none;
+}
+
+@media (max-width: 1440px) {
+  .mainWrapper {
+    margin-left: 0;
+    padding: 16px 0;
+  }
+
+  .portalContainer {
+    border-radius: 32px 0 0 32px;
+    padding: 0 24px;
+  }
+
+  .mobileOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 103;
+    display: block;
+    background: rgba(0, 0, 0, 0.4);
+  }
+}
+
+@media (max-width: 640px) {
+  .mainWrapper {
+    padding: 12px 0;
+  }
+
+  .portalContainer {
+    border-radius: 24px 0 0 24px;
+    padding: 0;
+  }
 }

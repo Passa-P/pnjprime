@@ -21,6 +21,12 @@
   z-index: 1;
 }
 
+.animateItem {
+  opacity: 0;
+  transform: translateY(60px);
+  filter: blur(5px);
+}
+
 .ssoCard {
   position: relative;
   z-index: 2;

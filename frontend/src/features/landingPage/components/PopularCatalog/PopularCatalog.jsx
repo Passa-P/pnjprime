@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-
+import useInView from '@/hooks/useInView';
 import ProdukCard from '@/features/produk/components/view/ProdukCard/ProdukCard';
 import RuanganCard from '@/features/ruangan/components/view/RuanganCard/RuanganCard';
 import styles from './PopularCatalog.module.css';
@@ -55,12 +55,8 @@ const getJson = (path, signal) =>
   });
 
 export default function PopularCatalog() {
-  const [animate, setAnimate] = useState(false);
+  const { ref: sectionRef, isInView } = useInView();
   const [produk, setProduk] = useState([]);
-
-  useEffect(() => {
-    setAnimate(true);
-  }, []);
 
   // Ambil item paling sering dipesan dari database
   useEffect(() => {
@@ -89,9 +85,13 @@ export default function PopularCatalog() {
   }, []);
 
   return (
-    <section id="popular-catalog" className={styles.sectionContainer}>
+    <section
+      ref={sectionRef}
+      id="popular-catalog"
+      className={styles.sectionContainer}
+    >
       <div
-        className={`${styles.cShapeWrapper} ${animate ? styles.slideIn : ''}`}
+        className={`${styles.cShapeWrapper} ${isInView ? 'slide-from-right' : ''}`}
       >
         <svg
           className={styles.svgBg}
@@ -150,7 +150,7 @@ export default function PopularCatalog() {
         </div>
 
         <div
-          className={`${styles.cardContainer} ${animate ? styles.slideInContent : ''}`}
+          className={`${styles.cardContainer} ${isInView ? styles.slideInContent : ''}`}
         >
           <div className={styles.produkGrid}>
             {produk.map((item) => {

@@ -185,3 +185,104 @@
   font-size: 12px;
   color: rgba(255, 255, 255, 0.5);
 }
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .footer {
+    border-top-left-radius: 64px;
+    border-top-right-radius: 64px;
+    padding-top: 56px;
+    margin-top: 120px;
+  }
+
+  .container {
+    padding: 0 24px;
+  }
+
+  .grid {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 40px 32px;
+    padding-bottom: 60px;
+  }
+
+  .navCol {
+    gap: 24px;
+  }
+
+  .colTitle {
+    font-size: 18px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .footer {
+    border-top-left-radius: 36px;
+    border-top-right-radius: 36px;
+    padding-top: 40px;
+    padding-bottom: 20px;
+    margin-top: 80px;
+  }
+
+  .container {
+    padding: 0 20px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding-bottom: 40px;
+  }
+
+  .brandCol {
+    gap: 16px;
+  }
+
+  .description {
+    font-size: 13px;
+    line-height: 21px;
+    max-width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .navCol {
+    gap: 18px;
+  }
+
+  .colTitle {
+    font-size: 17px;
+  }
+
+  .linkList,
+  .contactList {
+    gap: 18px;
+  }
+
+  .linkList a,
+  .LayananLink,
+  .contactList li {
+    font-size: 13px;
+  }
+
+  .paymentLogos {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .paymentImg {
+    height: 32px;
+  }
+
+  .paymentImgBca {
+    height: 48px;
+  }
+
+  .copyright p {
+    padding-top: 16px;
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
+  }
+}

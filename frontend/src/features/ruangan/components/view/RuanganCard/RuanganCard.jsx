@@ -58,7 +58,7 @@ export default function RuanganCard({ item, isAdmin = false, onEdit, onDelete })
 
       {/* Ruangan Info */}
       <div className={styles.ruanganInfo}>
-        <h3>{item.name}</h3>
+        <h3 className={styles.itemName}>{item.name}</h3>
 
         <div className={styles.metaRow}>
           <Building2 size={14} className={styles.metaIcon} />

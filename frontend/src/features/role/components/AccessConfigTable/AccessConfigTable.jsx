@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect } from 'react';
+import { Fragment, useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Save, Check } from 'lucide-react';
 import Button from '@/components/ui/Button/Button';
 import styles from './AccessConfigTable.module.css';
@@ -11,6 +11,17 @@ export default function AccessConfigTable({
   onSave,
 }) {
   const [permissions, setPermissions] = useState(initialPermissions);
+
+  // Pastikan setiap role hanya muncul 1 kolom (mencegah duplikasi tampilan)
+  const uniqueRoles = useMemo(() => {
+    const seen = new Set();
+    return (roles || []).filter((role) => {
+      const nameKey = (role.roleName || role.nama_role || '').trim().toLowerCase();
+      if (!nameKey || seen.has(nameKey)) return false;
+      seen.add(nameKey);
+      return true;
+    });
+  }, [roles]);
 
   useEffect(() => {
     setPermissions(initialPermissions);
@@ -69,7 +80,7 @@ export default function AccessConfigTable({
           <thead>
             <tr>
               <th className={styles.moduleCol}>MODUL & FITUR</th>
-              {roles.map((role) => (
+              {uniqueRoles.map((role) => (
                 <th key={role.id}>{role.roleName.toUpperCase()}</th>
               ))}
             </tr>
@@ -80,7 +91,7 @@ export default function AccessConfigTable({
                 {/* Category Grouping Row */}
                 <tr className={styles.categoryRow}>
                   <td
-                    colSpan={roles.length + 1}
+                    colSpan={uniqueRoles.length + 1}
                     className={styles.categoryTitle}
                   >
                     {mod.category}
@@ -103,7 +114,7 @@ export default function AccessConfigTable({
                       </div>
                     </td>
 
-                    {roles.map((role) => {
+                    {uniqueRoles.map((role) => {
                       const isChecked =
                         permissions[role.id]?.includes(feature.id) || false;
 

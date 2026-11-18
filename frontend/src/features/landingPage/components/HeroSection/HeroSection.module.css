@@ -129,6 +129,14 @@
   line-height: 1;
 }
 
+.title,
+.description,
+.textContent > div,
+.statCard {
+  opacity: 0;
+  transform: translateY(60px);
+}
+
 /* Tablet */
 @media (max-width: 1024px) {
   .title {

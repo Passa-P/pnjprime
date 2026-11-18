@@ -14,6 +14,7 @@ use App\Models\Produk;
 use App\Models\Ruangan;
 use App\Models\MetodePembayaran;
 use App\Models\MetodePengiriman;
+use App\Services\MailNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -391,20 +392,25 @@ class PengajuanLayananController extends Controller
                 ]);
             }
 
-            return response()->json([
-                'success' => true,
-                'message' => ($hasJasa && !$hasProduk && !$hasRuangan)
-                    ? 'Permintaan konsultasi berhasil dikirim. Tim kami akan menghubungi Anda.'
-                    : 'Pengajuan layanan berhasil dibuat.',
-                'data'    => $pengajuan->load([
-                    'pajak',
-                    'detailProduks.produk',
-                    'detailRuangans.ruangan',
-                    'detailJasas.jasa',
-                    'pembayaran.metodePembayaran',
-                ]),
-            ], 201);
+            return $pengajuan;
         });
+
+        // Kirim email pemberitahuan pengajuan baru ke Gmail (Admin & Pemohon)
+        MailNotificationService::kirimNotifikasiPengajuanBaru($result);
+
+        return response()->json([
+            'success' => true,
+            'message' => ($hasJasa && !$hasProduk && !$hasRuangan)
+                ? 'Permintaan konsultasi berhasil dikirim. Tim kami akan menghubungi Anda.'
+                : 'Pengajuan layanan berhasil dibuat.',
+            'data'    => $result->load([
+                'pajak',
+                'detailProduks.produk',
+                'detailRuangans.ruangan',
+                'detailJasas.jasa',
+                'pembayaran.metodePembayaran',
+            ]),
+        ], 201);
     }
 
     // Upload bukti transfer manual -> status pembayaran jadi Lunas
@@ -452,6 +458,9 @@ class PengajuanLayananController extends Controller
             'tanggal_bayar'     => now()->toDateString(),
             'status_verifikasi' => 'Lunas',
         ]);
+
+        // Kirim notifikasi pembayaran masuk ke Gmail (Admin & Pemohon)
+        MailNotificationService::kirimNotifikasiPembayaran($pembayaran);
 
         return response()->json([
             'success' => true,

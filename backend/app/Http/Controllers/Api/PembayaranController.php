@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MetodePembayaran;
 use App\Models\Pembayaran;
 use App\Models\PengajuanLayanan;
+use App\Services\MailNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -200,6 +201,11 @@ class PembayaranController extends Controller
             $pembayaran->save();
         });
 
+        // Kirim email notifikasi pembayaran ke Gmail (Admin & Pemohon)
+        if ($pengajuan->pembayaran) {
+            MailNotificationService::kirimNotifikasiPembayaran($pengajuan->pembayaran);
+        }
+
         $message = $isGateway
             ? 'Pembayaran via Payment Gateway berhasil diselesaikan dan otomatis terkonfirmasi Lunas.'
             : 'Bukti transfer ke rekening kampus berhasil dikirim. Menunggu verifikasi dari Admin RTPU.';
@@ -286,6 +292,9 @@ class PembayaranController extends Controller
                 }
             }
         });
+
+        // Kirim email notifikasi perubahan status pembayaran ke Pemohon
+        MailNotificationService::kirimNotifikasiPembayaran($pembayaran, true);
 
         return response()->json([
             'success' => true,
@@ -432,6 +441,7 @@ class PembayaranController extends Controller
                     ]);
                 }
                 \Log::info('Pembayaran ID ' . $idPengajuan . ' berhasil diupdate jadi Lunas.');
+                MailNotificationService::kirimNotifikasiPembayaran($pembayaran, true);
             } else {
                 \Log::error('Pembayaran ID ' . $idPengajuan . ' gak ditemukan.');
                 return response()->json(['message' => 'Data pembayaran tidak ditemukan'], 404);

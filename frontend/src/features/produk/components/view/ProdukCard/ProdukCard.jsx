@@ -95,7 +95,7 @@ export default function ProdukCard({
 
       {/* Produk Info */}
       <div className={styles.produkInfo}>
-        <h3>{item.name}</h3>
+        <h3 className={styles.itemName}>{item.name}</h3>
 
         <div className={styles.metaRow}>
           <PackageSearch size={14} className={styles.metaIcon} />

@@ -1,14 +1,14 @@
 .header {
   max-width: 1536px;
-  width: 100%;
-  margin: 20px auto 0 auto;
+  width: calc(100% - 2 * clamp(16px, 3vw, 40px));
+  margin: 20px auto 0;
   background-color: var(--color-white);
   border-radius: 15px;
   box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.25);
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 100;
 }
 
@@ -274,4 +274,219 @@
 .profileText small {
   color: var(--color-subtitle);
   font-size: 11px;
+}
+
+/* Mobile Menu */
+.mobileMenuButton {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background-color: var(--color-white);
+  color: var(--color-title);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  z-index: 201;
+}
+
+.mobileMenuButton:hover {
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+}
+
+.mobileOverlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 199;
+}
+
+.mobileSidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 85vw);
+  padding: 88px 20px 28px;
+  background-color: var(--color-white);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  z-index: 200;
+  animation: slideIn 0.25s ease;
+}
+
+.mobileSidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+.mobileLogoImage {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+}
+
+.mobileSearchWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-light-surface);
+  color: var(--color-subtitle);
+}
+
+.mobileSearchWrapper input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-inter);
+  font-size: 14px;
+}
+
+.mobileNav {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mobileNav > a,
+.mobileNavGroup > span {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-title);
+  text-decoration: none;
+}
+
+.mobileNavGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mobileNavGroup > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 12px;
+  font-family: var(--font-inter);
+  font-size: 13px;
+  color: var(--color-subtitle);
+  text-decoration: none;
+}
+
+.mobileNav a:hover {
+  color: var(--color-secondary-dark);
+}
+
+.mobileAuth {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.mobileAuthLinks {
+  display: flex;
+  gap: 12px;
+}
+
+.mobileAuthLinks a {
+  flex: 1;
+  padding: 11px;
+  border-radius: 10px;
+  background-color: var(--color-primary-transparent);
+  color: var(--color-primary-dark);
+  text-align: center;
+  text-decoration: none;
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 1128px) {
+  .header {
+    display: none;
+  }
+
+  .mobileMenuButton {
+    display: flex;
+  }
+}
+
+@media (max-width: 1490px) {
+  .avatar {
+    width: 28px;
+    height: 28px;
+  }
+
+  .logoImage {
+    height: 28px;
+  }
+}
+
+@media (max-width: 1460px) {
+  .active::after {
+    bottom: -27px;
+  }
+}
+
+@media (max-width: 1240px) {
+  .navLink {
+    font-size: 12px;
+  }
+
+  .dropdownTrigger {
+    font-size: 12px;
+  }
+
+  .dropdownMenu {
+    width: 280px;
+  }
+
+  .itemTitle {
+    font-size: 12px;
+  }
+
+  .itemSubtitle {
+    font-size: 11px;
+  }
+
+  .searchInput {
+    font-size: 12px;
+  }
+
+  .authWrapper {
+    gap: 16px;
+  }
+
+  .profileText strong {
+    font-size: 12px;
+  }
+
+  .profileText small {
+    font-size: 10px;
+  }
 }

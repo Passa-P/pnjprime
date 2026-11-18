@@ -89,7 +89,10 @@ class PengajuanLayananService
                 'nominal_pajak' => $this->hitungPajak($subtotal, (string) $pajak->persentase_pajak),
             ]);
 
-            return $this->muatDetail($pengajuan);
+            $detail = $this->muatDetail($pengajuan);
+            MailNotificationService::kirimNotifikasiPengajuanBaru($detail);
+
+            return $detail;
         });
     }
 

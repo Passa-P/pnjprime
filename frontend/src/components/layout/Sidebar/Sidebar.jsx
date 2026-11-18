@@ -1,6 +1,6 @@
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { flushSync } from 'react-dom';
-import { LogOut, UserRound } from 'lucide-react';
+import { LogOut, UserRound, X } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
 import { ROLES, ROLE_LABELS } from '@/features/auth/constants/roles.constants';
@@ -11,7 +11,7 @@ import Button from '@/components/ui/Button/Button';
 import styles from './Sidebar.module.css';
 import logo from '@/assets/images/logo.png';
 
-export default function Sidebar() {
+export default function Sidebar({ isMobileMenuOpen, onClose }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
@@ -35,8 +35,23 @@ export default function Sidebar() {
   const isCustomer = user?.role === ROLES.CUSTOMER;
 
   return (
-    <aside className={styles.sidebar}>
-      <NavLink to={ROUTES.DASHBOARD} className={styles.brand}>
+    <aside
+      className={`${styles.sidebar} ${
+        isMobileMenuOpen ? styles.mobileOpen : ''
+      }`}
+    >
+      {isMobileMenuOpen && (
+        <button
+          type="button"
+          className={styles.closeButton}
+          onClick={onClose}
+          aria-label="Tutup menu"
+        >
+          <X size={24} />
+        </button>
+      )}
+      
+      <NavLink to={ROUTES.DASHBOARD} onClick={onClose} className={styles.brand}>
         <img src={logo} alt="PNJ PRIME" className={styles.logo} />
         <span className={styles.brandSubtitle}>Politeknik Negeri Jakarta</span>
       </NavLink>
@@ -47,6 +62,7 @@ export default function Sidebar() {
             key={path}
             to={path}
             end={end}
+            onClick={onClose}
             className={({ isActive }) => {
               const isVerificationDetail =
                 path === ROUTES.CATALOG_VERIFICATION_HISTORY &&
@@ -72,14 +88,20 @@ export default function Sidebar() {
         <div className={styles.bottomActions}>
           <Button
             variant="yellowDarkText"
-            onClick={() => navigate(ROUTES.RUANGAN)}
+            onClick={() => {
+              onClose?.();
+              navigate(ROUTES.RUANGAN);
+            }}
           >
             Cari Ruangan
           </Button>
 
           <Button
             variant="outlineYellowDarkText"
-            onClick={() => navigate(ROUTES.PRODUK_CATALOG)}
+            onClick={() => {
+              onClose?.();
+              navigate(ROUTES.PRODUK_CATALOG);
+            }}
           >
             Produk Unggulan
           </Button>

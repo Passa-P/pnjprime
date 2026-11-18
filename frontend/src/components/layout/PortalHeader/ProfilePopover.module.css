@@ -39,6 +39,12 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.profileText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .avatar {
   display: flex;
   align-items: center;
@@ -96,4 +102,21 @@
 
 .logout {
   color: var(--color-error);
+}
+
+.mobilePopover {
+  position: static;
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+.mobilePopover .profileInfo {
+  padding: 0 0 16px;
+}
+
+.mobilePopover .menu {
+  padding: 12px 0 0;
 }

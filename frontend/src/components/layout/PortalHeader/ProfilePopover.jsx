@@ -23,6 +23,7 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
   const { user, logout } = useAuth();
 
   const isPortal = variant === 'portal';
+  const isMobile = variant === 'mobile';
   const roleHome = getRoleHome(user?.role);
   const destination = isPortal ? ROUTES.HOME : roleHome.route;
   const destinationLabel = isPortal ? 'Beranda' : roleHome.label;
@@ -38,6 +39,8 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
           : LayoutDashboard;
 
   useEffect(() => {
+    if (isMobile) return;
+
     const handleOutsideClick = (event) => {
       if (popoverRef.current && !popoverRef.current.contains(event.target)) {
         onClose?.();
@@ -55,7 +58,7 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
       document.removeEventListener('mousedown', handleOutsideClick);
       document.removeEventListener('keydown', handleEscape);
     };
-  }, [onClose]);
+  }, [onClose, isMobile]);
 
   const handleLogout = () => {
     onClose?.();
@@ -72,12 +75,15 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
 
   return (
     <section
+      ref={popoverRef}
       className={`${styles.popover} ${
         isPortal
           ? styles.portalPopover
           : variant === 'public'
             ? styles.publicPopover
-            : ''
+            : isMobile
+              ? styles.mobilePopover
+              : ''
       }`}
     >
       <div className={styles.profileInfo}>
@@ -85,9 +91,11 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
           <UserRound size={23} />
         </div>
 
-        <div>
+        <div className={styles.profileText}>
           <strong>{user?.name ?? 'Pengguna'}</strong>
-          <p>{user?.email ?? 'Email belum tersedia'}</p>
+
+          {!isMobile && <p>{user?.email ?? 'Email belum tersedia'}</p>}
+
           <span>{ROLE_LABELS[user?.role] ?? 'User'}</span>
         </div>
       </div>

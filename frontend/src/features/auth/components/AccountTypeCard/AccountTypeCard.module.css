@@ -4,6 +4,12 @@
   top: 100px;
 }
 
+.animateItem {
+  opacity: 0;
+  transform: translateY(60px);
+  filter: blur(5px);
+}
+
 .optionList {
   margin-top: 20px;
   display: flex;
