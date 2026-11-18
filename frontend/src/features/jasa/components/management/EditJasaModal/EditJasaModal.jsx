@@ -38,6 +38,8 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
         baseRate: String(raw.harga_jasa || ''),
       });
 
+      setVideoLink(raw.video_link || '');
+
       // 2. LOAD GAMBAR LAMA (jika ada)
       if (raw.medias && raw.medias.length > 0) {
         const existingImages = raw.medias.map((m) => ({
@@ -73,6 +75,8 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
       formData.append('harga_jasa', jasaForm.baseRate || 0);
       formData.append('status', jasaForm.isActive ? 'aktif' : 'nonaktif');
       formData.append('ketersediaan', 'Tersedia'); // Sesuaikan jika ada state ketersediaan
+
+      formData.append('video_link', videoLink.trim());
 
       // Filter hanya file BARU yang di-upload user
       images.forEach((media) => {

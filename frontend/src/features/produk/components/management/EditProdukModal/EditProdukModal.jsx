@@ -61,6 +61,8 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
     }));
 
     setImages(toUploaderImages(raw.medias));
+
+    setVideoLink(raw.video_link || '');
   }, [raw]);
 
   const handleSubmit = async (e) => {
@@ -88,6 +90,8 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
         'tipe_transaksi',
         produkForm.category === 'featured' ? 'jual' : 'sewa'
       );
+
+      fd.append('video_link', videoLink.trim());
 
       appendNewMedia(fd, images);
 

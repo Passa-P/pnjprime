@@ -125,6 +125,7 @@ class ProdukController extends Controller
             'images'              => 'nullable|array',
             'images.*'            => 'image|mimes:jpeg,png,jpg,webp|max:5120',
             'video'               => 'nullable|file|mimes:mp4,webm|max:20480',
+            'video_link'          => 'nullable|url|max:255',
         ]);
 
         $user = $request->user();
@@ -146,6 +147,7 @@ class ProdukController extends Controller
             'tipe_transaksi'      => $validated['tipe_transaksi'] ?? 'jual',
             'status_verifikasi'   => $statusVerifikasi,
             'tanggal_verifikasi'  => $tanggalVerifikasi,
+            'video_link'          => $validated['video_link'] ?? null,
         ]);
 
         // 👇 PROSES UPLOAD GAMBAR (NAMA ASLI & TAMBAH STORAGE) 👇
@@ -252,6 +254,7 @@ class ProdukController extends Controller
             'images'              => 'nullable|array',
             'images.*'            => 'image|mimes:jpeg,png,jpg,webp|max:5120',
             'video'               => 'nullable|file|mimes:mp4,webm|max:20480',
+            'video_link'          => 'nullable|url|max:255',
         ]);
 
         $produk->fill($validated);

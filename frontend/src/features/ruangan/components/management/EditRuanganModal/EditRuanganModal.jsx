@@ -65,6 +65,7 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
     );
 
     setImages(toUploaderImages(raw.medias));
+    setVideoLink(raw.video_link || '');
   }, [raw]);
 
   const handleAddFacility = () => {
@@ -103,6 +104,8 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
           harga: Number(String(f.price).replace(/\D/g, '')) || 0,
         }));
       fd.append('facilities', JSON.stringify(facilitiesPayload));
+
+      fd.append('video_link', videoLink.trim());
 
       appendNewMedia(fd, images);
 

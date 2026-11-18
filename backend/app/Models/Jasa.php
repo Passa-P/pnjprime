@@ -18,6 +18,7 @@ class Jasa extends Model
         'harga_jasa',        
         'ketersediaan',
         'status',
+        'video_link',
         'status_verifikasi',
         'tanggal_verifikasi',
         'catatan_verifikasi',

@@ -202,6 +202,7 @@ class KatalogController extends Controller
             'gambar'         => $this->gambar($p, 'placeholder-produk.png'),
             'media'          => $this->mediaList($p, 'placeholder-produk.png'),
             'galeri'         => $this->galeri($p, 'placeholder-produk.png'),
+            'video_link'     => $p->video_link,
             'tipe_transaksi' => $p->tipe_transaksi,
             'department'     => $this->getUnitName($p),
             'status_ketersediaan' => $p->status_ketersediaan ?? 'ready',
@@ -229,6 +230,7 @@ class KatalogController extends Controller
             'gambar'         => $this->gambar($r, 'placeholder-ruangan.png'),
             'media'          => $this->mediaList($r, 'placeholder-ruangan.png'),
             'galeri'         => $this->galeri($r, 'placeholder-ruangan.png'),
+            'video_link'     => $r->video_link,
             'department'     => $this->getUnitName($r),
         ]);
     }
@@ -252,6 +254,7 @@ class KatalogController extends Controller
             'gambar'         => $this->gambar($j, 'placeholder-jasa.png'),
             'media'          => $this->mediaList($j, 'placeholder-jasa.png'),
             'galeri'         => $this->galeri($j, 'placeholder-jasa.png'),
+            'video_link'     => $j->video_link,
             'department'     => $this->getUnitName($j),
         ]);
     }

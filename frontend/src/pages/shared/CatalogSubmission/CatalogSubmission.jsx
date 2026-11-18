@@ -220,6 +220,10 @@ export default function CatalogSubmission() {
         return;
       }
 
+      if (videoLink.trim() !== '') {
+        formData.append('video_link', videoLink.trim());
+      }
+
       // 👇 PISAHKAN GAMBAR DAN VIDEO SAAT MENGIRIM 👇
       images.forEach((media) => {
         if (media.file) {

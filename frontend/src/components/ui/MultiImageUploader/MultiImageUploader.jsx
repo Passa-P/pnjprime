@@ -4,6 +4,26 @@ import { ImagePlus, Plus, X, Play } from 'lucide-react';
 import Input from '@/components/ui/Input/Input';
 import styles from './MultiImageUploader.module.css';
 
+// Ambil ID video dari link YouTube (watch, youtu.be, shorts, embed)
+const getYouTubeId = (url = '') => {
+  const match = url
+    .trim()
+    .match(
+      /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/
+    );
+  return match ? match[1] : null;
+};
+
+const PLAY_OVERLAY_STYLE = {
+  position: 'absolute',
+  inset: 0,
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  backgroundColor: 'rgba(0,0,0,0.3)',
+  pointerEvents: 'none',
+};
+
 export default function MultiImageUploader({
   images = [],
   onChange,
@@ -20,6 +40,22 @@ export default function MultiImageUploader({
 
   const MAX_IMAGE_SIZE_MB = 5;
   const MAX_VIDEO_SIZE_MB = 20;
+
+  // Link YouTube menempati 1 slot; jika slot penuh, link tidak ditampilkan
+  const rawYtId = getYouTubeId(videoLink);
+  const slotFull = images.length >= maxImages;
+  const ytId = rawYtId && !slotFull ? rawYtId : null;
+  const items = ytId
+    ? [
+        ...images,
+        {
+          type: 'youtube',
+          ytId,
+          preview: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+        },
+      ]
+    : images;
+  const maxFiles = ytId ? maxImages - 1 : maxImages;
 
   const handleFileSelect = (e) => {
     const files = Array.from(e.target.files);
@@ -56,7 +92,7 @@ export default function MultiImageUploader({
     }
 
     if (validMedia.length > 0) {
-      const updatedImages = [...images, ...validMedia].slice(0, maxImages);
+      const updatedImages = [...images, ...validMedia].slice(0, maxFiles);
       onChange?.(updatedImages);
     }
 
@@ -91,6 +127,8 @@ export default function MultiImageUploader({
     e.preventDefault();
 
     if (draggedIndex === null || draggedIndex === targetIndex) return;
+    
+    if (targetIndex >= images.length) return; // slot YouTube
 
     const updatedImages = [...images];
 
@@ -113,7 +151,8 @@ export default function MultiImageUploader({
     fileInputRef.current?.click();
   };
 
-  const currentMainMedia = images[selectedPreviewIndex] || images[0];
+  const currentMainMedia = items[selectedPreviewIndex] || items[0];
+  const isMainYoutube = currentMainMedia?.type === 'youtube';
 
   const isMainMediaVideo =
     typeof currentMainMedia === 'string'
@@ -153,7 +192,19 @@ export default function MultiImageUploader({
       {currentMainMedia ? (
         <div
           className={`${styles.mainPreviewBox} ${variant === 'edit' ? styles.editVariant : ''}`}
-          onClick={variant === 'view' ? undefined : handleMainZoneClick}
+          style={{ position: 'relative' }}
+          onClick={
+            variant === 'view'
+              ? undefined
+              : isMainYoutube
+                ? () =>
+                    window.open(
+                      `https://www.youtube.com/watch?v=${currentMainMedia.ytId}`,
+                      '_blank',
+                      'noopener'
+                    )
+                : handleMainZoneClick
+          }
         >
           {isMainMediaVideo ? (
             <video
@@ -168,6 +219,12 @@ export default function MultiImageUploader({
               alt="Main Preview"
               className={styles.mainPreviewImg}
             />
+            
+          )}
+          {isMainYoutube && (
+            <div style={PLAY_OVERLAY_STYLE}>
+              <Play color="white" size={40} fill="white" />
+            </div>
           )}
         </div>
       ) : (
@@ -189,9 +246,10 @@ export default function MultiImageUploader({
       )}
 
       <div className={styles.slotsGrid}>
-        {(variant === 'view' ? images : Array.from({ length: maxImages })).map(
+        {(variant === 'view' ? items : Array.from({ length: maxImages })).map(
           (_, index) => {
-            const mediaItem = images[index];
+            const mediaItem = items[index];
+            const isYoutube = mediaItem?.type === 'youtube';
             const isThumbVideo =
               typeof mediaItem === 'string'
                 ? mediaItem.match(/\.(mp4|webm|ogg)$/i)
@@ -210,7 +268,7 @@ export default function MultiImageUploader({
                       ? styles.viewThumbnail
                       : styles.draggableThumbnail
                   } ${isSelected ? (variant === 'edit' ? styles.selectedSlotEdit : styles.selectedSlotDefault) : ''}`}
-                  draggable={variant !== 'view'}
+                  draggable={variant !== 'view' && !isYoutube}
                   onDragStart={(e) => handleDragStart(e, index)}
                   onDragOver={handleDragOver}
                   onDrop={(e) => handleDrop(e, index)}
@@ -241,11 +299,19 @@ export default function MultiImageUploader({
                       </div>
                     </>
                   ) : (
-                    <img
-                      src={thumbUrl}
-                      alt={`Upload ${index + 1}`}
-                      className={styles.thumbnailImg}
-                    />
+                    <>
+                      <img
+                        src={thumbUrl}
+                        alt={`Upload ${index + 1}`}
+                        className={styles.thumbnailImg}
+                      />
+                      {isYoutube && (
+                        <div style={PLAY_OVERLAY_STYLE}>
+                          <Play color="white" size={16} fill="white" />
+                        </div>
+                      )}
+                    </>
+                    
                   )}
                   {isFirstSlot && (
                     <span className={styles.mainBadge}>Utama</span>
@@ -256,7 +322,16 @@ export default function MultiImageUploader({
                       className={styles.removeBtn}
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleRemoveImage(index);
+                        if (isYoutube) {
+                          onVideoLinkChange?.('');
+                          if (selectedPreviewIndex >= images.length) {
+                            setSelectedPreviewIndex(
+                              Math.max(0, images.length - 1)
+                            );
+                          }
+                        } else {
+                          handleRemoveImage(index);
+                        }
                       }}
                     >
                       <X size={12} />
@@ -282,14 +357,26 @@ export default function MultiImageUploader({
       </div>
 
       {variant !== 'view' && (
-        <Input
-          label="Link Video"
-          name="videoLink"
-          placeholder="https://youtube.com"
-          value={videoLink}
-          onChange={(e) => onVideoLinkChange?.(e.target.value)}
-          customInputWrapper={styles.videoLinkInput}
-        />
+        <>
+          <Input
+            label="Link Video"
+            name="videoLink"
+            placeholder="https://youtube.com"
+            value={videoLink}
+            onChange={(e) => onVideoLinkChange?.(e.target.value)}
+            customInputWrapper={styles.videoLinkInput}
+          />
+          {videoLink.trim() !== '' && !rawYtId && (
+            <p style={{ margin: 0, fontSize: 12, color: '#dc2626' }}>
+              Link YouTube tidak valid.
+            </p>
+          )}
+          {rawYtId && slotFull && (
+            <p style={{ margin: 0, fontSize: 12, color: '#d97706' }}>
+              Slot sudah penuh. Hapus satu media agar link video tampil.
+            </p>
+          )}
+        </>
       )}
     </div>
   );

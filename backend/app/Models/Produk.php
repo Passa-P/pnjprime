@@ -21,6 +21,7 @@ class Produk extends Model
         'status_ketersediaan',
         'harga_produk',
         'tipe_transaksi', // 👈 DITAMBAH
+        'video_link',
         'status_verifikasi',
         'tanggal_verifikasi',
         'catatan_verifikasi',

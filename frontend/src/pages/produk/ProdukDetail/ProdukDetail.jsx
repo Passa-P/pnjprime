@@ -69,6 +69,7 @@ export default function ProdukDetail() {
           <ImageGallery
             // Ambil gambar dari database (mapper sudah handle fallback gambar)
             images={produk.gallery || []} 
+            videoLink={produk.videoLink}
             badges={[produk.category, produk.department]}
             availabilityStatus={produk.statusKetersediaan}
           />

@@ -76,6 +76,7 @@ export default function RuanganDetail() {
           {/* 👇 Gallery dari API */}
           <ImageGallery 
             images={room.gallery || []} 
+            videoLink={room.videoLink}
             badges={[room.type]} 
           />
 
