@@ -60,7 +60,13 @@ const layananTypeOptions = [
 const initialFacilities = [
   { id: 1, name: 'Monitor', price: '', qty: 1, checked: true },
   { id: 2, name: 'Proyektor & Layar', price: '', qty: 1, checked: true },
-  { id: 3, name: 'Sistem Audio (Mic & Speaker)', price: '', qty: 1, checked: true },
+  {
+    id: 3,
+    name: 'Sistem Audio (Mic & Speaker)',
+    price: '',
+    qty: 1,
+    checked: true,
+  },
   { id: 4, name: 'Tim Teknisi', price: '', qty: 1, checked: true },
   { id: 5, name: 'Snack', price: '', qty: 1, checked: true },
 ];
@@ -72,6 +78,7 @@ export default function CatalogSubmission() {
 
   const [layananType, setLayananType] = useState('produk');
   const [images, setImages] = useState([]);
+  const [videoLink, setVideoLink] = useState('');
   const [activeTab, setActiveTab] = useState('desc');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -135,7 +142,7 @@ export default function CatalogSubmission() {
     setFacilities((prev) => prev.filter((item) => item.id !== id));
   };
 
-  //  FUNGSI SUBMIT KE API (DIPERBAIKI) 
+  //  FUNGSI SUBMIT KE API (DIPERBAIKI)
   const handleSubmit = async () => {
     try {
       setIsSubmitting(true);
@@ -144,14 +151,20 @@ export default function CatalogSubmission() {
       // Tentukan endpoint berdasarkan tipe layanan
       let endpoint = '';
       if (layananType === 'produk') {
-        endpoint = '/produk'; 
+        endpoint = '/produk';
         formData.append('nama_produk', produkForm.name);
         formData.append('jenis_produk', produkForm.type);
         formData.append('deskripsi', produkForm.description);
         formData.append('spesifikasi', produkForm.specification);
-        formData.append('harga_produk', produkForm.sellPrice || produkForm.rentPrice || 0);
+        formData.append(
+          'harga_produk',
+          produkForm.sellPrice || produkForm.rentPrice || 0
+        );
         formData.append('kuantitas', produkForm.stock);
-        formData.append('tipe_transaksi', produkForm.category === 'featured' ? 'jual' : 'sewa');
+        formData.append(
+          'tipe_transaksi',
+          produkForm.category === 'featured' ? 'jual' : 'sewa'
+        );
       } else if (layananType === 'ruangan') {
         endpoint = '/ruangan';
         formData.append('nama_ruangan', ruanganForm.name);
@@ -175,7 +188,7 @@ export default function CatalogSubmission() {
       } else {
         endpoint = '/jasa';
         formData.append('nama_jasa', jasaForm.name);
-        formData.append('id_jenis_jasa', jasaForm.typeId); 
+        formData.append('id_jenis_jasa', jasaForm.typeId);
         formData.append('deskripsi', jasaForm.description);
         formData.append('harga_jasa', jasaForm.baseRate || 0);
         formData.append('ketersediaan', 'Tersedia');
@@ -205,7 +218,7 @@ export default function CatalogSubmission() {
       });
 
       alert('Data berhasil disimpan!');
-      navigate('/manajemen-katalog'); 
+      navigate('/manajemen-katalog');
     } catch (err) {
       alert(err.response?.data?.message || 'Gagal menyimpan data.');
     } finally {
@@ -256,6 +269,8 @@ export default function CatalogSubmission() {
                     ? 'Upload Foto Ruangan & Video'
                     : 'Upload Foto Jasa & Video'
               }
+              videoLink={videoLink}
+              onVideoLinkChange={setVideoLink}
             />
 
             <div className={styles.cardContainer}>

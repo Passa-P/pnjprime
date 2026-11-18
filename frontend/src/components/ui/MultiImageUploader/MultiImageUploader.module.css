@@ -10,16 +10,19 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
 }
 
 .title {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-title);
+  white-space: noWrap;
 }
 
 .subtitle {
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.5;
   color: var(--color-subtitle);
 }
 
@@ -100,6 +103,7 @@
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 10px;
+  margin-bottom: 20px;
 }
 
 .thumbnailCard {
@@ -109,6 +113,18 @@
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--color-border);
+}
+
+.draggableThumbnail {
+  cursor: grab;
+}
+
+.draggableThumbnail:active {
+  cursor: grabbing;
+}
+
+.viewThumbnail {
+  cursor: pointer;
 }
 
 .thumbnailImg {
@@ -180,4 +196,8 @@
 
 .editVariant {
   border-color: #9200a9 !important;
+}
+
+.videoLinkInput {
+  background-color: var(--color-light-surface);
 }

@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, Plus, X, Play } from 'lucide-react';
+
+import Input from '@/components/ui/Input/Input';
 import styles from './MultiImageUploader.module.css';
 
 export default function MultiImageUploader({
@@ -8,10 +10,13 @@ export default function MultiImageUploader({
   maxImages = 5,
   label = 'Upload Foto & Video',
   variant = 'default',
+  videoLink = '',
+  onVideoLinkChange,
 }) {
   const fileInputRef = useRef(null);
   // Kita hanya menyimpan "URL pratinjau" di state, bukan file asli
   const [selectedPreviewIndex, setSelectedPreviewIndex] = useState(0);
+  const [draggedIndex, setDraggedIndex] = useState(null);
 
   const MAX_IMAGE_SIZE_MB = 5;
   const MAX_VIDEO_SIZE_MB = 20;
@@ -31,11 +36,15 @@ export default function MultiImageUploader({
         continue;
       }
       if (isImage && file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
-        alert(`Foto "${file.name}" terlalu besar. Maksimal ${MAX_IMAGE_SIZE_MB} MB.`);
+        alert(
+          `Foto "${file.name}" terlalu besar. Maksimal ${MAX_IMAGE_SIZE_MB} MB.`
+        );
         continue;
       }
       if (isVideo && file.size > MAX_VIDEO_SIZE_MB * 1024 * 1024) {
-        alert(`Video "${file.name}" terlalu besar. Maksimal ${MAX_VIDEO_SIZE_MB} MB.`);
+        alert(
+          `Video "${file.name}" terlalu besar. Maksimal ${MAX_VIDEO_SIZE_MB} MB.`
+        );
         continue;
       }
 
@@ -68,19 +77,53 @@ export default function MultiImageUploader({
     }
   };
 
+  const handleDragStart = (e, index) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  };
+
+  const handleDrop = (e, targetIndex) => {
+    e.preventDefault();
+
+    if (draggedIndex === null || draggedIndex === targetIndex) return;
+
+    const updatedImages = [...images];
+
+    // Tukar posisi kedua media
+    [updatedImages[draggedIndex], updatedImages[targetIndex]] = [
+      updatedImages[targetIndex],
+      updatedImages[draggedIndex],
+    ];
+
+    onChange?.(updatedImages);
+    setSelectedPreviewIndex(targetIndex);
+    setDraggedIndex(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+  };
+
   const handleMainZoneClick = () => {
     fileInputRef.current?.click();
   };
 
   const currentMainMedia = images[selectedPreviewIndex] || images[0];
-  
-  const isMainMediaVideo = typeof currentMainMedia === 'string' 
-    ? currentMainMedia.match(/\.(mp4|webm|ogg)$/i) 
-    : currentMainMedia?.type === 'video';
 
-  const mainMediaUrl = typeof currentMainMedia === 'string' 
-    ? currentMainMedia 
-    : currentMainMedia?.preview;
+  const isMainMediaVideo =
+    typeof currentMainMedia === 'string'
+      ? currentMainMedia.match(/\.(mp4|webm|ogg)$/i)
+      : currentMainMedia?.type === 'video';
+
+  const mainMediaUrl =
+    typeof currentMainMedia === 'string'
+      ? currentMainMedia
+      : currentMainMedia?.preview;
 
   const isView = variant === 'view';
 
@@ -90,7 +133,8 @@ export default function MultiImageUploader({
         <div className={styles.headerRow}>
           <span className={styles.title}>{label}</span>
           <span className={styles.subtitle}>
-            Maks {maxImages} Media (Foto Maks {MAX_IMAGE_SIZE_MB}MB, Video Maks {MAX_VIDEO_SIZE_MB}MB)
+            Maks {maxImages} Media (Foto Maks {MAX_IMAGE_SIZE_MB}MB, Video Maks{' '}
+            {MAX_VIDEO_SIZE_MB}MB)
           </span>
         </div>
       )}
@@ -100,7 +144,7 @@ export default function MultiImageUploader({
           type="file"
           ref={fileInputRef}
           onChange={handleFileSelect}
-          accept="image/png, image/jpeg, image/jpg, image/webp, video/mp4, video/webm" 
+          accept="image/png, image/jpeg, image/jpg, image/webp, video/mp4, video/webm"
           multiple
           className={styles.hiddenInput}
         />
@@ -112,48 +156,109 @@ export default function MultiImageUploader({
           onClick={variant === 'view' ? undefined : handleMainZoneClick}
         >
           {isMainMediaVideo ? (
-            <video src={mainMediaUrl} controls className={styles.mainPreviewImg} style={{ objectFit: 'contain', backgroundColor: 'black' }} />
+            <video
+              src={mainMediaUrl}
+              controls
+              className={styles.mainPreviewImg}
+              style={{ objectFit: 'contain', backgroundColor: 'black' }}
+            />
           ) : (
-            <img src={mainMediaUrl} alt="Main Preview" className={styles.mainPreviewImg} />
+            <img
+              src={mainMediaUrl}
+              alt="Main Preview"
+              className={styles.mainPreviewImg}
+            />
           )}
         </div>
       ) : (
         variant !== 'view' && (
-          <div className={`${styles.mainDropzone} ${variant === 'edit' ? styles.editVariant : ''}`} onClick={handleMainZoneClick}>
+          <div
+            className={`${styles.mainDropzone} ${variant === 'edit' ? styles.editVariant : ''}`}
+            onClick={handleMainZoneClick}
+          >
             <div className={styles.iconWrapper}>
               <ImagePlus size={32} color="var(--color-blue)" />
             </div>
             <p className={styles.dropzoneText}>Seret & Lepas Foto / Video</p>
-            <span className={styles.dropzoneSubtext}>atau klik untuk meramban berkas</span>
+            <span className={styles.dropzoneSubtext}>
+              atau klik untuk meramban berkas
+            </span>
             <span className={styles.aspectBadge}>Rekomendasi rasio 1:1</span>
           </div>
         )
       )}
 
       <div className={styles.slotsGrid}>
-        {(variant === 'view' ? images : Array.from({ length: maxImages })).map((_, index) => {
+        {(variant === 'view' ? images : Array.from({ length: maxImages })).map(
+          (_, index) => {
             const mediaItem = images[index];
-            const isThumbVideo = typeof mediaItem === 'string' ? mediaItem.match(/\.(mp4|webm|ogg)$/i) : mediaItem?.type === 'video';
-            const thumbUrl = typeof mediaItem === 'string' ? mediaItem : mediaItem?.preview;
+            const isThumbVideo =
+              typeof mediaItem === 'string'
+                ? mediaItem.match(/\.(mp4|webm|ogg)$/i)
+                : mediaItem?.type === 'video';
+            const thumbUrl =
+              typeof mediaItem === 'string' ? mediaItem : mediaItem?.preview;
             const isFirstSlot = index === 0;
             const isSelected = index === selectedPreviewIndex;
 
             if (mediaItem) {
               return (
-                <div key={index} className={`${styles.thumbnailCard} ${isSelected ? (variant === 'edit' ? styles.selectedSlotEdit : styles.selectedSlotDefault) : ''}`} onClick={() => setSelectedPreviewIndex(index)}>
+                <div
+                  key={index}
+                  className={`${styles.thumbnailCard} ${
+                    variant === 'view'
+                      ? styles.viewThumbnail
+                      : styles.draggableThumbnail
+                  } ${isSelected ? (variant === 'edit' ? styles.selectedSlotEdit : styles.selectedSlotDefault) : ''}`}
+                  draggable={variant !== 'view'}
+                  onDragStart={(e) => handleDragStart(e, index)}
+                  onDragOver={handleDragOver}
+                  onDrop={(e) => handleDrop(e, index)}
+                  onDragEnd={handleDragEnd}
+                  onClick={() => setSelectedPreviewIndex(index)}
+                >
                   {isThumbVideo ? (
                     <>
-                      <video src={thumbUrl} className={styles.thumbnailImg} style={{ objectFit: 'cover' }} />
-                      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.3)' }}>
+                      <video
+                        src={thumbUrl}
+                        className={styles.thumbnailImg}
+                        style={{ objectFit: 'cover' }}
+                      />
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          backgroundColor: 'rgba(0,0,0,0.3)',
+                        }}
+                      >
                         <Play color="white" size={16} fill="white" />
                       </div>
                     </>
                   ) : (
-                    <img src={thumbUrl} alt={`Upload ${index + 1}`} className={styles.thumbnailImg} />
+                    <img
+                      src={thumbUrl}
+                      alt={`Upload ${index + 1}`}
+                      className={styles.thumbnailImg}
+                    />
                   )}
-                  {isFirstSlot && <span className={styles.mainBadge}>Utama</span>}
+                  {isFirstSlot && (
+                    <span className={styles.mainBadge}>Utama</span>
+                  )}
                   {variant !== 'view' && (
-                    <button type="button" className={styles.removeBtn} onClick={(e) => { e.stopPropagation(); handleRemoveImage(index); }}>
+                    <button
+                      type="button"
+                      className={styles.removeBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemoveImage(index);
+                      }}
+                    >
                       <X size={12} />
                     </button>
                   )}
@@ -162,13 +267,30 @@ export default function MultiImageUploader({
             }
 
             return (
-              <button key={index} type="button" className={`${styles.emptySlot} ${variant === 'edit' ? styles.editVariant : ''}`} onClick={handleMainZoneClick}>
+              <button
+                key={index}
+                type="button"
+                className={`${styles.emptySlot} ${variant === 'edit' ? styles.editVariant : ''}`}
+                onClick={handleMainZoneClick}
+              >
                 <Plus size={16} />
                 <span>Slot {index + 1}</span>
               </button>
             );
-        })}
+          }
+        )}
       </div>
+
+      {variant !== 'view' && (
+        <Input
+          label="Link Video"
+          name="videoLink"
+          placeholder="https://youtube.com"
+          value={videoLink}
+          onChange={(e) => onVideoLinkChange?.(e.target.value)}
+          customInputWrapper={styles.videoLinkInput}
+        />
+      )}
     </div>
   );
 }
