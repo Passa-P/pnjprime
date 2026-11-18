@@ -245,6 +245,10 @@ Route::middleware(['auth:sanctum', 'role:Super Admin'])->prefix('admin')->group(
     });
 });
 
+// Aktivitas terbaru untuk halaman profil (semua staff yang login)
+Route::middleware(['auth:sanctum', 'role:Direktur,Pimpinan RTPU,Admin RTPU,Admin P3M,Admin Pengelola,Super Admin'])
+    ->get('/profil/aktivitas', [ActivityLogController::class, 'profil']);
+    
 Route::middleware(['auth:sanctum', 'role:Direktur,Pimpinan RTPU,Admin RTPU,Admin P3M,Admin Pengelola,Super Admin'])->prefix('dashboard')->group(function () {
     Route::get('/summary', [DashboardController::class, 'summary']);
     Route::get('/laporan-layanan', [DashboardController::class, 'laporanLayanan']);

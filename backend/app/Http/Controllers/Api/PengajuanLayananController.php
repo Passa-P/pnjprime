@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog; 
 use App\Models\DetailJasa;
 use App\Models\DetailProduk;
 use App\Models\DetailRuangan;
@@ -674,6 +675,29 @@ class PengajuanLayananController extends Controller
                 'tanggal_verifikasi' => now()->toDateString(),
             ]);
         });
+
+                // Catat aktivitas verifikasi ke log
+        $judulAktivitas = match ($ke) {
+            'Disetujui' => 'Menyetujui Pengajuan Layanan',
+            'Ditolak'   => 'Menolak Pengajuan Layanan',
+            'Revisi'    => 'Meminta Revisi Pengajuan Layanan',
+            'Diproses'  => 'Memproses Pengajuan Layanan',
+            'Selesai'   => 'Menyelesaikan Pengajuan Layanan',
+            default     => 'Memperbarui Pengajuan Layanan',
+        };
+
+        ActivityLog::record(
+            $request->user()->id_user,
+            $judulAktivitas,
+            $pengajuan->nomor_booking ?? ('Pesanan #' . $pengajuan->id_pengajuan),
+            null,
+            match ($ke) {
+                'Ditolak' => 'red',
+                'Revisi'  => 'yellow',
+                default   => 'green',
+            }
+        );
+
 
         return response()->json([
             'success' => true,
