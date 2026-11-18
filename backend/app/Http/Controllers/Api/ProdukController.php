@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Media;
 use App\Models\Produk;
 use Illuminate\Http\Request;
@@ -194,6 +195,16 @@ class ProdukController extends Controller
             ]);
         }
 
+        // Catat aktivitas ke log
+        ActivityLog::record(
+            $user->id_user,
+            $isGlobalAdmin ? 'Menambahkan Katalog Produk' : 'Mengajukan Katalog Produk',
+            $produk->nama_produk,
+            null,
+            $isGlobalAdmin ? 'green' : 'blue'
+        );
+
+
         return response()->json([
             'success' => true,
             'message' => $isGlobalAdmin 
@@ -298,6 +309,15 @@ class ProdukController extends Controller
             ]);
         }
 
+         // Catat aktivitas ke log
+        ActivityLog::record(
+            $user->id_user,
+            'Mengubah Katalog Produk',
+            $produk->nama_produk,
+            null,
+            'blue'
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Data produk berhasil diperbarui.',
@@ -337,7 +357,19 @@ class ProdukController extends Controller
             ], 422);
         }
 
+        // Simpan nama sebelum dihapus, karena datanya hilang setelah delete()
+        $namaProduk = $produk->nama_produk;
+
         $produk->delete();
+
+        // Catat aktivitas ke log
+        ActivityLog::record(
+            $user->id_user,
+            'Menghapus Katalog Produk',
+            $namaProduk,
+            null,
+            'red'
+        );
 
         return response()->json([
             'success' => true,
@@ -400,6 +432,25 @@ class ProdukController extends Controller
             'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
             'tanggal_verifikasi' => now()->toDateString(),
         ]);
+
+        // Catat aktivitas ke log
+        $judulAktivitas = match ($validated['status_verifikasi']) {
+            'disetujui' => 'Menyetujui Katalog Produk',
+            'ditolak'   => 'Menolak Katalog Produk',
+            default     => 'Meminta Revisi Katalog Produk',
+        };
+
+        ActivityLog::record(
+            $request->user()->id_user,
+            $judulAktivitas,
+            $produk->nama_produk,
+            null,
+            match ($validated['status_verifikasi']) {
+                'ditolak' => 'red',
+                'revisi'  => 'yellow',
+                default   => 'green',
+            }
+        );
 
         return response()->json([
             'success' => true,

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Jasa;
 use App\Models\Media;
 use Illuminate\Http\Request;
@@ -186,6 +187,15 @@ class JasaController extends Controller
         // Simpan file upload baru (images[] + video)          // ← BARU
         $this->simpanMedia($request, $jasa);
 
+        // Catat aktivitas ke log
+        ActivityLog::record(
+            $user->id_user,
+            $isGlobalAdmin ? 'Menambahkan Katalog Jasa' : 'Mengajukan Katalog Jasa',
+            $jasa->nama_jasa,
+            null,
+            $isGlobalAdmin ? 'green' : 'blue'
+        );
+
         return response()->json([
             'success' => true,
             'message' => $isGlobalAdmin
@@ -254,6 +264,15 @@ class JasaController extends Controller
         // Simpan file upload baru (images[] + video)          // ← BARU
         $this->simpanMedia($request, $jasa);
 
+        // Catat aktivitas ke log
+        ActivityLog::record(
+            $user->id_user,
+            'Mengubah Katalog Jasa',
+            $jasa->nama_jasa,
+            null,
+            'blue'
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Data jasa berhasil diperbarui.',
@@ -294,7 +313,19 @@ class JasaController extends Controller
             ], 422);
         }
 
+        // Simpan nama sebelum dihapus
+        $namaJasa = $jasa->nama_jasa;
+
         $jasa->delete();
+
+        // Catat aktivitas ke log
+        ActivityLog::record(
+            $user->id_user,
+            'Menghapus Katalog Jasa',
+            $namaJasa,
+            null,
+            'red'
+        );
 
         return response()->json([
             'success' => true,
@@ -358,6 +389,25 @@ class JasaController extends Controller
             'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
             'tanggal_verifikasi' => now()->toDateString(),
         ]);
+
+        // Catat aktivitas ke log
+        $judulAktivitas = match ($validated['status_verifikasi']) {
+            'disetujui' => 'Menyetujui Katalog Jasa',
+            'ditolak'   => 'Menolak Katalog Jasa',
+            default     => 'Meminta Revisi Katalog Jasa',
+        };
+
+        ActivityLog::record(
+            $request->user()->id_user,
+            $judulAktivitas,
+            $jasa->nama_jasa,
+            null,
+            match ($validated['status_verifikasi']) {
+                'ditolak' => 'red',
+                'revisi'  => 'yellow',
+                default   => 'green',
+            }
+        );
 
         return response()->json([
             'success' => true,
