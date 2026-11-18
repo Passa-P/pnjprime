@@ -71,6 +71,15 @@ const mapActivity = (order) => ({
   type: 'blue',
 });
 
+// Aktivitas staff: dari GET /api/profil/aktivitas
+const mapStaffActivity = (a) => ({
+  id: `aktivitas-${a.id}`,
+  title: a.title,
+  description: a.description,
+  timeAgo: formatTimeAgo(a.created_at),
+  type: a.type || 'blue',
+});
+
 const mapDocument = (doc, index) => ({
   id: doc.id_dokumen ?? doc.id ?? `doc-${index}`,
   name: pick(doc, ['nama_dokumen', 'tipe_dokumen', 'jenis_dokumen', 'name'], 'Dokumen'),
@@ -93,7 +102,8 @@ export default function ProfilePage() {
     Promise.allSettled([
       apiClient.get('/pemesan/profil'),
       getMyOrdersApi(),
-    ]).then(([profilRes, ordersRes]) => {
+      apiClient.get('/profil/aktivitas'),
+    ]).then(([profilRes, ordersRes, logRes]) => {
       if (!alive) return;
 
       if (profilRes.status === 'fulfilled') {
@@ -108,9 +118,17 @@ export default function ProfilePage() {
         );
       }
 
-      if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value)) {
-        setActivities(ordersRes.value.slice(0, 5).map(mapActivity));
-      }
+      // Customer: dari pesanan. Staff: dari log aktivitas.
+      const fromOrders =
+        ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value)
+          ? ordersRes.value.slice(0, 5).map(mapActivity)
+          : [];
+      const fromLog =
+        logRes.status === 'fulfilled'
+          ? (logRes.value.data?.data ?? []).map(mapStaffActivity)
+          : [];
+
+      setActivities(fromOrders.length > 0 ? fromOrders : fromLog);
     });
 
     return () => {

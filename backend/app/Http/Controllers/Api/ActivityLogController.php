@@ -95,5 +95,37 @@ class ActivityLogController extends Controller
             ], 500);
         }
     }
+
+        /**
+     * Aktivitas terbaru untuk halaman profil
+     * GET /api/profil/aktivitas
+     */
+    public function profil(Request $request)
+    {
+        $user = $request->user();
+        $isSuperAdmin = (int) $user->id_role === 1;
+
+        $query = ActivityLog::orderBy('created_at', 'desc')->limit(10);
+
+        if (!$isSuperAdmin) {
+            $query->where('id_user', $user->id_user);
+        }
+
+        $data = $query->get()->map(function ($log) use ($isSuperAdmin) {
+            $target = $log->target ?: '';
+
+            return [
+                'id'          => $log->id,
+                'title'       => $log->action,
+                'description' => $isSuperAdmin
+                    ? trim(($log->user_name ?: 'Sistem') . ' · ' . $target, ' ·')
+                    : $target,
+                'created_at'  => $log->created_at,
+                'type'        => $log->status_type ?: 'blue',
+            ];
+        });
+
+        return response()->json(['success' => true, 'data' => $data]);
+    }
 }
 

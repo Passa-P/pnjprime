@@ -1,92 +1,11 @@
+import { useState, useEffect } from 'react';
 import useInView from '@/hooks/useInView';
 import ProdukCard from '@/features/produk/components/view/ProdukCard/ProdukCard';
 import RuanganCard from '@/features/ruangan/components/view/RuanganCard/RuanganCard';
 import styles from './PopularCatalog.module.css';
 
-const produk = [
-  {
-    id: 1,
-    layananType: 'produkOrder',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
-  },
-  {
-    id: 2,
-    layananType: 'ruanganBooking',
-    type: 'Jenis Ruangan',
-    name: 'Nama Ruang',
-    category: 'Nama Ruang',
-    capacity: '10',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/ruangan-image.png',
-  },
-  {
-    id: 3,
-    layananType: 'produkBooking',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
-  },
-  {
-    id: 4,
-    layananType: 'produkOrder',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
-  },
-  {
-    id: 5,
-    layananType: 'ruanganBooking',
-    type: 'Jenis Ruangan',
-    name: 'Nama Ruang',
-    category: 'Nama Ruang',
-    capacity: '10',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/ruangan-image.png',
-  },
-  {
-    id: 6,
-    layananType: 'produkBooking',
-    type: 'Jenis Produk',
-    department: 'Jurusan',
-    name: 'Nama Produk',
-    category: 'Nama Produk',
-    location: 'PUT Ruang 301',
-    price: 'Rp550.000',
-    orders: '100+ pesanan',
-    description:
-      'Alat untuk menentukan struktur kristal dari bahan padat dengan menganalisis pola difraksi sinar-X.',
-    image: '/src/assets/images/produk-image.png',
-  },
-];
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
+const JUMLAH_TAMPIL = 6;
 
 const buyerAvatars = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
@@ -94,8 +13,76 @@ const buyerAvatars = [
   'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
 ];
 
+const formatRupiah = (angka) => `Rp${Number(angka ?? 0).toLocaleString('id-ID')}`;
+
+// Bentuk data API -> bentuk item yang dipakai ProdukCard / RuanganCard
+const mapProduk = (p) => ({
+  id: p.id,
+  layananType: p.tipe_transaksi === 'sewa' ? 'produkBooking' : 'produkOrder',
+  type: p.jenis_produk,
+  department: p.department,
+  name: p.nama_produk,
+  category: p.nama_produk,
+  price: formatRupiah(p.harga_produk),
+  orders: `${p.jumlah_pesanan} pesanan`,
+  description: p.deskripsi,
+  image: p.gambar,
+  jumlahPesanan: p.jumlah_pesanan,
+});
+
+const mapRuangan = (r) => ({
+  id: r.id,
+  layananType: 'ruanganBooking',
+  type: r.jenis_ruangan,
+  name: r.nama_ruangan,
+  category: r.nama_ruangan,
+  location: r.lokasi,
+  capacity: String(r.kapasitas),
+  price: formatRupiah(r.harga_sewa),
+  orders: `${r.jumlah_pesanan} pesanan`,
+  description: r.deskripsi,
+  image: r.gambar,
+  jumlahPesanan: r.jumlah_pesanan,
+});
+
+const getJson = (path, signal) =>
+  fetch(`${API_URL}${path}`, {
+    headers: { Accept: 'application/json' },
+    signal,
+  }).then((res) => {
+    if (!res.ok) throw new Error(`Gagal memuat ${path}`);
+    return res.json();
+  });
+
 export default function PopularCatalog() {
   const { ref: sectionRef, isInView } = useInView();
+  const [produk, setProduk] = useState([]);
+
+  // Ambil item paling sering dipesan dari database
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    Promise.all([
+      getJson(`/katalog/produk?per_page=${JUMLAH_TAMPIL}`, signal),
+      getJson(`/katalog/ruangan?per_page=${JUMLAH_TAMPIL}`, signal),
+    ])
+      .then(([resProduk, resRuangan]) => {
+        const gabungan = [
+          ...resProduk.data.map(mapProduk),
+          ...resRuangan.data.map(mapRuangan),
+        ]
+          .sort((a, b) => b.jumlahPesanan - a.jumlahPesanan)
+          .slice(0, JUMLAH_TAMPIL);
+
+        setProduk(gabungan);
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') console.error(err);
+      });
+
+    return () => controller.abort();
+  }, []);
 
   return (
     <section
@@ -166,14 +153,15 @@ export default function PopularCatalog() {
           className={`${styles.cardContainer} ${isInView ? styles.slideInContent : ''}`}
         >
           <div className={styles.produkGrid}>
-            {produk.map((item) =>
-              item.layananType === 'produkOrder' ||
-              item.layananType === 'produkBooking' ? (
-                <ProdukCard key={item.id} item={item} />
+            {produk.map((item) => {
+              const key = `${item.layananType}-${item.id}`;
+              return item.layananType === 'produkOrder' ||
+                item.layananType === 'produkBooking' ? (
+                <ProdukCard key={key} item={item} />
               ) : (
-                <RuanganCard key={item.id} item={item} />
-              )
-            )}
+                <RuanganCard key={key} item={item} />
+              );
+            })}
           </div>
         </div>
       </div>

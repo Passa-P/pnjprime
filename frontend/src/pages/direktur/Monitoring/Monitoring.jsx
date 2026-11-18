@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import usePagination from '@/hooks/usePagination';
 import useAuth from '@/features/auth/hooks/useAuth';
@@ -27,9 +28,28 @@ const durationOptions = [
   { value: '1year', label: 'Last 1 Year' },
 ];
 
+// Contoh hasil: "Senin, 16 November 2026"
+const formatTanggalHariIni = () =>
+  new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+
 export default function Monitoring() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [dateText, setDateText] = useState(formatTanggalHariIni);
+
+  // Cek tiap menit supaya tanggal berganti otomatis saat lewat tengah malam
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setDateText(formatTanggalHariIni());
+    }, 60 * 1000);
+
+    return () => clearInterval(timer);
+  }, []);
 
   const isPimpinanRTPU = user?.role === ROLES.PIMPINAN_RTPU;
 
@@ -54,7 +74,7 @@ export default function Monitoring() {
         <>
           <DashboardHero
             userName={user?.name ?? 'Direktur PNJ'}
-            dateText="Senin, 7 September 2026"
+            dateText={dateText}
             monitoringChips={MONITORING_CHIPS}
             variant="monitoring"
           />

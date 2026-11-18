@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Package,
   Building2,
@@ -71,6 +71,15 @@ const initialFacilities = [
   { id: 5, name: 'Snack', price: '', qty: 1, checked: true },
 ];
 
+// Contoh hasil: "Senin, 16 November 2026"
+const formatTanggalHariIni = () =>
+  new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+
 export default function CatalogSubmission() {
   const { user } = useAuth();
   const isAdminP3M = user?.role === ROLES.ADMIN_P3M;
@@ -81,6 +90,16 @@ export default function CatalogSubmission() {
   const [videoLink, setVideoLink] = useState('');
   const [activeTab, setActiveTab] = useState('desc');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dateText, setDateText] = useState(formatTanggalHariIni);
+
+  // Cek tiap menit supaya tanggal berganti otomatis saat lewat tengah malam
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setDateText(formatTanggalHariIni());
+    }, 60 * 1000);
+
+    return () => clearInterval(timer);
+  }, []);
 
   const [produkForm, setProdukForm] = useState({
     category: 'featured',
@@ -231,7 +250,7 @@ export default function CatalogSubmission() {
       {isAdminP3M && (
         <DashboardHero
           userName="Admin P3M"
-          dateText="Senin, 7 September 2026"
+          dateText={dateText}
           monitoringChips={submissionHeroChips}
           variant="submission"
         />

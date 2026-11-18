@@ -18,6 +18,15 @@ import styles from './CatalogSubmissionList.module.css';
 // ⚠️ SESUAIKAN: nama konstanta route halaman detail verifikasi di routes.constants.js
 const DETAIL_ROUTE = ROUTES.CATALOG_VERIFICATION_DETAIL;
 
+// Contoh hasil: "Senin, 16 November 2026"
+const formatTanggalHariIni = () =>
+  new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+
 export default function CatalogSubmissionList() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
@@ -25,8 +34,18 @@ export default function CatalogSubmissionList() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [dateText, setDateText] = useState(formatTanggalHariIni);
   const { user } = useAuth();
   const isPimpinanRTPU = user?.role === ROLES.PIMPINAN_RTPU;
+
+  // Cek tiap menit supaya tanggal berganti otomatis saat lewat tengah malam
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setDateText(formatTanggalHariIni());
+    }, 60 * 1000);
+
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -91,7 +110,7 @@ export default function CatalogSubmissionList() {
       {isPimpinanRTPU && (
         <DashboardHero
           userName="Pimpinan RTPU"
-          dateText="Senin, 7 September 2026"
+          dateText={dateText}
           monitoringChips={heroChips}
           variant="submission"
         />

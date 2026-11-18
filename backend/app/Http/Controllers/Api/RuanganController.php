@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;  
 use App\Models\Media;
 use App\Models\Ruangan;
 use Illuminate\Http\Request;
@@ -192,6 +193,15 @@ class RuanganController extends Controller
         ]);
 
         $this->simpanMedia($request, $ruangan);
+        
+        // Catat aktivitas ke log
+        ActivityLog::record(
+            $user->id_user,
+            $isGlobalAdmin ? 'Menambahkan Katalog Ruangan' : 'Mengajukan Katalog Ruangan',
+            $ruangan->nama_ruangan,
+            null,
+            $isGlobalAdmin ? 'green' : 'blue'
+        );
 
         return response()->json([
             'success' => true,
@@ -265,6 +275,15 @@ class RuanganController extends Controller
 
         $this->simpanMedia($request, $ruangan);
 
+        // Catat aktivitas ke log
+        ActivityLog::record(
+            $user->id_user,
+            'Mengubah Katalog Ruangan',
+            $ruangan->nama_ruangan,
+            null,
+            'blue'
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Data ruangan berhasil diperbarui.',
@@ -304,7 +323,19 @@ class RuanganController extends Controller
             ], 422);
         }
 
+        // Simpan nama sebelum dihapus
+        $namaRuangan = $ruangan->nama_ruangan;
+
         $ruangan->delete();
+
+        // Catat aktivitas ke log
+        ActivityLog::record(
+            $user->id_user,
+            'Menghapus Katalog Ruangan',
+            $namaRuangan,
+            null,
+            'red'
+        );
 
         return response()->json([
             'success' => true,
@@ -367,6 +398,25 @@ class RuanganController extends Controller
             'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
             'tanggal_verifikasi' => now()->toDateString(),
         ]);
+    
+        // Catat aktivitas ke log
+        $judulAktivitas = match ($validated['status_verifikasi']) {
+            'disetujui' => 'Menyetujui Katalog Ruangan',
+            'ditolak'   => 'Menolak Katalog Ruangan',
+            default     => 'Meminta Revisi Katalog Ruangan',
+        };
+
+        ActivityLog::record(
+            $request->user()->id_user,
+            $judulAktivitas,
+            $ruangan->nama_ruangan,
+            null,
+            match ($validated['status_verifikasi']) {
+                'ditolak' => 'red',
+                'revisi'  => 'yellow',
+                default   => 'green',
+            }
+        );
 
         return response()->json([
             'success' => true,

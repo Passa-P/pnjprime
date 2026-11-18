@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import { AlertCircle, Megaphone } from 'lucide-react';
@@ -8,14 +9,33 @@ import DashboardHero from '@/features/dashboard/components/DashboardHero/Dashboa
 import LayananShortcut from '@/features/dashboard/components/LayananShortcut/LayananShortcut';
 import styles from './CustomerDashboard.module.css';
 
+// Contoh hasil: "Senin, 16 November 2026"
+const formatTanggalHariIni = () =>
+  new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+
 export default function CustomerDashboard() {
   const { user } = useAuth();
-  
+  const [dateText, setDateText] = useState(formatTanggalHariIni);
+
+  // Cek tiap menit supaya tanggal berganti otomatis saat lewat tengah malam
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setDateText(formatTanggalHariIni());
+    }, 60 * 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <div className={styles.dashboardWrapper}>
       <DashboardHero
         userName={user?.name ?? 'Customer PNJ'}
-        dateText="Senin, 7 September 2026"
+        dateText={dateText}
         completionPercentage={80}
         accountStatus="Terverifikasi"
       />
