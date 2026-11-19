@@ -39,6 +39,7 @@ export const ROUTES = {
 
   CATALOG_SUBMISSION_HISTORY: '/pengajuan-katalog/riwayat',
   CATALOG_SUBMISSION_DETAIL: '/pengajuan-katalog/riwayat/:id',
+  SOLD_CATALOG: '/katalog-terjual',
 
   CATALOG_SUBMISSION_LIST: '/pengajuan-katalog',
   CATALOG_VERIFICATION_HISTORY: '/pengajuan-katalog/verifikasi/riwayat',

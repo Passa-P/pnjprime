@@ -53,6 +53,7 @@ import LayananVerificationHistory from '@/pages/admin-rtpu/LayananVerificationHi
 
 import CatalogSubmissionHistory from '@/pages/admin-p3m/CatalogSubmissionHistory/CatalogSubmissionHistory';
 import CatalogSubmissionDetail from '@/pages/admin-p3m/CatalogSubmissionDetail/CatalogSubmissionDetail';
+import SoldCatalog from '@/pages/admin-p3m/SoldCatalog/SoldCatalog';
 
 import CatalogSubmissionList from '@/pages/pimpinan-rtpu/CatalogSubmissionList/CatalogSubmissionList';
 import CatalogVerificationHistory from '@/pages/pimpinan-rtpu/CatalogVerificationHistory/CatalogVerificationHistory';
@@ -193,6 +194,10 @@ export default function AppRoutes() {
 
           <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.CATALOG_SUBMISSION_DETAIL]} />}>
             <Route path={ROUTES.CATALOG_SUBMISSION_DETAIL} element={<CatalogSubmissionDetail />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS[ROUTES.SOLD_CATALOG]} />}>
+            <Route path={ROUTES.SOLD_CATALOG} element={<SoldCatalog />} />
           </Route>
 
           {/* Pimpinan RTPU dan Super Admin*/}

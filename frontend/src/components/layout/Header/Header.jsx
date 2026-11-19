@@ -145,14 +145,14 @@ export default function Header() {
               )}
             </div>
 
-            <Link
+            {/* <Link
               to={ROUTES.INFO}
               className={`${styles.navLink} ${
                 location.pathname === ROUTES.INFO ? styles.active : ''
               }`}
             >
               Informasi
-            </Link>
+            </Link> */}
 
             <a
               href="https://lms-rtpu.pnj.ac.id/course"
@@ -304,9 +304,9 @@ export default function Header() {
                 })}
               </div>
 
-              <Link to={ROUTES.INFO} onClick={closeMobileMenu}>
+              {/* <Link to={ROUTES.INFO} onClick={closeMobileMenu}>
                 Informasi
-              </Link>
+              </Link> */}
 
               <a
                 href="https://lms-rtpu.pnj.ac.id/course"
