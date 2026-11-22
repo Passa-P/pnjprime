@@ -9,9 +9,10 @@ import useCatalogList from '@/features/catalog/hooks/useCatalogList';
 import { getProductsApi } from '@/features/catalog/services/catalogService';
 import styles from './ProdukCatalog.module.css';
 
+const JUMLAH_TAMPIL = 6;
+
 export default function ProdukCatalog() {
   const navigate = useNavigate();
-  // 👇 Ambil data dari API
   const { items: produk, loading, error } = useCatalogList(getProductsApi);
 
   const trackRef = useRef(null);
@@ -27,9 +28,11 @@ export default function ProdukCatalog() {
 
   const speed = 35;
 
+  const limitedProduk = produk.slice(0, JUMLAH_TAMPIL);
+
   // Mengukur lebar satu kelompok produk dan menentukan posisi awal.
   useEffect(() => {
-    if (loading || !produk?.length) return;
+    if (loading || !limitedProduk.length) return;
 
     const track = trackRef.current;
     const firstGroup = firstGroupRef.current;
@@ -53,7 +56,7 @@ export default function ProdukCatalog() {
 
   // Menggerakkan carousel secara kontinu.
   useEffect(() => {
-    if (loading || !produk?.length) return;
+    if (loading || !limitedProduk.length) return;
 
     const track = trackRef.current;
     if (!track) return;
@@ -68,19 +71,23 @@ export default function ProdukCatalog() {
 
       if (!isPausedRef.current && cycleWidthRef.current > 0) {
         positionRef.current -= speed * deltaTime;
+
         if (positionRef.current <= -2 * cycleWidthRef.current) {
           positionRef.current += cycleWidthRef.current;
         }
+
         track.style.transform = `translateX(${positionRef.current}px)`;
       }
+
       animationFrame = requestAnimationFrame(animate);
     };
 
     animationFrame = requestAnimationFrame(animate);
+
     return () => cancelAnimationFrame(animationFrame);
   }, [loading, produk]);
 
-  // Tombol navigasi menggeser.
+  // Tombol navigasi menggeser carousel.
   const handleManualSlide = (direction) => {
     const track = trackRef.current;
     const firstGroup = firstGroupRef.current;
@@ -99,12 +106,17 @@ export default function ProdukCatalog() {
     const gap = 24;
     const cardStep = cardWidth + gap;
     const viewportWidth = viewport.clientWidth - 32;
-    const visibleCards = Math.max(1, Math.floor((viewportWidth + gap) / cardStep));
+    const visibleCards = Math.max(
+      1,
+      Math.floor((viewportWidth + gap) / cardStep)
+    );
 
     const currentCardIndex = Math.round(
       Math.abs(positionRef.current + cycleWidthRef.current) / cardStep
     );
+
     const targetCardIndex = currentCardIndex - direction * visibleCards;
+
     positionRef.current = -cycleWidthRef.current - targetCardIndex * cardStep;
 
     track.style.transition = 'transform 600ms ease-in-out';
@@ -114,8 +126,13 @@ export default function ProdukCatalog() {
       const cycleWidth = cycleWidthRef.current;
       if (cycleWidth <= 0) return;
 
-      while (positionRef.current > -cycleWidth) positionRef.current -= cycleWidth;
-      while (positionRef.current <= -2 * cycleWidth) positionRef.current += cycleWidth;
+      while (positionRef.current > -cycleWidth) {
+        positionRef.current -= cycleWidth;
+      }
+
+      while (positionRef.current <= -2 * cycleWidth) {
+        positionRef.current += cycleWidth;
+      }
 
       track.style.transition = 'none';
       track.style.transform = `translateX(${positionRef.current}px)`;
@@ -133,13 +150,19 @@ export default function ProdukCatalog() {
     };
   }, []);
 
-  // Tampilan loading/error
-  if (loading) return <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat produk...</p>;
-  if (error) return <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error}</p>;
-  if (!produk?.length) return <p style={{ padding: '2rem', textAlign: 'center' }}>Belum ada produk.</p>;
+  if (error && !produk.length) {
+    return (
+      <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>
+        {error}
+      </p>
+    );
+  }
 
-  // Batasi jumlah produk yang ditampilkan (misal 6)
-  const limitedProduk = produk.slice(0, 6);
+  if (!loading && !produk.length) {
+    return (
+      <p style={{ padding: '2rem', textAlign: 'center' }}>Belum ada produk.</p>
+    );
+  }
 
   return (
     <section className={styles.fullSection}>
@@ -150,7 +173,7 @@ export default function ProdukCatalog() {
         <div className={styles.headerGroup}>
           <h2 className={styles.mainTitle}>
             Produk Unggulan &<br />
-            <span className={styles.highlightText}>Pengujian PNJ.</span>
+            <span className={styles.highlightText}>Pengujian PNJ</span>
           </h2>
         </div>
 
@@ -159,6 +182,7 @@ export default function ProdukCatalog() {
             onClick={() => handleManualSlide(1)}
             className={`${styles.navButton} ${styles.prevButton}`}
             aria-label="Previous Products"
+            disabled={loading}
           >
             <ChevronLeft size={24} color="#ffffff" />
           </button>
@@ -171,16 +195,35 @@ export default function ProdukCatalog() {
                   key={groupIndex}
                   ref={groupIndex === 0 ? firstGroupRef : null}
                 >
-                  {/* 👇 Pakai data dari API (limitedProduk) 👇 */}
-                  {limitedProduk.map((item) => (
-                    <div
-                      className={styles.sliderItem}
-                      data-carousel-card
-                      key={`${groupIndex}-${item.id}`}
-                    >
-                      <ProdukCard item={item} />
-                    </div>
-                  ))}
+                  {loading
+                    ? Array.from({ length: JUMLAH_TAMPIL }).map((_, index) => (
+                        <div
+                          className={styles.sliderItem}
+                          key={`skeleton-${groupIndex}-${index}`}
+                        >
+                          <div className={styles.skeletonCard}>
+                            <div className={styles.skeletonImage} />
+                            <div className={styles.skeletonContent}>
+                              <div className={styles.skeletonTitle} />
+                              <div className={styles.skeletonLine} />
+                              <div className={styles.skeletonLineShort} />
+                              <div className={styles.skeletonFooter}>
+                                <div className={styles.skeletonButton} />
+                                <div className={styles.skeletonPrice} />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    : limitedProduk.map((item) => (
+                        <div
+                          className={styles.sliderItem}
+                          data-carousel-card
+                          key={`${groupIndex}-${item.id}`}
+                        >
+                          <ProdukCard item={item} />
+                        </div>
+                      ))}
                 </div>
               ))}
             </div>
@@ -190,6 +233,7 @@ export default function ProdukCatalog() {
             onClick={() => handleManualSlide(-1)}
             className={`${styles.navButton} ${styles.nextButton}`}
             aria-label="Next Products"
+            disabled={loading}
           >
             <ChevronRight size={24} color="#ffffff" />
           </button>

@@ -22,32 +22,50 @@ export default function RuanganCatalog() {
     { maxWidth: Infinity, columns: 3 },
   ]);
 
-  if (loading)
-    return (
-      <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat ruangan...</p>
-    );
-  if (error)
+  const displayedRuangan = isFullCatalogPage ? ruangan : ruangan.slice(0, 6);
+
+  const itemsToDisplay = loading ? Array.from({ length: 6 }) : displayedRuangan;
+
+  const rows = [];
+
+  for (let i = 0; i < itemsToDisplay.length; i += columns) {
+    rows.push(itemsToDisplay.slice(i, i + columns));
+  }
+
+  if (error && !ruangan.length) {
     return (
       <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>
         {error}
       </p>
     );
-  if (!ruangan?.length)
+  }
+
+  if (!loading && !ruangan.length) {
     return (
-      <p style={{ padding: '2rem', textAlign: 'center' }}>Belum ada ruangan.</p>
+      <section
+        ref={sectionRef}
+        className={styles.sectionContainer}
+        style={
+          isFullCatalogPage
+            ? { paddingTop: '100px', paddingBottom: '50px' }
+            : {}
+        }
+      >
+        <div
+          className={`${styles.headerGroup} ${isInView ? 'slide-down' : ''}`}
+        >
+          <h2>Ruangan</h2>
+          <p>Ruang rapat dan fasilitas pendukung kegiatan</p>
+        </div>
+
+        <p style={{ padding: '2rem', textAlign: 'center' }}>
+          Belum ada ruangan.
+        </p>
+      </section>
     );
-
-  // 👇 Jika di Landing Page batasi 6, jika di halaman katalog tampilkan semua
-  const displayedRuangan = isFullCatalogPage ? ruangan : ruangan.slice(0, 6);
-
-  const rows = [];
-
-  for (let i = 0; i < displayedRuangan.length; i += columns) {
-    rows.push(displayedRuangan.slice(i, i + columns));
   }
 
   return (
-    // 👇 Beri padding tambahan jika di halaman katalog penuh
     <section
       ref={sectionRef}
       className={styles.sectionContainer}
@@ -55,20 +73,33 @@ export default function RuanganCatalog() {
         isFullCatalogPage ? { paddingTop: '100px', paddingBottom: '50px' } : {}
       }
     >
-      {/* Title muncul pertama */}
-      <div
-        className={`${styles.headerGroup} ${isInView ? 'slide-down' : ''}`}
-      >
+      <div className={`${styles.headerGroup} ${isInView ? 'slide-down' : ''}`}>
         <h2>Ruangan</h2>
         <p>Ruang rapat dan fasilitas pendukung kegiatan</p>
       </div>
 
-      {/* Card muncul secara diagonal */}
       <div className={styles.ruanganGrid}>
         {rows.map((row, rowIndex) => (
           <div key={rowIndex} className={styles.ruanganRow}>
             {row.map((item, itemIndex) => {
               const stage = rowIndex + itemIndex;
+
+              if (loading) {
+                return (
+                  <div key={itemIndex} className={styles.skeletonCard}>
+                    <div className={styles.skeletonImage} />
+                    <div className={styles.skeletonContent}>
+                      <div className={styles.skeletonTitle} />
+                      <div className={styles.skeletonLine} />
+                      <div className={styles.skeletonLineShort} />
+                      <div className={styles.skeletonFooter}>
+                        <div className={styles.skeletonButton} />
+                        <div className={styles.skeletonPrice} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
 
               return (
                 <div

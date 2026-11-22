@@ -31,6 +31,18 @@
   color: var(--color-primary);
 }
 
+.preOrderInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+
+  font-family: var(--font-sf);
+  font-size: 14px;
+  font-weight: 600;
+  color: #E17100;
+}
+
 .quantityRow {
   margin-bottom: 4px;
   display: flex;
@@ -41,6 +53,63 @@
 .quantityLabel {
   font-size: 14px;
   color: var(--color-title);
+}
+
+.infoSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 12px 0 28px;
+}
+
+.infoRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.iconBox {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background-color: rgba(255, 222, 32, 0.5);
+  color: var(--color-title);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.infoText {
+  font-size: 14px;
+  font-family: var(--font-sf);
+  color: var(--color-title);
+}
+
+.priceNoticeBox {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  line-height: 1.5;
+  gap: 12px;
+  background-color: var(--color-secondary-light);
+  border: 1px solid var(--color-secondary);
+  border-radius: 99px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #D3A200;
+}
+
+.priceIconBox {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: rgba(255, 222, 32, 0.5);
+  color: var(--color-title);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .buyButton {

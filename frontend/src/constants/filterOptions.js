@@ -1,21 +1,27 @@
 export const JURUSAN_FILTERS = [
-  { id: 'informatika', label: 'Teknik Informatika' },
-  { id: 'sipil', label: 'Teknik Sipil' },
-  { id: 'elektro', label: 'Teknik Elektro' },
-  { id: 'mesin', label: 'Teknik Mesin' },
-  { id: 'tmj', label: 'Teknik Multimedia Jaringan' },
+  { id: 'Admin RTPU', label: 'Admin RTPU' },
+  { id: 'Teknik Mesin', label: 'Teknik Mesin' },
+  { id: 'Teknik Elektro', label: 'Teknik Elektro' },
+  { id: 'Teknik Sipil', label: 'Teknik Sipil' },
+  { id: 'Teknik Informatika dan Komputer', label: 'Teknik Informatika dan Komputer' },
+  { id: 'Teknik Grafika dan Penerbitan', label: 'Teknik Grafika dan Penerbitan' },
+  { id: 'Akuntansi', label: 'Akuntansi' },
+  { id: 'Administrasi Niaga', label: 'Administrasi Niaga' },
 ];
 
 export const RUANGAN_FILTERS = [
-  // Jenis Ruangan
-  { id: 'jenis-ruangan-1', label: 'Jenis Ruangan 1' },
-  { id: 'jenis-ruangan-2', label: 'Jenis Ruangan 2' },
-  { id: 'jenis-ruangan-3', label: 'Jenis Ruangan 3' },
-
   // Kapasitas
   { id: 'kapasitas-10-50', label: '10–50 Orang' },
   { id: 'kapasitas-51-100', label: '51–100 Orang' },
   { id: 'kapasitas-101-plus', label: 'Di atas 100 Orang' },
+
+  // Jenis Ruangan
+  { id: 'Ruang Seminar', label: 'Ruang Seminar' },
+  { id: 'Studio', label: 'Studio' },
+  { id: 'Laboratorium Praktikum', label: 'Laboratorium Praktikum' },
+  { id: 'Ruang Rapat VIP', label: 'Ruang Rapat VIP' },
+  { id: 'Laboratorium Komputer', label: 'Laboratorium Komputer' },
+  { id: 'Auditorium & Hall', label: 'Auditorium & Hall' },
 ];
 
 export const PURCHASE_FILTERS = [
@@ -26,10 +32,6 @@ export const PURCHASE_FILTERS = [
 
 export const JASA_FILTERS = [
   // Jenis Jasa
-  { id: 'pengujian', label: 'Pengujian' },
-  { id: 'konsultasi', label: 'Konsultasi' },
-
-  // Status Jasa
-  { id: 'active', label: 'Aktif' },
-  { id: 'inactive', label: 'Nonaktif' },
+  { id: 'Pengujian Laboratorium', label: 'Pengujian Laboratorium' },
+  { id: 'Pelatihan & Workshop', label: 'Pelatihan & Workshop' },
 ];

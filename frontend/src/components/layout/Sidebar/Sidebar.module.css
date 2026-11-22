@@ -5,8 +5,15 @@
   display: flex;
   flex-direction: column;
   width: 280px;
+  height: 100vh;
   padding: 80px 24px;
   box-sizing: border-box;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) transparent;
 }
 
 .brand {
@@ -78,6 +85,7 @@
   flex-direction: column;
   gap: 14px;
   margin-top: auto;
+  padding-top: 20px;
 }
 
 /* Card Container Profile & Logout */

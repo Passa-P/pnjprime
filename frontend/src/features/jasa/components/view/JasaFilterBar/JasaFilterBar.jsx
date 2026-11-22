@@ -1,5 +1,6 @@
 import { RotateCcw } from 'lucide-react';
 
+import Card from '@/components/ui/Card/Card';
 import Input from '@/components/ui/Input/Input';
 import ChipButton from '@/components/ui/ChipButton/ChipButton';
 import FilterDropdown from '@/components/ui/FilterDropdown/FilterDropdown';
@@ -18,66 +19,69 @@ export default function JasaFilterBar({
   onReset,
 }) {
   return (
-    <div className={styles.filterBarContainer}>
-      <div className={styles.topRow}>
-        <div className={styles.leftGroup}>
-          <ChipButton
-            label="Rekomendasi"
-            isActive={activeChip === 'Rekomendasi'}
-            onClick={() => onChipChange('Rekomendasi')}
-          />
+    <Card variant="noBorder" className={styles.filterBarCard}>
+      <div className={styles.filterBarContainer}>
+        <div className={styles.topRow}>
+          <div className={styles.leftGroup}>
+            <ChipButton
+              label="Rekomendasi"
+              isActive={activeChip === 'Rekomendasi'}
+              onClick={() => onChipChange('Rekomendasi')}
+            />
 
-          <ChipButton
-            label="Terbaru"
-            isActive={activeChip === 'Terbaru'}
-            onClick={() => onChipChange('Terbaru')}
-          />
+            <ChipButton
+              label="Terbaru"
+              isActive={activeChip === 'Terbaru'}
+              onClick={() => onChipChange('Terbaru')}
+            />
 
-          <FilterDropdown
-            options={filterOptions}
-            selectedValues={selectedFilters}
-            onChange={onFilterChange}
-          />
-        </div>
-
-        <div className={styles.rightGroup}>
-          <div className={styles.searchContainer}>
-            <Input
-              type="search"
-              placeholder="Cari nama jasa atau jenis jasa"
-              value={searchValue}
-              onChange={(e) => onSearchChange(e.target.value)}
+            <FilterDropdown
+              options={filterOptions}
+              selectedValues={selectedFilters}
+              onChange={onFilterChange}
             />
           </div>
 
-          <div className={styles.resetWrapper}>
-            <Button
-              variant="iconOnly"
-              title="Reset Filter"
-              onClick={onReset}
-              className={styles.resetButton}
-            >
-              <RotateCcw size={16} />
-            </Button>
+          <div className={styles.rightGroup}>
+            <div className={styles.searchContainer}>
+              <Input
+                type="search"
+                placeholder="Cari nama jasa atau jenis jasa"
+                value={searchValue}
+                onChange={(e) => onSearchChange(e.target.value)}
+              />
+            </div>
+
+            <div className={styles.resetWrapper}>
+              <Button
+                variant="iconOnly"
+                title="Reset Filter"
+                onClick={onReset}
+                className={styles.resetButton}
+              >
+                <RotateCcw size={16} />
+              </Button>
+            </div>
+
+            <span className={styles.totalText}>{totalJasa} Produk</span>
           </div>
-
-          <span className={styles.totalText}>{totalJasa} Produk</span>
         </div>
+
+        {selectedFilters.length > 0 && (
+          <div className={styles.activeFilterRow}>
+            <span className={styles.activeFilterLabel}>Filter :</span>
+
+            <span className={styles.activeFilterValues}>
+              {selectedFilters
+                .map(
+                  (id) =>
+                    filterOptions.find((option) => option.id === id)?.label
+                )
+                .join(', ')}
+            </span>
+          </div>
+        )}
       </div>
-
-      {selectedFilters.length > 0 && (
-        <div className={styles.activeFilterRow}>
-          <span className={styles.activeFilterLabel}>Filter :</span>
-
-          <span className={styles.activeFilterValues}>
-            {selectedFilters
-              .map(
-                (id) => filterOptions.find((option) => option.id === id)?.label
-              )
-              .join(', ')}
-          </span>
-        </div>
-      )}
-    </div>
+    </Card>
   );
 }

@@ -1,0 +1,239 @@
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 8px;
+}
+
+/* 1. Hero Card Skeleton */
+.heroIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  margin: 0 auto 20px;
+}
+
+.heroTitle {
+  width: 280px;
+  max-width: 80%;
+  height: 30px;
+  margin: 0 auto 12px;
+}
+
+.heroSubtitle {
+  width: 410px;
+  max-width: 90%;
+  height: 15px;
+  margin: 0 auto 8px;
+}
+
+.heroSubtitleShort {
+  width: 270px;
+  max-width: 70%;
+  margin: 0 auto 20px;
+}
+
+.statusPill {
+  width: 175px;
+  height: 36px;
+  border-radius: 10px;
+  margin: 0 auto 24px;
+}
+
+.summaryMiniLabel {
+  width: 115px;
+  height: 11px;
+  margin-bottom: 10px;
+}
+
+.copySkeletonRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.orderCodeBig {
+  width: 155px;
+  height: 20px;
+}
+
+.copyMiniBtn {
+  width: 58px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.approvalBadge {
+  width: 100%;
+  height: 38px;
+  border-radius: 999px;
+}
+
+/* 2. Detail Card Skeleton */
+.rightAlignCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.labelHint {
+  width: 105px;
+  height: 13px;
+  margin-bottom: 8px;
+}
+
+.labelHintWide {
+  width: 135px;
+  height: 13px;
+  margin-bottom: 8px;
+}
+
+.labelHintShort {
+  width: 65px;
+  height: 13px;
+  margin-bottom: 8px;
+}
+
+.orderNumber {
+  width: 185px;
+  height: 22px;
+}
+
+.orderDate {
+  width: 110px;
+  height: 20px;
+}
+
+.metaValueRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.miniIcon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+.metaValue {
+  width: 140px;
+  height: 18px;
+}
+
+.metaValueShort {
+  width: 115px;
+  height: 18px;
+}
+
+.verifiedText {
+  width: 155px;
+  height: 14px;
+}
+
+/* Address & Notes */
+.addressName {
+  width: 150px;
+  height: 18px;
+  margin-bottom: 8px;
+}
+
+.addressPhone {
+  width: 245px;
+  height: 16px;
+  margin-bottom: 8px;
+}
+
+.addressFull {
+  width: 190px;
+  height: 15px;
+}
+
+.notesLine {
+  width: 140px;
+  height: 15px;
+}
+
+/* Info Banner */
+.infoBannerSkeleton {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background-color: #f8fafc;
+}
+
+.infoBannerIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.infoBannerTextGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.infoBannerTitle {
+  width: 85px;
+  height: 16px;
+}
+
+.infoBannerDesc {
+  width: 75%;
+  max-width: 440px;
+  height: 14px;
+}
+
+/* Action Buttons */
+.actionBtn {
+  width: 185px;
+  height: 46px;
+  border-radius: 10px;
+}
+
+.actionBtnSmall {
+  width: 155px;
+  height: 46px;
+  border-radius: 10px;
+}
+
+.actionBtnOutline {
+  width: 130px;
+  height: 46px;
+  border-radius: 10px;
+}
+
+.adminActionSkeleton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .rightAlignCol {
+    align-items: flex-start;
+  }
+
+  .actionBtn,
+  .actionBtnSmall,
+  .actionBtnOutline {
+    width: 100%;
+  }
+}

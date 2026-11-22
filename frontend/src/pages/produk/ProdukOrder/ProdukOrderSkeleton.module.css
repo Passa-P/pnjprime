@@ -1,0 +1,326 @@
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 8px;
+}
+
+/* Base Card */
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+/* 1. Stepper Skeleton */
+.stepperCard {
+  padding: 20px 32px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+.stepperTrack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.stepItemWrapper {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.stepItemWrapper:last-child {
+  flex: 0;
+}
+
+.stepNode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepCircle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.stepLabel {
+  width: 76px;
+  height: 13px;
+}
+
+.stepLine {
+  flex: 1;
+  height: 2px;
+  background-color: var(--color-border);
+  margin: 0 12px 20px;
+}
+
+/* 2. Detail Pesanan Form Skeleton */
+.sectionTitle {
+  width: 165px;
+  height: 24px;
+  margin-bottom: 20px;
+}
+
+.titleWide {
+  width: 225px;
+}
+
+.titleMedium {
+  width: 195px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 16px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.fieldLabel {
+  width: 105px;
+  height: 14px;
+}
+
+.labelWide {
+  width: 155px;
+}
+
+.labelShort {
+  width: 72px;
+}
+
+.inputBox {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.textareaBox {
+  width: 100%;
+  height: 92px;
+  border-radius: 10px;
+}
+
+/* 3. Metode Pengiriman Skeleton */
+.optionList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.radioOptionBox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+}
+
+.radioCircle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.optionText {
+  width: 210px;
+  height: 16px;
+}
+
+/* 4. Metode Pembayaran Skeleton */
+.infoBannerBox {
+  width: 100%;
+  height: 48px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.paymentOptionBox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+}
+
+.paymentTextGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.paymentTitle {
+  width: 220px;
+  height: 16px;
+}
+
+.paymentSub {
+  width: 135px;
+  height: 13px;
+}
+
+/* Right Column Summary Card */
+.summaryHeader {
+  width: 140px;
+  height: 20px;
+}
+
+.divider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--color-border);
+  margin: 18px 0;
+}
+
+.productRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.productThumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.productMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.productName {
+  width: 90%;
+  height: 14px;
+}
+
+.shortName {
+  width: 60%;
+}
+
+.productQty {
+  width: 28px;
+  height: 12px;
+  margin-top: 2px;
+}
+
+.productPrice {
+  width: 78px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.promoRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.promoInput {
+  flex: 1;
+  height: 42px;
+  border-radius: 10px;
+}
+
+.promoBtn {
+  width: 82px;
+  height: 42px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.breakdownList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.breakdownRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.costLabel {
+  width: 115px;
+  height: 14px;
+}
+
+.costValue {
+  width: 68px;
+  height: 14px;
+}
+
+.totalRow {
+  margin-top: 4px;
+}
+
+.totalLabel {
+  width: 130px;
+  height: 16px;
+}
+
+.totalValue {
+  width: 88px;
+  height: 18px;
+}
+
+.submitBtn {
+  width: 100%;
+  height: 46px;
+  border-radius: 10px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 640px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .stepperCard {
+    padding: 16px 20px;
+  }
+
+  .stepLabel {
+    width: 56px;
+  }
+}

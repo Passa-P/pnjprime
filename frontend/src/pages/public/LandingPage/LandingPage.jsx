@@ -3,6 +3,7 @@ import PopularCatalog from '@/features/landingPage/components/PopularCatalog/Pop
 import ProdukCatalog from '@/features/landingPage/components/ProdukCatalog/ProdukCatalog';
 import RuanganCatalog from '@/features/landingPage/components/RuanganCatalog/RuanganCatalog';
 import JasaCatalog from '@/features/landingPage/components/JasaCatalog/JasaCatalog';
+import WhatsAppFloating from '@/features/landingPage/components/WhatsAppFloating/WhatsAppFloating';
 
 export default function LandingPage() {
   return (
@@ -12,6 +13,7 @@ export default function LandingPage() {
       <RuanganCatalog />
       <ProdukCatalog />
       <JasaCatalog />
+      <WhatsAppFloating />
     </div>
   );
 }

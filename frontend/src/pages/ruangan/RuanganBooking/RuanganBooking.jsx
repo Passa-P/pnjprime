@@ -7,12 +7,14 @@ import useMultiStep from '@/hooks/useMultiStep';
 import usePersistedState from '@/features/catalog/hooks/usePersistedState';
 import { mapRoomDetail } from '@/features/catalog/utils/catalogMapper';
 
+import RuanganBookingSkeleton from './RuanganBookingSkeleton';
 import Stepper from '@/components/ui/Stepper/Stepper';
 import RuanganBookingSummary from '@/features/ruangan/components/booking/RuanganBookingSummary/RuanganBookingSummary';
 import BookingStep1Form from '@/features/ruangan/components/booking/BookingStep1Form/BookingStep1Form';
 import BookingStep2Document from '@/features/ruangan/components/booking/BookingStep2Document/BookingStep2Document';
 import BookingStep3Addons from '@/features/ruangan/components/booking/BookingStep3Addons/BookingStep3Addons';
 import BookingStep4Review from '@/features/ruangan/components/booking/BookingStep4Review/BookingStep4Review';
+import Alert from '@/components/ui/Alert/Alert';
 import styles from './RuanganBooking.module.css';
 
 const STEP_LABELS = ['Detail Booking', 'Dokumen', 'Add-ons', 'Review'];
@@ -194,7 +196,7 @@ export default function RuanganBooking() {
   }, [id, existingOrderId, isAdmin, goToStep, setFormData]);
 
   if (isLoading) {
-    return <div className={styles.pageWrapper}>Memuat data booking...</div>;
+    return <RuanganBookingSkeleton />;
   }
 
   if (loadError || !ruangan) {
@@ -333,7 +335,14 @@ export default function RuanganBooking() {
         </div>
       )}
 
-      {submitError && <div className={styles.errorBanner}>{submitError}</div>}
+      {submitError && (
+        <div className={styles.cancelledAlertBanner}>
+          <div className={styles.alertIconWrapper}><Megaphone size={18} /></div>
+          <div className={styles.alertContent}>
+            <h4>{submitError}</h4>
+          </div>
+        </div>
+      )}
 
       {!isAdmin && (
         <Stepper

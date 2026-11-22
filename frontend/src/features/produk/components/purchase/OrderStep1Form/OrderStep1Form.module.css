@@ -64,6 +64,18 @@
   cursor: pointer;
 }
 
+.paymentInfo {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-light-surface);
+  font-family: var(--font-sf);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-title);
+}
+
 @media (max-width: 768px) {
   .inputsGrid,
   .dropdownGrid,

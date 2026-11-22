@@ -113,6 +113,80 @@
   cursor: pointer;
 }
 
+.skeletonCard {
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-white);
+}
+
+.skeletonImage {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #f8fafc;
+}
+
+.skeletonContent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+}
+
+.skeletonTitle,
+.skeletonLine,
+.skeletonLineShort,
+.skeletonButton,
+.skeletonPrice {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 6px;
+}
+
+.skeletonTitle {
+  width: 65%;
+  height: 18px;
+}
+
+.skeletonLine {
+  width: 90%;
+  height: 12px;
+}
+
+.skeletonLineShort {
+  width: 50%;
+  height: 12px;
+}
+
+.skeletonFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.skeletonButton {
+  width: 100px;
+  height: 34px;
+}
+
+.skeletonPrice {
+  width: 75px;
+  height: 16px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 /* Animation */
 @keyframes slideFromBottom {
   from {

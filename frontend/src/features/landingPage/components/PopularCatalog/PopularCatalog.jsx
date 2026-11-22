@@ -7,13 +7,17 @@ import styles from './PopularCatalog.module.css';
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 const JUMLAH_TAMPIL = 6;
 
+// Cache data selama aplikasi SPA berjalan
+let cachedProduk = null;
+
 const buyerAvatars = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
   'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
   'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
 ];
 
-const formatRupiah = (angka) => `Rp${Number(angka ?? 0).toLocaleString('id-ID')}`;
+const formatRupiah = (angka) =>
+  `Rp${Number(angka ?? 0).toLocaleString('id-ID')}`;
 
 // Bentuk data API -> bentuk item yang dipakai ProdukCard / RuanganCard
 const mapProduk = (p) => ({
@@ -56,32 +60,50 @@ const getJson = (path, signal) =>
 
 export default function PopularCatalog() {
   const { ref: sectionRef, isInView } = useInView();
-  const [produk, setProduk] = useState([]);
+  const [produk, setProduk] = useState(cachedProduk ?? []);
+  const [loading, setLoading] = useState(cachedProduk === null);
 
-  // Ambil item paling sering dipesan dari database
   useEffect(() => {
     const controller = new AbortController();
-    const { signal } = controller;
+    let updateTimer;
 
+    // Ambil item paling sering dipesan dari database
     Promise.all([
-      getJson(`/katalog/produk?per_page=${JUMLAH_TAMPIL}`, signal),
-      getJson(`/katalog/ruangan?per_page=${JUMLAH_TAMPIL}`, signal),
+      getJson(`/katalog/produk?per_page=${JUMLAH_TAMPIL}`, controller.signal),
+      getJson(`/katalog/ruangan?per_page=${JUMLAH_TAMPIL}`, controller.signal),
     ])
       .then(([resProduk, resRuangan]) => {
-        const gabungan = [
+        const dataTerbaru = [
           ...resProduk.data.map(mapProduk),
           ...resRuangan.data.map(mapRuangan),
         ]
           .sort((a, b) => b.jumlahPesanan - a.jumlahPesanan)
           .slice(0, JUMLAH_TAMPIL);
 
-        setProduk(gabungan);
+        // Bandingkan isi sekaligus urutan data
+        const hasChanged =
+          JSON.stringify(dataTerbaru) !== JSON.stringify(cachedProduk);
+
+        // Data sama: pertahankan card yang sudah tampil
+        if (!hasChanged) return;
+
+        // Data berubah: tampilkan skeleton sebelum mengganti card
+        setLoading(true);
+        cachedProduk = dataTerbaru;
+        setProduk(dataTerbaru);
+        setLoading(false);
       })
       .catch((err) => {
-        if (err.name !== 'AbortError') console.error(err);
+        if (err.name !== 'AbortError') {
+          console.error(err);
+          setLoading(false);
+        }
       });
 
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      clearTimeout(updateTimer);
+    };
   }, []);
 
   return (
@@ -153,15 +175,31 @@ export default function PopularCatalog() {
           className={`${styles.cardContainer} ${isInView ? styles.slideInContent : ''}`}
         >
           <div className={styles.produkGrid}>
-            {produk.map((item) => {
-              const key = `${item.layananType}-${item.id}`;
-              return item.layananType === 'produkOrder' ||
-                item.layananType === 'produkBooking' ? (
-                <ProdukCard key={key} item={item} />
-              ) : (
-                <RuanganCard key={key} item={item} />
-              );
-            })}
+            {loading
+              ? Array.from({ length: JUMLAH_TAMPIL }).map((_, index) => (
+                  <div className={styles.skeletonCard} key={index}>
+                    <div className={styles.skeletonImage} />
+                    <div className={styles.skeletonContent}>
+                      <div className={styles.skeletonTitle} />
+                      <div className={styles.skeletonLine} />
+                      <div className={styles.skeletonLineShort} />
+                      <div className={styles.skeletonFooter}>
+                        <div className={styles.skeletonButton} />
+                        <div className={styles.skeletonPrice} />
+                      </div>
+                    </div>
+                  </div>
+                ))
+              : produk.map((item) => {
+                  const key = `${item.layananType}-${item.id}`;
+
+                  return item.layananType === 'produkOrder' ||
+                    item.layananType === 'produkBooking' ? (
+                    <ProdukCard key={key} item={item} />
+                  ) : (
+                    <RuanganCard key={key} item={item} />
+                  );
+                })}
           </div>
         </div>
       </div>

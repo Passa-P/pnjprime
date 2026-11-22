@@ -7,12 +7,16 @@
 
 const catalogCache = new Map();
 
+const isSameData = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
 export default function useCatalogList(fetcher) {
   const [items, setItems] = useState(
     () => catalogCache.get(fetcher)?.data ?? []
   );
 
-  const [loading, setLoading] = useState(() => !catalogCache.has(fetcher));
+  const [loading, setLoading] = useState(
+    () => !catalogCache.get(fetcher)?.data
+  );
 
   const [error, setError] = useState(null);
 
@@ -20,17 +24,22 @@ export default function useCatalogList(fetcher) {
     let cancelled = false;
 
     const cached = catalogCache.get(fetcher);
+    const previousData = cached?.data ?? null;
 
-    if (cached?.data) {
-      setItems(cached.data);
+    if (previousData !== null) {
+      setItems(previousData);
       setLoading(false);
-      return;
+    } else {
+      setLoading(true);
     }
 
     const request = cached?.promise ?? fetcher();
 
     if (!cached?.promise) {
-      catalogCache.set(fetcher, { promise: request });
+      catalogCache.set(fetcher, {
+        data: previousData,
+        promise: request,
+      });
     }
 
     request
@@ -39,17 +48,18 @@ export default function useCatalogList(fetcher) {
 
         catalogCache.set(fetcher, { data: result });
 
-        if (!cancelled) {
+        if (cancelled) return;
+
+        if (previousData === null || !isSameData(previousData, result)) {
           setItems(result);
-          setError(null);
-        }
-      })
-      .catch(() => {
-        if (catalogCache.get(fetcher)?.promise === request) {
-          catalogCache.delete(fetcher);
         }
 
-        if (!cancelled) {
+        setError(null);
+      })
+      .catch(() => {
+        if (cancelled) return;
+
+        if (previousData === null) {
           setError('Data belum bisa dimuat. Coba lagi nanti.');
         }
       })

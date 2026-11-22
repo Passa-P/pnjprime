@@ -54,7 +54,11 @@ export default function ImageGallery({
         {/* Status */}
         {availabilityStatus && (
           <span className={styles.badgeAvailability}>
-            {availabilityStatus === 'ready' ? 'Ready' : 'Pre-Order'}
+            {availabilityStatus === 'ready'
+              ? 'Ready'
+              : availabilityStatus === 'custom'
+                ? 'Pre-Order (Custom)'
+                : 'Pre-Order'}
           </span>
         )}
 

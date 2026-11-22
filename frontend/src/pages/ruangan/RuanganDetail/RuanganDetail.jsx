@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 
+import RuanganDetailSkeleton from './RuanganDetailSkeleton';
 import RuanganDetailTabs from '@/features/ruangan/components/view/RuanganDetailTabs/RuanganDetailTabs';
 import RuanganDetailSummary from '@/features/ruangan/components/view/RuanganDetailSummary/RuanganDetailSummary';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
@@ -12,7 +13,7 @@ import styles from './RuanganDetail.module.css';
 export default function RuanganDetail() {
   const navigate = useNavigate();
   const { id } = useParams();
-  
+
   // 👇 1. Tarik data dari database
   const { item: room, loading, error } = useCatalogDetail(getRoomDetailApi, id);
 
@@ -22,11 +23,7 @@ export default function RuanganDetail() {
 
   // 👇 2. Tampilan Loading
   if (loading) {
-    return (
-      <div className={`container ${styles.pageWrapper}`}>
-        <p>Memuat data ruangan...</p>
-      </div>
-    );
+    return <RuanganDetailSkeleton />;
   }
 
   // 👇 3. Tampilan Error / Data Kosong
@@ -46,7 +43,7 @@ export default function RuanganDetail() {
 
   // 👇 5. Siapkan data untuk Summary (sesuaikan dengan yg diminta komponen)
   const roomInfo = {
-    facility: room.facility || room.type, 
+    facility: room.facility || room.type,
     type: room.type,
     capacity: room.capacity ? `${room.capacity} orang` : '-',
     location: room.location || '-',
@@ -67,17 +64,14 @@ export default function RuanganDetail() {
   };
 
   // 👇 7. Fallback ketersediaan (kalender)
-  const availabilityData = room.availabilityData || {}; 
+  const availabilityData = room.availabilityData || {};
 
   return (
     <div className={`container ${styles.pageWrapper}`}>
       <div className={styles.detailGrid}>
         <div className={styles.leftColumn}>
           {/* 👇 Gallery dari API */}
-          <ImageGallery 
-            images={room.gallery || []} 
-            badges={[room.type]} 
-          />
+          <ImageGallery images={room.gallery || []} badges={[room.type]} />
 
           <div className={styles.tabSection}>
             <RuanganDetailTabs
@@ -92,7 +86,7 @@ export default function RuanganDetail() {
           <RuanganDetailSummary
             name={room.name}
             price={room.price}
-            ruanganInfo={roomInfo} 
+            ruanganInfo={roomInfo}
             onBooking={handleBooking}
           />
         </div>
