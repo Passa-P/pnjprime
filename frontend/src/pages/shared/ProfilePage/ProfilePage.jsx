@@ -95,6 +95,7 @@ export default function ProfilePage() {
   const [profil, setProfil] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [activities, setActivities] = useState([]);
+  const [isLoadingActivities, setIsLoadingActivities] = useState(true);
 
   const loadData = () => {
     let alive = true;
@@ -129,7 +130,11 @@ export default function ProfilePage() {
           : [];
 
       setActivities(fromOrders.length > 0 ? fromOrders : fromLog);
-    });
+      }).finally(() => {
+        if (alive) {
+          setIsLoadingActivities(false);
+        }
+      });
 
     return () => {
       alive = false;
@@ -177,7 +182,10 @@ export default function ProfilePage() {
           </div>
         )}
 
-        <ProfileActivitySection activities={activities} />
+        <ProfileActivitySection
+          activities={activities}
+          loading={isLoadingActivities}
+        />
       </div>
     </div>
   );

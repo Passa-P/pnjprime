@@ -13,7 +13,7 @@ export default function ProfileInfoSection({ profileData }) {
         <button
           type="button"
           className={styles.btnEditLink}
-          onClick={() => navigate(ROUTES.PROFILE_EDIT)}
+          onClick={() => navigate(`${ROUTES.PROFILE_EDIT}#informasi-dasar`)}
         >
           Edit
         </button>

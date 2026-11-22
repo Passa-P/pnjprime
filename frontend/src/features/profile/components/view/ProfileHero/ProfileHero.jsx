@@ -1,3 +1,4 @@
+import { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, SquarePen } from 'lucide-react';
 import { FaCamera } from 'react-icons/fa6';
@@ -8,25 +9,63 @@ import styles from './ProfileHero.module.css';
 
 export default function ProfileHero({ profileData, variant = 'view' }) {
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
+  const [previewAvatar, setPreviewAvatar] = useState(null);
+
   const isCivitas = profileData.userCategory === 'civitas_pnj';
   const isEdit = variant === 'edit';
 
+  useEffect(() => {
+    return () => {
+      if (previewAvatar) {
+        URL.revokeObjectURL(previewAvatar);
+      }
+    };
+  }, [previewAvatar]);
+
   const handleEditProfile = () => {
     navigate(ROUTES.PROFILE_EDIT);
+  };
+
+  const handleChangePassword = () => {
+    navigate(`${ROUTES.PROFILE_EDIT}#ubah-password`);
+  };
+
+  const handleAvatarChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('File harus berupa gambar.');
+      return;
+    }
+
+    const imageUrl = URL.createObjectURL(file);
+    setPreviewAvatar(imageUrl);
   };
 
   return (
     <div className={styles.profileHeaderCard}>
       <div className={styles.avatarWrapper}>
         <img
-          src={profileData.avatar}
+          src={previewAvatar || profileData.avatar}
           alt={profileData.fullName}
           className={styles.avatarImg}
         />
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={handleAvatarChange}
+        />
+
         <button
           type="button"
           className={styles.uploadAvatarBtn}
           title="Ubah Foto Profil"
+          onClick={() => fileInputRef.current?.click()}
         >
           <FaCamera size={14} />
         </button>
@@ -46,10 +85,12 @@ export default function ProfileHero({ profileData, variant = 'view' }) {
             <button
               type="button"
               className={`${styles.btnActionOutline} ${styles.btnChangePassword}`}
+              onClick={handleChangePassword}
             >
               <Lock size={16} />
               <span>Ubah Password</span>
             </button>
+
             <button
               type="button"
               className={styles.btnActionOutline}
