@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   Package,
+  PackageCheck,
   History,
   CreditCard,
   ClipboardCheck,
@@ -82,6 +83,13 @@ export const SIDEBAR_NAVIGATION = {
       end: false,
       requiredPermission: 'PROD_UNG_VIEW',
     },
+    {
+      label: 'Katalog Terjual',
+      path: ROUTES.SOLD_CATALOG,
+      Icon: PackageCheck,
+      end: false,
+      requiredPermission: 'PROD_UNG_VIEW',
+    },
   ],
 
   [ROLES.ADMIN_PENGELOLA]: [
@@ -101,6 +109,13 @@ export const SIDEBAR_NAVIGATION = {
       label: 'Riwayat Pengajuan',
       path: ROUTES.CATALOG_SUBMISSION_HISTORY,
       Icon: History,
+      end: false,
+      requiredPermission: 'PROD_UNG_VIEW',
+    },
+    {
+      label: 'Katalog Terjual',
+      path: ROUTES.SOLD_CATALOG,
+      Icon: PackageCheck,
       end: false,
       requiredPermission: 'PROD_UNG_VIEW',
     },

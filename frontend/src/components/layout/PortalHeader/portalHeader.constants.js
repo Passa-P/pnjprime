@@ -82,6 +82,12 @@ export const PAGE_INFO = [
       'Daftar riwayat verifikasi pengajuan katalog produk, ruangan, jasa',
   },
   {
+    path: ROUTES.SOLD_CATALOG,
+    title: 'Katalog Terjual',
+    subtitle:
+      'Lihat semua katalog yang terjual',
+  },
+  {
     path: ROUTES.MONITORING,
     title: 'Pemantauan Riwayat Produk',
     subtitle: 'Pantau dan kelola semua produk dan ruangan',
