@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Package, Clock, BadgeCheck, CheckCheck } from 'lucide-react';
 import { GoDotFill } from 'react-icons/go';
 import { useNavigate } from 'react-router-dom';
@@ -6,6 +6,8 @@ import getOrderNavigation from '@/features/order/utils/orderNavigation';
 import formatOrderNumber from '@/utils/formatOrderNumber';
 import getMediaUrl from '@/utils/getMediaUrl';
 
+import useInView from '@/hooks/useInView';
+import CustomerOrdersSkeleton from './CustomerOrdersSkeleton';
 import StatCard from '@/components/ui/StatCard/StatCard';
 import Pagination from '@/components/ui/Pagination/Pagination';
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
@@ -74,10 +76,16 @@ const mapOrder = (item) => {
   }
 
   let orderStatus = 'pending';
-  if (item.status_pengajuan === 'Disetujui' || item.status_pengajuan === 'Diproses')
+  if (
+    item.status_pengajuan === 'Disetujui' ||
+    item.status_pengajuan === 'Diproses'
+  )
     orderStatus = 'approved';
   if (item.status_pengajuan === 'Selesai') orderStatus = 'completed';
-  if (item.status_pengajuan === 'Dibatalkan' || item.status_pengajuan === 'Ditolak')
+  if (
+    item.status_pengajuan === 'Dibatalkan' ||
+    item.status_pengajuan === 'Ditolak'
+  )
     orderStatus = 'cancelled';
 
   // Pesanan tanpa tagihan (konsultasi jasa) tidak punya pembayaran
@@ -125,9 +133,11 @@ const mapOrder = (item) => {
 
 export default function CustomerOrders() {
   const navigate = useNavigate();
+  const tableRef = useRef(null);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [hasChangedPage, setHasChangedPage] = useState(false);
 
   const [filters, setFilters] = useState({
     search: '',
@@ -138,6 +148,7 @@ export default function CustomerOrders() {
   });
 
   const [currentPage, setCurrentPage] = useState(1);
+  const { ref: sectionRef, isInView } = useInView();
 
   useEffect(() => {
     getMyOrdersApi()
@@ -193,11 +204,15 @@ export default function CustomerOrders() {
   // --- Statistik ---
   const totalCount = orders.length;
   const pendingCount = orders.filter((o) => o.orderStatus === 'pending').length;
-  const approvedCount = orders.filter((o) => o.orderStatus === 'approved').length;
-  const completedCount = orders.filter((o) => o.orderStatus === 'completed').length;
+  const approvedCount = orders.filter(
+    (o) => o.orderStatus === 'approved'
+  ).length;
+  const completedCount = orders.filter(
+    (o) => o.orderStatus === 'completed'
+  ).length;
 
   // --- Paginasi ---
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
   const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
 
   useEffect(() => {
@@ -225,37 +240,115 @@ export default function CustomerOrders() {
     navigate('/ruangan');
   };
 
-  if (loading)
-    return <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat pesanan...</p>;
+  if (loading) return <CustomerOrdersSkeleton />;
   if (error)
     return (
-      <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error}</p>
+      <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>
+        {error}
+      </p>
     );
 
   return (
     <div className={styles.container}>
-      <div className={styles.statGrid}>
-        <StatCard variant="primary" title="Total Pesanan" count={totalCount} subtext="Semua Pesanan" icon={Package} />
-        <StatCard title="Menunggu" count={pendingCount} subtext="Perlu konfirmasi" icon={Clock} iconVariant="orange" />
-        <StatCard title="Disetujui" count={approvedCount} subtext="Pesanan aktif" icon={BadgeCheck} iconVariant="blue" subtextRightIcon={GoDotFill} subtextIconColor="#1B7EFF" />
-        <StatCard title="Selesai" count={completedCount} subtext="Telah selesai" icon={CheckCheck} iconVariant="green" />
+      <div ref={sectionRef} className={styles.statGrid}>
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.1s' }}
+        >
+          <StatCard
+            variant="primary"
+            title="Total Pesanan"
+            count={totalCount}
+            subtext="Semua Pesanan"
+            icon={Package}
+          />
+        </div>
+
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.3s' }}
+        >
+          <StatCard
+            title="Menunggu"
+            count={pendingCount}
+            subtext="Perlu konfirmasi"
+            icon={Clock}
+            iconVariant="orange"
+          />
+        </div>
+
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.5s' }}
+        >
+          <StatCard
+            title="Disetujui"
+            count={approvedCount}
+            subtext="Pesanan aktif"
+            icon={BadgeCheck}
+            iconVariant="blue"
+            subtextRightIcon={GoDotFill}
+            subtextIconColor="#1B7EFF"
+          />
+        </div>
+
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.7s' }}
+        >
+          <StatCard
+            title="Selesai"
+            count={completedCount}
+            subtext="Telah selesai"
+            icon={CheckCheck}
+            iconVariant="green"
+          />
+        </div>
       </div>
 
       <div className={styles.cardContainer}>
-        <OrderFilterBar
-          showCreateButton={true}
-          showDropdowns={true}
-          onCreateClick={handleCreateOrder}
-          onFilterChange={(newFilters) => {
-            setFilters(newFilters);
-            setCurrentPage(1);
-          }}
-        />
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.3s' }}
+        >
+          <OrderFilterBar
+            showCreateButton={true}
+            showDropdowns={true}
+            onCreateClick={handleCreateOrder}
+            onFilterChange={(newFilters) => {
+              setFilters(newFilters);
+              setCurrentPage(1);
+            }}
+          />
+        </div>
 
         {paginatedData.length > 0 ? (
-          <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
+          <div
+            ref={tableRef}
+            className={`${styles.animationItem} ${styles.tableWrapper} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: '0.5s' }}
+          >
+            <OrderTable
+              data={paginatedData}
+              onViewDetail={handleViewDetail}
+              isInView={isInView}
+              animationDelay={hasChangedPage ? 0 : 0.7}
+            />
+          </div>
         ) : (
-          <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
+          <p
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{
+              animationDelay: '0.5s',
+              padding: '2rem',
+              textAlign: 'center',
+              color: '#666',
+            }}
+          >
             {orders.length === 0
               ? 'Belum ada pesanan.'
               : 'Tidak ada pesanan yang cocok dengan filter.'}
@@ -264,14 +357,29 @@ export default function CustomerOrders() {
       </div>
 
       {totalPages > 1 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={filteredOrders.length}
-          itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage}
-          className={styles.paginationWrapper}
-        />
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.7s' }}
+        >
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredOrders.length}
+            itemsPerPage={itemsPerPage}
+            onPageChange={(page) => {
+              setHasChangedPage(true);
+              setCurrentPage(page);
+
+              requestAnimationFrame(() => {
+                tableRef.current?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                });
+              });
+            }}
+            className={styles.paginationWrapper}
+          />
+        </div>
       )}
     </div>
   );

@@ -32,7 +32,7 @@ export const PAYMENT_STATUS_CONFIG = {
     variant: 'muted',
   },
   waiting: {
-    label: 'Menunggu Bayar',
+    label: 'Menunggu Pembayaran',
     variant: 'warning',
     icon: Clock,
     iconColor: '#E17100',

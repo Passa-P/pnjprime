@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import useInView from '@/hooks/useInView';
 import useAuth from '@/features/auth/hooks/useAuth';
 import apiClient from '@/lib/apiClient';
 import { getMyOrdersApi } from '@/features/order/services/orderService';
@@ -90,8 +91,8 @@ const mapDocument = (doc, index) => ({
 });
 
 export default function ProfilePage() {
+  const { ref: sectionRef, isInView } = useInView();
   const { user } = useAuth();
-
   const [profil, setProfil] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [activities, setActivities] = useState([]);
@@ -167,25 +168,62 @@ export default function ProfilePage() {
     <div className={styles.pageContainer}>
       <ProfileBackground />
 
-      <div className={styles.contentWrapper}>
-        <ProfileHero profileData={profileData} />
+      <div ref={sectionRef} className={styles.contentWrapper}>
+        <div
+          className={`${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.1s' }}
+        >
+          <ProfileHero profileData={profileData} />
+        </div>
 
         {isCivitas ? (
-          <ProfileInfoSection profileData={profileData} />
+          <div
+            className={`${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.3s' }}
+          >
+            <ProfileInfoSection profileData={profileData} />
+          </div>
         ) : (
           <div className={styles.twoColumnGrid}>
-            <ProfileInfoSection profileData={profileData} />
-            <ProfileExternalInfoSection profileData={profileData} />
+            <div
+              className={`${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+              style={{ animationDelay: '0.3s' }}
+            >
+              <ProfileInfoSection profileData={profileData} />
+            </div>
 
-            <UserDocumentsCard documents={documents} />
-            <UploadDocumentForm />
+            <div
+              className={`${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+              style={{ animationDelay: '0.5s' }}
+            >
+              <ProfileExternalInfoSection profileData={profileData} />
+            </div>
+
+            <div
+              className={`${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+              style={{ animationDelay: '0.5s' }}
+            >
+              <UserDocumentsCard documents={documents} />
+            </div>
+
+            <div
+              className={`${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+              style={{ animationDelay: '0.7s' }}
+            >
+              <UploadDocumentForm />
+            </div>
           </div>
         )}
 
-        <ProfileActivitySection
-          activities={activities}
-          loading={isLoadingActivities}
-        />
+        <div
+          className={`${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: isCivitas ? '0.5s' : '0.9s' }}
+        >
+          <ProfileActivitySection
+            activities={activities}
+            loading={isLoadingActivities}
+          />
+        </div>
       </div>
     </div>
   );

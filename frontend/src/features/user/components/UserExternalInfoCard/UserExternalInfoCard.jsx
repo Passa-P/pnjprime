@@ -13,7 +13,7 @@ export default function UserExternalInfoCard({ externalInfo = {} }) {
           <span className={styles.value}>{externalInfo.userType || '-'}</span>
         </div>
         <div className={styles.infoGroup}>
-          <span className={styles.label}>NO KTP / PASPORT</span>
+          <span className={styles.label}>NO KTP</span>
           <span className={styles.value}>
             {externalInfo.idCardNumber || '-'}
           </span>

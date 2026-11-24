@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Clock, Check, X, CheckCheck } from 'lucide-react';
 import { PiMoneyWavy } from 'react-icons/pi';
 import { useNavigate } from 'react-router-dom';
 import getOrderNavigation from '@/features/order/utils/orderNavigation';
 
+import useInView from '@/hooks/useInView';
+import CustomerPaymentsSkeleton from './CustomerPaymentsSkeleton';
 import StatCard from '@/components/ui/StatCard/StatCard';
 import Pagination from '@/components/ui/Pagination/Pagination';
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
@@ -27,12 +29,23 @@ const formatDate = (dateString) => {
 
 export default function CustomerPayments() {
   const navigate = useNavigate();
+  const tableRef = useRef(null);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [hasChangedPage, setHasChangedPage] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [searchQuery, setSearchQuery] = useState({ search: '' });
 
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
+
+  const { ref: sectionRef, isInView } = useInView();
+
+  useEffect(() => {
+    setCurrentPage(1);
+    setHasChangedPage(false);
+  }, [searchQuery]);
 
   useEffect(() => {
     getMyOrdersApi()
@@ -104,9 +117,26 @@ export default function CustomerPayments() {
   const waitingCount = payments.filter(p => p.paymentStatus === 'waiting').length;
   const verifyingCount = payments.filter(p => p.paymentStatus === 'verifying').length;
   const successCount = payments.filter(p => p.paymentStatus === 'paid').length;
-  
-  const totalPages = Math.ceil(payments.length / itemsPerPage);
-  const paginatedData = payments.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  const filteredPayments = payments.filter((payment) => {
+    const matchesCategory =
+      activeCategory === 'all' ||
+      (activeCategory === 'produk' && payment.layananType === 'produkOrder') ||
+      (activeCategory === 'ruangan' && payment.layananType === 'ruanganBooking');
+
+    const keyword = (searchQuery.search || '').toLowerCase().trim();
+
+    const matchesSearch =
+      !keyword ||
+      payment.bookingNo.toLowerCase().includes(keyword) ||
+      payment.title.toLowerCase().includes(keyword) ||
+      payment.location.toLowerCase().includes(keyword);
+
+    return matchesCategory && matchesSearch;
+  });
+
+  const totalPages = Math.ceil(filteredPayments.length / itemsPerPage);
+  const paginatedData = filteredPayments.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const handleViewDetail = (row) => {
     const destination = getOrderNavigation(row);
@@ -121,29 +151,156 @@ export default function CustomerPayments() {
     });
   };
 
-  if (loading) return <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat tagihan...</p>;
+  const handleCategoryChange = (category) => {
+    setActiveCategory(category);
+    setCurrentPage(1);
+    setHasChangedPage(false);
+  };
+
+  if (loading) return <CustomerPaymentsSkeleton />;
   if (error) return <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error}</p>;
 
   return (
     <div className={styles.container}>
-      <div className={styles.statGrid}>
-        <StatCard variant="primary" title="Menunggu Pembayaran" count={waitingCount} subtext="Perlu segera dilunasi" icon={Clock} iconVariant="orange" />
-        <StatCard title="Sedang Diverifikasi" count={verifyingCount} subtext="Perlu Konfirmasi" icon={Clock} iconVariant="orange" />
-        <StatCard title="Pembayaran Berhasil" count={successCount} subtext="Berhasil" icon={CheckCheck} iconVariant="green" />
-        <StatCard title="Total Transaksi" count={payments.length} subtext="Pesanan Aktif" icon={PiMoneyWavy} iconVariant="blue" />
+      <div ref={sectionRef} className={styles.statGrid}>
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: '0.1s' }}
+        >
+          <StatCard
+            variant="primary"
+            title="Menunggu Pembayaran"
+            count={waitingCount}
+            subtext="Perlu segera dilunasi"
+            icon={Clock}
+            iconVariant="orange"
+          />
+        </div>
+
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: '0.3s' }}
+        >
+          <StatCard
+            title="Sedang Diverifikasi"
+            count={verifyingCount}
+            subtext="Perlu Konfirmasi"
+            icon={Clock}
+            iconVariant="orange"
+          />
+        </div>
+
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: '0.5s' }}
+        >
+          <StatCard
+            title="Pembayaran Berhasil"
+            count={successCount}
+            subtext="Berhasil"
+            icon={CheckCheck}
+            iconVariant="green"
+          />
+        </div>
+
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: '0.7s' }}
+        >
+          <StatCard
+            title="Total Transaksi"
+            count={payments.length}
+            subtext="Pesanan Aktif"
+            icon={PiMoneyWavy}
+            iconVariant="blue"
+          />
+        </div>
       </div>
 
       <div className={styles.cardContainer}>
-        <OrderFilterBar showCreateButton={false} showDropdowns={false} showCategories={true} totalCatalog={payments.length} />
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: '0.3s' }}
+        >
+          <OrderFilterBar
+            showCreateButton={false}
+            showDropdowns={false}
+            showCategories={true}
+            showSearch={true}
+            totalCatalog={filteredPayments.length}
+            onCategoryChange={handleCategoryChange}
+            onFilterChange={setSearchQuery}
+          />
+        </div>
+
         {paginatedData.length > 0 ? (
-          <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
+          <div
+            ref={tableRef}
+            className={`${styles.animationItem} ${styles.tableWrapper} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: '0.5s' }}
+          >
+            <OrderTable
+              data={paginatedData}
+              onViewDetail={handleViewDetail}
+              isInView={isInView}
+              animationDelay={hasChangedPage ? 0 : 0.7}
+            />
+          </div>
         ) : (
-          <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>Tidak ada tagihan tertunda.</p>
+          <p
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{
+              animationDelay: '0.5s',
+              padding: '2rem',
+              textAlign: 'center',
+              color: '#666',
+            }}
+          >
+            Tidak ada tagihan tertunda.
+          </p>
         )}
       </div>
-      
+
       {totalPages > 1 && (
-        <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={payments.length} itemsPerPage={itemsPerPage} onPageChange={setCurrentPage} className={styles.paginationWrapper} />
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: '0.7s' }}
+        >
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredPayments.length}
+            itemsPerPage={itemsPerPage}
+            onPageChange={(page) => {
+              setHasChangedPage(true);
+              setCurrentPage(page);
+
+              requestAnimationFrame(() => {
+                tableRef.current?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                });
+              });
+            }}
+            className={styles.paginationWrapper}
+          />
+        </div>
       )}
     </div>
   );

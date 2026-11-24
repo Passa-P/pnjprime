@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import useInView from '@/hooks/useInView';
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
 import OrderTable from '@/components/table/OrderTable/OrderTable';
 import Pagination from '@/components/ui/Pagination/Pagination';
@@ -124,6 +125,12 @@ export default function LayananRequests() {
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState({ category: 'all', search: '' });
   const [currentPage, setCurrentPage] = useState(1);
+  const [hasChangedPage, setHasChangedPage] = useState(false);
+  const { ref: sectionRef, isInView } = useInView();
+
+  const filterDelay = 0.1;
+  const tableDelay = 0.3;
+  const paginationDelay = 0.7;
 
   useEffect(() => {
     getAdminPengajuanApi({ status: 'Menunggu Verifikasi' })
@@ -161,34 +168,71 @@ export default function LayananRequests() {
   return (
     <div className={styles.container}>
       <div className={styles.cardContainer}>
-        <OrderFilterBar
-          variant="adminVerification"
-          categories={adminCategories}
-          totalSubmission={filtered.length}
-          onFilterChange={(next) => {
-            setFilters(next);
-            setCurrentPage(1);
-          }}
-        />
+        <div
+          ref={sectionRef}
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: `${filterDelay}s` }}
+        >
+          <OrderFilterBar
+            variant="adminVerification"
+            categories={adminCategories}
+            totalSubmission={filtered.length}
+            onFilterChange={(next) => {
+              setFilters(next);
+              setCurrentPage(1);
+            }}
+          />
+        </div>
 
         {paginatedData.length > 0 ? (
-          <OrderTable data={paginatedData} onViewDetail={handleViewDetail} />
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: `${tableDelay}s` }}
+          >
+              <OrderTable
+                data={paginatedData}
+                onViewDetail={handleViewDetail}
+                isInView={isInView}
+                animationDelay={hasChangedPage ? 0 : tableDelay + 0.3}
+              />
+          </div>
         ) : (
-          <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
-            Tidak ada pengajuan yang menunggu verifikasi.
-          </p>
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: `${tableDelay}s` }}
+          >
+            <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
+              Tidak ada pengajuan yang menunggu verifikasi.
+            </p>
+          </div>
         )}
       </div>
 
       {totalPages > 1 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={filtered.length}
-          itemsPerPage={ITEMS_PER_PAGE}
-          onPageChange={setCurrentPage}
-          className={styles.paginationWrapper}
-        />
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: `${paginationDelay}s` }}
+        >
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filtered.length}
+            itemsPerPage={ITEMS_PER_PAGE}
+            onPageChange={(page) => {
+              setHasChangedPage(true);
+              setCurrentPage(page);
+            }}
+            className={styles.paginationWrapper}
+          />
+        </div>
       )}
     </div>
   );

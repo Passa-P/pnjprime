@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 import styles from './DashboardHero.module.css';
 import heroIllustration from '@/assets/images/dashboard-hero-illustration.png';
 
@@ -12,11 +14,46 @@ export default function DashboardHero({
   const isMonitoring = variant === 'monitoring';
   const isSubmission = variant === 'submission';
 
+  const [animatedPercentage, setAnimatedPercentage] = useState(0);
+
+  useEffect(() => {
+    if (isMonitoring || isSubmission) return;
+
+    const targetPercentage = Math.min(100, Math.max(0, completionPercentage));
+
+    const delay = 300;
+    const duration = 1200;
+
+    let animationFrame;
+    let startTime;
+
+    const timeout = setTimeout(() => {
+      const animate = (timestamp) => {
+        if (!startTime) startTime = timestamp;
+
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+
+        setAnimatedPercentage(Math.round(targetPercentage * progress));
+
+        if (progress < 1) {
+          animationFrame = requestAnimationFrame(animate);
+        }
+      };
+
+      animationFrame = requestAnimationFrame(animate);
+    }, delay);
+
+    return () => {
+      clearTimeout(timeout);
+      cancelAnimationFrame(animationFrame);
+    };
+  }, [completionPercentage, isMonitoring, isSubmission]);
+
   // Calculate circumference SVG ring progress (r = 32)
   const radius = 32;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset =
-    circumference - (completionPercentage / 100) * circumference;
+    circumference - (animatedPercentage / 100) * circumference;
 
   return (
     <div className={styles.heroOuter}>
@@ -71,8 +108,9 @@ export default function DashboardHero({
                     strokeDashoffset={strokeDashoffset}
                   />
                 </svg>
+
                 <span className={styles.percentageText}>
-                  {completionPercentage}%
+                  {animatedPercentage}%
                 </span>
               </div>
 

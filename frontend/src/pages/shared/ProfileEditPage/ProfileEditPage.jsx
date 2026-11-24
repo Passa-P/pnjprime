@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
+import useInView from '@/hooks/useInView';
 import useAuth from '@/features/auth/hooks/useAuth';
 import ProfileHero from '@/features/profile/components/view/ProfileHero/ProfileHero';
 import ProfileBackground from '@/features/profile/components/view/ProfileBackground/ProfileBackground';
@@ -12,6 +13,7 @@ import styles from './ProfileEditPage.module.css';
 
 export default function ProfileEditPage() {
   const location = useLocation();
+  const { ref: sectionRef, isInView } = useInView();
 
   useEffect(() => {
     const sectionId = location.hash.slice(1);
@@ -51,17 +53,37 @@ export default function ProfileEditPage() {
     <div className={styles.pageContainer}>
       <ProfileBackground />
 
-      <div className={styles.contentWrapper}>
-        <ProfileHero profileData={profileData} variant="edit" />
-        <div id="informasi-dasar" className={styles.scrollTarget}>
+      <div ref={sectionRef} className={styles.contentWrapper}>
+        <div
+          className={`${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.1s' }}
+        >
+          <ProfileHero profileData={profileData} variant="edit" />
+        </div>
+
+        <div
+          id="informasi-dasar"
+          className={`${styles.scrollTarget} ${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.3s' }}
+        >
           <ProfileInfoForm profileData={profileData} />
         </div>
+
         {!isCivitas && (
-          <div id="informasi-eksternal" className={styles.scrollTarget}>
+          <div
+            id="informasi-eksternal"
+            className={`${styles.scrollTarget} ${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.5s' }}
+          >
             <ProfileExternalInfoForm />
           </div>
         )}
-        <div id="ubah-password" className={styles.scrollTarget}>
+
+        <div
+          id="ubah-password"
+          className={`${styles.scrollTarget} ${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: isCivitas ? '0.5s' : '0.7s' }}
+        >
           <ProfilePasswordForm />
         </div>
       </div>

@@ -3,6 +3,7 @@
   flex-direction: column;
   gap: 20px;
   margin: 32px 32px 16px;
+  min-width: 0;
 }
 
 .topRow {
@@ -10,25 +11,30 @@
   gap: 16px;
   align-items: center;
   margin-bottom: 4px;
+  min-width: 0;
 }
 
 .searchWrapper {
   flex: 1;
+  min-width: 0;
   box-shadow: 1px 6px 16px 0px rgba(0, 0, 0, 0.08);
 }
 
 .buttonOrder {
   height: 41px;
+  flex-shrink: 0;
 }
 
 .radioRow {
   width: 100%;
+  min-width: 0;
 }
 
 .bottomRow {
   display: flex;
   align-items: flex-end;
   gap: 14px;
+  flex-wrap: wrap;
 }
 
 .catalogFilterGroup {
@@ -36,6 +42,7 @@
   align-items: flex-end;
   gap: 12px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .catalogFilterGroup.fullWidth {
@@ -44,14 +51,17 @@
 
 .catalogFilterGroup .filterGroup {
   flex: 1;
+  min-width: 0;
 }
 
 .catalogFilterGroup.withMinWidth .filterGroup {
-  min-width: 400px;
+  flex: 1 1 240px;
+  min-width: 0;
 }
 
 .filterGroup {
-  flex: 1;
+  flex: 1 1 180px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -75,6 +85,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .totalCatalog {
@@ -88,25 +99,168 @@
 .adminBottomRow {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
+  flex-wrap: wrap;
 }
 
 .chipButton {
   height: 45px;
   padding: 7px 20px;
+  flex-shrink: 0;
 }
 
 .dropdownItem {
-  flex: 1;
+  flex: 1 1 200px;
+  min-width: 0;
 }
 
 .shortDropdown {
-  flex: 0 0 340px;
+  flex: 1 1 240px;
+  min-width: 0;
 }
 
-@media (max-width: 768px) {
+/* Tablet */
+@media (max-width: 1024px) {
+  .filterWrapper {
+    gap: 16px;
+    margin: 28px 24px 16px;
+  }
+
+  .topRow {
+    gap: 12px;
+  }
+
+  .bottomRow {
+    gap: 12px;
+  }
+
+  .catalogFilterGroup {
+    gap: 10px;
+  }
+
+  .catalogFilterGroup.withMinWidth .filterGroup {
+    flex: 1 1 200px;
+  }
+
+  .filterGroup {
+    flex: 1 1 200px;
+  }
+
   .adminBottomRow {
+    gap: 10px;
+  }
+
+  .chipButton {
+    padding: 7px 16px;
+  }
+
+  .totalCatalog {
+    margin-left: 8px;
+    font-size: 13px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .filterWrapper {
+    gap: 16px;
+    margin: 20px 16px 12px;
+  }
+
+  .topRow {
     flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .searchWrapper {
+    flex: 1 1 100%;
+  }
+
+  .buttonOrder {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .bottomRow {
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .catalogFilterGroup {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .catalogFilterGroup .filterGroup,
+  .catalogFilterGroup.withMinWidth .filterGroup {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .filterGroup {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .resetWrapper {
+    align-items: center;
+  }
+
+  .resetBox {
+    width: 41px;
+    height: 41px;
+  }
+
+  .chipsRow {
+    gap: 8px;
+  }
+
+  .totalCatalog {
+    margin-left: 4px;
+    font-size: 12px;
+  }
+
+  .adminBottomRow {
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .chipButton {
+    height: 40px;
+    padding: 7px 14px;
+  }
+
+  .dropdownItem,
+  .shortDropdown {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .radioRow {
+    overflow-x: auto;
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 380px) {
+  .filterWrapper {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+
+  .chipsRow,
+  .adminBottomRow {
+    gap: 8px;
+  }
+
+  .chipButton {
+    padding: 7px 10px;
+  }
+
+  .totalCatalog {
+    margin-left: 0;
   }
 }

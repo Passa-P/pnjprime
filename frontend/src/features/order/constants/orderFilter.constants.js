@@ -15,11 +15,10 @@ export const initialFilters = {
 
 export const orderStatusOptions = [
   { value: 'all', label: 'Semua Status Pesanan' },
-  { value: 'waiting', label: 'Menunggu Persetujuan' },
+  { value: 'pending', label: 'Menunggu Persetujuan' },
   { value: 'approved', label: 'Disetujui / Proses' },
-  { value: 'rejected', label: 'Ditolak' },
-  { value: 'canceled', label: 'Dibatalkan' },
-  { value: 'done', label: 'Selesai' },
+  { value: 'cancelled', label: 'Dibatalkan' },
+  { value: 'completed', label: 'Selesai' },
 ];
 
 export const paymentStatusOptions = [
