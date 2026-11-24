@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import LayananRequestsSkeleton from './LayananRequestsSkeleton';
@@ -148,6 +148,7 @@ const filterRows = (
 
 export default function LayananRequests() {
   const navigate = useNavigate();
+  const tableRef = useRef(null);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -228,7 +229,8 @@ export default function LayananRequests() {
 
         {paginatedData.length > 0 ? (
           <div
-            className={`${styles.animationItem} ${
+            ref={tableRef}
+            className={`${styles.animationItem} ${styles.tableWrapper} ${
               isInView ? 'slide-down' : ''
             }`}
             style={{ animationDelay: `${tableDelay}s` }}
@@ -268,9 +270,16 @@ export default function LayananRequests() {
             totalPages={totalPages}
             totalItems={filtered.length}
             itemsPerPage={ITEMS_PER_PAGE}
-            onPageChange={(page) => {
+           onPageChange={(page) => {
               setHasChangedPage(true);
               setCurrentPage(page);
+
+              requestAnimationFrame(() => {
+                tableRef.current?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                });
+              });
             }}
             className={styles.paginationWrapper}
           />

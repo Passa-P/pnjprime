@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import useInView from '@/hooks/useInView';
@@ -147,6 +147,7 @@ const filterRows = (
 
 export default function LayananVerificationHistory() {
   const navigate = useNavigate();
+  const tableRef = useRef(null);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -228,7 +229,8 @@ export default function LayananVerificationHistory() {
 
         {paginatedData.length > 0 ? (
           <div
-            className={`${styles.animationItem} ${
+            ref={tableRef}
+            className={`${styles.animationItem} ${styles.tableWrapper} ${
               isInView ? 'slide-down' : ''
             }`}
             style={{ animationDelay: `${tableDelay}s` }}
@@ -271,6 +273,13 @@ export default function LayananVerificationHistory() {
             onPageChange={(page) => {
               setHasChangedPage(true);
               setCurrentPage(page);
+
+              requestAnimationFrame(() => {
+                tableRef.current?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                });
+              });
             }}
             className={styles.paginationWrapper}
           />

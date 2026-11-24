@@ -20,6 +20,10 @@
   overflow: hidden;
 }
 
+.tableWrapper {
+  scroll-margin-top: 100px;
+}
+
 .paginationWrapper {
   margin-top: 20px;
 }

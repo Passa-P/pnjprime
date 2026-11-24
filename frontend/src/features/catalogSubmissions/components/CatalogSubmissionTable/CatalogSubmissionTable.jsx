@@ -25,6 +25,8 @@ export default function CatalogSubmissionTable({
   showDelete = false,
   onViewDetail,
   onDelete,
+  isInView = false,
+  animationDelay = 0,
 }) {
   return (
     <div className={styles.tableResponsive}>
@@ -39,14 +41,22 @@ export default function CatalogSubmissionTable({
           </tr>
         </thead>
         <tbody>
-          {data.map((row) => {
+          {data.map((row, index) => {
             const statusInfo = STATUS_CONFIG[row.status] || {
               label: row.statusLabel || 'Proses',
               variant: 'blue',
             };
 
             return (
-              <tr key={row.id}>
+              <tr
+                key={row.id}
+                className={`${styles.animatedRow} ${
+                  isInView ? 'slide-down' : ''
+                }`}
+                style={{
+                  animationDelay: `${animationDelay + index * 0.15}s`,
+                }}
+              >
                 <td className={styles.bold}>{row.noProduk}</td>
                 <td>
                   <div className={styles.produkCell}>

@@ -32,7 +32,7 @@ export default function CatalogSubmissionFilterBar({
         <div className={styles.searchWrapper}>
           <Input
             type="search"
-            placeholder="Cari riwayat pengajuan produk"
+            placeholder="Cari riwayat pengajuan katalog"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
           />

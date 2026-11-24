@@ -1,10 +1,18 @@
 .tableResponsive {
   width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.animatedRow {
+  opacity: 0;
+  transform: translateY(40px);
+  filter: blur(5px);
 }
 
 .table {
   width: 100%;
+  min-width: 850px;
   border-collapse: collapse;
   font-size: 14px;
 }
@@ -103,4 +111,115 @@
 .deleteBtn:hover {
   background-color: #fef2f2;
   border-color: #fca5a5;
+}
+
+@media (max-width: 1024px) {
+  .table th {
+    padding: 16px 14px;
+    font-size: 11px;
+  }
+
+  .table th:first-child {
+    padding-left: 18px;
+  }
+
+  .table th:last-child {
+    padding-right: 24px;
+  }
+
+  .table td {
+    padding: 14px;
+  }
+
+  .table td:first-child {
+    padding-left: 18px;
+  }
+
+  .table td:last-child {
+    padding-right: 18px;
+  }
+
+  .dateBadge {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+
+  .statusPill {
+    padding: 7px 14px;
+  }
+
+  .thumb {
+    width: 40px;
+    height: 40px;
+  }
+
+  .produkCell {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .table {
+    min-width: 780px;
+    font-size: 12px;
+  }
+
+  .table th {
+    padding: 14px 12px;
+    font-size: 10px;
+  }
+
+  .table th:first-child {
+    padding-left: 14px;
+  }
+
+  .table th:last-child {
+    padding-right: 16px;
+  }
+
+  .table td {
+    padding: 12px;
+  }
+
+  .table td:first-child {
+    padding-left: 14px;
+  }
+
+  .table td:last-child {
+    padding-right: 14px;
+  }
+
+  .thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+  }
+
+  .produkCell {
+    gap: 8px;
+  }
+
+  .produkTitle {
+    font-size: 12px;
+  }
+
+  .dateBadge {
+    padding: 8px 10px;
+    gap: 6px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+
+  .statusPill {
+    padding: 6px 10px;
+  }
+
+  .actionCell {
+    gap: 6px;
+  }
+
+  .deleteBtn {
+    width: 36px;
+    height: 36px;
+  }
 }

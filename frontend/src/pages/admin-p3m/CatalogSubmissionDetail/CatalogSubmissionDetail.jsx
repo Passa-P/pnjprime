@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, AlertCircle, Megaphone } from 'lucide-react';
 
+import useInView from '@/hooks/useInView';
 import Button from '@/components/ui/Button/Button';
 import Badge from '@/components/ui/Badge/Badge';
 import Stepper from '@/components/ui/Stepper/Stepper';
@@ -50,6 +51,14 @@ export default function CatalogSubmissionDetail() {
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('desc');
+
+  const { ref: sectionRef, isInView } = useInView();
+
+  const alertDelay = 0.1;
+  const uploaderDelay = 0.3;
+  const identityDelay = 0.5;
+  const pricingDelay = 0.7;
+  const actionDelay = 0.9;
 
   const submission = MOCK_CATALOG_SUBMISSIONS.find(
     (item) => item.id === Number(id)
@@ -99,36 +108,55 @@ export default function CatalogSubmissionDetail() {
   const handleBack = () => navigate(-1);
 
   return (
-    <main className={styles.container}>
+    <main ref={sectionRef} className={styles.container}>
       {/* Stepper / Rejection Information */}
-      {isRejected ? (
-        <div className={styles.cancelledAlertBanner}>
-          <div className={styles.alertIconWrapper}>
-            <Megaphone size={18} />
+      <div
+        className={`${styles.animationItem} ${
+          isInView ? 'slide-down' : ''
+        }`}
+        style={{ animationDelay: `${alertDelay}s` }}
+      >
+        {isRejected ? (
+          <div className={styles.cancelledAlertBanner}>
+            <div className={styles.alertIconWrapper}>
+              <Megaphone size={18} />
+            </div>
+            <div className={styles.alertContent}>
+              <h4>Pengajuan {config.label} Ditolak</h4>
+              <p>Pengajuan katalog ini belum dapat diverifikasi.</p>
+            </div>
           </div>
-          <div className={styles.alertContent}>
-            <h4>Pengajuan {config.label} Ditolak</h4>
-            <p>Pengajuan katalog ini belum dapat diverifikasi.</p>
-          </div>
-        </div>
-      ) : (
-        <Stepper
-          steps={steps}
-          currentStep={2}
-          completedStep={isVerified ? 2 : 1}
-          className={styles.detailStepper}
-        />
-      )}
+        ) : (
+          <Stepper
+            steps={steps}
+            currentStep={2}
+            completedStep={isVerified ? 2 : 1}
+            className={styles.detailStepper}
+          />
+        )}
+      </div>
 
       {/* Detail Pengajuan */}
       <div className={styles.transparentContainer}>
         <div className={styles.mainGrid}>
-          <MultiImageUploader
-            images={images || []}
-            variant="view"
-          />
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: `${uploaderDelay}s` }}
+          >
+            <MultiImageUploader
+              images={images || []}
+              variant="view"
+            />
+          </div>
 
-          <div className={styles.cardContainer}>
+          <div
+            className={`${styles.animationItem} ${styles.cardContainer} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: `${identityDelay}s` }}
+          >
             {submissionType === 'featured' ||
             submissionType === 'testing' ? (
               <ProdukIdentityForm
@@ -158,7 +186,12 @@ export default function CatalogSubmissionDetail() {
       {/* Pricing */}
       {(submissionType === 'featured' ||
         submissionType === 'testing') && (
-        <div className={styles.cardContainer}>
+        <div
+          className={`${styles.animationItem} ${styles.cardContainer} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: `${pricingDelay}s` }}
+        >
           <ProdukPricingForm
             produkForm={formData.produkForm}
             setProdukForm={noop}
@@ -168,7 +201,12 @@ export default function CatalogSubmissionDetail() {
       )}
 
       {submissionType === 'room' && (
-        <div className={styles.cardContainer}>
+        <div
+          className={`${styles.animationItem} ${styles.cardContainer} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: `${pricingDelay}s` }}
+        >
           <RuanganPricingForm
             ruanganForm={formData.ruanganForm}
             setRuanganForm={noop}
@@ -182,7 +220,12 @@ export default function CatalogSubmissionDetail() {
       )}
 
       {/* Action */}
-      <div className={styles.actionRow}>
+      <div
+        className={`${styles.animationItem} ${styles.actionRow} ${
+          isInView ? 'slide-down' : ''
+        }`}
+        style={{ animationDelay: `${actionDelay}s` }}
+      >
         <Button
           variant="outlineYellowDarkText"
           onClick={handleBack}
