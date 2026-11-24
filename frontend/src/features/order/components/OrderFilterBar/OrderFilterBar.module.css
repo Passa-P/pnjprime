@@ -34,14 +34,16 @@
   display: flex;
   align-items: flex-end;
   gap: 14px;
-  flex-wrap: wrap;
+  min-width: 0;
+  justify-content: flex-start;
 }
 
 .catalogFilterGroup {
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: 1;
   min-width: 0;
 }
 
@@ -50,20 +52,29 @@
 }
 
 .catalogFilterGroup .filterGroup {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
+}
+
+.catalogFilterGroup.withMinWidth {
+  flex: 0 1 auto;
+  width: auto;
 }
 
 .catalogFilterGroup.withMinWidth .filterGroup {
-  flex: 1 1 240px;
-  min-width: 0;
+  flex: 1 1 340px;
+  min-width: 240px;
 }
 
 .filterGroup {
-  flex: 1 1 180px;
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+.bottomRow > .resetWrapper {
+  flex-shrink: 0;
 }
 
 .inputWrapper {
@@ -116,7 +127,7 @@
 }
 
 .shortDropdown {
-  flex: 1 1 240px;
+  flex: 0 1 240px;
   min-width: 0;
 }
 
@@ -139,12 +150,19 @@
     gap: 10px;
   }
 
+  .catalogFilterGroup .filterGroup {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
   .catalogFilterGroup.withMinWidth .filterGroup {
-    flex: 1 1 200px;
+    flex: 1 1 240px;
+    min-width: 0;
   }
 
   .filterGroup {
-    flex: 1 1 200px;
+    flex: 1;
+    min-width: 0;
   }
 
   .adminBottomRow {
@@ -182,9 +200,26 @@
     justify-content: center;
   }
 
-  .bottomRow {
+  /* Customer filter: dropdown bertumpuk */
+  .bottomRow:not(:has(.catalogFilterGroup)) {
+    flex-direction: column;
     align-items: stretch;
     gap: 12px;
+  }
+
+  .bottomRow:not(:has(.catalogFilterGroup)) .filterGroup {
+    width: 100%;
+  }
+
+  .bottomRow:not(:has(.catalogFilterGroup)) .resetWrapper {
+    align-self: flex-end;
+  }
+
+  /* Catalog: dropdown tetap sejajar dengan reset */
+  .bottomRow:has(.catalogFilterGroup) {
+    flex-direction: row;
+    align-items: flex-end;
+    flex-wrap: nowrap;
   }
 
   .catalogFilterGroup {
@@ -198,15 +233,20 @@
   .catalogFilterGroup.withMinWidth .filterGroup {
     flex: 1 1 auto;
     width: 100%;
+    min-width: 0;
   }
 
-  .filterGroup {
-    flex: 1 1 100%;
-    width: 100%;
+  .bottomRow:has(.catalogFilterGroup) {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .resetWrapper {
-    align-items: center;
+  .bottomRow:has(.catalogFilterGroup) .resetWrapper {
+    align-self: flex-end;
+  }
+
+  .bottomRow:has(.catalogFilterGroup) .resetWrapper {
+    align-self: flex-end;
   }
 
   .resetBox {
@@ -235,7 +275,7 @@
 
   .dropdownItem,
   .shortDropdown {
-    flex: 1 1 100%;
+    flex: 0 1 100%;
     width: 100%;
   }
 

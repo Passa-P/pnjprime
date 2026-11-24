@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import LayananRequestsSkeleton from './LayananRequestsSkeleton';
 import useInView from '@/hooks/useInView';
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
 import OrderTable from '@/components/table/OrderTable/OrderTable';
@@ -14,12 +15,6 @@ import ruanganImg from '@/assets/images/ruangan-image.png';
 import produkImg from '@/assets/images/produk-image.png';
 
 import styles from './LayananRequests.module.css';
-
-const adminCategories = [
-  { id: 'all', label: 'Semua' },
-  { id: 'ruangan', label: 'Ruangan' },
-  { id: 'produk', label: 'Produk' },
-];
 
 const ITEMS_PER_PAGE = 5;
 
@@ -100,13 +95,45 @@ const mapRow = (item) => {
   };
 };
 
-const filterRows = (rows, { category = 'all', search = '' }) => {
+const filterRows = (
+  rows,
+  {
+    category = 'all',
+    search = '',
+    orderStatus = 'all',
+    paymentStatus = 'all',
+  }
+) => {
   let result = rows;
 
-  if (category === 'ruangan') result = result.filter((r) => r.layananType === 'ruanganBooking');
-  if (category === 'produk') result = result.filter((r) => r.layananType !== 'ruanganBooking');
+  // Filter kategori layanan
+  if (category === 'ruangan') {
+    result = result.filter((r) => r.layananType === 'ruanganBooking');
+  } else if (category === 'produk') {
+    result = result.filter(
+      (r) =>
+        r.layananType === 'produkOrder' ||
+        r.layananType === 'produkBooking'
+    );
+  } else if (category === 'produk-pengujian') {
+    result = result.filter((r) => r.layananType === 'produkPengujian');
+  } else if (category === 'jasa') {
+    result = result.filter((r) => r.layananType === 'jasa');
+  }
 
+  // Filter status pesanan
+  if (orderStatus !== 'all') {
+    result = result.filter((r) => r.orderStatus === orderStatus);
+  }
+
+  // Filter status pembayaran
+  if (paymentStatus !== 'all') {
+    result = result.filter((r) => r.paymentStatus === paymentStatus);
+  }
+
+  // Search
   const q = String(search).trim().toLowerCase();
+
   if (q) {
     result = result.filter(
       (r) =>
@@ -115,6 +142,7 @@ const filterRows = (rows, { category = 'all', search = '' }) => {
         r.customerName.toLowerCase().includes(q)
     );
   }
+
   return result;
 };
 
@@ -126,6 +154,7 @@ export default function LayananRequests() {
   const [filters, setFilters] = useState({ category: 'all', search: '' });
   const [currentPage, setCurrentPage] = useState(1);
   const [hasChangedPage, setHasChangedPage] = useState(false);
+  const [hasChangedFilter, setHasChangedFilter] = useState(false);
   const { ref: sectionRef, isInView } = useInView();
 
   const filterDelay = 0.1;
@@ -151,6 +180,20 @@ export default function LayananRequests() {
     currentPage * ITEMS_PER_PAGE
   );
 
+  const handleCategoryChange = (category) => {
+    setFilters((prev) => ({ ...prev, category }));
+    setCurrentPage(1);
+    setHasChangedPage(false);
+    setHasChangedFilter(true);
+  };
+
+  const handleFilterChange = (next) => {
+    setFilters((prev) => ({ ...prev, ...next }));
+    setCurrentPage(1);
+    setHasChangedPage(false);
+    setHasChangedFilter(true);
+  };
+
   const handleViewDetail = (row) => {
     const destination = getOrderNavigation(row);
     if (!destination) return;
@@ -161,7 +204,7 @@ export default function LayananRequests() {
   };
 
   if (loading)
-    return <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat permohonan...</p>;
+    return <LayananRequestsSkeleton />;
   if (error)
     return <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error}</p>;
 
@@ -177,12 +220,9 @@ export default function LayananRequests() {
         >
           <OrderFilterBar
             variant="adminVerification"
-            categories={adminCategories}
             totalSubmission={filtered.length}
-            onFilterChange={(next) => {
-              setFilters(next);
-              setCurrentPage(1);
-            }}
+            onFilterChange={handleFilterChange}
+            onCategoryChange={handleCategoryChange}
           />
         </div>
 
@@ -197,7 +237,9 @@ export default function LayananRequests() {
                 data={paginatedData}
                 onViewDetail={handleViewDetail}
                 isInView={isInView}
-                animationDelay={hasChangedPage ? 0 : tableDelay + 0.3}
+                animationDelay={
+                  hasChangedPage || hasChangedFilter ? 0 : tableDelay + 0.3
+                }
               />
           </div>
         ) : (

@@ -130,6 +130,7 @@ export default function ProdukIdentityForm({
           value={produkForm.name}
           variant={variant}
           disabled={isView}
+          required
           onChange={(e) =>
             setProdukForm({ ...produkForm, name: e.target.value })
           }

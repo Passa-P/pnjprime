@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Send, ArrowLeft, Edit3, X } from 'lucide-react';
 
+import useInView from '@/hooks/useInView';
 import Button from '@/components/ui/Button/Button';
+import Alert from '@/components/ui/Alert/Alert';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
 import ProdukIdentityForm from '@/features/produk/components/management/ProdukIdentityForm/ProdukIdentityForm';
 import ProdukPricingForm from '@/features/produk/components/management/ProdukPricingForm/ProdukPricingForm';
@@ -17,6 +19,8 @@ import styles from './EditProdukModal.module.css';
 
 export default function EditProdukModal({ item, onClose, onSaved }) {
   const raw = item?._raw;
+  const alertRef = useRef(null);
+  const { ref: sectionRef, isInView } = useInView();
 
   const [images, setImages] = useState([]);
   const [videoLink, setVideoLink] = useState('');
@@ -40,6 +44,15 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
     rentPrice: '',
     rentDuration: '',
   });
+
+  useEffect(() => {
+    if (error && alertRef.current) {
+      alertRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }
+  }, [error]);
 
   useEffect(() => {
     if (!raw) return;
@@ -131,7 +144,7 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
           <X size={20} />
         </button>
 
-        <div className={styles.container}>
+        <div className={styles.container} ref={sectionRef}>
           <div className={styles.cardContainer}>
             <div className={styles.sectionHeader}>
               <div className={styles.titleRow}>
@@ -142,15 +155,25 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
             </div>
 
             <div className={styles.mainGrid}>
-              <MultiImageUploader
-                images={images}
-                onChange={setImages}
-                label="Upload Foto Produk & Video"
-                videoLink={videoLink}
-                onVideoLinkChange={setVideoLink}
-                variant="edit"
-              />
-              <div className={styles.cardContainerBorder}>
+              <div
+                className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+                style={{ animationDelay: '0.1s' }}
+              >
+                <MultiImageUploader
+                  images={images}
+                  onChange={setImages}
+                  label="Upload Foto Produk & Video"
+                  videoLink={videoLink}
+                  onVideoLinkChange={setVideoLink}
+                  variant="edit"
+                />
+              </div>
+              <div
+                className={`${styles.cardContainerBorder} ${styles.animationItem} ${
+                  isInView ? 'slide-down' : ''
+                }`}
+                style={{ animationDelay: '0.3s' }}
+              >
                 <ProdukIdentityForm
                   produkForm={produkForm}
                   setProdukForm={setProdukForm}
@@ -162,7 +185,12 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
             </div>
           </div>
 
-          <div className={styles.cardContainerBorder}>
+          <div
+            className={`${styles.cardContainerBorder} ${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: '0.5s' }}
+          >
             <ProdukPricingForm
               produkForm={produkForm}
               setProdukForm={setProdukForm}
@@ -171,12 +199,17 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
           </div>
 
           {error && (
-            <p style={{ color: 'red', fontSize: 14, margin: '0 0 12px' }}>
-              {error}
-            </p>
+            <div ref={alertRef}>
+              <Alert type="error">{error}</Alert>
+            </div>
           )}
 
-          <div className={styles.actionRow}>
+          <div
+            className={`${styles.actionRow} ${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: '0.7s' }}
+          >
             <Button
               variant="outlineYellowDarkText"
               onClick={onClose}

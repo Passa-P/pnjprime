@@ -8,6 +8,7 @@ export default function RadioCard({
   hint,
   error,
   variant = 'default',
+  animateOptions = false,
   onChange,
 }) {
   return (
@@ -15,7 +16,7 @@ export default function RadioCard({
       className={styles.wrapper}
       style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const selected = selectedValue === option.value;
         const IconComponent = option.icon;
 
@@ -30,7 +31,12 @@ export default function RadioCard({
                     ? styles.selectedSecondary
                     : styles.selected
                 : ''
-            }`}
+            } ${animateOptions ? 'radio-card-animate slide-down' : ''}`}
+            style={
+              animateOptions
+                ? { animationDelay: `${0.15 + index * 0.15}s` }
+                : undefined
+            }
           >
             <input
               type="radio"

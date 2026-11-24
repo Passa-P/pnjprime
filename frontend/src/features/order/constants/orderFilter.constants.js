@@ -37,8 +37,13 @@ export const verificationStatusOptions = [
 
 export const produkCategoryOptions = [
   { value: 'all', label: 'Semua Kategori Produk' },
-  { value: 'lab', label: 'Peralatan Laboratorium' },
-  { value: 'ruangan', label: 'Ruang Rapat & Aula' },
+  { value: 'Pakaian & Apparel', label: 'Pakaian & Apparel' },
+  { value: 'Peralatan Laboratorium', label: 'Peralatan Laboratorium' },
+  { value: 'Elektronik & Teknologi', label: 'Elektronik & Teknologi' },
+  { value: 'Peralatan & Perkakas', label: 'Peralatan & Perkakas' },
+  { value: 'ATK & Perlengkapan Kantor', label: 'ATK & Perlengkapan Kantor' },
+  { value: 'Merchandise', label: 'Merchandise' },
+  { value: 'Lainnya', label: 'Lainnya' },
 ];
 
 export const produkTypeOptions = [

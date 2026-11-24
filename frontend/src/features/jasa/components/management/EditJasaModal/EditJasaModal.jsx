@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Send, ArrowLeft, Edit3, X } from 'lucide-react';
 
+import useInView from '@/hooks/useInView';
+import Alert from '@/components/ui/Alert/Alert';
 import Button from '@/components/ui/Button/Button';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
 import JasaForm from '@/features/jasa/components/management/JasaForm/JasaForm';
@@ -10,9 +12,13 @@ import apiClient from '@/lib/apiClient';
 import styles from './EditJasaModal.module.css';
 
 export default function EditJasaModal({ item, onClose, onSaved }) {
+  const alertRef = useRef(null);
+  const { ref: sectionRef, isInView } = useInView();
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [images, setImages] = useState([]);
   const [videoLink, setVideoLink] = useState('');
+  const [error, setError] = useState('');
 
   const [jasaForm, setJasaForm] = useState({
     name: '',
@@ -22,6 +28,15 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
     description: '',
     baseRate: '',
   });
+
+  useEffect(() => {
+    if (error && alertRef.current) {
+      alertRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }
+  }, [error]);
 
   // 1. PRE-FILL DATA SAAT MODAL DIBUKA
   useEffect(() => {
@@ -42,8 +57,8 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
       if (raw.medias && raw.medias.length > 0) {
         const existingImages = raw.medias.map((m) => ({
           id: m.id_media,
-          preview: m.url_file?.startsWith('http') 
-            ? m.url_file 
+          preview: m.url_file?.startsWith('http')
+            ? m.url_file
             : `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'}/${m.url_file?.replace(/^\/+/, '')}`,
           type: m.tipe_file?.includes('video') ? 'video' : 'image',
           isExisting: true,
@@ -60,13 +75,15 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
     e.preventDefault();
     if (isSubmitting) return;
 
+    setIsSubmitting(true);
+    setError('');
+    setSuccess('');
+
     try {
-      setIsSubmitting(true);
       const formData = new FormData();
-      
-      // Gunakan method spoofing karena FormData tidak bisa dikirim via PUT secara native di PHP
+
       formData.append('_method', 'PUT');
-      
+
       formData.append('nama_jasa', jasaForm.name);
       formData.append('id_jenis_jasa', jasaForm.typeId);
       formData.append('deskripsi', jasaForm.description);
@@ -89,18 +106,21 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
-      alert('Data jasa berhasil diperbarui!');
-      
-      // Kirim data terbaru dari server ke parent (CatalogManagement)
       if (onSaved && res.data?.data) {
-        // Gabungkan dengan id agar tabel bisa update
-        onSaved({ ...res.data.data, id_jasa: item.id }); 
+        onSaved({ ...res.data.data, id_jasa: item.id });
       }
-      
+
       onClose?.();
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.message || 'Gagal memperbarui data jasa.');
+
+      const errs = err.response?.data?.errors;
+
+      setError(
+        errs
+          ? Object.values(errs).flat().join(' ')
+          : err.response?.data?.message || 'Gagal memperbarui data jasa.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -118,7 +138,7 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
           <X size={20} />
         </button>
 
-        <div className={styles.container}>
+        <div ref={sectionRef} className={styles.container}>
           <div className={styles.cardContainer}>
             <div className={styles.sectionHeader}>
               <div className={styles.titleRow}>
@@ -129,15 +149,23 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
             </div>
 
             <div className={styles.mainGrid}>
-              <MultiImageUploader
-                images={images}
-                onChange={setImages}
-                label="Upload Foto Layanan & Video"
-                videoLink={videoLink}
-                onVideoLinkChange={setVideoLink}
-                variant="edit"
-              />
-              <div className={styles.cardContainerBorder}>
+              <div
+                className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+                style={{ animationDelay: '0.1s' }}
+              >
+                <MultiImageUploader
+                  images={images}
+                  onChange={setImages}
+                  label="Upload Foto Layanan & Video"
+                  videoLink={videoLink}
+                  onVideoLinkChange={setVideoLink}
+                  variant="edit"
+                />
+              </div>
+              <div
+                className={`${styles.cardContainerBorder} ${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+                style={{ animationDelay: '0.3s' }}
+              >
                 <JasaForm
                   jasaForm={jasaForm}
                   setJasaForm={setJasaForm}
@@ -147,7 +175,16 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
             </div>
           </div>
 
-          <div className={styles.actionRow}>
+          {error && (
+            <div ref={alertRef}>
+              <Alert type="error">{error}</Alert>
+            </div>
+          )}
+
+          <div
+            className={`${styles.actionRow} ${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.5s' }}
+          >
             <Button
               variant="outlineYellowDarkText"
               onClick={onClose}

@@ -2,13 +2,24 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  width: 100%;
+  min-width: 0;
 }
 
+/* Animation */
+.animationItem {
+  opacity: 0;
+  transform: translateY(60px);
+  filter: blur(5px);
+}
+
+/* Statistik */
 .statGrid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 40px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px;
   margin-bottom: 26px;
+  min-width: 0;
 }
 
 .subtextRow {
@@ -17,6 +28,7 @@
   gap: 6px;
 }
 
+/* Notice stok */
 .noticeCard {
   display: flex;
   flex-direction: row;
@@ -24,6 +36,7 @@
   gap: 10px;
   padding: 20px 24px;
   color: var(--color-blue);
+  min-width: 0;
 }
 
 .noticeIcon {
@@ -33,6 +46,8 @@
 
 .noticeText {
   font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .noticeText strong {
@@ -40,6 +55,7 @@
   font-weight: 600;
 }
 
+/* Container katalog */
 .cardContainer {
   border: 1px solid var(--color-border);
   border-radius: 20px;
@@ -47,27 +63,103 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  width: 100%;
+  min-width: 0;
 }
 
+/* Grid produk, ruangan, jasa */
 .produkGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 0 40px;
   gap: 20px;
+  min-width: 0;
+  scroll-margin-top: 100px;
+}
+
+.produkCard {
+  opacity: 0;
+  transform: translateY(60px);
+  filter: blur(5px);
 }
 
 .paginationWrapper {
   margin-top: 40px;
 }
 
+/* Tablet */
 @media (max-width: 1024px) {
+  .container {
+    gap: 20px;
+  }
+
   .statGrid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .noticeCard {
+    padding: 16px 20px;
+  }
+
+  .cardContainer {
+    border-radius: 16px;
+    gap: 20px;
+    padding-bottom: 24px;
+  }
+
+  .produkGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 24px;
+    gap: 16px;
+  }
+
+  .paginationWrapper {
+    margin-top: 28px;
   }
 }
 
+/* Mobile */
 @media (max-width: 640px) {
+  .container {
+    gap: 16px;
+  }
+
   .statGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .noticeCard {
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+
+  .noticeText {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .noticeText strong {
+    font-size: 13px;
+  }
+
+  .cardContainer {
+    border-radius: 12px;
+    gap: 16px;
+    padding-bottom: 20px;
+  }
+
+  .produkGrid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  .paginationWrapper {
+    margin-top: 16px;
   }
 }

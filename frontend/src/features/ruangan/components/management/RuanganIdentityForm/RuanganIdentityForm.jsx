@@ -76,6 +76,7 @@ export default function RuanganIdentityForm({
           value={ruanganForm.name || ''}
           variant={variant}
           disabled={isView}
+          required
           onChange={(e) =>
             setRuanganForm({ ...ruanganForm, name: e.target.value })
           }

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import useInView from '@/hooks/useInView';
+import LayananVerificationHistorySkeleton from './LayananVerificationHistorySkeleton';
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
 import LayananVerificationTable from '@/components/table/LayananVerificationTable/LayananVerificationTable';
 import Pagination from '@/components/ui/Pagination/Pagination';
@@ -96,14 +98,41 @@ const mapRow = (item) => {
   };
 };
 
-const filterRows = (rows, { category = 'all', search = '' }) => {
+const filterRows = (
+  rows,
+  {
+    category = 'all',
+    search = '',
+    verificationStatus = 'all',
+  }
+) => {
   let result = rows;
 
-  if (category === 'ruangan') result = result.filter((r) => r.layananType === 'ruanganBooking');
-  if (category === 'produk') result = result.filter((r) => r.layananType === 'produkOrder');
-  if (category === 'testing') result = result.filter((r) => r.layananType === 'produkBooking');
+  // Filter kategori layanan
+  if (category === 'ruangan') {
+    result = result.filter((r) => r.layananType === 'ruanganBooking');
+  } else if (category === 'produk') {
+    result = result.filter(
+      (r) =>
+        r.layananType === 'produkOrder' ||
+        r.layananType === 'produkBooking'
+    );
+  } else if (category === 'produk-pengujian') {
+    result = result.filter((r) => r.layananType === 'produkPengujian');
+  } else if (category === 'jasa') {
+    result = result.filter((r) => r.layananType === 'jasa');
+  }
 
+  // Filter status verifikasi
+  if (verificationStatus !== 'all') {
+    result = result.filter(
+      (r) => r.verificationStatus === verificationStatus
+    );
+  }
+
+  // Search
   const q = String(search).trim().toLowerCase();
+
   if (q) {
     result = result.filter(
       (r) =>
@@ -112,6 +141,7 @@ const filterRows = (rows, { category = 'all', search = '' }) => {
         r.customerName.toLowerCase().includes(q)
     );
   }
+
   return result;
 };
 
@@ -122,6 +152,13 @@ export default function LayananVerificationHistory() {
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState({ category: 'all', search: '' });
   const [currentPage, setCurrentPage] = useState(1);
+  const [hasChangedPage, setHasChangedPage] = useState(false);
+  const [hasChangedFilter, setHasChangedFilter] = useState(false);
+  const { ref: sectionRef, isInView } = useInView();
+
+  const filterDelay = 0.1;
+  const tableDelay = 0.3;
+  const paginationDelay = 0.7;
 
   useEffect(() => {
     getAdminPengajuanApi({ status: 'Disetujui,Diproses,Selesai,Ditolak' })
@@ -142,6 +179,20 @@ export default function LayananVerificationHistory() {
     currentPage * ITEMS_PER_PAGE
   );
 
+  const handleCategoryChange = (category) => {
+    setFilters((prev) => ({ ...prev, category }));
+    setCurrentPage(1);
+    setHasChangedPage(false);
+    setHasChangedFilter(true);
+  };
+
+  const handleFilterChange = (next) => {
+    setFilters((prev) => ({ ...prev, ...next }));
+    setCurrentPage(1);
+    setHasChangedPage(false);
+    setHasChangedFilter(true);
+  };
+
   const handleViewDetail = (row) => {
     const destination = getOrderNavigation(row);
     if (!destination) return;
@@ -152,41 +203,78 @@ export default function LayananVerificationHistory() {
   };
 
   if (loading)
-    return <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat riwayat...</p>;
+    return <LayananVerificationHistorySkeleton />;
   if (error)
     return <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error}</p>;
 
   return (
     <div className={styles.container}>
       <div className={styles.cardContainer}>
-        <OrderFilterBar
-          variant="adminVerificationHistory"
-          categories={adminCategories}
-          totalSubmission={filtered.length}
-          onFilterChange={(next) => {
-            setFilters(next);
-            setCurrentPage(1);
-          }}
-        />
+        <div
+          ref={sectionRef}
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: `${filterDelay}s` }}
+        >
+          <OrderFilterBar
+            variant="adminVerificationHistory"
+            categories={adminCategories}
+            totalSubmission={filtered.length}
+            onFilterChange={handleFilterChange}
+            onCategoryChange={handleCategoryChange}
+          />
+        </div>
 
         {paginatedData.length > 0 ? (
-          <LayananVerificationTable data={paginatedData} onViewDetail={handleViewDetail} />
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: `${tableDelay}s` }}
+          >
+            <LayananVerificationTable
+              data={paginatedData}
+              onViewDetail={handleViewDetail}
+              isInView={isInView}
+              animationDelay={
+                hasChangedPage || hasChangedFilter ? 0 : tableDelay + 0.3
+              }
+            />
+          </div>
         ) : (
-          <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
-            Belum ada riwayat verifikasi.
-          </p>
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: `${tableDelay}s` }}
+          >
+            <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
+              Belum ada riwayat verifikasi.
+            </p>
+          </div>
         )}
       </div>
 
       {totalPages > 1 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={filtered.length}
-          itemsPerPage={ITEMS_PER_PAGE}
-          onPageChange={setCurrentPage}
-          className={styles.paginationWrapper}
-        />
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: `${paginationDelay}s` }}
+        >
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filtered.length}
+            itemsPerPage={ITEMS_PER_PAGE}
+            onPageChange={(page) => {
+              setHasChangedPage(true);
+              setCurrentPage(page);
+            }}
+            className={styles.paginationWrapper}
+          />
+        </div>
       )}
     </div>
   );

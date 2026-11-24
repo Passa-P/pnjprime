@@ -285,7 +285,7 @@ export default function BookingStep4Review({
           <div className={styles.navigationRow}>
             {isAdmin ? (
               <>
-                <Button variant="outline" onClick={onReject} style={{ borderColor: 'red', color: 'red' }} disabled={isSubmitting}>
+                <Button variant="red" onClick={onReject} disabled={isSubmitting}>
                   <XCircle size={18} /> Tolak Pesanan
                 </Button>
                 <Button variant="yellowDarkText" onClick={onSubmit} disabled={isSubmitting}>
