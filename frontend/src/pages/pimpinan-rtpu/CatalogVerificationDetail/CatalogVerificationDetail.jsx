@@ -8,6 +8,8 @@ import {
   Send,
 } from 'lucide-react';
 
+import useInView from '@/hooks/useInView';
+import CatalogVerificationDetailSkeleton from './CatalogVerificationDetailSkeleton';
 import Button from '@/components/ui/Button/Button';
 import Badge from '@/components/ui/Badge/Badge';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
@@ -48,6 +50,7 @@ const noop = () => {};
 export default function CatalogVerificationDetail() {
   const { id } = useParams(); // format: "produk-12" | "ruangan-3" | "jasa-5"
   const navigate = useNavigate();
+  const { ref: sectionRef, isInView } = useInView();
 
   const [submission, setSubmission] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -82,27 +85,29 @@ export default function CatalogVerificationDetail() {
   }, [id]);
 
   if (loading) {
-    return (
-      <main className={styles.container}>
-        <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat pengajuan...</p>
-      </main>
-    );
+    return <CatalogVerificationDetailSkeleton />;
   }
 
   if (!submission) {
     return (
-      <main className={styles.container}>
-        <div className={styles.notFoundCard}>
-          <AlertCircle size={36} color="var(--color-error)" />
+      <main ref={sectionRef} className={styles.container}>
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+        >
+          <div className={styles.notFoundCard}>
+            <AlertCircle size={36} color="var(--color-error)" />
 
-          <h2>Pengajuan Tidak Ditemukan</h2>
+            <h2>Pengajuan Tidak Ditemukan</h2>
 
-          <p>Data pengajuan katalog yang kamu cari tidak tersedia.</p>
+            <p>Data pengajuan katalog yang kamu cari tidak tersedia.</p>
 
-          <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
-            <ArrowLeft size={16} />
-            Kembali
-          </Button>
+            <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
+              <ArrowLeft size={16} />
+              Kembali
+            </Button>
+          </div>
         </div>
       </main>
     );
@@ -115,6 +120,25 @@ export default function CatalogVerificationDetail() {
   const isVerified = currentStatus === 'verified';
   const isRejected = currentStatus === 'rejected';
   const isProcess = currentStatus === 'process';
+
+  const hasPricing =
+    submissionType === 'featured' ||
+    submissionType === 'testing' ||
+    submissionType === 'room';
+
+  const alertDelay = 0.1;
+  const imageDelay = isRejected ? 0.3 : 0.1;
+  const identityDelay = imageDelay + 0.2;
+  const pricingDelay = identityDelay + 0.2;
+
+  const rejectionDelay = 0.2
+
+  const actionDelay =
+    isProcess && isRejecting
+      ? rejectionDelay + 0.2
+      : hasPricing
+        ? pricingDelay + 0.2
+        : identityDelay + 0.2;
 
   const handleBack = () => {
     if (isRejecting) {
@@ -163,18 +187,26 @@ export default function CatalogVerificationDetail() {
     }
   };
 
+
   return (
-    <main className={styles.container}>
+    <main ref={sectionRef} className={styles.container}>
       {/* Rejection Information */}
       {isRejected && (
-        <div className={styles.cancelledAlertBanner}>
-          <div className={styles.alertIconWrapper}>
-            <Megaphone size={18} />
-          </div>
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: `${alertDelay}s` }}
+        >
+          <div className={styles.cancelledAlertBanner}>
+            <div className={styles.alertIconWrapper}>
+              <Megaphone size={18} />
+            </div>
 
-          <div className={styles.alertContent}>
-            <h4>Pengajuan {config.label} Ditolak</h4>
-            <p>{rejectionReason || submission.rejectionReason}</p>
+            <div className={styles.alertContent}>
+              <h4>Pengajuan {config.label} Ditolak</h4>
+              <p>{rejectionReason || submission.rejectionReason}</p>
+            </div>
           </div>
         </div>
       )}
@@ -182,10 +214,25 @@ export default function CatalogVerificationDetail() {
       {/* Detail Pengajuan */}
       <div className={styles.transparentContainer}>
         <div className={styles.mainGrid}>
-          <MultiImageUploader images={images || []} variant="view" />
+          {/* Image: muncul lebih dahulu */}
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: `${imageDelay}s` }}
+          >
+            <MultiImageUploader images={images || []} variant="view" />
+          </div>
 
-          <div className={styles.cardContainer}>
-            {submissionType === 'featured' || submissionType === 'testing' ? (
+          {/* Identity Form */}
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            } ${styles.cardContainer}`}
+            style={{ animationDelay: `${identityDelay}s` }}
+          >
+            {submissionType === 'featured' ||
+            submissionType === 'testing' ? (
               <ProdukIdentityForm
                 produkForm={formData.produkForm}
                 setProdukForm={noop}
@@ -211,18 +258,27 @@ export default function CatalogVerificationDetail() {
       </div>
 
       {/* Pricing */}
-      {(submissionType === 'featured' || submissionType === 'testing') && (
-        <div className={styles.cardContainer}>
+      {submissionType === 'featured' ||
+      submissionType === 'testing' ? (
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          } ${styles.cardContainer}`}
+          style={{ animationDelay: `${pricingDelay}s` }}
+        >
           <ProdukPricingForm
             produkForm={formData.produkForm}
             setProdukForm={noop}
             variant="view"
           />
         </div>
-      )}
-
-      {submissionType === 'room' && (
-        <div className={styles.cardContainer}>
+      ) : submissionType === 'room' ? (
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          } ${styles.cardContainer}`}
+          style={{ animationDelay: `${pricingDelay}s` }}
+        >
           <RuanganPricingForm
             ruanganForm={formData.ruanganForm}
             setRuanganForm={noop}
@@ -233,11 +289,16 @@ export default function CatalogVerificationDetail() {
             variant="view"
           />
         </div>
-      )}
+      ) : null}
 
       {/* Rejection Form */}
       {isProcess && isRejecting && (
-        <div className={styles.cardContainer}>
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          } ${styles.cardContainer}`}
+          style={{ animationDelay: `${rejectionDelay}s` }}
+        >
           <div className={styles.rejectionHeader}>
             <h3>Alasan Penolakan Katalog</h3>
 
@@ -258,7 +319,12 @@ export default function CatalogVerificationDetail() {
       )}
 
       {/* Action */}
-      <div className={styles.actionRow}>
+      <div
+        className={`${styles.animationItem} ${
+          isInView ? 'slide-down' : ''
+        } ${styles.actionRow}`}
+        style={{ animationDelay: `${actionDelay}s` }}
+      >
         <Button variant="outlineYellowDarkText" onClick={handleBack}>
           <ArrowLeft size={16} />
           Kembali
@@ -266,7 +332,11 @@ export default function CatalogVerificationDetail() {
 
         {isProcess && !isRejecting && (
           <div className={styles.actionGroup}>
-            <Button variant="red" onClick={handleReject} disabled={isSubmitting}>
+            <Button
+              variant="red"
+              onClick={handleReject}
+              disabled={isSubmitting}
+            >
               <Send size={16} />
               Tolak Katalog
             </Button>

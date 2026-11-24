@@ -13,7 +13,7 @@
 
 .statGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -31,6 +31,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 20px;
 }
 
 .overviewHeader h2 {
@@ -44,11 +45,12 @@
 
 .dropdownWrapper {
   width: 180px;
+  flex-shrink: 0;
 }
 
 .chartGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -61,16 +63,59 @@
   gap: 20px;
 }
 
+.tableWrapper {
+  scroll-margin-top: 100px;
+}
+
 .paginationWrapper {
   margin-top: -12px;
 }
 
-@media (max-width: 1200px) {
+/* Tablet dan laptop kecil */
+@media (max-width: 1024px) {
   .statGrid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .chartGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overviewContainer {
+    padding: 24px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .container {
+    gap: 24px;
+    padding-bottom: 28px;
+  }
+
+  .statGrid,
+  .chartGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .overviewContainer {
+    padding: 20px 16px;
+    border-radius: 16px;
+    gap: 20px;
+  }
+
+  .overviewHeader {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .dropdownWrapper {
+    width: 100%;
+  }
+
+  .tableCardContainer {
+    border-radius: 16px;
   }
 }

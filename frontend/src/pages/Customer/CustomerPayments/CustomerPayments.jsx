@@ -176,6 +176,7 @@ export default function CustomerPayments() {
             subtext="Perlu segera dilunasi"
             icon={Clock}
             iconVariant="orange"
+            animationDelay={0.1}
           />
         </div>
 
@@ -191,6 +192,7 @@ export default function CustomerPayments() {
             subtext="Perlu Konfirmasi"
             icon={Clock}
             iconVariant="orange"
+            animationDelay={0.3}
           />
         </div>
 
@@ -206,6 +208,7 @@ export default function CustomerPayments() {
             subtext="Berhasil"
             icon={CheckCheck}
             iconVariant="green"
+            animationDelay={0.5}
           />
         </div>
 
@@ -221,6 +224,7 @@ export default function CustomerPayments() {
             subtext="Pesanan Aktif"
             icon={PiMoneyWavy}
             iconVariant="blue"
+            animationDelay={0.7}
           />
         </div>
       </div>

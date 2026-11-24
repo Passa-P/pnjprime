@@ -3,6 +3,7 @@ import { Users, UserCheck, UserX, TrendingUp } from 'lucide-react';
 import { FaShieldAlt } from 'react-icons/fa';
 import { GoDotFill } from 'react-icons/go';
 
+import useInView from '@/hooks/useInView';
 import StatCard from '@/components/ui/StatCard/StatCard';
 import Alert from '@/components/ui/Alert/Alert';
 import RoleDistributionChart from '@/features/dashboard/components/RoleDistributionChart/RoleDistributionChart';
@@ -33,6 +34,7 @@ export default function SuperAdminDashboard() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const { ref: sectionRef, isInView } = useInView();
 
   const fetchDashboardData = useCallback(async () => {
     setIsLoading(true);
@@ -104,10 +106,23 @@ export default function SuperAdminDashboard() {
       {error && <Alert type="error">{error}</Alert>}
 
       {/* Stat Cards */}
-      <div className={styles.statGrid}>
-        {statCards.map((stat) => (
-          <StatCard key={stat.id} {...stat} />
-        ))}
+      <div className={styles.statGrid} ref={sectionRef}>
+        {statCards.map((stat, index) => {
+          const delay = 0.1 + index * 0.15;
+
+          return (
+            <div
+              key={stat.id}
+              className={isInView ? 'slide-down' : ''}
+              style={{ animationDelay: `${delay}s` }}
+            >
+              <StatCard
+                {...stat}
+                animationDelay={delay}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {/* Donut Chart & Shortcuts */}

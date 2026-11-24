@@ -423,6 +423,7 @@ export default function CatalogManagement() {
             subtext={`+${stats.newThisMonth} Produk baru bulan ini`}
             icon={Package}
             subtextLeftIcon={TrendingUp}
+            animationDelay={0.1}
           />
         </div>
         <div
@@ -436,6 +437,7 @@ export default function CatalogManagement() {
             icon={PackageCheck}
             iconVariant="blue"
             subtextLeftIcon={CheckCircle2}
+            animationDelay={0.25}
           />
         </div>
         <div
@@ -449,6 +451,7 @@ export default function CatalogManagement() {
             icon={PackageCheck}
             iconVariant="green"
             subtextLeftIcon={CheckCircle2}
+            animationDelay={0.4}
           />
         </div>
         <div
@@ -463,6 +466,7 @@ export default function CatalogManagement() {
             iconVariant="orange"
             subtextLeftIcon={AlertCircle}
             subtextIconColor="#FF0000"
+            animationDelay={0.55}
           />
         </div>
         <div
@@ -476,6 +480,7 @@ export default function CatalogManagement() {
             icon={XCircle}
             iconVariant="red"
             subtextLeftIcon={Frown}
+            animationDelay={0.7}
           />
         </div>
       </div>

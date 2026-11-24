@@ -261,6 +261,7 @@ export default function CustomerOrders() {
             count={totalCount}
             subtext="Semua Pesanan"
             icon={Package}
+            animationDelay={0.1}
           />
         </div>
 
@@ -274,6 +275,7 @@ export default function CustomerOrders() {
             subtext="Perlu konfirmasi"
             icon={Clock}
             iconVariant="orange"
+            animationDelay={0.3}
           />
         </div>
 
@@ -289,6 +291,7 @@ export default function CustomerOrders() {
             iconVariant="blue"
             subtextRightIcon={GoDotFill}
             subtextIconColor="#1B7EFF"
+            animationDelay={0.5}
           />
         </div>
 
@@ -302,6 +305,7 @@ export default function CustomerOrders() {
             subtext="Telah selesai"
             icon={CheckCheck}
             iconVariant="green"
+            animationDelay={0.7}
           />
         </div>
       </div>
