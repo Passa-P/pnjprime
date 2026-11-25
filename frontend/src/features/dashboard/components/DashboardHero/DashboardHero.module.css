@@ -9,7 +9,8 @@
 .heroBanner {
   position: relative;
   width: 100%;
-  height: 264px;
+  min-height: 264px;
+  height: auto;
   background: linear-gradient(90deg, #009688 0%, #00302c 100%);
   border-radius: 24px;
   padding: 24px 36px;
@@ -22,8 +23,9 @@
 }
 
 .contentLeft {
-  height: 100%;
-  max-width: 800px;
+  min-height: 216px;
+  height: auto;
+  max-width: calc(100% - 260px);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -37,7 +39,7 @@
 }
 
 .title {
-  font-size: 30px;
+  font-size: clamp(24px, 2.5vw, 30px);
   font-weight: 700;
   color: var(--color-white);
   margin-bottom: 6px;
@@ -45,7 +47,7 @@
 }
 
 .description {
-  font-size: 16px;
+  font-size: clamp(14px, 1.5vw, 16px);
   line-height: 20px;
   color: var(--color-white);
   margin-bottom: 16px;
@@ -82,7 +84,6 @@
   fill: none;
   stroke: #00ff0dc5;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.5s ease;
 }
 
 .percentageText {
@@ -153,4 +154,137 @@
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.15));
+}
+
+@media (max-width: 1024px) {
+  .heroBanner {
+    padding: 24px 28px;
+    min-height: 250px;
+  }
+
+  .contentLeft {
+    max-width: calc(100% - 190px);
+    min-height: 202px;
+  }
+
+  .illustrationWrapper {
+    width: 220px;
+    right: 20px;
+    top: -35px;
+  }
+
+  .title {
+    font-size: 26px;
+  }
+
+  .description {
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  .pillChip {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .progressContainer {
+    width: 80px;
+    height: 80px;
+  }
+
+  .svgRing {
+    width: 80px;
+    height: 80px;
+  }
+
+  .percentageText {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .heroOuter {
+    padding-top: 20px;
+    padding-right: 0;
+  }
+
+  .heroBanner {
+    min-height: 340px;
+    padding: 22px 20px 140px;
+    border-radius: 18px;
+  }
+
+  .contentLeft {
+    max-width: 100%;
+    min-height: auto;
+    gap: 8px;
+  }
+
+  .dateText {
+    font-size: 12px;
+  }
+
+  .title {
+    font-size: 23px;
+    line-height: 1.25;
+    margin-bottom: 2px;
+  }
+
+  .description {
+    font-size: 13px;
+    line-height: 19px;
+    margin-bottom: 8px;
+  }
+
+  .illustrationWrapper {
+    width: 145px;
+    right: 10px;
+    top: auto;
+    bottom: 0;
+  }
+
+  .statusWrapper {
+    gap: 10px;
+  }
+
+  .progressContainer {
+    width: 68px;
+    height: 68px;
+  }
+
+  .svgRing {
+    width: 68px;
+    height: 68px;
+  }
+
+  .percentageText {
+    font-size: 20px;
+  }
+
+  .statusLabel {
+    font-size: 10px;
+  }
+
+  .statusValue {
+    font-size: 13px;
+  }
+
+  .chipsRow {
+    gap: 8px;
+    margin-top: 4px;
+    margin-bottom: 0;
+    padding-right: 0;
+  }
+
+  .pillChip {
+    padding: 8px 10px;
+    font-size: 11px;
+    gap: 6px;
+    border-radius: 8px;
+  }
+
+  .pillChip svg {
+    width: 12px;
+    height: 12px;
+  }
 }

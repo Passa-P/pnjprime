@@ -27,7 +27,7 @@ export default function ProfileExternalInfoSection({ profileData }) {
         </div>
 
         <div className={styles.infoItem}>
-          <span className={styles.infoLabel}>Nomor KTP / Pasport</span>
+          <span className={styles.infoLabel}>Nomor KTP</span>
           <span className={styles.infoValue}>
             {profileData?.identityNumber || '5555555'}
           </span>

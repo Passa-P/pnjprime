@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Send, ArrowLeft, Edit3, X } from 'lucide-react';
 
+import useInView from '@/hooks/useInView';
+import Alert from '@/components/ui/Alert/Alert';
 import Button from '@/components/ui/Button/Button';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
 import RuanganIdentityForm from '@/features/ruangan/components/management/RuanganIdentityForm/RuanganIdentityForm';
@@ -17,6 +19,8 @@ import styles from './EditRuanganModal.module.css';
 
 export default function EditRuanganModal({ item, onClose, onSaved }) {
   const raw = item?._raw;
+  const alertRef = useRef(null);
+  const { ref: sectionRef, isInView } = useInView();
 
   const [images, setImages] = useState([]);
   const [videoLink, setVideoLink] = useState('');
@@ -37,6 +41,15 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
   });
 
   const [facilities, setFacilities] = useState([]);
+
+  useEffect(() => {
+    if (error && alertRef.current) {
+      alertRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }
+  }, [error]);
 
   // Isi form dari data asli di database
   useEffect(() => {
@@ -93,7 +106,10 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
       fd.append('lokasi', ruanganForm.location);
       fd.append('kapasitas', ruanganForm.capacity);
       fd.append('deskripsi', ruanganForm.description);
-      fd.append('harga_sewa', String(ruanganForm.publicRate || 0).replace(/\D/g, '') || '0');
+      fd.append(
+        'harga_sewa',
+        String(ruanganForm.publicRate || 0).replace(/\D/g, '') || '0'
+      );
       fd.append('durasi_sewa', ruanganForm.duration || 'full_day');
 
       const facilitiesPayload = facilities
@@ -114,7 +130,9 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
 
       // Foto lama yang dibuang user. Kegagalan di sini tidak menggagalkan simpan.
       const toDelete = removedMediaIds(raw.medias, images);
-      await Promise.allSettled(toDelete.map((id) => apiClient.delete(`/media/${id}`)));
+      await Promise.allSettled(
+        toDelete.map((id) => apiClient.delete(`/media/${id}`))
+      );
 
       const updated = res.data.data;
       if (toDelete.length) {
@@ -149,7 +167,7 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
           <X size={20} />
         </button>
 
-        <div className={styles.container}>
+        <div ref={sectionRef} className={styles.container}>
           <div className={styles.cardContainer}>
             <div className={styles.sectionHeader}>
               <div className={styles.titleRow}>
@@ -160,15 +178,23 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
             </div>
 
             <div className={styles.mainGrid}>
-              <MultiImageUploader
-                images={images}
-                onChange={setImages}
-                label="Upload Foto Ruangan & Video"
-                videoLink={videoLink}
-                onVideoLinkChange={setVideoLink}
-                variant="edit"
-              />
-              <div className={styles.cardContainerBorder}>
+              <div
+                className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+                style={{ animationDelay: '0.1s' }}
+              >
+                <MultiImageUploader
+                  images={images}
+                  onChange={setImages}
+                  label="Upload Foto Ruangan & Video"
+                  videoLink={videoLink}
+                  onVideoLinkChange={setVideoLink}
+                  variant="edit"
+                />
+              </div>
+              <div
+                className={`${styles.cardContainerBorder} ${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+                style={{ animationDelay: '0.3s' }}
+              >
                 <RuanganIdentityForm
                   ruanganForm={ruanganForm}
                   setRuanganForm={setRuanganForm}
@@ -178,7 +204,10 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
             </div>
           </div>
 
-          <div className={styles.cardContainerBorder}>
+          <div
+            className={`${styles.cardContainerBorder} ${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.5s' }}
+          >
             <RuanganPricingForm
               ruanganForm={ruanganForm}
               setRuanganForm={setRuanganForm}
@@ -191,11 +220,20 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
           </div>
 
           {error && (
-            <p style={{ color: 'red', fontSize: 14, margin: '0 0 12px' }}>{error}</p>
+            <div ref={alertRef}>
+              <Alert type="error">{error}</Alert>
+            </div>
           )}
 
-          <div className={styles.actionRow}>
-            <Button variant="outlineYellowDarkText" onClick={onClose} type="button">
+          <div
+            className={`${styles.actionRow} ${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.7s' }}
+          >
+            <Button
+              variant="outlineYellowDarkText"
+              onClick={onClose}
+              type="button"
+            >
               <ArrowLeft size={16} />
               Kembali
             </Button>

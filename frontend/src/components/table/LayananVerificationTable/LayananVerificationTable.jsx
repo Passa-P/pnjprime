@@ -11,6 +11,8 @@ export default function LayananVerificationTable({
   onViewDetail,
   showDelete,
   onDelete = false,
+  isInView = false,
+  animationDelay = 0,
 }) {
   return (
     <div className={styles.tableResponsive}>
@@ -25,12 +27,20 @@ export default function LayananVerificationTable({
           </tr>
         </thead>
         <tbody>
-          {data.map((row) => {
+          {data.map((row, index) => {
             const verificationStatus =
               VERIFICATION_STATUS_CONFIG[row.verificationStatus];
 
             return (
-              <tr key={row.id}>
+              <tr
+                key={row.id}
+                className={`${styles.animatedRow} ${
+                  isInView ? 'slide-down' : ''
+                }`}
+                style={{
+                  animationDelay: `${animationDelay + index * 0.15}s`,
+                }}
+              >
                 <td className={styles.bold}>{row.bookingNo}</td>
                 <td>
                   <div className={styles.produkCell}>

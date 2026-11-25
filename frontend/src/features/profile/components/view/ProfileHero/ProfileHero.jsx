@@ -75,7 +75,7 @@ export default function ProfileHero({ profileData, variant = 'view' }) {
         <div className={styles.nameSection}>
           <h2 className={styles.displayName}>{profileData.fullName}</h2>
           <p className={styles.displayEmail}>{profileData.email}</p>
-          <Badge variant="secondary" className={styles.badge}>
+          <Badge variant="secondary" badgeWrapperStyle={styles.badgeWrapper} className={styles.badge}>
             {isCivitas ? 'Civitas PNJ' : 'Eksternal User'}
           </Badge>
         </div>

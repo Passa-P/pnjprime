@@ -25,7 +25,12 @@ export default function RoleInfoForm({
           placeholder="Contoh: Manager Operasional"
           value={formData.roleName}
           variant={variant}
-          onChange={(e) => onFormChange('roleName', e.target.value)}
+          onChange={(e) =>
+            onFormChange(
+              'roleName',
+              e.target.value.replace(/[^a-zA-Z0-9\s_.()&/-]/g, '')
+            )
+          }
         />
 
         <Input label="Kode Role (Auto)" value={formData.roleCode} disabled />

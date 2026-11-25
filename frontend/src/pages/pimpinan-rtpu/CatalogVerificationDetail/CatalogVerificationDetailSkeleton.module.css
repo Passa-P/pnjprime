@@ -1,0 +1,164 @@
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 8px;
+}
+
+/* 1. Left Gallery Skeleton */
+.galleryWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.mainPreview {
+  width: 100%;
+  height: 295px;
+  border-radius: 16px;
+}
+
+.thumbnailRow {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.thumbnailBox {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+}
+
+/* 2. Right Form Card Skeleton */
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.headerIcon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.headerTitle {
+  width: 255px;
+  height: 20px;
+}
+
+.headerTitleShort {
+  width: 195px;
+  height: 20px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.labelShort {
+  width: 105px;
+  height: 14px;
+}
+
+.labelMedium {
+  width: 145px;
+  height: 14px;
+}
+
+.labelWide {
+  width: 175px;
+  height: 14px;
+}
+
+.categoryValue {
+  width: 135px;
+  height: 18px;
+  margin-top: 2px;
+}
+
+.twoColGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.inputBox {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+}
+
+/* Tabs & Textarea */
+.tabSection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.tabBar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tabItem {
+  width: 76px;
+  height: 16px;
+}
+
+.textareaBox {
+  width: 100%;
+  height: 112px;
+  border-radius: 10px;
+}
+
+/* 3. Action Buttons */
+.backBtn {
+  width: 118px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.rejectBtn {
+  width: 145px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.verifyBtn {
+  width: 175px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .twoColGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .backBtn,
+  .rejectBtn,
+  .verifyBtn {
+    width: 100%;
+  }
+}

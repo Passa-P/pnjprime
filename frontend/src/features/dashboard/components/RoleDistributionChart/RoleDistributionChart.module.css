@@ -20,17 +20,6 @@
   margin: 0;
 }
 
-.iconBtn {
-  background: none;
-  border: none;
-  color: var(--color-subtitle);
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-}
-
 .chartContainer {
   position: relative;
   display: flex;

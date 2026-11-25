@@ -9,7 +9,12 @@ import Badge from '@/components/ui/Badge/Badge';
 import Button from '@/components/ui/Button/Button';
 import styles from './OrderTable.module.css';
 
-export default function OrderTable({ data = [], onViewDetail }) {
+export default function OrderTable({
+  data = [],
+  onViewDetail,
+  isInView = false,
+  animationDelay = 0,
+}) {
   return (
     <div className={styles.tableResponsive}>
       <table className={styles.table}>
@@ -24,12 +29,20 @@ export default function OrderTable({ data = [], onViewDetail }) {
           </tr>
         </thead>
         <tbody>
-          {data.map((row) => {
+          {data.map((row, index) => {
             const orderStatus = ORDER_STATUS_CONFIG[row.orderStatus];
             const paymentStatus = PAYMENT_STATUS_CONFIG[row.paymentStatus];
 
             return (
-              <tr key={row.id}>
+              <tr
+                key={row.id}
+                className={`${styles.animatedRow} ${
+                  isInView ? 'slide-down' : ''
+                }`}
+                style={{
+                  animationDelay: `${animationDelay + index * 0.15}s`,
+                }}
+              >
                 <td className={styles.bold}>{row.bookingNo}</td>
                 <td>
                   <div className={styles.produkCell}>

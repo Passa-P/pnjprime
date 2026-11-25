@@ -16,6 +16,7 @@ const categories = [
 export default function CatalogSubmissionFilterBar({
   search,
   onSearchChange,
+  searchPlaceholder = 'Cari riwayat pengajuan katalog',
   activeCategory,
   onCategoryChange,
   totalSubmissions = 0,
@@ -32,7 +33,7 @@ export default function CatalogSubmissionFilterBar({
         <div className={styles.searchWrapper}>
           <Input
             type="search"
-            placeholder="Cari riwayat pengajuan produk"
+            placeholder={searchPlaceholder}
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
           />

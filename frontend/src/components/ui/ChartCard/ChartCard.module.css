@@ -87,3 +87,26 @@
   font-size: 11px;
   color: var(--color-subtitle);
 }
+
+.animatedLine {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: drawLine 2s ease forwards;
+}
+
+.animatedArea {
+  opacity: 0;
+  animation: showArea 1.5s ease forwards;
+}
+
+@keyframes drawLine {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes showArea {
+  to {
+    opacity: 1;
+  }
+}

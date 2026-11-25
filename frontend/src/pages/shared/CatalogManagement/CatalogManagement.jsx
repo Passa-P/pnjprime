@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Package,
@@ -14,6 +14,10 @@ import {
   Bell,
 } from 'lucide-react';
 
+import useInView from '@/hooks/useInView';
+import useResponsiveColumns from '@/hooks/useResponsiveColumns';
+
+import CatalogGridSkeleton from './CatalogGridSkeleton';
 import StatCard from '@/components/ui/StatCard/StatCard';
 import Card from '@/components/ui/Card/Card';
 import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilterBar';
@@ -40,9 +44,24 @@ const API_ORIGIN = (
 ).replace(/\/api\/?$/, '');
 
 const offerTypeOptions = [
-  { value: 'produk', title: 'Produk', subtitle: 'Semua Produk Dijual, Disewakan', icon: Package },
-  { value: 'ruangan', title: 'Ruangan', subtitle: 'Semua Ruangan', icon: Building2 },
-  { value: 'jasa', title: 'Layanan Jasa', subtitle: 'Semua Layanan Jasa', icon: Bookmark },
+  {
+    value: 'produk',
+    title: 'Produk',
+    subtitle: 'Semua Produk Dijual, Disewakan',
+    icon: Package,
+  },
+  {
+    value: 'ruangan',
+    title: 'Ruangan',
+    subtitle: 'Semua Ruangan',
+    icon: Building2,
+  },
+  {
+    value: 'jasa',
+    title: 'Layanan Jasa',
+    subtitle: 'Semua Layanan Jasa',
+    icon: Bookmark,
+  },
 ];
 
 const STATUS_LABEL = {
@@ -58,10 +77,15 @@ const formatRupiah = (v) =>
   `Rp${new Intl.NumberFormat('id-ID').format(Number(v) || 0)}`;
 
 const mediaUrl = (path) =>
-  !path ? null : /^https?:/.test(path) ? path : `${API_ORIGIN}/${path.replace(/^\/+/, '')}`;
+  !path
+    ? null
+    : /^https?:/.test(path)
+      ? path
+      : `${API_ORIGIN}/${path.replace(/^\/+/, '')}`;
 
 const firstImage = (item, placeholder) =>
-  mediaUrl(item.medias?.find((m) => m.tipe_file === 'image')?.url_file) || placeholder;
+  mediaUrl(item.medias?.find((m) => m.tipe_file === 'image')?.url_file) ||
+  placeholder;
 
 // Badge kecil: jurusan + status kalau belum disetujui
 const unitLabel = (item) => {
@@ -88,7 +112,8 @@ const mapProdukRow = (p) => ({
   description: p.deskripsi || '',
   image: firstImage(p, PLACEHOLDER.produk),
   availabilityStatus: p.status_ketersediaan || 'ready',
-  offeringsType: p.tipe_transaksi === 'sewa' ? 'productBooking' : 'productOrder',
+  offeringsType:
+    p.tipe_transaksi === 'sewa' ? 'productBooking' : 'productOrder',
   _raw: p,
 });
 
@@ -128,8 +153,71 @@ const fetchList = async (path) => {
   return res.data?.data?.data ?? [];
 };
 
+const normalize = (value) =>
+  String(value ?? '')
+    .trim()
+    .toLowerCase();
+
+const matchesJurusan = (jurusan, filter) => {
+  if (filter === 'all') return true;
+
+  return normalize(jurusan).includes(normalize(filter));
+};
+
+const matchesProdukStatus = (item, status) => {
+  if (status === 'all') return true;
+
+  const quantity = Number(item.kuantitas) || 0;
+
+  switch (status) {
+    case 'ready':
+      return item.status_ketersediaan === 'ready' && quantity > 0;
+
+    case 'warning':
+      return quantity > 0 && quantity <= LOW_STOCK_LIMIT;
+
+    case 'empty':
+      return quantity === 0;
+
+    default:
+      return true;
+  }
+};
+
+const matchesCapacity = (capacity, filter) => {
+  if (filter === 'all') return true;
+
+  const value = Number(capacity) || 0;
+
+  switch (filter) {
+    case '1-10':
+      return value >= 1 && value <= 10;
+
+    case '11-20':
+      return value >= 11 && value <= 20;
+
+    case '21-50':
+      return value >= 21 && value <= 50;
+
+    case '51+':
+      return value >= 51;
+
+    default:
+      return true;
+  }
+};
+
 export default function CatalogManagement() {
   const navigate = useNavigate();
+  const productGridRef = useRef(null);
+
+  const { ref: sectionRef, isInView } = useInView();
+
+  const columns = useResponsiveColumns([
+    { maxWidth: 640, columns: 1 },
+    { maxWidth: 1024, columns: 2 },
+    { maxWidth: Infinity, columns: 3 },
+  ]);
 
   const [selectedOfferType, setSelectedOfferType] = useState('produk');
   const [editingProduk, setEditingProduk] = useState(null);
@@ -183,10 +271,14 @@ export default function CatalogManagement() {
 
     const newThisMonth = raw.produk.filter((p) => {
       const d = new Date(p.created_at);
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      return (
+        d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+      );
     }).length;
 
-    const approved = raw.produk.filter((p) => p.status_verifikasi === 'disetujui');
+    const approved = raw.produk.filter(
+      (p) => p.status_verifikasi === 'disetujui'
+    );
     const ready = approved.filter(
       (p) => !/pre/i.test(p.status_ketersediaan || '') && Number(p.kuantitas) > 0
     ).length;
@@ -206,17 +298,84 @@ export default function CatalogManagement() {
       jasa: mapJasaRow,
     }[selectedOfferType];
 
-    const keyword = String(filters.search || '').trim().toLowerCase();
+    const keyword = normalize(filters.search);
 
-    return (raw[selectedOfferType] || [])
-      .map(mapper)
-      .filter(
-        (item) =>
-          !keyword ||
-          item.name?.toLowerCase().includes(keyword) ||
-          item.category?.toLowerCase().includes(keyword)
-      );
-  }, [raw, selectedOfferType, filters.search]);
+    return (raw[selectedOfferType] || []).map(mapper).filter((item) => {
+      const original = item._raw;
+
+      // Search
+      const matchesSearch =
+        !keyword ||
+        normalize(item.name).includes(keyword) ||
+        normalize(item.category).includes(keyword);
+
+      if (!matchesSearch) return false;
+
+      // Filter produk
+      if (selectedOfferType === 'produk') {
+        const matchesCategory =
+          filters.category === 'all' ||
+          normalize(original.jenis_produk).includes(
+            normalize(filters.category)
+          );
+
+        const matchesType =
+          filters.type === 'all' ||
+          (filters.type === 'rent'
+            ? original.tipe_transaksi === 'sewa'
+            : original.tipe_transaksi !== 'sewa');
+
+        const matchesStatus = matchesProdukStatus(original, filters.status);
+
+        const matchesDepartment = matchesJurusan(
+          original.user?.jurusan,
+          filters.jurusan
+        );
+
+        return (
+          matchesCategory && matchesType && matchesStatus && matchesDepartment
+        );
+      }
+
+      // Filter ruangan
+      if (selectedOfferType === 'ruangan') {
+        const roomType = normalize(original.jenis_ruangan);
+
+        const matchesType =
+          filters.type === 'all' ||
+          (filters.type === 'meeting'
+            ? roomType.includes('rapat')
+            : roomType.includes('aula'));
+
+        const matchesRoomCapacity = matchesCapacity(
+          original.kapasitas,
+          filters.capacity
+        );
+
+        return matchesType && matchesRoomCapacity;
+      }
+
+      // Filter jasa
+      if (selectedOfferType === 'jasa') {
+        const serviceType = normalize(original.jenis_jasa?.nama_jenis_jasa);
+
+        const matchesType =
+          filters.type === 'all' ||
+          (filters.type === 'consultation'
+            ? serviceType.includes('konsultasi')
+            : serviceType.includes('pengujian'));
+
+        const matchesDepartment = matchesJurusan(
+          original.user?.jurusan,
+          filters.jurusan
+        );
+
+        return matchesType && matchesDepartment;
+      }
+
+      return true;
+    });
+  }, [raw, selectedOfferType, filters]);
 
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(selectedData, 12);
@@ -230,7 +389,9 @@ export default function CatalogManagement() {
       const idKey = ID_KEY[selectedOfferType];
       setRaw((prev) => ({
         ...prev,
-        [selectedOfferType]: prev[selectedOfferType].filter((r) => r[idKey] !== item.id),
+        [selectedOfferType]: prev[selectedOfferType].filter(
+          (r) => r[idKey] !== item.id
+        ),
       }));
     } catch (err) {
       alert(err.response?.data?.message || 'Gagal menghapus data.');
@@ -249,49 +410,79 @@ export default function CatalogManagement() {
   };
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} ref={sectionRef}>
       <div className={styles.statGrid}>
-        <StatCard
-          variant="primary"
-          title="Total Katalog Terdaftar"
-          count={stats.total}
-          subtext={`+${stats.newThisMonth} Produk baru bulan ini`}
-          icon={Package}
-          subtextLeftIcon={TrendingUp}
-        />
-        <StatCard
-          title="Katalog Terjual"
-          count={0}
-          subtext="Produk terjual"
-          icon={PackageCheck}
-          iconVariant="blue"
-          subtextLeftIcon={CheckCircle2}
-        />
-        <StatCard
-          title="Katalog Siap Jual"
-          count={stats.ready}
-          subtext="Produk Siap"
-          icon={PackageCheck}
-          iconVariant="green"
-          subtextLeftIcon={CheckCircle2}
-        />
-        <StatCard
-          title="Stok Menipis"
-          count={stats.low}
-          subtext="Perlu restok"
-          icon={TriangleAlert}
-          iconVariant="orange"
-          subtextLeftIcon={AlertCircle}
-          subtextIconColor="#FF0000"
-        />
-        <StatCard
-          title="Katalog Habis"
-          count={stats.empty}
-          subtext="Yah abis"
-          icon={XCircle}
-          iconVariant="red"
-          subtextLeftIcon={Frown}
-        />
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.1s' }}
+        >
+          <StatCard
+            variant="primary"
+            title="Total Katalog Terdaftar"
+            count={stats.total}
+            subtext={`+${stats.newThisMonth} Produk baru bulan ini`}
+            icon={Package}
+            subtextLeftIcon={TrendingUp}
+            animationDelay={0.1}
+          />
+        </div>
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.25s' }}
+        >
+          <StatCard
+            title="Katalog Terjual"
+            count={0}
+            subtext="Produk terjual"
+            icon={PackageCheck}
+            iconVariant="blue"
+            subtextLeftIcon={CheckCircle2}
+            animationDelay={0.25}
+          />
+        </div>
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.4s' }}
+        >
+          <StatCard
+            title="Katalog Siap Jual"
+            count={stats.ready}
+            subtext="Produk Siap"
+            icon={PackageCheck}
+            iconVariant="green"
+            subtextLeftIcon={CheckCircle2}
+            animationDelay={0.4}
+          />
+        </div>
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.55s' }}
+        >
+          <StatCard
+            title="Stok Menipis"
+            count={stats.low}
+            subtext="Perlu restok"
+            icon={TriangleAlert}
+            iconVariant="orange"
+            subtextLeftIcon={AlertCircle}
+            subtextIconColor="#FF0000"
+            animationDelay={0.55}
+          />
+        </div>
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.7s' }}
+        >
+          <StatCard
+            title="Katalog Habis"
+            count={stats.empty}
+            subtext="Yah abis"
+            icon={XCircle}
+            iconVariant="red"
+            subtextLeftIcon={Frown}
+            animationDelay={0.7}
+          />
+        </div>
       </div>
 
       {stats.low > 0 && (
@@ -305,55 +496,86 @@ export default function CatalogManagement() {
       )}
 
       <div className={styles.cardContainer}>
-        <OrderFilterBar
-          showCreateButton={true}
-          createButtonLabel="Tambah Produk Baru"
-          showRadioCards={true}
-          radioOptions={offerTypeOptions}
-          selectedRadioValue={selectedOfferType}
-          onRadioChange={setSelectedOfferType}
-          showDropdowns={true}
-          variant="catalog"
-          onCreateClick={() => navigate(ROUTES.CATALOG_SUBMISSION)}
-          onFilterChange={setFilters}
-        />
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.2s' }}
+        >
+          <OrderFilterBar
+            showCreateButton={true}
+            createButtonLabel="Tambah Produk Baru"
+            showRadioCards={true}
+            radioOptions={offerTypeOptions}
+            selectedRadioValue={selectedOfferType}
+            onRadioChange={setSelectedOfferType}
+            showDropdowns={true}
+            searchPlaceholder="Cari nama atau jenis produk, ruangan, dan jasa"
+            variant="catalog"
+            onCreateClick={() => navigate(ROUTES.CATALOG_SUBMISSION)}
+            onFilterChange={setFilters}
+          />
+        </div>
 
         {loading ? (
-          <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat katalog...</p>
-        ) : error ? (
-          <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error}</p>
-        ) : paginatedData.length === 0 ? (
-          <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
-            Belum ada katalog yang diajukan.
-          </p>
+          <CatalogGridSkeleton />
         ) : (
-          <div className={styles.produkGrid}>
-            {paginatedData.map((item) =>
-              selectedOfferType === 'ruangan' ? (
-                <RuanganCard
-                  key={item.id}
-                  item={item}
-                  isAdmin={true}
-                  onEdit={(r) => setEditingRuangan(r)}
-                  onDelete={handleDelete}
-                />
-              ) : selectedOfferType === 'jasa' ? (
-                <JasaCard
-                  key={item.id}
-                  item={item}
-                  isAdmin={true}
-                  onEdit={(j) => setEditingJasa(j)}
-                  onDelete={handleDelete}
-                />
-              ) : (
-                <ProdukCard
-                  key={item.id}
-                  item={item}
-                  isAdmin={true}
-                  onEdit={(p) => setEditingProduk(p)}
-                  onDelete={handleDelete}
-                />
-              )
+          <div
+            key={selectedOfferType}
+            className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.1s' }}
+          >
+            {error ? (
+              <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>
+                {error}
+              </p>
+            ) : paginatedData.length === 0 ? (
+              <p
+                style={{ padding: '2rem', textAlign: 'center', color: '#666' }}
+              >
+                Belum ada katalog yang diajukan.
+              </p>
+            ) : (
+              <div ref={productGridRef} className={styles.produkGrid}>
+                {paginatedData.map((item, index) => {
+                  const rowIndex = Math.floor(index / columns);
+                  const itemIndex = index % columns;
+                  const stage = rowIndex + itemIndex;
+
+                  return (
+                    <div
+                      key={item.id}
+                      className={`${styles.produkCard} ${
+                        isInView ? 'slide-down' : ''
+                      }`}
+                      style={{
+                        animationDelay: `${0.3 + stage * 0.3}s`,
+                      }}
+                    >
+                      {selectedOfferType === 'ruangan' ? (
+                        <RuanganCard
+                          item={item}
+                          isAdmin={true}
+                          onEdit={(r) => setEditingRuangan(r)}
+                          onDelete={handleDelete}
+                        />
+                      ) : selectedOfferType === 'jasa' ? (
+                        <JasaCard
+                          item={item}
+                          isAdmin={true}
+                          onEdit={(j) => setEditingJasa(j)}
+                          onDelete={handleDelete}
+                        />
+                      ) : (
+                        <ProdukCard
+                          item={item}
+                          isAdmin={true}
+                          onEdit={(p) => setEditingProduk(p)}
+                          onDelete={handleDelete}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         )}
@@ -376,10 +598,10 @@ export default function CatalogManagement() {
       )}
 
       {editingJasa && (
-        <EditJasaModal 
-          item={editingJasa} 
-          onClose={() => setEditingJasa(null)} 
-          onSaved={handleSaved('jasa')} 
+        <EditJasaModal
+          item={editingJasa}
+          onClose={() => setEditingJasa(null)}
+          onSaved={handleSaved('jasa')}
         />
       )}
 
@@ -389,7 +611,16 @@ export default function CatalogManagement() {
           totalPages={totalPages}
           totalItems={totalItems}
           itemsPerPage={12}
-          onPageChange={onPageChange}
+          onPageChange={(page) => {
+            onPageChange(page);
+
+            requestAnimationFrame(() => {
+              productGridRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+              });
+            });
+          }}
           className={styles.paginationWrapper}
         />
       )}

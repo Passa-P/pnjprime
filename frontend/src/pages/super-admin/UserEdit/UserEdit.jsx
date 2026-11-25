@@ -1,7 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Save } from 'lucide-react';
 
+import useInView from '@/hooks/useInView';
+import UserEditSkeleton from './UserEditSkeleton';
 import Button from '@/components/ui/Button/Button';
 import Alert from '@/components/ui/Alert/Alert';
 import UserHeaderCard from '@/features/user/components/UserHeaderCard/UserHeaderCard';
@@ -19,6 +21,9 @@ import styles from './UserEdit.module.css';
 export default function UserEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const passwordSectionRef = useRef(null);
+  const { ref: sectionRef, isInView } = useInView();
 
   const [roleOptions, setRoleOptions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -39,6 +44,15 @@ export default function UserEdit() {
     confirmPassword: '',
     isActive: true,
   });
+
+  useEffect(() => {
+    if (!isLoading && location.hash === '#reset-password') {
+      passwordSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }, [isLoading, location.hash]);
 
   // Ambil role options dan data detail user
   useEffect(() => {
@@ -75,7 +89,8 @@ export default function UserEdit() {
       .catch((err) => {
         if (!isMounted) return;
         setServerError(
-          err.response?.data?.message || 'Gagal memuat data pengguna untuk diedit.'
+          err.response?.data?.message ||
+            'Gagal memuat data pengguna untuk diedit.'
         );
       })
       .finally(() => {
@@ -108,7 +123,10 @@ export default function UserEdit() {
       const updated = { ...prev, [key]: value };
 
       if (key === 'confirmPassword' || key === 'password') {
-        if (updated.confirmPassword && updated.confirmPassword !== updated.password) {
+        if (
+          updated.confirmPassword &&
+          updated.confirmPassword !== updated.password
+        ) {
           setFieldErrors((prevErr) => ({
             ...prevErr,
             confirmPassword: 'Password dan konfirmasi password tidak cocok.',
@@ -139,7 +157,8 @@ export default function UserEdit() {
     setServerError('');
 
     const errs = {};
-    if (!formData.nama_user?.trim()) errs.nama_user = 'Nama lengkap wajib diisi.';
+    if (!formData.nama_user?.trim())
+      errs.nama_user = 'Nama lengkap wajib diisi.';
     if (!formData.email?.trim()) errs.email = 'Alamat email wajib diisi.';
     if (!formData.id_role) errs.id_role = 'Role wajib dipilih.';
 
@@ -198,43 +217,61 @@ export default function UserEdit() {
   };
 
   if (isLoading) {
-    return (
-      <div className={styles.container}>
-        <p style={{ padding: '2rem', textAlign: 'center' }}>
-          Memuat data pengguna...
-        </p>
-      </div>
-    );
+    return <UserEditSkeleton />;
   }
 
   return (
-    <form onSubmit={handleSubmit} className={styles.container}>
+    <form ref={sectionRef} onSubmit={handleSubmit} className={styles.container}>
       {serverError && <Alert type="error">{serverError}</Alert>}
 
-      <UserHeaderCard
-        user={headerUserData}
-        variant="edit"
-        onBack={() => navigate(-1)}
-      />
+      <div
+        className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+        style={{ animationDelay: '0s' }}
+      >
+        <UserHeaderCard
+          user={headerUserData}
+          variant="edit"
+          onBack={() => navigate(-1)}
+          passwordSectionRef={passwordSectionRef}
+        />
+      </div>
 
-      <UserPersonalInfoForm
-        formData={formData}
-        errors={fieldErrors}
-        onFormChange={handleFormChange}
-        variant="edit"
-        isEdit
-      />
+      <div
+        className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+        style={{ animationDelay: '0.2s' }}
+      >
+        <UserPersonalInfoForm
+          formData={formData}
+          errors={fieldErrors}
+          onFormChange={handleFormChange}
+          isInView={isInView}
+          animationDelay={0.2}
+          variant="edit"
+          isEdit
+        />
+      </div>
 
-      <UserAccountInfoForm
-        formData={formData}
-        errors={fieldErrors}
-        roleOptions={roleOptions}
-        onFormChange={handleFormChange}
-        variant="edit"
-        isEdit
-      />
+      <div
+        className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+        style={{ animationDelay: '1s' }}
+      >
+        <UserAccountInfoForm
+          formData={formData}
+          errors={fieldErrors}
+          roleOptions={roleOptions}
+          onFormChange={handleFormChange}
+          isInView={isInView}
+          animationDelay={1}
+          variant="edit"
+          isEdit
+          passwordSectionRef={passwordSectionRef}
+        />
+      </div>
 
-      <div className={styles.actionCard}>
+      <div
+        className={`${styles.actionCard} ${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+        style={{ animationDelay: '2.4s' }}
+      >
         <Button
           type="button"
           variant="outlineYellowDarkText"

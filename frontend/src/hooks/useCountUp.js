@@ -6,20 +6,38 @@ export default function useCountUp(target, duration = 1500) {
 
   useEffect(() => {
     let startTimestamp = null;
+    let lastUpdate = 0;
+    let animationFrame;
+    let currentValue = 0;
 
     const step = (timestamp) => {
       if (!startTimestamp) startTimestamp = timestamp;
 
-      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      const elapsed = timestamp - startTimestamp;
+      const progress = Math.min(elapsed / duration, 1);
 
-      setCount(Math.floor(progress * target));
+      // Jeda update semakin panjang menjelang akhir
+      const interval = 20 + Math.pow(progress, 3) * 350;
+
+      if (elapsed - lastUpdate >= interval || progress === 1) {
+        const easedProgress = 1 - Math.pow(1 - progress, 3);
+
+        currentValue = Math.floor(easedProgress * target);
+        setCount(currentValue);
+
+        lastUpdate = elapsed;
+      }
 
       if (progress < 1) {
-        window.requestAnimationFrame(step);
+        animationFrame = requestAnimationFrame(step);
+      } else {
+        setCount(target);
       }
     };
 
-    window.requestAnimationFrame(step);
+    animationFrame = requestAnimationFrame(step);
+
+    return () => cancelAnimationFrame(animationFrame);
   }, [target, duration]);
 
   return count;

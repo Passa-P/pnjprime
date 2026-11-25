@@ -1,142 +1,241 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { ROUTES } from '@/constants/routes.constants';
+import useInView from '@/hooks/useInView';
+
 import Pagination from '@/components/ui/Pagination/Pagination';
 import Alert from '@/components/ui/Alert/Alert';
 import UserFilterBar from '@/features/user/components/UserFilterBar/UserFilterBar';
 import UserTable from '@/features/user/components/UserTable/UserTable';
+
 import {
   getUsersApi,
   deleteUserApi,
   toggleUserStatusApi,
   getRolesApi,
 } from '@/features/user/services/userService';
+
 import usePermissions from '@/features/auth/hooks/usePermissions';
 
 import styles from './UserManagement.module.css';
 
 const ITEMS_PER_PAGE = 10;
+const FETCH_PER_PAGE = 100;
 
 const INITIAL_FILTERS = {
   search: '',
   role: 'all',
   status: 'all',
-  startDate: '',
-  endDate: '',
+  createdDate: '',
+};
+
+const normalize = (value) =>
+  String(value ?? '')
+    .toLowerCase()
+    .trim()
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ');
+
+const getRoleName = (user) =>
+  user.nama_role ??
+  user.role?.nama_role ??
+  user.role?.name ??
+  (typeof user.role === 'string' ? user.role : '') ??
+  '';
+
+const isCreatedOnDate = (user, selectedDate) => {
+  if (!selectedDate || !user.created_at) return !selectedDate;
+
+  const date = new Date(user.created_at);
+
+  if (Number.isNaN(date.getTime())) return false;
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}` === selectedDate;
 };
 
 export default function UserManagement() {
   const navigate = useNavigate();
+  const { ref: sectionRef, isInView } = useInView();
+
   const { hasPermission } = usePermissions();
 
   const canCreate = hasPermission('USER_CREATE', 'tambah');
   const canEdit = hasPermission('USER_EDIT', 'ubah');
   const canDelete = hasPermission('USER_DELETE', 'hapus');
 
-  const [users, setUsers] = useState([]);
+  const [allUsers, setAllUsers] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [roleOptions, setRoleOptions] = useState([]);
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  // Ambil master roles dari API
+  const [tableAnimationKey, setTableAnimationKey] = useState(0);
+
+  const tableRef = useRef(null);
+
+  const filterDelay = 0.1;
+  const tableDelay = filterDelay + 0.2;
+  const paginationDelay = tableDelay + 0.4;
+
+  // Fetch seluruh halaman pengguna
+  const fetchAllUsers = async (showLoading = true) => {
+    if (showLoading) setIsLoading(true);
+    setError('');
+
+    try {
+      const firstResponse = await getUsersApi({
+        page: 1,
+        per_page: FETCH_PER_PAGE,
+      });
+
+      const firstPage = firstResponse.data;
+      let users = firstPage.data || [];
+
+      for (let page = 2; page <= (firstPage.last_page || 1); page++) {
+        const response = await getUsersApi({
+          page,
+          per_page: FETCH_PER_PAGE,
+        });
+
+        users = users.concat(response.data.data || []);
+      }
+
+      setAllUsers(users);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Gagal memuat data pengguna.');
+    } finally {
+      if (showLoading) setIsLoading(false);
+    }
+  };
+
+  // Fetch awal
   useEffect(() => {
+    fetchAllUsers();
+
     getRolesApi()
       .then((res) => {
-        const opts = [
+        setRoleOptions([
           { value: 'all', label: 'Semua Role' },
-          ...(res.data || []).map((r) => ({
-            value: r.nama_role,
-            label: r.nama_role,
+          ...(res.data || []).map((role) => ({
+            value: role.nama_role,
+            label: role.nama_role,
           })),
-        ];
-        setRoleOptions(opts);
+        ]);
       })
       .catch(() => {});
   }, []);
 
-  const fetchUsers = useCallback(async () => {
-    setIsLoading(true);
-    setError('');
-    try {
-      const params = {
-        page: currentPage,
-        per_page: ITEMS_PER_PAGE,
-      };
+  // Filtering frontend
+  const filteredUsers = allUsers.filter((user) => {
+    const search = normalize(filters.search);
+    const role = normalize(getRoleName(user));
+    const status = normalize(user.status);
 
-      if (filters.search?.trim()) {
-        params.search = filters.search.trim();
-      }
+    const matchesSearch = [
+      user.nama_user,
+      user.email,
+      user.id_user,
+      getRoleName(user),
+    ].some((value) => normalize(value).includes(search));
 
-      if (filters.role && filters.role !== 'all') {
-        params.role = filters.role;
-      }
+    const matchesRole =
+      filters.role === 'all' || role === normalize(filters.role);
 
-      if (filters.status && filters.status !== 'all') {
-        params.status =
-          filters.status === 'active'
-            ? 'aktif'
-            : filters.status === 'inactive'
-            ? 'nonaktif'
-            : filters.status;
-      }
+    const matchesStatus =
+      filters.status === 'all' ||
+      (normalize(filters.status) === 'active'
+        ? ['aktif', 'active'].includes(status)
+        : normalize(filters.status) === 'inactive'
+          ? ['nonaktif', 'non aktif', 'inactive'].includes(status)
+          : status === normalize(filters.status));
 
-      const res = await getUsersApi(params);
-      const paginated = res.data;
+    const matchesDate = isCreatedOnDate(user, filters.createdDate);
 
-      setUsers(paginated.data || []);
-      setTotalPages(paginated.last_page || 1);
-      setTotalItems(paginated.total || 0);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Gagal memuat data pengguna.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [currentPage, filters]);
+    return (
+      (!search || matchesSearch) && matchesRole && matchesStatus && matchesDate
+    );
+  });
 
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+  // Pagination frontend
+  const totalItems = filteredUsers.length;
+  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
 
-  useEffect(() => {
-    if (!successMsg) return;
-    const timer = setTimeout(() => setSuccessMsg(''), 4000);
-    return () => clearTimeout(timer);
-  }, [successMsg]);
+  const paginatedUsers = filteredUsers.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
+  // Scroll ke table
+  const scrollToTable = () => {
+    requestAnimationFrame(() => {
+      tableRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  };
+
+  // Filter handlers
   const handleFilterChange = (key, value) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
+    setFilters((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+
     setCurrentPage(1);
+
+    // Search tidak memicu remount atau animasi ulang.
+    // Filter lainnya memicu animasi ulang pada baris.
+    if (key !== 'search') {
+      setTableAnimationKey((prev) => prev + 1);
+    }
   };
 
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTERS);
     setCurrentPage(1);
+    setTableAnimationKey((prev) => prev + 1);
   };
 
+  // Pagination handler
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    setTableAnimationKey((prev) => prev + 1);
+    scrollToTable();
+  };
+
+  // Hapus pengguna
   const handleDelete = async (userId) => {
-    if (!window.confirm('Apakah Anda yakin ingin menghapus pengguna ini?')) return;
+    if (!window.confirm('Apakah Anda yakin ingin menghapus pengguna ini?')) {
+      return;
+    }
+
     try {
       await deleteUserApi(userId);
       setSuccessMsg('Pengguna berhasil dihapus dari sistem.');
-      fetchUsers();
+      await fetchAllUsers(false);
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menghapus pengguna.');
     }
   };
 
+  // Ubah status pengguna
   const handleToggleStatus = async (user) => {
-    const isCurrentlyActive = String(user.status).toLowerCase() === 'aktif';
-    const actionLabel = isCurrentlyActive ? 'menonaktifkan' : 'mengaktifkan';
+    const status = normalize(user.status);
+    const isActive = ['aktif', 'active'].includes(status);
+    const action = isActive ? 'menonaktifkan' : 'mengaktifkan';
 
     if (
       !window.confirm(
-        `Apakah Anda yakin ingin ${actionLabel} pengguna "${user.nama_user}"?`
+        `Apakah Anda yakin ingin ${action} pengguna "${user.nama_user}"?`
       )
     ) {
       return;
@@ -145,48 +244,88 @@ export default function UserManagement() {
     try {
       const res = await toggleUserStatusApi(user.id_user);
       setSuccessMsg(res.message || 'Status pengguna berhasil diperbarui.');
-      fetchUsers();
+      await fetchAllUsers(false);
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal mengubah status pengguna.');
+      setError(
+        err.response?.data?.message || 'Gagal mengubah status pengguna.'
+      );
     }
   };
+
+  // Success message timeout
+  useEffect(() => {
+    if (!successMsg) return;
+
+    const timer = setTimeout(() => setSuccessMsg(''), 4000);
+    return () => clearTimeout(timer);
+  }, [successMsg]);
+
+  // Pastikan halaman tetap valid
+  useEffect(() => {
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   return (
     <div className={styles.pageWrapper}>
       {error && <Alert type="error">{error}</Alert>}
       {successMsg && <Alert type="success">{successMsg}</Alert>}
 
-      <div className={styles.mainCard}>
-        <UserFilterBar
-          title="Daftar Pengguna"
-          totalUsers={totalItems}
-          filters={filters}
-          roleOptions={roleOptions.length > 0 ? roleOptions : undefined}
-          showCreateButton={canCreate}
-          onFilterChange={handleFilterChange}
-          onReset={handleResetFilters}
-          onCreateClick={() => navigate(ROUTES.USER_CREATE)}
-        />
+      <div ref={sectionRef} className={styles.mainCard}>
+        {/* Filter Bar */}
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: `${filterDelay}s` }}
+        >
+          <UserFilterBar
+            title="Daftar Pengguna"
+            totalUsers={totalItems}
+            filters={filters}
+            roleOptions={roleOptions.length > 0 ? roleOptions : undefined}
+            showCreateButton={canCreate}
+            onFilterChange={handleFilterChange}
+            onReset={handleResetFilters}
+            onCreateClick={() => navigate(ROUTES.USER_CREATE)}
+          />
+        </div>
 
-        <UserTable
-          users={users}
-          isLoading={isLoading}
-          canEdit={canEdit}
-          canDelete={canDelete}
-          onToggleStatus={handleToggleStatus}
-          onDelete={handleDelete}
-        />
+        {/* Table */}
+        <div
+          ref={tableRef}
+          className={`${styles.animationItem} ${styles.tableWrapper} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: `${tableDelay}s` }}
+        >
+          <UserTable
+            key={tableAnimationKey}
+            users={paginatedUsers}
+            isLoading={isLoading}
+            canEdit={canEdit}
+            canDelete={canDelete}
+            onToggleStatus={handleToggleStatus}
+            onDelete={handleDelete}
+            isInView={isInView}
+            animationDelay={tableAnimationKey > 0 ? 0 : tableDelay + 0.3}
+          />
+        </div>
       </div>
 
       {totalPages > 1 && (
-        <Pagination
-          className={styles.pagination}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          itemsPerPage={ITEMS_PER_PAGE}
-          onPageChange={setCurrentPage}
-        />
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: `${paginationDelay}s` }}
+        >
+          <Pagination
+            className={styles.pagination}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            itemsPerPage={ITEMS_PER_PAGE}
+            onPageChange={handlePageChange}
+          />
+        </div>
       )}
     </div>
   );

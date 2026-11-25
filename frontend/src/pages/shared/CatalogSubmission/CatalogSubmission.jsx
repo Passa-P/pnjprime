@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Package,
   Building2,
@@ -23,6 +23,8 @@ import Button from '@/components/ui/Button/Button';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
 import apiClient from '@/lib/apiClient';
 
+import useInView from '@/hooks/useInView';
+import Alert from '@/components/ui/Alert/Alert';
 import ProdukIdentityForm from '@/features/produk/components/management/ProdukIdentityForm/ProdukIdentityForm';
 import ProdukPricingForm from '@/features/produk/components/management/ProdukPricingForm/ProdukPricingForm';
 import RuanganIdentityForm from '@/features/ruangan/components/management/RuanganIdentityForm/RuanganIdentityForm';
@@ -85,13 +87,32 @@ export default function CatalogSubmission() {
   const isAdminP3M = user?.role === ROLES.ADMIN_P3M;
   const isAdminRtpu = user?.role === ROLES.ADMIN_RTPU;
   const navigate = useNavigate();
+  const alertRef = useRef(null);
+  const { ref: sectionRef, isInView } = useInView();
 
+  const [error, setError] = useState('');
   const [layananType, setLayananType] = useState('produk');
+  const [isTypeChanged, setIsTypeChanged] = useState(false);
+
+  const handleLayananTypeChange = (value) => {
+    setIsTypeChanged(true);
+    setLayananType(value);
+  };
+
   const [images, setImages] = useState([]);
   const [videoLink, setVideoLink] = useState('');
   const [activeTab, setActiveTab] = useState('desc');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dateText, setDateText] = useState(formatTanggalHariIni);
+
+  useEffect(() => {
+    if (error && alertRef.current) {
+      alertRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }
+  }, [error]);
 
   // Cek tiap menit supaya tanggal berganti otomatis saat lewat tengah malam
   useEffect(() => {
@@ -119,9 +140,9 @@ export default function CatalogSubmission() {
   });
 
   const isCustomProduk =
-  layananType === 'produk' &&
-  produkForm.category === 'featured' &&
-  /custom/i.test(produkForm.status || '');
+    layananType === 'produk' &&
+    produkForm.category === 'featured' &&
+    /custom/i.test(produkForm.status || '');
 
   const [ruanganForm, setRuanganForm] = useState({
     name: '',
@@ -169,16 +190,26 @@ export default function CatalogSubmission() {
 
   //  FUNGSI SUBMIT KE API (DIPERBAIKI)
   const handleSubmit = async () => {
+    // Validasi sebelum mulai submit
     if (layananType === 'produk' && isAdminRtpu && !produkForm.department) {
-      alert('Pilih Jurusan/Unit asal produk terlebih dahulu.');
+      setError('Pilih Jurusan/Unit asal produk terlebih dahulu.');
       return;
     }
+
+    if (layananType === 'jasa' && !jasaForm.typeId) {
+      setError('Pilih Jenis Jasa terlebih dahulu.');
+      return;
+    }
+
     try {
       setIsSubmitting(true);
+      setError('');
+
       const formData = new FormData();
 
       // Tentukan endpoint berdasarkan tipe layanan
       let endpoint = '';
+
       if (layananType === 'produk') {
         endpoint = '/produk';
         formData.append('nama_produk', produkForm.name);
@@ -194,7 +225,7 @@ export default function CatalogSubmission() {
           isCustomProduk ? 0 : produkForm.sellPrice || produkForm.rentPrice || 0
         );
         formData.append('kuantitas', isCustomProduk ? 0 : produkForm.stock);
-        formData.append('kuantitas', produkForm.stock);
+        // formData.append('kuantitas', produkForm.stock);
         formData.append(
           'tipe_transaksi',
           produkForm.category === 'featured' ? 'jual' : 'sewa'
@@ -229,17 +260,11 @@ export default function CatalogSubmission() {
         formData.append('status', 'aktif');
       }
 
-      if (layananType === 'jasa' && !jasaForm.typeId) {
-        alert('Pilih Jenis Jasa terlebih dahulu.');
-        setIsSubmitting(false);
-        return;
-      }
-
       if (videoLink.trim() !== '') {
         formData.append('video_link', videoLink.trim());
       }
 
-      // 👇 PISAHKAN GAMBAR DAN VIDEO SAAT MENGIRIM 👇
+      // PISAHKAN GAMBAR DAN VIDEO SAAT MENGIRIM 
       images.forEach((media) => {
         if (media.file) {
           if (media.type === 'video') {
@@ -258,7 +283,15 @@ export default function CatalogSubmission() {
       alert('Data berhasil disimpan!');
       navigate('/manajemen-katalog');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menyimpan data.');
+      console.error(err);
+
+      const validationErrors = err.response?.data?.errors;
+
+      setError(
+        validationErrors
+          ? Object.values(validationErrors).flat().join(' ')
+          : err.response?.data?.message || 'Gagal menyimpan data.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -267,16 +300,26 @@ export default function CatalogSubmission() {
   return (
     <>
       {isAdminP3M && (
-        <DashboardHero
-          userName="Admin P3M"
-          dateText={dateText}
-          monitoringChips={submissionHeroChips}
-          variant="submission"
-        />
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.1s' }}
+        >
+          <DashboardHero
+            userName="Admin P3M"
+            dateText={dateText}
+            monitoringChips={submissionHeroChips}
+            variant="submission"
+          />
+        </div>
       )}
-      <div className={styles.container}>
+      <div className={styles.container} ref={sectionRef}>
         <div className={styles.transparentContainer}>
-          <div className={styles.sectionHeader}>
+          <div
+            className={`${styles.sectionHeader} ${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: isAdminP3M ? '0.3s' : '0.1s' }}
+          >
             <h2>
               {layananType === 'produk'
                 ? 'Tambah Produk'
@@ -293,25 +336,52 @@ export default function CatalogSubmission() {
             columns={3}
             options={layananTypeOptions}
             selectedValue={layananType}
-            onChange={setLayananType}
+            onChange={handleLayananTypeChange}
+            animateOptions
           />
 
           <div className={styles.mainGrid}>
-            <MultiImageUploader
-              images={images}
-              onChange={setImages}
-              label={
-                layananType === 'produk'
-                  ? 'Upload Foto Produk & Video'
-                  : layananType === 'ruangan'
-                    ? 'Upload Foto Ruangan & Video'
-                    : 'Upload Foto Jasa & Video'
-              }
-              videoLink={videoLink}
-              onVideoLinkChange={setVideoLink}
-            />
+            <div
+              key={`uploader-${layananType}`}
+              className={`${styles.animationItem} ${
+                isInView ? 'slide-down' : ''
+              }`}
+              style={{
+                animationDelay: isTypeChanged
+                  ? '0s'
+                  : isAdminP3M
+                    ? '1s'
+                    : '0.8s',
+              }}
+            >
+              <MultiImageUploader
+                images={images}
+                onChange={setImages}
+                label={
+                  layananType === 'produk'
+                    ? 'Upload Foto Produk & Video'
+                    : layananType === 'ruangan'
+                      ? 'Upload Foto Ruangan & Video'
+                      : 'Upload Foto Jasa & Video'
+                }
+                videoLink={videoLink}
+                onVideoLinkChange={setVideoLink}
+              />
+            </div>
 
-            <div className={styles.cardContainer}>
+            <div
+              key={`identity-${layananType}`}
+              className={`${styles.cardContainer} ${styles.animationItem} ${
+                isInView ? 'slide-down' : ''
+              }`}
+              style={{
+                animationDelay: isTypeChanged
+                  ? '0.1s'
+                  : isAdminP3M
+                    ? '1.2s'
+                    : '1s',
+              }}
+            >
               {layananType === 'produk' ? (
                 <ProdukIdentityForm
                   produkForm={produkForm}
@@ -335,7 +405,19 @@ export default function CatalogSubmission() {
         </div>
 
         {layananType !== 'jasa' && !isCustomProduk && (
-          <div className={styles.cardContainer}>
+          <div
+            key={`pricing-${layananType}`}
+            className={`${styles.cardContainer} ${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{
+              animationDelay: isTypeChanged
+                ? '0.2s'
+                : isAdminP3M
+                  ? '1.5s'
+                  : '1.3s',
+            }}
+          >
             {layananType === 'produk' ? (
               <ProdukPricingForm
                 produkForm={produkForm}
@@ -354,7 +436,23 @@ export default function CatalogSubmission() {
           </div>
         )}
 
-        <div className={styles.actionRow}>
+        {error && (
+          <div
+            ref={alertRef}
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+          >
+            <Alert type="error">{error}</Alert>
+          </div>
+        )}
+
+        <div
+          className={`${styles.actionRow} ${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          }`}
+          style={{ animationDelay: isAdminP3M ? '1.8s' : '1.6s' }}
+        >
           <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
             <ArrowLeft size={16} />
             Kembali

@@ -8,6 +8,7 @@ export default function ChartCard({
   data = [],
   labels = [],
   isRuangan = false,
+  animationDelay = 0,
 }) {
   const [activePoint, setActivePoint] = useState(null);
   const maxVal = Math.max(...data, 1);
@@ -17,7 +18,7 @@ export default function ChartCard({
 
   // Generate SVG smooth curve line points
   const pointsList = data.map((val, idx) => {
-    const x = (idx / (data.length - 1)) * 260 + 20;
+    const x = data.length === 1 ? 150 : (idx / (data.length - 1)) * 260 + 20;
     const y = 150 - ((val - minVal) / range) * 120;
     return { x, y };
   });
@@ -35,7 +36,10 @@ export default function ChartCard({
   };
 
   const linePathD = getCurvedPath(pointsList);
-  const areaPathD = `${linePathD} L 280,170 L 20,170 Z`;
+
+  const areaPathD = pointsList.length
+    ? `${linePathD} L 280,170 L 20,170 Z`
+    : '';
 
   return (
     <div className={styles.card}>
@@ -67,17 +71,35 @@ export default function ChartCard({
             </linearGradient>
           </defs>
 
-          <path d={areaPathD} fill={`url(#${gradientId})`} />
+          {/* Area gradient */}
+          {areaPathD && (
+            <path
+              d={areaPathD}
+              fill={`url(#${gradientId})`}
+              className={styles.animatedArea}
+              style={{
+                animationDelay: `${animationDelay + 0.3}s`,
+              }}
+            />
+          )}
 
-          <path
-            d={linePathD}
-            fill="none"
-            stroke="var(--color-secondary)"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
+          {/* Garis chart */}
+          {linePathD && (
+            <path
+              d={linePathD}
+              fill="none"
+              stroke="var(--color-secondary)"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              pathLength="1"
+              className={styles.animatedLine}
+              style={{
+                animationDelay: `${animationDelay}s`,
+              }}
+            />
+          )}
 
-          {/* Circle Points */}
+          {/* Titik chart */}
           {pointsList.map((pt, idx) => (
             <circle
               key={idx}
@@ -104,7 +126,7 @@ export default function ChartCard({
             />
           ))}
 
-          {/* Tooltip SVG */}
+          {/* Tooltip */}
           {activePoint && (
             <g transform={`translate(${activePoint.x}, ${activePoint.y - 12})`}>
               <rect

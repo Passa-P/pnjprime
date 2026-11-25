@@ -7,8 +7,12 @@ import {
   FlaskConical,
   History,
 } from 'lucide-react';
+
+import useInView from '@/hooks/useInView';
+import useResponsiveColumns from '@/hooks/useResponsiveColumns';
 import Card from '@/components/ui/Card/Card';
 import { ROUTES } from '@/constants/routes.constants';
+
 import styles from './LayananShortcut.module.css';
 
 const JASA = [
@@ -59,6 +63,13 @@ const JASA = [
 export default function LayananShortcut() {
   const navigate = useNavigate();
 
+  const { ref: sectionRef, isInView } = useInView();
+
+  const columns = useResponsiveColumns([
+    { maxWidth: 640, columns: 1 },
+    { maxWidth: Infinity, columns: 2 },
+  ]);
+
   return (
     <Card variant="default" className={styles.container}>
       <div className={styles.headerGroup}>
@@ -66,13 +77,23 @@ export default function LayananShortcut() {
         <p>Pilih layanan sesuai kebutuhan Anda.</p>
       </div>
 
-      <div className={styles.grid}>
-        {JASA.map((item) => {
+      <div ref={sectionRef} className={styles.grid}>
+        {JASA.map((item, index) => {
           const IconComponent = item.icon;
+
+          const rowIndex = Math.floor(index / columns);
+          const itemIndex = index % columns;
+          const stage = rowIndex + itemIndex;
+
           return (
             <div
               key={item.id}
-              className={styles.shortcutCard}
+              className={`${styles.shortcutCard} ${
+                isInView ? 'slide-down' : ''
+              }`}
+              style={{
+                animationDelay: `${0.9 + stage * 0.15}s`,
+              }}
               onClick={() =>
                 item.Rurl
                   ? window.open(item.Rurl, '_blank', 'noopener,noreferrer')
@@ -82,6 +103,7 @@ export default function LayananShortcut() {
               <div className={styles.iconWrapper}>
                 <IconComponent size={20} />
               </div>
+
               <div className={styles.textGroup}>
                 <span className={styles.itemTitle}>{item.title}</span>
                 <span className={styles.itemDesc}>{item.description}</span>

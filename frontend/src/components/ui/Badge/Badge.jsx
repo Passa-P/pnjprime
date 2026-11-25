@@ -7,12 +7,13 @@ export default function Badge({
   size = 'normal',
   icon: Icon,
   iconColor,
+  badgeWrapperStyle,
   className,
 }) {
   const isLarge = size === 'large';
 
   return (
-    <div className={styles.badgeWrapper}>
+    <div className={`${styles.badgeWrapper} ${badgeWrapperStyle}`}>
       <span
         className={`${styles.badge} ${styles[variant] || styles.default} ${
           styles[size] || ''

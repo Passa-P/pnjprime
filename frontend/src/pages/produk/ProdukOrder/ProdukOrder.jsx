@@ -47,6 +47,7 @@ export default function ProdukOrder() {
 
   const isAdmin = location.state?.isAdmin ?? false;
   const isDirektur = location.state?.isDirektur ?? false;
+  
   const [promoCode, setPromoCode] = useState('');
   const [paymentProof, setPaymentProof] = useState(null);
   const quantity = location.state?.quantity ?? 1;
@@ -116,6 +117,7 @@ export default function ProdukOrder() {
   const [paymentInfo, setPaymentInfo] = useState({ expiresAt: null, vaNumber: null });
   const [flowLoading, setFlowLoading] = useState(Boolean(location.state?.orderId));
   const [bookingStatus, setBookingStatus] = useState(location.state?.bookingStatus || 'pending');
+  // const [bookingStatus, setBookingStatus] = useState('approved');
   const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
   const [shippingOptions, setShippingOptions] = useState([]);
 
@@ -293,6 +295,10 @@ export default function ProdukOrder() {
   const isCustom = /custom/i.test(statusKetersediaan);
   const isPreOrder = /pre/i.test(statusKetersediaan) || isCustom;
   const isCustomApproved = isCustom && bookingStatus === 'approved';
+  // const statusKetersediaan = 'custom';
+  // const isPreOrder = true;
+  // const isCustom = true;
+  // const isCustomApproved = true;
 
   const stepLabels = isCustom
     ? ['Data Pesanan', 'Verifikasi Admin', 'Selesai']

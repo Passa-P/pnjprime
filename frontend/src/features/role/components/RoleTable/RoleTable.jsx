@@ -14,6 +14,7 @@ export default function RoleTable({
   onToggleStatus,
   onDelete,
   paginationProps,
+  isInView = false,
 }) {
   return (
     <div className={styles.tableResponsive}>
@@ -30,8 +31,16 @@ export default function RoleTable({
           </tr>
         </thead>
         <tbody>
-          {roles.map((role) => (
-            <tr key={role.id}>
+          {roles.map((role, index) => (
+            <tr
+              key={role.id}
+              className={`${styles.animatedRow} ${
+                isInView ? 'slide-down' : ''
+              }`}
+              style={{
+                animationDelay: `${index * 0.15}s`,
+              }}
+            >
               <td className={styles.bold}>{role.roleName}</td>
               <td className={styles.descCell}>{role.description}</td>
               <td className={`${styles.bold} ${styles.center}`}>

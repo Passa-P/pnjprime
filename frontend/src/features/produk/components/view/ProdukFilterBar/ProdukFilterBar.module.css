@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 40px;
+  gap: 24px;
   flex-wrap: wrap;
 }
 
@@ -22,6 +22,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .rightGroup {
@@ -29,15 +30,17 @@
   align-items: center;
   gap: 16px;
   flex: 1;
+  min-width: 0;
 }
 
 .searchContainer {
   flex: 1;
+  min-width: 180px;
 }
 
 .resetWrapper {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   flex-shrink: 0;
 }
 
@@ -58,6 +61,7 @@
   font-family: var(--font-sf);
   font-size: 14px;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .activeFilterLabel {
@@ -68,12 +72,91 @@
   color: var(--color-secondary-dark);
 }
 
-@media (max-width: 768px) {
-  .searchContainer {
-    min-width: 100%;
+/* Tablet */
+@media (max-width: 1024px) {
+  .filterBarCard {
+    margin-bottom: 24px;
+  }
+
+  .filterBarContainer {
+    gap: 14px;
+  }
+
+  .topRow {
+    gap: 16px;
+  }
+
+  .leftGroup {
+    gap: 10px;
   }
 
   .rightGroup {
+    gap: 10px;
+  }
+
+  .searchContainer {
+    min-width: 160px;
+  }
+
+  .totalText {
+    font-size: 13px;
+  }
+
+  .activeFilterRow {
+    font-size: 13px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .filterBarCard {
+    margin-bottom: 20px;
+  }
+
+  .filterBarContainer {
+    gap: 14px;
+  }
+
+  .topRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .leftGroup {
+    gap: 8px;
+  }
+
+  .rightGroup {
+    display: flex;
+    flex-wrap: wrap;
     width: 100%;
+    gap: 10px;
+  }
+
+  .searchContainer {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .resetWrapper {
+    flex-shrink: 0;
+  }
+
+  .resetButton {
+    width: 40px;
+    height: 40px;
+  }
+
+  .totalText {
+    flex: 1;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+  }
+
+  .activeFilterRow {
+    font-size: 12px;
+    line-height: 1.5;
   }
 }

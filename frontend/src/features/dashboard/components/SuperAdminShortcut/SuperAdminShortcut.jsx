@@ -10,25 +10,46 @@ const SHORTCUT_ROUTES = {
   'log-aktivitas': ROUTES.ACTIVITY_LOG,
 };
 
-export default function SuperAdminShortcut({ shortcuts = [] }) {
+export default function SuperAdminShortcut({
+  shortcuts = [],
+  isInView = false,
+  animationDelay = 0,
+}) {
   const navigate = useNavigate();
+
+  const diagonalOrder = [0, 1, 1, 2];
 
   return (
     <div className={styles.grid}>
-      {shortcuts.map((item) => {
+      {shortcuts.map((item, index) => {
         const IconComponent = item.icon;
 
         return (
           <div
             key={item.id}
-            className={styles.card}
-            onClick={() => navigate(SHORTCUT_ROUTES[item.id])}
+            className={`${styles.card} ${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{
+              animationDelay: `${
+                animationDelay + (diagonalOrder[index] ?? index) * 0.15
+              }s`,
+            }}
+            onClick={() =>
+              navigate(SHORTCUT_ROUTES[item.id], {
+                state:
+                  item.id === 'atur-akses' ? { scrollToAccess: true } : null,
+              })
+            }
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                navigate(SHORTCUT_ROUTES[item.id]);
+                navigate(SHORTCUT_ROUTES[item.id], {
+                  state:
+                    item.id === 'atur-akses' ? { scrollToAccess: true } : null,
+                });
               }
             }}
           >

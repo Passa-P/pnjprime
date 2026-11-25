@@ -30,7 +30,7 @@ export default function OrderFilterBar({
   onRadioChange,
   totalCatalog,
   totalSubmission,
-  searchPlaceholder = 'Cari nomor booking, ruangan, produk',
+  searchPlaceholder = 'Cari nomor pesanan, ruangan, produk',
   onCreateClick,
   onFilterChange,
   onCategoryChange,
@@ -122,7 +122,7 @@ export default function OrderFilterBar({
               </div>
             </>
           ) : (
-            <div className={styles.shortDropdown}>
+            <div className={`${styles.shortDropdown}`}>
               <Dropdown
                 value={filters.verificationStatus}
                 options={verificationStatusOptions}

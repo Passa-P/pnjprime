@@ -80,10 +80,11 @@ export default function JasaForm({
       <div className={styles.twoColumnRow}>
         <Input
           label="Nama pelayanan jasa"
-          placeholder="Masukkan nama lengkap produk"
+          placeholder="Masukkan nama pelayanan jasa"
           value={jasaForm.name}
           variant={variant}
           disabled={isView}
+          required
           onChange={(e) =>
             setJasaForm({ ...jasaForm, name: e.target.value })
           }

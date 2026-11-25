@@ -6,9 +6,7 @@ import {
   USER_ROLE_OPTIONS,
   USER_STATUS_OPTIONS,
 } from '@/pages/super-admin/UserManagement/userData';
-import {
-  ACTIVITY_TYPE_OPTIONS,
-} from '@/pages/super-admin/ActivityLogs/activityLogData';
+import { ACTIVITY_TYPE_OPTIONS } from '@/pages/super-admin/ActivityLogs/activityLogData';
 import styles from './UserFilterBar.module.css';
 
 export default function UserFilterBar({
@@ -79,25 +77,39 @@ export default function UserFilterBar({
           </div>
         )}
 
-        <div className={styles.filterGroup}>
-          <Input
-            label="Dari Tanggal"
-            type="date"
-            value={filters.startDate}
-            customInputWrapper={styles.inputWrapper}
-            onChange={(e) => onFilterChange('startDate', e.target.value)}
-          />
-        </div>
+        {isUser ? (
+          <div className={styles.filterGroup}>
+            <Input
+              label="Dibuat Tanggal"
+              type="date"
+              value={filters.createdDate}
+              customInputWrapper={styles.inputWrapper}
+              onChange={(e) => onFilterChange('createdDate', e.target.value)}
+            />
+          </div>
+        ) : (
+          <>
+            <div className={styles.filterGroup}>
+              <Input
+                label="Dari Tanggal"
+                type="date"
+                value={filters.startDate}
+                customInputWrapper={styles.inputWrapper}
+                onChange={(e) => onFilterChange('startDate', e.target.value)}
+              />
+            </div>
 
-        <div className={styles.filterGroup}>
-          <Input
-            label="Sampai Tanggal"
-            type="date"
-            value={filters.endDate}
-            customInputWrapper={styles.inputWrapper}
-            onChange={(e) => onFilterChange('endDate', e.target.value)}
-          />
-        </div>
+            <div className={styles.filterGroup}>
+              <Input
+                label="Sampai Tanggal"
+                type="date"
+                value={filters.endDate}
+                customInputWrapper={styles.inputWrapper}
+                onChange={(e) => onFilterChange('endDate', e.target.value)}
+              />
+            </div>
+          </>
+        )}
 
         <Button
           variant="iconOnly"

@@ -3,7 +3,12 @@ import { Clock } from 'lucide-react';
 import Button from '@/components/ui/Button/Button';
 import styles from './SoldCatalogTable.module.css';
 
-export default function SoldCatalogTable({ data = [], onViewCatalog }) {
+export default function SoldCatalogTable({
+  data = [],
+  onViewCatalog,
+  isInView,
+  animationDelay = 0,
+}) {
   return (
     <div className={styles.tableResponsive}>
       <table className={styles.table}>
@@ -17,8 +22,16 @@ export default function SoldCatalogTable({ data = [], onViewCatalog }) {
           </tr>
         </thead>
         <tbody>
-          {data.map((row) => (
-            <tr key={row.id}>
+          {data.map((row, index) => (
+            <tr
+              key={row.id}
+              className={`${styles.animationItem} ${
+                isInView ? 'slide-down' : ''
+              }`}
+              style={{
+                animationDelay: `${animationDelay + index * 0.1}s`,
+              }}
+            >
               <td className={styles.bold}>{row.noProduk}</td>
               <td>
                 <div className={styles.produkCell}>
@@ -41,10 +54,7 @@ export default function SoldCatalogTable({ data = [], onViewCatalog }) {
               </td>
               <td>
                 <div className={styles.actionCell}>
-                  <Button
-                    variant="subtle"
-                    onClick={() => onViewCatalog?.(row)}
-                  >
+                  <Button variant="subtle" onClick={() => onViewCatalog?.(row)}>
                     Lihat katalog
                   </Button>
                 </div>

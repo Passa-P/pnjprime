@@ -1,12 +1,22 @@
 import { useNavigate } from 'react-router-dom';
 import { SquarePen } from 'lucide-react';
+import RecentUsersTableSkeleton from './RecentUsersTableSkeleton';
 import Badge from '@/components/ui/Badge/Badge';
 import { ROUTES } from '@/constants/routes.constants';
 import avatarPlaceholder from '@/assets/images/avatar-placeholder.png';
 import styles from './RecentUsersTable.module.css';
 
-export default function RecentUsersTable({ users = [] }) {
+export default function RecentUsersTable({
+  users = [],
+  loading = false,
+  isInView = false,
+  animationDelay = 0,
+}) {
   const navigate = useNavigate();
+
+  if (loading) {
+    return <RecentUsersTableSkeleton />;
+  }
 
   return (
     <div className={styles.card}>
@@ -33,8 +43,16 @@ export default function RecentUsersTable({ users = [] }) {
           </thead>
           <tbody>
             {users.length > 0 ? (
-              users.map((user) => (
-                <tr key={user.id}>
+              users.slice(0, 5).map((user, index) => (
+                <tr
+                  key={user.id}
+                  className={`${styles.animatedRow} ${
+                    isInView ? 'slide-down' : ''
+                  }`}
+                  style={{
+                    animationDelay: `${animationDelay + index * 0.15}s`,
+                  }}
+                >
                   <td>
                     <div className={styles.userCell}>
                       <img
@@ -63,7 +81,10 @@ export default function RecentUsersTable({ users = [] }) {
                       title="Edit Pengguna"
                       onClick={() =>
                         navigate(
-                          ROUTES.USER_EDIT.replace(':id', user.raw_id || user.id)
+                          ROUTES.USER_EDIT.replace(
+                            ':id',
+                            user.raw_id || user.id
+                          )
                         )
                       }
                     >
@@ -74,7 +95,14 @@ export default function RecentUsersTable({ users = [] }) {
               ))
             ) : (
               <tr>
-                <td colSpan={5} style={{ textAlign: 'center', padding: '24px', color: '#6b7280' }}>
+                <td
+                  colSpan={5}
+                  style={{
+                    textAlign: 'center',
+                    padding: '24px',
+                    color: '#6b7280',
+                  }}
+                >
                   Belum ada data pengguna terbaru.
                 </td>
               </tr>
