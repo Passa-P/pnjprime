@@ -13,7 +13,7 @@ import Pagination from '@/components/ui/Pagination/Pagination';
 // 👇 IMPORT API DATABASE
 import useCatalogList from '@/features/catalog/hooks/useCatalogList';
 import { getServicesApi } from '@/features/catalog/services/catalogService';
-import { JASA_FILTERS } from '@/constants/filterOptions';
+import { JASA_FILTERS, JURUSAN_FILTERS } from '@/constants/filterOptions';
 
 import styles from './JasaCatalog.module.css';
 
@@ -42,35 +42,32 @@ export default function JasaCatalog() {
 
   // 👇 2. LOGIKA FILTER (Pakai dataJasa dari API)
   const selectedTypes = selectedFilters.filter((id) =>
-    ['pengujian', 'konsultasi'].includes(id)
+    JASA_FILTERS.some((filter) => filter.id === id)
   );
 
-  const selectedStatuses = selectedFilters.filter((id) =>
-    ['active', 'inactive'].includes(id)
+  const selectedDepartments = selectedFilters.filter((id) =>
+    JURUSAN_FILTERS.some((filter) => filter.id === id)
   );
 
   const filteredJasa = (dataJasa || []).filter((item) => {
-    // Filter Tipe
     const matchesType =
       selectedTypes.length === 0 ||
-      selectedTypes.includes(item.type?.toLowerCase());
+      selectedTypes.some((id) => id.toLowerCase() === item.type?.toLowerCase());
 
-    // Filter Status (sesuaikan dengan field status/ketersediaan di DB lo)
-    const isActive =
-      item.status?.toLowerCase() === 'aktif' ||
-      item.statusKetersediaan === 'ready';
-    const matchesStatus =
-      selectedStatuses.length === 0 ||
-      selectedStatuses.includes(isActive ? 'active' : 'inactive');
+    const matchesDepartment =
+      selectedDepartments.length === 0 ||
+      selectedDepartments.some(
+        (id) => id.toLowerCase() === item.department?.toLowerCase()
+      );
 
-    // Filter Search
     const keyword = searchValue.toLowerCase().trim();
+
     const matchesSearch =
       item.name?.toLowerCase().includes(keyword) ||
       item.category?.toLowerCase().includes(keyword) ||
       item.type?.toLowerCase().includes(keyword);
 
-    return matchesType && matchesStatus && matchesSearch;
+    return matchesType && matchesDepartment && matchesSearch;
   });
 
   // 👇 3. SORTING
@@ -100,11 +97,18 @@ export default function JasaCatalog() {
   if (loading) {
     return (
       <section className={styles.catalogContainer}>
-        <div className={styles.loadingHeader}>
-          <div className={styles.loadingSpinner} />
-          <div>
-            <h3>Memuat katalog jasa</h3>
-            <p>Sedang mengambil data terbaru...</p>
+        <div className={styles.skeletonFilterBar}>
+          <div className={styles.skeletonChipGroup}>
+            <div className={styles.skeletonChip} />
+            <div className={styles.skeletonChipSmall} />
+            <div className={styles.skeletonChipSmall} />
+          </div>
+
+          <div className={styles.skeletonSearch} />
+
+          <div className={styles.skeletonRightGroup}>
+            <div className={styles.skeletonReset} />
+            <div className={styles.skeletonCount} />
           </div>
         </div>
 
@@ -154,23 +158,13 @@ export default function JasaCatalog() {
 
   return (
     <section ref={sectionRef} className={styles.catalogContainer}>
-      <button
-        type="button"
-        className={`${styles.backBtn} ${isInView ? 'slide-down' : ''}`}
-        style={{ animationDelay: '0.1s' }}
-        onClick={() => navigate(ROUTES.HOME)}
-      >
-        <ArrowLeft size={16} />
-        Kembali ke beranda
-      </button>
-
       <div
         className={`${styles.filter} ${isInView ? 'slide-down' : ''}`}
-        style={{ animationDelay: '0.2s' }}
+        style={{ animationDelay: '0.1s' }}
       >
         <JasaFilterBar
           totalJasa={totalItems}
-          filterOptions={JASA_FILTERS}
+          filterOptions={[...JASA_FILTERS, ...JURUSAN_FILTERS]}
           selectedFilters={selectedFilters}
           onFilterChange={setSelectedFilters}
           activeChip={activeChip}

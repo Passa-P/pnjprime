@@ -3,6 +3,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import { Megaphone } from 'lucide-react';
 import useMultiStep from '@/hooks/useMultiStep';
 
+import ProdukBookingSkeleton from './ProdukBookingSkeleton';
 import Stepper from '@/components/ui/Stepper/Stepper';
 import ProdukBookingSummary from '@/features/produk/components/booking/ProdukBookingSummary/ProdukBookingSummary';
 import BookingStep1Form from '@/features/produk/components/booking/BookingStep1Form/BookingStep1Form';
@@ -144,7 +145,7 @@ export default function ProdukBooking() {
     }
   };
 
-  if (loading || fetchingDetail) return <div style={{ padding: '5rem', textAlign: 'center' }}>Memuat data...</div>;
+  if (loading || fetchingDetail) return <ProdukBookingSkeleton isAdmin={isAdmin} />;
   if (!produk) return <div style={{ padding: '5rem', textAlign: 'center' }}>Produk tidak ditemukan.</div>;
 
   // 👇 KUNCI: KALAU ADMIN, LANGSUNG TAMPILIN REVIEW TANPA CEK PRODUK ORDER/SEWA

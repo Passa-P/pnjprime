@@ -12,3 +12,7 @@
   gap: 32px;
   padding-bottom: 40px;
 }
+
+.scrollTarget {
+  scroll-margin-top: 101px;
+}

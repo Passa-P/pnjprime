@@ -10,6 +10,7 @@ import {
 import { FaCircleCheck } from 'react-icons/fa6';
 import { IoInformationCircle } from 'react-icons/io5';
 
+import BookingStep2DocumentSkeleton from './BookingStep2DocumentSkeleton';
 import Card from '@/components/ui/Card/Card';
 import Input from '@/components/ui/Input/Input';
 import FileUpload from '@/components/ui/FileUpload/FileUpload';
@@ -223,7 +224,7 @@ export default function BookingStep2Document({
   const selectionError = errors.bookingType || errors.useSavedData;
 
   if (fetchingDocs) {
-    return <p style={{ padding: '2rem', textAlign: 'center' }}>Memuat data dokumen...</p>;
+    return <BookingStep2DocumentSkeleton />;
   }
 
   return (

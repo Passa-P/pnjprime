@@ -42,7 +42,6 @@
 
 .infoText {
   font-size: 14px;
-  font-weight: 500;
   font-family: var(--font-sf);
   color: var(--color-title);
 }
@@ -57,7 +56,7 @@
   border-radius: 99px;
   padding: 10px 16px;
   font-size: 13px;
-  color: var(--color-body);
+  color: #D3A200;
   font-weight: 500;
 }
 

@@ -1,7 +1,12 @@
+import { useState } from 'react';
+import { Tag, ChevronLeft, Clock, CheckCircle2 } from 'lucide-react';
+
 import Button from '@/components/ui/Button/Button';
 import Input from '@/components/ui/Input/Input';
 import styles from './ProdukOrderSummary.module.css';
 import Card from '@/components/ui/Card/Card';
+import Badge from '@/components/ui/Badge/Badge';
+import RatingStars from '@/components/ui/RatingStars/RatingStars';
 
 export default function ProdukOrderSummary({
   produk,
@@ -11,90 +16,205 @@ export default function ProdukOrderSummary({
   subtotal,
   shippingFee,
   discount,
-  tax,      // 👈 Tambahan prop pajak
-  showTax,  // 👈 Tambahan prop boolean tampil pajak
+  tax,
+  showTax,
   total,
   showPromo,
   onNext,
-  isSubmitting, 
+  isSubmitting,
+  isCustom = false,
+  isAdmin = false,
+  bookingStatus = 'pending',
+  onApproveOrder,
+  currentStep = 1,
+  preOrderDuration = 7,
+  preOrderUnit = 'hari',
+  onBack,
 }) {
+  const [rating, setRating] = useState(0);
+
   return (
     <Card className={styles.summaryCard} variant="noBorder">
       <h3>Rincian Pesanan</h3>
       <hr className={styles.divider} />
 
-      {/* Item Info */}
+      {/* Informasi Produk */}
       <div className={styles.produkRow}>
         <div className={styles.imageBox}>
           <img src={produk.image} alt={produk.name} />
         </div>
+
         <div className={styles.produkMeta}>
           <h4>{produk.name}</h4>
-          <span className={styles.quantityText}>x{produk.quantity}</span>
+
+          {isCustom ? (
+            <>
+              <div className={styles.metaBadge}>
+                <Tag size={14} className={styles.iconTag} />
+                <span className={styles.typeText}>{produk.type}</span>
+              </div>
+
+              <div className={styles.preOrderInfo}>
+                <Clock size={14} />
+                <span>
+                  Pre-Order {preOrderDuration} {preOrderUnit}
+                </span>
+              </div>
+            </>
+          ) : (
+            <span className={styles.quantityText}>x{produk.quantity}</span>
+          )}
         </div>
-        <div className={styles.produkPrice}>{produk.price}</div>
+
+        {!isCustom && <div className={styles.produkPrice}>{produk.price}</div>}
       </div>
 
-      {/* Promo Voucher Group */}
-      {showPromo && (
-        <div className={styles.promoGroup}>
-          <Input
-            placeholder="Masukan Kode Promo"
-            value={promoCode}
-            onChange={(e) => onPromoChange(e.target.value)}
-            className={styles.promoInput}
-          />
-          <Button
-            variant="yellowDarkText"
-            onClick={onApplyPromo}
-            className={styles.promoBtn}
-          >
-            Gunakan
-          </Button>
-        </div>
-      )}
+      {isCustom ? (
+        <>
+          <hr className={styles.divider} />
 
-      <hr className={styles.divider} />
+          {/* Admin + Custom + Pending */}
+          {isAdmin && bookingStatus === 'pending' && (
+            <Button
+              variant="yellowDarkText"
+              className={styles.nextBtn}
+              onClick={onApproveOrder}
+            >
+              Setujui Pesanan <CheckCircle2 size={16} />
+            </Button>
+          )}
 
-      {/* Pricing Lines */}
-      <div className={styles.priceLines}>
-        <div className={styles.priceRow}>
-          <span>Subtotal Produk</span>
-          <span>{subtotal}</span>
-        </div>
-        <div className={styles.priceRow}>
-          <span>Total Ongkos Kirim</span>
-          <span>{shippingFee}</span>
-        </div>
-        <div className={styles.priceRow}>
-          <span>Diskon Voucher</span>
-          <span className={styles.discountText}>{discount}</span>
-        </div>
+          {/* Admin + Custom + Approved */}
+          {isAdmin && bookingStatus === 'approved' && (
+            <Badge
+              variant="successBorderless"
+              size="large"
+              icon={CheckCircle2}
+              className={styles.fullWidthBadge}
+            >
+              Pesanan Disetujui
+            </Badge>
+          )}
 
-        {/* 👇 BARIS PAJAK BARU 👇 */}
-        {showTax && (
-          <div className={styles.priceRow}>
-            <span>Total Pajak (PPN 11%)</span>
-            <span>{tax}</span>
+          {/* Customer + Custom + Pending */}
+          {!isAdmin && bookingStatus === 'pending' && (
+            <div className={styles.customActions}>
+              <Badge
+                variant="secondary"
+                size="large"
+                className={styles.fullWidthBadge}
+              >
+                Menunggu...
+              </Badge>
+
+              <Button
+                variant="outlineYellowDarkText"
+                className={styles.nextBtn}
+                onClick={onBack}
+              >
+                <ChevronLeft size={18} />
+                Kembali
+              </Button>
+            </div>
+          )}
+
+          {/* Customer + Custom + Approved */}
+          {!isAdmin && bookingStatus === 'approved' && (
+            <>
+              <div className={styles.ratingRow}>
+                <span>Nilai produk ini</span>
+                <RatingStars
+                  value={rating}
+                  onChange={setRating}
+                  size={36}
+                  readOnly={false}
+                />
+              </div>
+
+              <Button
+                variant="outlineYellowDarkText"
+                className={styles.nextBtn}
+                onClick={onBack}
+              >
+                <ChevronLeft size={18} />
+                Kembali
+              </Button>
+            </>
+          )}
+
+          {/* Status Cancelled */}
+          {bookingStatus === 'cancelled' && (
+            <Badge
+              variant="secondary"
+              size="large"
+              className={styles.fullWidthBadge}
+            >
+              Pesanan Dibatalkan
+            </Badge>
+          )}
+        </>
+      ) : (
+        <>
+          {showPromo && (
+            <div className={styles.promoGroup}>
+              <Input
+                placeholder="Masukan Kode Promo"
+                value={promoCode}
+                onChange={(e) => onPromoChange(e.target.value)}
+                className={styles.promoInput}
+              />
+              <Button
+                variant="yellowDarkText"
+                onClick={onApplyPromo}
+                className={styles.promoBtn}
+              >
+                Gunakan
+              </Button>
+            </div>
+          )}
+
+          <hr className={styles.divider} />
+
+          <div className={styles.priceLines}>
+            <div className={styles.priceRow}>
+              <span>Subtotal Produk</span>
+              <span>{subtotal}</span>
+            </div>
+
+            <div className={styles.priceRow}>
+              <span>Total Ongkos Kirim</span>
+              <span>{shippingFee}</span>
+            </div>
+
+            <div className={styles.priceRow}>
+              <span>Diskon Voucher</span>
+              <span className={styles.discountText}>{discount}</span>
+            </div>
+
+            {showTax && (
+              <div className={styles.priceRow}>
+                <span>Total Pajak (PPN 11%)</span>
+                <span>{tax}</span>
+              </div>
+            )}
+
+            <div className={`${styles.priceRow} ${styles.totalRow}`}>
+              <span>Total Pembayaran</span>
+              <span className={styles.totalPrice}>{total}</span>
+            </div>
           </div>
-        )}
 
-        <div className={`${styles.priceRow} ${styles.totalRow}`}>
-          <span>Total Pembayaran</span>
-          <span className={styles.totalPrice}>{total}</span>
-        </div>
-      </div>
-
-      {/* Next Step Button */}
-      {onNext && (
-        <Button
-          variant="yellowDarkText"
-          className={styles.nextBtn}
-          onClick={onNext}
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? 'Memproses...' : 'Lanjut Pembayaran'}
-        </Button>
+          {onNext && (
+            <Button
+              variant="yellowDarkText"
+              className={styles.nextBtn}
+              onClick={onNext}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Memproses...' : 'Lanjut Pembayaran'}
+            </Button>
+          )}
+        </>
       )}
     </Card>
   );

@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Landmark, Clock, Copy, CheckCircle2, ArrowLeft, RefreshCw } from 'lucide-react';
+
+import OrderStep2PaymentSkeleton from './OrderStep2PaymentSkeleton';
 import FileDropzone from '@/components/ui/FileDropzone/FileDropzone';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
@@ -190,12 +192,7 @@ export default function OrderStep2Payment({
   return (
     <Card variant="noBorder" className={styles.mainCard}>
       
-      {loading && (
-        <div style={{ padding: '3rem', textAlign: 'center' }}>
-          <RefreshCw className="animate-spin" style={{ margin: '0 auto', marginBottom: '1rem' }} size={32} />
-          <p>Memuat instruksi pembayaran...</p>
-        </div>
-      )}
+      {loading && <OrderStep2PaymentSkeleton isManual={isManual} />}
 
       {!loading && (
         <>

@@ -1,8 +1,12 @@
+.filterBarCard {
+  margin-bottom: 32px;
+  transition: height 0.3s ease;
+}
+
 .filterBarContainer {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-bottom: 32px;
 }
 
 .topRow {

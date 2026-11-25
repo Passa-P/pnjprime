@@ -50,7 +50,7 @@ export default function ProdukPurchaseCatalog() {
 
   if (selectedDepartments.length > 0) {
     dataProduk = dataProduk.filter((item) =>
-      selectedDepartments.includes(item.departmentId)
+      selectedDepartments.includes(item.department)
     );
   }
 
@@ -85,11 +85,18 @@ export default function ProdukPurchaseCatalog() {
   if (loading) {
     return (
       <section className={styles.catalogContainer}>
-        <div className={styles.loadingHeader}>
-          <div className={styles.loadingSpinner} />
-          <div>
-            <h3>Memuat katalog produk</h3>
-            <p>Sedang mengambil data terbaru...</p>
+        <div className={styles.skeletonFilterBar}>
+          <div className={styles.skeletonChipGroup}>
+            <div className={styles.skeletonChip} />
+            <div className={styles.skeletonChipSmall} />
+            <div className={styles.skeletonChipSmall} />
+          </div>
+
+          <div className={styles.skeletonSearch} />
+
+          <div className={styles.skeletonRightGroup}>
+            <div className={styles.skeletonReset} />
+            <div className={styles.skeletonCount} />
           </div>
         </div>
 
@@ -139,19 +146,9 @@ export default function ProdukPurchaseCatalog() {
 
   return (
     <section ref={sectionRef} className={styles.catalogContainer}>
-      <button
-        type="button"
-        className={`${styles.backBtn} ${isInView ? 'slide-down' : ''}`}
-        style={{ animationDelay: '0.1s' }}
-        onClick={() => navigate(ROUTES.HOME)}
-      >
-        <ArrowLeft size={16} />
-        Kembali ke beranda
-      </button>
-
       <div
         className={`${styles.filter} ${isInView ? 'slide-down' : ''}`}
-        style={{ animationDelay: '0.2s' }}
+        style={{ animationDelay: '0.1s' }}
       >
         <ProdukFilterBar
           totalProduk={totalItems}

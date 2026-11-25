@@ -1,0 +1,255 @@
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 8px;
+}
+
+/* Layout Grid */
+.bookingGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  width: 100%;
+}
+
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Base Card */
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+/* 1. Stepper Skeleton */
+.stepperCard {
+  padding: 20px 32px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+.stepperTrack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.stepItemWrapper {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.stepItemWrapper:last-child {
+  flex: 0;
+}
+
+.stepNode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepCircle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.stepLabel {
+  width: 74px;
+  height: 13px;
+}
+
+.stepLine {
+  flex: 1;
+  height: 2px;
+  background-color: var(--color-border);
+  margin: 0 12px 20px;
+}
+
+/* 2. Detail Booking Form Skeleton */
+.sectionTitle {
+  width: 165px;
+  height: 26px;
+  margin-bottom: 8px;
+}
+
+.sectionSubtitle {
+  width: 265px;
+  height: 14px;
+  margin-bottom: 22px;
+}
+
+.selectedRoomBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  margin-bottom: 22px;
+}
+
+.selectedRoomTitle {
+  width: 240px;
+  height: 18px;
+}
+
+.selectedRoomType {
+  width: 115px;
+  height: 13px;
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldLabel {
+  width: 135px;
+  height: 14px;
+}
+
+.labelWide {
+  width: 175px;
+}
+
+.inputBox {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.textareaBox {
+  width: 100%;
+  height: 104px;
+  border-radius: 10px;
+}
+
+.nextBtn {
+  width: 235px;
+  height: 46px;
+  border-radius: 10px;
+}
+
+/* 3. Right Column Summary Card */
+.summaryHeader {
+  width: 165px;
+  height: 22px;
+}
+
+.divider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--color-border);
+  margin: 18px 0;
+}
+
+.itemRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.itemThumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.itemMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.itemName {
+  width: 92%;
+  height: 15px;
+}
+
+.shortName {
+  width: 68%;
+}
+
+.itemCategory {
+  width: 95px;
+  height: 13px;
+  margin-top: 2px;
+}
+
+.itemPrice {
+  width: 82px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.estimateBanner {
+  width: 100%;
+  height: 48px;
+  border-radius: 10px;
+}
+
+/* Tablet & Mobile Responsive */
+@media (max-width: 1024px) {
+  .bookingGrid {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bookingGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .stepperCard {
+    padding: 16px 20px;
+  }
+
+  .stepLabel {
+    width: 52px;
+  }
+
+  .nextBtn {
+    width: 100%;
+  }
+}

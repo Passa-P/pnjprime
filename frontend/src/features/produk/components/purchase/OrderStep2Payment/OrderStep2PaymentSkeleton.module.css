@@ -1,0 +1,142 @@
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 8px;
+}
+
+/* 1. Header */
+.bankIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.bankTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bankTitle {
+  width: 185px;
+  height: 22px;
+}
+
+.bankSubtitle {
+  width: 240px;
+  height: 14px;
+}
+
+.statusBadge {
+  width: 165px;
+  height: 30px;
+  border-radius: 999px;
+}
+
+/* 2. Bill Grid */
+.smallLabel {
+  width: 90px;
+  height: 13px;
+  margin-bottom: 10px;
+}
+
+.mediumLabel {
+  width: 155px;
+  height: 13px;
+  margin-bottom: 10px;
+}
+
+.billAmount {
+  width: 135px;
+  height: 26px;
+}
+
+.timerAmount {
+  width: 105px;
+  height: 26px;
+}
+
+/* 3. VA Number Section */
+.sectionLabel {
+  width: 160px;
+  height: 15px;
+  margin-bottom: 10px;
+}
+
+.vaNumber {
+  width: 210px;
+  height: 22px;
+}
+
+.copyBtn {
+  width: 84px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+/* 4. Instruksi Singkat */
+.instructionTitle {
+  width: 120px;
+  height: 15px;
+  margin-bottom: 10px;
+}
+
+.instructionLine {
+  width: 92%;
+  height: 14px;
+  margin-bottom: 6px;
+}
+
+.shortLine {
+  width: 55%;
+  margin-bottom: 0;
+}
+
+/* 5. Upload Dropzone (Manual) */
+.uploadLabel {
+  width: 210px;
+  height: 15px;
+  margin-bottom: 10px;
+}
+
+.dropzoneBox {
+  width: 100%;
+  height: 130px;
+  border-radius: 12px;
+}
+
+/* 6. Mini Summary */
+.summaryLabel {
+  width: 105px;
+  height: 12px;
+  margin-bottom: 8px;
+}
+
+.summaryValue {
+  width: 135px;
+  height: 16px;
+}
+
+/* 7. Action Row */
+.backBtn {
+  width: 150px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.rightAction {
+  width: 190px;
+  height: 44px;
+  border-radius: 10px;
+}

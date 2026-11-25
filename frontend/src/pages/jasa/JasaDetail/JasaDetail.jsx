@@ -2,6 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { ROUTES } from '@/constants/routes.constants.js';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
+import JasaDetailSkeleton from './JasaDetailSkeleton';
 import JasaDetailSummary from '@/features/jasa/components/view/JasaDetailSummary/JasaDetailSummary';
 
 // 👇 IMPORT API & HOOK UNTUK NARIK DATA
@@ -15,7 +16,11 @@ export default function JasaDetail() {
   const { id } = useParams();
 
   // 👇 TARIK DATA DARI DATABASE BERDASARKAN ID
-  const { item: jasa, loading, error } = useCatalogDetail(getServiceDetailApi, id);
+  const {
+    item: jasa,
+    loading,
+    error,
+  } = useCatalogDetail(getServiceDetailApi, id);
 
   const handleConsultation = () => {
     const jasaId = id || jasa?.id;
@@ -24,11 +29,7 @@ export default function JasaDetail() {
 
   // 👇 TAMPILAN LOADING
   if (loading) {
-    return (
-      <div className={`container ${styles.pageWrapper}`}>
-        <p>Memuat detail jasa...</p>
-      </div>
-    );
+    return <JasaDetailSkeleton />;
   }
 
   // 👇 TAMPILAN ERROR / DATA TIDAK DITEMUKAN
@@ -45,10 +46,10 @@ export default function JasaDetail() {
       <div className={styles.detailGrid}>
         <div className={styles.leftColumn}>
           {/* 👇 Ganti gambar dummy dengan gambar dari API (mapper sudah handle fallback) */}
-          <ImageGallery 
-            images={jasa.gallery || []} 
+          <ImageGallery
+            images={jasa.gallery || []}
             videoLink={jasa.videoLink}
-            badges={[jasa.type, jasa.status]} 
+            badges={[jasa.type, jasa.status]}
           />
 
           <div className={styles.descriptionSection}>
@@ -58,9 +59,9 @@ export default function JasaDetail() {
             <div className={styles.descriptionText}>
               {/* 👇 Ambil Deskripsi dari Database, pecah per paragraf */}
               {jasa.description ? (
-                jasa.description.split('\n\n').map((paragraph, idx) => (
-                  <p key={idx}>{paragraph}</p>
-                ))
+                jasa.description
+                  .split('\n\n')
+                  .map((paragraph, idx) => <p key={idx}>{paragraph}</p>)
               ) : (
                 <p>Belum ada deskripsi untuk jasa ini.</p>
               )}

@@ -34,7 +34,6 @@ const validators = {
   projectDescription: (data) =>
     validateRequired(data.projectDescription, 'Deskripsi kebutuhan'),
 
-  hasDesign: (data) => validateRequired(data.hasDesign, 'Ketersediaan desain'),
   deadline: (data) => validateRequired(data.deadline, 'Deadline kebutuhan'),
   urgency: (data) => validateRequired(data.urgency, 'Tingkat urgensi'),
   budget: (data) => validateRequired(data.budget, 'Estimasi budget'),
@@ -320,7 +319,6 @@ export default function JasaConsultationForm({ jasaId, onBack, onSubmit }) {
             onChange={(value) => handleChange('hasDesign', value)}
             onBlur={() => handleBlur('hasDesign')}
             error={errors.hasDesign}
-            required
           />
 
           <Input

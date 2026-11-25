@@ -33,7 +33,7 @@
 .imageBox img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .produkMeta {
@@ -60,6 +60,38 @@
   font-size: 15px;
   font-weight: 500;
   color: var(--color-title);
+}
+
+.metaBadge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sf);
+  font-size: 12px;
+}
+
+.iconTag {
+  color: #AD46FF;
+}
+
+.typeText {
+  color: var(--color-subtitle);
+}
+
+.preOrderInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: #D97706;
+  font-family: var(--font-sf);
+  font-size: 12px;
+}
+
+.customActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .promoGroup {
@@ -103,6 +135,22 @@
 .totalPrice {
   color: var(--color-green);
   font-size: 15px;
+}
+
+.ratingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-sf);
+  font-size: 15px;
+  color: var(--color-subtitle);
+}
+
+.fullWidthBadge {
+  width: 100%;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .nextBtn {

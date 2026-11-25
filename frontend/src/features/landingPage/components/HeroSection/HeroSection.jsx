@@ -8,6 +8,9 @@ import styles from './HeroSection.module.css';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 
+// Cache data selama aplikasi SPA berjalan
+let cachedStats = null;
+
 const bannerImages = [
   '/src/assets/images/landing-page-hero-1.png',
   '/src/assets/images/landing-page-hero-2.png',
@@ -59,6 +62,7 @@ function StatItem({ title, targetValue, path, isLandingVisible, index }) {
           Telusuri &gt;
         </Link>
       </div>
+
       <div className={styles.statValue}>{count}</div>
     </div>
   );
@@ -67,12 +71,13 @@ function StatItem({ title, targetValue, path, isLandingVisible, index }) {
 export default function HeroSection() {
   const { isLandingVisible } = useOutletContext();
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [stats, setStats] = useState(null);
+  const [stats, setStats] = useState(cachedStats);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % bannerImages.length);
     }, 3000);
+
     return () => clearInterval(timer);
   }, []);
 
@@ -88,7 +93,10 @@ export default function HeroSection() {
         if (!res.ok) throw new Error('Gagal memuat ringkasan katalog');
         return res.json();
       })
-      .then(setStats)
+      .then((data) => {
+        cachedStats = data;
+        setStats(data);
+      })
       .catch((err) => {
         if (err.name !== 'AbortError') console.error(err);
       });
@@ -150,6 +158,7 @@ export default function HeroSection() {
         <div className={styles.shortcutGrid}>
           {catalogShortcuts.map((item, index) => {
             const value = stats?.[item.statKey] ?? 0;
+
             return (
               <StatItem
                 key={`${item.id}-${value}`}

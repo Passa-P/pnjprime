@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
+import {
+  Clock,
+  Tag,
+  GraduationCap,
+  Banknote,
+  MessageCircleMore,
+} from 'lucide-react';
 import { TbShoppingBag } from 'react-icons/tb';
 
 import Card from '@/components/ui/Card/Card';
@@ -17,6 +24,11 @@ export default function ProdukDetailSummary({
   stock,
   layananType,
   onOrder,
+  availabilityStatus = null,
+  type,
+  department,
+  preOrderDuration = 0,
+  preOrderUnit = 'hari',
 }) {
   const [quantity, setQuantity] = useState(1);
   const navigate = useNavigate();
@@ -24,6 +36,7 @@ export default function ProdukDetailSummary({
   const { user, isAuthenticated } = useAuth();
 
   const isCustomer = user?.role === 'customer';
+  const isCustom = availabilityStatus === 'custom';
   const isBooking = layananType === 'produkBooking';
 
   const handleOrder = () => {
@@ -68,26 +81,63 @@ export default function ProdukDetailSummary({
 
       <hr className={styles.divider} />
 
-      <div className={styles.priceTag}>{price}</div>
+      {layananType === 'produkOrder' &&
+        (isCustom ? (
+          <>
+            <div className={styles.infoSection}>
+              <div className={styles.infoRow}>
+                <div className={styles.iconBox}>
+                  <Tag size={16} />
+                </div>
+                <span className={styles.infoText}>{type}</span>
+              </div>
 
-      {layananType === 'produkOrder' && (
-        <>
-          <div className={styles.quantityRow}>
-            <span className={styles.quantityLabel}>Stok: {stock}</span>
-          </div>
+              <div className={styles.infoRow}>
+                <div className={styles.iconBox}>
+                  <GraduationCap size={16} />
+                </div>
+                <span className={styles.infoText}>{department}</span>
+              </div>
+            </div>
 
-          <div className={styles.quantityRow}>
-            <span className={styles.quantityLabel}>Kuantitas</span>
+            <div className={styles.preOrderInfo}>
+              <Clock size={15} />
+              <span>Pre-Order {preOrderDuration} {preOrderUnit}</span>
+            </div>
 
-            <QuantitySelector
-              value={quantity}
-              min={1}
-              max={5}
-              onChange={setQuantity}
-            />
-          </div>
-        </>
-      )}
+            <div className={styles.priceNoticeBox}>
+              <div className={styles.priceIconBox}>
+                <Banknote size={16} />
+              </div>
+              <span>Harga ditentukan setelah konsultasi kebutuhan produk</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className={styles.priceTag}>{price}</div>
+
+            {availabilityStatus === 'preorder' && (
+              <div className={styles.preOrderInfo}>
+                <Clock size={15} />
+                <span>Pre-Order {preOrderDuration} {preOrderUnit}</span>
+              </div>
+            )}
+
+            <div className={styles.quantityRow}>
+              <span className={styles.quantityLabel}>Stok: {stock}</span>
+            </div>
+
+            <div className={styles.quantityRow}>
+              <span className={styles.quantityLabel}>Kuantitas</span>
+              <QuantitySelector
+                value={quantity}
+                min={1}
+                max={5}
+                onChange={setQuantity}
+              />
+            </div>
+          </>
+        ))}
 
       <Button
         variant="yellowDarkText"
@@ -95,7 +145,20 @@ export default function ProdukDetailSummary({
         onClick={handleOrder}
         disabled={isAuthenticated && !isCustomer}
       >
-        {buttonLabel}
+        {isCustom ? (
+          !isAuthenticated ? (
+            'Login untuk Konsultasi'
+          ) : !isCustomer ? (
+            'Khusus Customer'
+          ) : (
+            <>
+              <MessageCircleMore size={18} />
+              Konsultasi Sekarang
+            </>
+          )
+        ) : (
+          buttonLabel
+        )}
       </Button>
     </Card>
   );

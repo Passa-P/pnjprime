@@ -1,0 +1,30 @@
+.whatsappFloating {
+  position: fixed;
+  right: 60px;
+  bottom: 100px;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+
+  background-color: #25D366;
+  box-shadow: 0 0 8px 8px #25D3664D;
+
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.whatsappFloating:hover {
+  transform: scale(1.08);
+}
+
+.whatsappIcon {
+  width: 32px;
+  height: 32px;
+  color: #FFFFFF;
+}

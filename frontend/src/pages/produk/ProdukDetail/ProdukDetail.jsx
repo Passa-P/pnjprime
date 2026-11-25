@@ -1,6 +1,7 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes.constants';
 
+import ProdukDetailSkeleton from './ProdukDetailSkeleton';
 import ProdukDetailSummary from '@/features/produk/components/view/ProdukDetailSummary/ProdukDetailSummary';
 import ProdukDetailTabs from '@/features/produk/components/view/ProdukDetailTabs/ProdukDetailTabs';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
@@ -38,11 +39,7 @@ export default function ProdukDetail() {
 
   // 👇 TAMPILAN LOADING & ERROR
   if (loading) {
-    return (
-      <div className={`container ${styles.pageWrapper}`}>
-        <p>Memuat detail produk...</p>
-      </div>
-    );
+    return <ProdukDetailSkeleton />
   }
 
   if (error || !produk) {
@@ -93,6 +90,11 @@ export default function ProdukDetail() {
             stock={produk.stock}
             layananType={layananType}
             onOrder={handleOrder}
+            availabilityStatus={produk.statusKetersediaan}
+            type={produk.category}
+            department={produk.department}
+            preOrderDuration={produk.preOrderDuration}
+            preOrderUnit={produk.preOrderUnit}
           />
         </div>
       </div>

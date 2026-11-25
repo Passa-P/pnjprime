@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+
 import useAuth from '@/features/auth/hooks/useAuth';
 import ProfileHero from '@/features/profile/components/view/ProfileHero/ProfileHero';
 import ProfileBackground from '@/features/profile/components/view/ProfileBackground/ProfileBackground';
@@ -8,6 +11,21 @@ import avatarImg from '@/assets/images/avatar-placeholder.png';
 import styles from './ProfileEditPage.module.css';
 
 export default function ProfileEditPage() {
+  const location = useLocation();
+
+  useEffect(() => {
+    const sectionId = location.hash.slice(1);
+
+    if (!sectionId) return;
+
+    requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  }, [location.hash]);
+
   const { user } = useAuth();
 
   const profileData = {
@@ -35,9 +53,17 @@ export default function ProfileEditPage() {
 
       <div className={styles.contentWrapper}>
         <ProfileHero profileData={profileData} variant="edit" />
-        <ProfileInfoForm profileData={profileData} />
-        {!isCivitas && <ProfileExternalInfoForm />}
-        <ProfilePasswordForm />
+        <div id="informasi-dasar" className={styles.scrollTarget}>
+          <ProfileInfoForm profileData={profileData} />
+        </div>
+        {!isCivitas && (
+          <div id="informasi-eksternal" className={styles.scrollTarget}>
+            <ProfileExternalInfoForm />
+          </div>
+        )}
+        <div id="ubah-password" className={styles.scrollTarget}>
+          <ProfilePasswordForm />
+        </div>
       </div>
     </div>
   );

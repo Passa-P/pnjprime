@@ -5,6 +5,8 @@ import {
   CheckCircle2, ClockFading, ArrowLeft, Download, Send, RefreshCw
 } from 'lucide-react';
 import { FaCircleCheck, FaCircleXmark } from 'react-icons/fa6';
+
+import OrderStep3SuccessSkeleton from './OrderStep3SuccessSkeleton';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import Textarea from '@/components/ui/Textarea/Textarea';
@@ -27,6 +29,7 @@ export default function OrderStep3Success({
   onCancelOrder,
   isAdmin = false,
   isDirektur = false,
+  isCustom = false,
   onApproveOrder,
   onRejectOrder,
 }) {
@@ -90,6 +93,7 @@ export default function OrderStep3Success({
   const [rejectError, setRejectError] = useState('');
   const [sentReason, setSentReason] = useState('');
   const shownReason = sentReason || detailData?.catatan_verifikasi || '';
+  const isCustomApproved = isCustom && bookingStatus === 'approved';
 
   const handleSendReject = () => {
     const text = rejectReason.trim();
@@ -124,7 +128,14 @@ export default function OrderStep3Success({
     onCancelOrder(cancelReason);
   };
 
-  if (loading) return <div style={{ padding: '5rem', textAlign: 'center' }}><RefreshCw className="animate-spin" /> Memuat detail...</div>;
+  if (loading) {
+    return (
+      <OrderStep3SuccessSkeleton
+        isAdmin={isAdmin}
+        isDirektur={isDirektur}
+      />
+    );
+  }
 
   return (
     <div className={styles.stepContainer}>
@@ -134,20 +145,28 @@ export default function OrderStep3Success({
         </div>
 
         <h2 className={styles.heroTitle}>
-          {bookingStatus === 'cancelled' ? 'Pesanan di Batalkan' : 'Pesanan Berhasil Dibuat!'}
+          {bookingStatus === 'cancelled' ? 'Pesanan dibatalkan' : 'Pesanan Berhasil Dibuat!'}
         </h2>
 
         <p className={styles.heroSubtitle}>
           {bookingStatus === 'cancelled'
-            ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah di Batalkan.'
-            : 'Terima kasih atas pesanan Anda. Pembayaran telah dikonfirmasi dan pesanan sedang diproses.'}
+            ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah dibatalkan.'
+            : isCustomApproved
+              ? 'Pesanan Anda telah diverifikasi dan disetujui oleh admin. Pesanan akan segera diproses.'
+              : isCustom
+                ? 'Terima kasih atas pesanan Anda. Pesanan anda sedang menunggu verifikasi admin dan akan segera di proses.'
+                : 'Terima kasih atas pesanan Anda. Pembayaran telah dikonfirmasi dan pesanan sedang diproses.'}
         </p>
 
         {bookingStatus === 'cancelled' ? (
-          <div className={styles.badgeCancelled}><XCircle size={14} /> Pesanan di Batalkan Admin</div>
-        ) : (
-          <div className={styles.badgeLunas}><BadgeCheck size={14} /> Pembayaran Lunas</div>
-        )}
+          <div className={styles.badgeCancelled}>
+            <XCircle size={14} /> Pesanan dibatalkan Admin
+          </div>
+        ) : !isCustom ? (
+          <div className={styles.badgeLunas}>
+            <BadgeCheck size={14} /> Pembayaran Lunas
+          </div>
+        ) : null}
 
         <div className={styles.gridSummaryContainer}>
           <div className={styles.summaryGridBox}>
@@ -164,7 +183,7 @@ export default function OrderStep3Success({
             <div className={styles.summaryItem}>
               <span className={styles.summaryLabel}>STATUS PEMESANAN</span>
               {bookingStatus === 'cancelled' ? (
-                <div className={styles.statusApprovalBadge}><XCircle size={14} /> Di Batalkan Admin</div>
+                <div className={styles.statusApprovalBadge}><XCircle size={14} /> Dibatalkan Admin</div>
               ) : bookingStatus === 'approved' ? (
                 <div className={styles.statusApprovalBadge}><CheckCircle2 size={14} /> Telah Disetujui Oleh Admin</div>
               ) : (
@@ -188,15 +207,23 @@ export default function OrderStep3Success({
         </div>
 
         <div className={styles.gridHeader}>
-          <div className={styles.metaItem}>
-            <div className={styles.labelHint}>Metode Pembayaran</div>
-            <div className={styles.metaTitleRow}><Landmark size={16} className={styles.metaIcon} /> {orderDetails.paymentMethod}</div>
-            <span className={styles.statusText}>Status: Terverifikasi / Lunas</span>
-          </div>
+          {!isCustom && (
+            <div className={styles.metaItem}>
+              <div className={styles.labelHint}>Metode Pembayaran</div>
+              <div className={styles.metaTitleRow}>
+                <Landmark size={16} className={styles.metaIcon} />
+                {orderDetails.paymentMethod}
+              </div>
+              <span className={styles.statusText}>Status: Terverifikasi / Lunas</span>
+            </div>
+          )}
 
           <div className={styles.metaItem}>
             <div className={styles.labelHint}>Metode Pengiriman</div>
-            <div className={styles.metaTitleRow}><Truck size={17} className={styles.metaIcon} /> {orderDetails.shippingMethod}</div>
+            <div className={styles.metaTitleRow}>
+              <Truck size={17} className={styles.metaIcon} />
+              {orderDetails.shippingMethod}
+            </div>
           </div>
         </div>
 
@@ -296,7 +323,15 @@ export default function OrderStep3Success({
             <div className={styles.submittedInfoIconBox}><Megaphone size={18} /></div>
             <div className={styles.submittedInfoText}>
               <h4>Informasi</h4>
-              <p>{bookingStatus === 'approved' ? 'Pesanan telah disetujui admin, cek pesanan segera.' : ' Pembayaran berhasil, pesanan sedang menunggu persetujuan dan segera diproses.'}</p>
+              <p>
+                {isCustomApproved
+                  ? 'Pesanan telah disetujui admin dan akan segera diproses.'
+                  : isCustom
+                    ? 'Pesanan sedang menunggu verifikasi admin dan akan segera diproses.'
+                    : bookingStatus === 'approved'
+                      ? 'Pesanan telah disetujui admin, cek pesanan segera.'
+                      : 'Pembayaran berhasil, pesanan sedang menunggu persetujuan dan segera diproses.'}
+              </p>
             </div>
           </div>
         )}
@@ -316,43 +351,94 @@ export default function OrderStep3Success({
 
         <div className={styles.actionRow}>
           {(isAdmin || isDirektur) && (
-            <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}><ArrowLeft size={16} /> Kembali</Button>
+            <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
+              <ArrowLeft size={16} /> Kembali
+            </Button>
           )}
 
           {isAdmin && bookingStatus === 'pending' ? (
             isRejecting ? (
               <div className={styles.adminActionGroup}>
-                <Button variant="outlineYellowDarkText" onClick={() => { setIsRejecting(false); setRejectError(''); }}>
+                <Button
+                  variant="outlineYellowDarkText"
+                  onClick={() => {
+                    setIsRejecting(false);
+                    setRejectError('');
+                  }}
+                >
                   Batal
                 </Button>
-                <Button variant="red" onClick={handleSendReject} disabled={!rejectReason.trim()}>
+                <Button
+                  variant="red"
+                  onClick={handleSendReject}
+                  disabled={!rejectReason.trim()}
+                >
                   Kirim Penolakan <Send size={16} />
                 </Button>
               </div>
             ) : (
               <div className={styles.adminActionGroup}>
-                <Button variant="red" onClick={() => setIsRejecting(true)}>Tolak Pesanan <Send size={16} /></Button>
-                <Button variant="yellowDarkText" onClick={onApproveOrder}>Setujui Pesanan <CircleCheck size={16} /></Button>
+                {!isCustom && (
+                  <Button variant="red" onClick={() => setIsRejecting(true)}>
+                    Tolak Pesanan <Send size={16} />
+                  </Button>
+                )}
+
+                <Button variant="yellowDarkText" onClick={onApproveOrder}>
+                  Setujui Pesanan <CircleCheck size={16} />
+                </Button>
               </div>
             )
           ) : isAdmin && bookingStatus === 'approved' ? (
-            <Badge variant="successBorderless" size="large" icon={CheckCircle2}>Pesanan Disetujui</Badge>
+            <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
+              Pesanan Disetujui
+            </Badge>
           ) : isDirektur && bookingStatus === 'approved' ? (
-            <Badge variant="successBorderless" size="large" icon={CheckCircle2}>Pesanan Disetujui Admin RTPU</Badge>
+            <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
+              Pesanan Disetujui Admin RTPU
+            </Badge>
           ) : isDirektur && bookingStatus === 'pending' ? (
-            <Badge variant="muted" size="large" hint="Anda tidak dapat menyetujui pesanan ini" icon={CheckCircle2}>Menunggu Persetujuan Admin RTPU</Badge>
+            <Badge variant="muted" size="large" hint="Anda tidak dapat menyetujui pesanan ini" icon={CheckCircle2}>
+              Menunggu Persetujuan Admin RTPU
+            </Badge>
           ) : !isAdmin && !isDirektur && bookingStatus === 'cancelled' ? (
-            <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}><ArrowLeft size={16} /> Kembali</Button>
+            <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
+              <ArrowLeft size={16} /> Kembali
+            </Button>
+          ) : !isAdmin && !isDirektur && isCustom ? (
+            <>
+              <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
+                <ArrowLeft size={16} /> Kembali
+              </Button>
+
+              {isCustomApproved ? (
+                <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
+                  Pesanan Disetujui
+                </Badge>
+              ) : (
+                <Badge variant="secondary" size="large" icon={ClockFading}>
+                  Menunggu Verifikasi
+                </Badge>
+              )}
+            </>
           ) : !isAdmin && !isDirektur && !isCanceling ? (
             <>
-              <Button variant="yellowDarkText" onClick={() => setIsCanceling(true)}>Batalkan Pesanan <XCircle size={16} /></Button>
-              <Button variant="yellowDarkText" onClick={onCheckOrder}>Cek Pesanan <CircleCheck size={16} /></Button>
+              <Button variant="yellowDarkText" onClick={() => setIsCanceling(true)}>
+                Batalkan Pesanan <XCircle size={16} />
+              </Button>
+              <Button variant="yellowDarkText" onClick={onCheckOrder}>
+                Cek Pesanan <CircleCheck size={16} />
+              </Button>
             </>
           ) : (
             !isAdmin && !isDirektur && (
               <>
-                <Button variant="outlineYellowDarkText" className={styles.btnCancel} onClick={() => setIsCanceling(false)}><ArrowLeft size={16} /> Kembali</Button>
-                <Button variant="yellowDarkText" className={styles.btnCheck} onClick={handleConfirmCancel}>Konfirmasi Pembatalan <CircleCheck size={16} /></Button>
+                <Button variant="outlineYellowDarkText" className={styles.btnCancel} onClick={() => setIsCanceling(false)}>
+                  <ArrowLeft size={16} /> Kembali
+                </Button>
+                <Button variant="yellowDarkText" className={styles.btnCheck} onClick={handleConfirmCancel}>
+                  Konfirmasi Pembatalan <CircleCheck size={16} />
+                </Button>
               </>
             )
           )}
