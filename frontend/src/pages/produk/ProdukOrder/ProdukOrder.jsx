@@ -19,6 +19,8 @@ import useAuth from '@/features/auth/hooks/useAuth';
 import apiClient from '@/lib/apiClient';
 import formatOrderNumber from '@/utils/formatOrderNumber';
 import styles from './ProdukOrder.module.css';
+import Button from '@/components/ui/Button/Button';
+
 
 const flowFromTipeAlur = (tipeAlur) => {
   if (tipeAlur === 'rekening_kampus') return 'manual';
@@ -53,7 +55,7 @@ export default function ProdukOrder() {
   const quantity = location.state?.quantity ?? 1;
 
   const [idPengajuan, setIdPengajuan] = useState(location.state?.orderId ?? null);
-  const { item: produk, loading } = useCatalogDetail(getProductDetailApi, id);
+  const { item: produk, loading, error } = useCatalogDetail(getProductDetailApi, id);
 
   useEffect(() => {
     if (isAdmin) {
@@ -265,6 +267,27 @@ export default function ProdukOrder() {
      if (!text || !text.trim()) return;
      handleVerify('Ditolak', text.trim());
    };
+
+  if (!isLoading && user && !loading && !produk) {
+    return (
+      <div className={styles.emptyState}>
+        {/* <div className={styles.emptyIcon}>📦</div> */}
+        <h2 className={styles.emptyTitle}>Produk tidak tersedia</h2>
+        <p className={styles.emptyText}>
+          {error || 'Produk ini belum bisa ditampilkan saat ini.'}
+        </p>
+        <div className={styles.emptyButtonWrap}>
+          <Button
+            variant="green"
+            icon="arrow"
+            onClick={() => navigate(ROUTES.MY_ORDERS)}
+          >
+            Kembali ke Pesanan Saya
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading || !user || loading || (!isAdmin && orderInitialDataLoading)) {
     return <ProdukOrderSkeleton isAdmin={isAdmin} />;

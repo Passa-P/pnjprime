@@ -146,3 +146,41 @@
     font-size: 12px;
   }
 }
+
+.emptyState {
+  max-width: 480px;
+  margin: 5rem auto;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(20, 163, 154, 0.15);
+}
+
+.emptyIcon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 1rem;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  background: #e0f5f3;
+  border-radius: 50%;
+}
+
+.emptyTitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  color: #0f172a;
+}
+
+.emptyText {
+  margin: 0 0 1.5rem;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.emptyButtonWrap {
+  display: flex;
+  justify-content: center;
+}
