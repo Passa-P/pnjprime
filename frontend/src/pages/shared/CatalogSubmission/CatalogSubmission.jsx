@@ -83,6 +83,7 @@ const formatTanggalHariIni = () =>
 export default function CatalogSubmission() {
   const { user } = useAuth();
   const isAdminP3M = user?.role === ROLES.ADMIN_P3M;
+  const isAdminRtpu = user?.role === ROLES.ADMIN_RTPU;
   const navigate = useNavigate();
 
   const [layananType, setLayananType] = useState('produk');
@@ -132,7 +133,7 @@ export default function CatalogSubmission() {
 
   const [jasaForm, setJasaForm] = useState({
     name: '',
-    ttypeId: '',
+    typeId: '',
     department: '',
     isActive: true,
     description: '',
@@ -163,6 +164,10 @@ export default function CatalogSubmission() {
 
   //  FUNGSI SUBMIT KE API (DIPERBAIKI)
   const handleSubmit = async () => {
+    if (layananType === 'produk' && isAdminRtpu && !produkForm.department) {
+      alert('Pilih Jurusan/Unit asal produk terlebih dahulu.');
+      return;
+    }
     try {
       setIsSubmitting(true);
       const formData = new FormData();
@@ -173,6 +178,10 @@ export default function CatalogSubmission() {
         endpoint = '/produk';
         formData.append('nama_produk', produkForm.name);
         formData.append('jenis_produk', produkForm.type);
+        formData.append('status_ketersediaan', produkForm.status || 'Ready Stok');
+        if (isAdminRtpu) {
+          formData.append('asal_unit', produkForm.department);
+        }
         formData.append('deskripsi', produkForm.description);
         formData.append('spesifikasi', produkForm.specification);
         formData.append(
@@ -304,6 +313,7 @@ export default function CatalogSubmission() {
                   activeTab={activeTab}
                   setActiveTab={setActiveTab}
                   onRandomizeSku={handleRandomizeSku}
+                  showUnit={isAdminRtpu}
                 />
               ) : layananType === 'ruangan' ? (
                 <RuanganIdentityForm

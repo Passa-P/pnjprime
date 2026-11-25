@@ -41,7 +41,9 @@ export default function ProdukCatalog({ produk, filterOptions }) {
 
     const matchesStatus =
       selectedStatuses.length === 0 ||
-      selectedStatuses.includes(item.availabilityStatus);
+      selectedStatuses.includes(
+        /pre/i.test(item.availabilityStatus) ? 'pre_order' : 'ready'
+      );
 
     const keyword = searchValue.toLowerCase().trim();
 

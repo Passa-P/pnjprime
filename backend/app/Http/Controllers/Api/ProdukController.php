@@ -9,6 +9,7 @@ use App\Models\Produk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProdukController extends Controller
 {
@@ -115,10 +116,25 @@ class ProdukController extends Controller
         $validated = $request->validate([
             'nama_produk'         => 'required|string|max:150',
             'jenis_produk'        => 'nullable|string|max:100',
+            'asal_unit'           => [
+                                            'nullable',
+                                            'string',
+                                            'max:100',
+                                            Rule::exists('master_data', 'name')
+                                                ->where('group_id', 'jurusan-unit')
+                                                ->where('status', 'active'),
+                                    ],
             'deskripsi'           => 'nullable|string',
             'spesifikasi'         => 'nullable|string',
             'kuantitas'           => 'required|integer|min:0',
-            'status_ketersediaan' => 'nullable|string|in:ready,pre_order',
+            'status_ketersediaan' => [
+                                        'nullable',
+                                        'string',
+                                        'max:50',
+                                        Rule::exists('master_data', 'name')
+                                            ->where('group_id', 'status-produk')
+                                            ->where('status', 'active'),
+                                    ],
             'harga_produk'        => 'required|numeric|min:0',
             'tipe_transaksi'      => 'nullable|string|in:jual,sewa',
             
@@ -135,14 +151,26 @@ class ProdukController extends Controller
         $statusVerifikasi = $isGlobalAdmin ? 'disetujui' : 'menunggu_verifikasi';
         $tanggalVerifikasi = $isGlobalAdmin ? now()->toDateString() : null;
 
+        $isAdminRtpu = $userRole === 'admin rtpu';
+
+        if ($isAdminRtpu && empty($validated['asal_unit'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Jurusan/Unit asal produk wajib dipilih.',
+                'errors'  => ['asal_unit' => ['Jurusan/Unit asal produk wajib dipilih.']],
+            ], 422);
+        }
+
         $produk = Produk::create([
             'id_user'             => $user->id_user,
             'nama_produk'         => $validated['nama_produk'],
             'jenis_produk'        => $validated['jenis_produk'] ?? 'Barang Jadi',
+            'asal_unit' => $isAdminRtpu ? ($validated['asal_unit'] ?? null) : null,
             'deskripsi'           => $validated['deskripsi'] ?? null,
             'spesifikasi'         => $validated['spesifikasi'] ?? null,
             'kuantitas'           => $validated['kuantitas'],
-            'status_ketersediaan' => $validated['status_ketersediaan'] ?? ($validated['kuantitas'] > 0 ? 'ready' : 'pre_order'),
+            'status_ketersediaan' => $validated['status_ketersediaan']
+                                    ?? ($validated['kuantitas'] > 0 ? 'Ready Stok' : 'Pre-Order'),
             'harga_produk'        => $validated['harga_produk'],
             'tipe_transaksi'      => $validated['tipe_transaksi'] ?? 'jual',
             'status_verifikasi'   => $statusVerifikasi,
@@ -244,10 +272,25 @@ class ProdukController extends Controller
         $validated = $request->validate([
             'nama_produk'         => 'sometimes|required|string|max:150',
             'jenis_produk'        => 'nullable|string|max:100',
+            'asal_unit'           => [
+                                        'nullable',
+                                        'string',
+                                        'max:100',
+                                        Rule::exists('master_data', 'name')
+                                            ->where('group_id', 'jurusan-unit')
+                                            ->where('status', 'active'),
+                                    ],
             'deskripsi'           => 'nullable|string',
             'spesifikasi'         => 'nullable|string',
             'kuantitas'           => 'sometimes|required|integer|min:0',
-            'status_ketersediaan' => 'nullable|string|in:ready,pre_order',
+            'status_ketersediaan' => [
+                                        'nullable',
+                                        'string',
+                                        'max:50',
+                                        Rule::exists('master_data', 'name')
+                                            ->where('group_id', 'status-produk')
+                                            ->where('status', 'active'),
+                                    ],
             'harga_produk'        => 'sometimes|required|numeric|min:0',
             'tipe_transaksi'      => 'nullable|string|in:jual,sewa',
             
@@ -256,6 +299,10 @@ class ProdukController extends Controller
             'video'               => 'nullable|file|mimes:mp4,webm|max:20480',
             'video_link'          => 'nullable|url|max:255',
         ]);
+
+        if ($userRole !== 'admin rtpu') {
+            unset($validated['asal_unit']);
+        }
 
         $produk->fill($validated);
 

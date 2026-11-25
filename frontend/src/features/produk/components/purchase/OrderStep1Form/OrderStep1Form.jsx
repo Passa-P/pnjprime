@@ -112,7 +112,7 @@ const OrderStep1Form = forwardRef(function OrderStep1Form(
       <Card variant="noBorder" className={styles.sectionCard}>
         <h2>Metode Pembayaran</h2>
         <div style={{ marginBottom: '1rem', padding: '1rem', backgroundColor: '#f5f5f5', borderRadius: '8px' }}>
-          {statusKetersediaan !== 'ready' ? <span><b>Pre-Order:</b> Pembayaran manual via Transfer Bank.</span> : <span><b>Ready Stock:</b> Pembayaran otomatis via Payment Gateway (VA).</span>}
+          {/pre/i.test(statusKetersediaan) ? <span><b>Pre-Order:</b> Pembayaran manual via Transfer Bank.</span> : <span><b>Ready Stock:</b> Pembayaran otomatis via Payment Gateway (VA).</span>}
         </div>
         <RadioCard name="payment" options={paymentOptionsList} selectedValue={values.paymentMethod} onChange={(value) => handleChange('paymentMethod', value)} />
         {errors.paymentMethod && <Alert type="error">{errors.paymentMethod}</Alert>}

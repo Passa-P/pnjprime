@@ -214,7 +214,7 @@ export default function ProdukOrder() {
   const formatRupiah = (value) => `Rp ${Math.round(value).toLocaleString('id-ID')}`;
 
   const statusKetersediaan = produk.statusKetersediaan || 'ready';
-  const isPreOrder = statusKetersediaan !== 'ready';
+  const isPreOrder = /pre/i.test(statusKetersediaan);
   
   const currentPaymentOptions = isPreOrder 
     ? [{ value: 1, title: 'Transfer Bank Manual', subtitle: 'Instruksi manual' }]

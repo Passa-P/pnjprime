@@ -15,6 +15,7 @@ class Produk extends Model
         'id_user',
         'nama_produk',
         'jenis_produk',
+        'asal_unit',
         'deskripsi',
         'spesifikasi',
         'kuantitas',

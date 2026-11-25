@@ -75,6 +75,15 @@ Route::get('/master/jenis-produk', function () {
     return response()->json(['success' => true, 'data' => $jenis]);
 });
 
+Route::get('/master/status-produk', function () {
+    $status = \App\Models\MasterData::where('group_id', 'status-produk')
+        ->where('status', 'active')
+        ->orderBy('sort_order')
+        ->pluck('name');
+
+    return response()->json(['success' => true, 'data' => $status]);
+});
+
 // =========================================================================
 // AUTHENTICATION (UC-01 & UC-02 + Multi-Seller Pengelola)
 // =========================================================================

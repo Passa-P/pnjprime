@@ -188,7 +188,7 @@ export default function CatalogManagement() {
 
     const approved = raw.produk.filter((p) => p.status_verifikasi === 'disetujui');
     const ready = approved.filter(
-      (p) => p.status_ketersediaan === 'ready' && Number(p.kuantitas) > 0
+      (p) => !/pre/i.test(p.status_ketersediaan || '') && Number(p.kuantitas) > 0
     ).length;
     const low = approved.filter(
       (p) => Number(p.kuantitas) > 0 && Number(p.kuantitas) <= LOW_STOCK_LIMIT

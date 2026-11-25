@@ -205,7 +205,7 @@ class PengajuanLayananController extends Controller
                         ]);
                     }
 
-                    if (($produk->status_ketersediaan ?? 'ready') === 'pre_order') {
+                    if (stripos($produk->status_ketersediaan ?? '', 'pre') !== false) {
                         $hasPreOrder = true;
                     } elseif ($produk->kuantitas < $item['jumlah']) {
                         throw new \Exception("Stok produk '{$produk->nama_produk}' tidak mencukupi.");
