@@ -66,7 +66,11 @@ export default function ProdukCard({
 
         {isPurchase && availabilityStatus && (
           <span className={styles.badgeAvailability}>
-            {/pre/i.test(availabilityStatus) ? 'Pre-Order' : 'Ready'}
+            {/custom/i.test(availabilityStatus)
+              ? 'Pre-Order (Custom)'
+              : /pre/i.test(availabilityStatus)
+                ? 'Pre-Order'
+                : 'Ready'}
           </span>
         )}
 
@@ -111,7 +115,11 @@ export default function ProdukCard({
 
         {/* Price & Orders */}
         <div className={styles.priceRow}>
-          <span className="price">{item.price}</span>
+          <span className="price">
+            {/custom/i.test(availabilityStatus || '')
+              ? 'Harga setelah konsultasi'
+              : item.price}
+          </span>
           <span className={styles.orders}>{item.orders}</span>
         </div>
 

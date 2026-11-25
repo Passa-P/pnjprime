@@ -118,6 +118,11 @@ export default function CatalogSubmission() {
     rentDuration: '',
   });
 
+  const isCustomProduk =
+  layananType === 'produk' &&
+  produkForm.category === 'featured' &&
+  /custom/i.test(produkForm.status || '');
+
   const [ruanganForm, setRuanganForm] = useState({
     name: '',
     code: 'ROOM-1312-2353',
@@ -186,8 +191,9 @@ export default function CatalogSubmission() {
         formData.append('spesifikasi', produkForm.specification);
         formData.append(
           'harga_produk',
-          produkForm.sellPrice || produkForm.rentPrice || 0
+          isCustomProduk ? 0 : produkForm.sellPrice || produkForm.rentPrice || 0
         );
+        formData.append('kuantitas', isCustomProduk ? 0 : produkForm.stock);
         formData.append('kuantitas', produkForm.stock);
         formData.append(
           'tipe_transaksi',
@@ -328,7 +334,7 @@ export default function CatalogSubmission() {
           </div>
         </div>
 
-        {layananType !== 'jasa' && (
+        {layananType !== 'jasa' && !isCustomProduk && (
           <div className={styles.cardContainer}>
             {layananType === 'produk' ? (
               <ProdukPricingForm

@@ -290,7 +290,7 @@ export default function ProdukOrder() {
 
 
   const statusKetersediaan = produk.statusKetersediaan || 'ready';
-  const isCustom = statusKetersediaan === 'custom';
+  const isCustom = /custom/i.test(statusKetersediaan);
   const isPreOrder = /pre/i.test(statusKetersediaan) || isCustom;
   const isCustomApproved = isCustom && bookingStatus === 'approved';
 
