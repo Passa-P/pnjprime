@@ -1,6 +1,19 @@
 .container {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+.animationItem {
+  opacity: 0;
+  transform: translateY(60px);
+  filter: blur(5px);
+}
+
+.animatedRow {
+  opacity: 0;
+  transform: translateY(40px);
+  filter: blur(5px);
 }
 
 .headerRow {
@@ -8,12 +21,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 28px 24px 24px;
+  gap: 20px;
 }
 
 .titleGroup {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .title {
@@ -30,12 +45,14 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
 }
 
 .tableResponsive {
   width: 100%;
-  overflow-x: clip;
-  overflow-y: visible;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .table {
@@ -48,7 +65,6 @@
 
 .table th {
   position: sticky;
-  top: 100px;
   background-color: var(--color-white);
   color: var(--color-subtitle);
   font-size: 13px;
@@ -159,6 +175,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 24px;
+  gap: 16px;
 }
 
 .legendGroup {
@@ -195,4 +212,131 @@
   font-size: 12px;
   font-style: italic;
   color: var(--color-subtitle);
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .headerRow {
+    padding: 24px 20px;
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 19px;
+  }
+
+  .actionGroup {
+    gap: 8px;
+  }
+
+  .table {
+    font-size: 13px;
+  }
+
+  .table th {
+    padding: 14px 16px;
+  }
+
+  .table th.moduleCol {
+    padding-left: 20px;
+  }
+
+  .featureRow td {
+    padding: 14px 16px;
+  }
+
+  .featureNameCell {
+    padding-left: 20px !important;
+  }
+
+  .footerLegend {
+    padding: 20px;
+  }
+
+  .legendGroup {
+    gap: 16px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .headerRow {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .actionGroup {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .actionGroup > * {
+    width: 100%;
+  }
+
+  .table {
+    min-width: 850px;
+    font-size: 12px;
+  }
+
+  .table th {
+    font-size: 12px;
+    padding: 12px;
+  }
+
+  .table th.moduleCol {
+    min-width: 240px;
+    width: 240px;
+    padding-left: 16px;
+  }
+
+  .categoryTitle {
+    padding: 10px 16px;
+    font-size: 12px;
+  }
+
+  .featureRow td {
+    padding: 12px;
+  }
+
+  .featureNameCell {
+    padding-left: 16px !important;
+  }
+
+  .featureName {
+    font-size: 13px;
+  }
+
+  .customCheckbox {
+    width: 20px;
+    height: 20px;
+  }
+
+  .footerLegend {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  .legendGroup {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .disclaimerText {
+    font-size: 11px;
+    line-height: 1.5;
+  }
 }

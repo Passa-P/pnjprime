@@ -1,12 +1,15 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
+import useInView from '@/hooks/useInView';
 import Button from '@/components/ui/Button/Button';
 import Alert from '@/components/ui/Alert/Alert';
 import RoleTable from '@/features/role/components/RoleTable/RoleTable';
+import RoleTableSkeleton from '@/features/role/components/RoleTable/RoleTableSkeleton';
 import AccessConfigTable from '@/features/role/components/AccessConfigTable/AccessConfigTable';
+import AccessConfigTableSkeleton from '@/features/role/components/AccessConfigTable/AccessConfigTableSkeleton';
 import usePagination from '@/hooks/usePagination';
 import useAuth from '@/features/auth/hooks/useAuth';
 import {
@@ -19,6 +22,9 @@ import styles from './RoleManagement.module.css';
 
 export default function RoleManagement() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const accessConfigRef = useRef(null);
+  const { ref, isInView } = useInView();
   const { fetchUserProfile } = useAuth();
 
   const [roles, setRoles] = useState([]);
@@ -44,7 +50,8 @@ export default function RoleManagement() {
       setPermissionsMatrix(payload.permissions || {});
     } catch (err) {
       setError(
-        err.response?.data?.message || 'Gagal memuat konfigurasi role dan hak akses.'
+        err.response?.data?.message ||
+          'Gagal memuat konfigurasi role dan hak akses.'
       );
     } finally {
       setIsLoading(false);
@@ -60,6 +67,22 @@ export default function RoleManagement() {
     const timer = setTimeout(() => setSuccessMsg(''), 4000);
     return () => clearTimeout(timer);
   }, [successMsg]);
+
+  useEffect(() => {
+    if (isLoading || !location.state?.scrollToAccess) return;
+
+    requestAnimationFrame(() => {
+      accessConfigRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+
+    navigate(location.pathname, {
+      replace: true,
+      state: null,
+    });
+  }, [isLoading, location.state, location.pathname, navigate]);
 
   const handleToggleStatus = (targetRole) => {
     setRoles((prev) =>
@@ -118,12 +141,17 @@ export default function RoleManagement() {
   };
 
   return (
-    <div className={styles.pageWrapper}>
+    <div ref={ref} className={styles.pageWrapper}>
       {error && <Alert type="error">{error}</Alert>}
       {successMsg && <Alert type="success">{successMsg}</Alert>}
 
       {/* Card 1: Tabel Daftar Role */}
-      <div className={styles.mainCard}>
+      <div
+        className={`${styles.mainCard} ${styles.animationItem} ${
+          isInView ? 'slide-down' : ''
+        }`}
+        style={{ animationDelay: '0s' }}
+      >
         <div className={styles.headerRow}>
           <div className={styles.titleGroup}>
             <h2 className={styles.title}>Daftar Role</h2>
@@ -143,9 +171,7 @@ export default function RoleManagement() {
         </div>
 
         {isLoading ? (
-          <p style={{ textAlign: 'center', padding: '2rem' }}>
-            Memuat daftar role...
-          </p>
+          <RoleTableSkeleton />
         ) : (
           <RoleTable
             roles={paginatedData}
@@ -160,16 +186,21 @@ export default function RoleManagement() {
               totalItems,
               onPageChange,
             }}
+            isInView={isInView}
           />
         )}
       </div>
 
       {/* Card 2: Tabel Konfigurasi Hak Akses */}
-      <div className={styles.mainCard}>
+      <div
+        ref={accessConfigRef}
+        className={`${styles.mainCard} ${styles.animationItem} ${
+          isInView ? 'slide-down' : ''
+        }`}
+        style={{ animationDelay: '0.15s' }}
+      >
         {isLoading ? (
-          <p style={{ textAlign: 'center', padding: '2rem' }}>
-            Memuat konfigurasi hak akses...
-          </p>
+          <AccessConfigTableSkeleton />
         ) : (
           <AccessConfigTable
             roles={roles}
@@ -177,6 +208,8 @@ export default function RoleManagement() {
             initialPermissions={permissionsMatrix}
             isSaving={isSaving}
             onSave={handleSavePermissions}
+            isInView={isInView}
+            animationDelay={0.8}
           />
         )}
       </div>

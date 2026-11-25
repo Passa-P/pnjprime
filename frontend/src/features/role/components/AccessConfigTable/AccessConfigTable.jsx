@@ -9,6 +9,8 @@ export default function AccessConfigTable({
   initialPermissions = {},
   isSaving = false,
   onSave,
+  isInView = false,
+  animationDelay = 0.15,
 }) {
   const [permissions, setPermissions] = useState(initialPermissions);
 
@@ -16,7 +18,9 @@ export default function AccessConfigTable({
   const uniqueRoles = useMemo(() => {
     const seen = new Set();
     return (roles || []).filter((role) => {
-      const nameKey = (role.roleName || role.nama_role || '').trim().toLowerCase();
+      const nameKey = (role.roleName || role.nama_role || '')
+        .trim()
+        .toLowerCase();
       if (!nameKey || seen.has(nameKey)) return false;
       seen.add(nameKey);
       return true;
@@ -52,7 +56,12 @@ export default function AccessConfigTable({
   };
 
   return (
-    <div className={styles.container}>
+    <div
+      className={`${styles.container} ${styles.animationItem} ${
+        isInView ? 'slide-down' : ''
+      }`}
+      style={{ animationDelay: `${animationDelay}s` }}
+    >
       <div className={styles.headerRow}>
         <div className={styles.titleGroup}>
           <h2 className={styles.title}>Konfigurasi Hak Akses</h2>
@@ -86,10 +95,17 @@ export default function AccessConfigTable({
             </tr>
           </thead>
           <tbody>
-            {modules.map((mod) => (
+            {modules.map((mod, modIndex) => (
               <Fragment key={mod.category}>
                 {/* Category Grouping Row */}
-                <tr className={styles.categoryRow}>
+                <tr
+                  className={`${styles.categoryRow} ${styles.animatedRow} ${
+                    isInView ? 'slide-down' : ''
+                  }`}
+                  style={{
+                    animationDelay: `${animationDelay + modIndex * 0.15}s`,
+                  }}
+                >
                   <td
                     colSpan={uniqueRoles.length + 1}
                     className={styles.categoryTitle}
@@ -99,8 +115,18 @@ export default function AccessConfigTable({
                 </tr>
 
                 {/* Feature Rows */}
-                {mod.features.map((feature) => (
-                  <tr key={feature.id} className={styles.featureRow}>
+                {mod.features.map((feature, featureIndex) => (
+                  <tr
+                    key={feature.id}
+                    className={`${styles.featureRow} ${styles.animatedRow} ${
+                      isInView ? 'slide-down' : ''
+                    }`}
+                    style={{
+                      animationDelay: `${
+                        animationDelay + (modIndex + featureIndex + 1) * 0.15
+                      }s`,
+                    }}
+                  >
                     <td className={styles.featureNameCell}>
                       <div className={styles.featureContent}>
                         <span className={styles.featureName}>

@@ -12,9 +12,7 @@ import RecentUsersTable from '@/features/dashboard/components/RecentUsersTable/R
 import RecentActivityFeed from '@/features/dashboard/components/RecentActivityFeed/RecentActivityFeed';
 import { getSuperAdminDashboardApi } from '@/features/dashboard/services/dashboardService';
 
-import {
-  SUPER_ADMIN_SHORTCUTS,
-} from './superAdminDashboardData';
+import { SUPER_ADMIN_SHORTCUTS } from './superAdminDashboardData';
 
 import styles from './SuperAdminDashboard.module.css';
 
@@ -35,6 +33,12 @@ export default function SuperAdminDashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const { ref: sectionRef, isInView } = useInView();
+
+  const statsDelay = 0.1;
+  const chartDelay = 0.25;
+  const shortcutDelay = 0.7;
+  const usersDelay = 1.1;
+  const activityDelay = 1.16;
 
   const fetchDashboardData = useCallback(async () => {
     setIsLoading(true);
@@ -84,7 +88,10 @@ export default function SuperAdminDashboard() {
         id: 3,
         title: 'PENGGUNA NONAKTIF',
         count: String(s.inactive_users ?? 0),
-        subtext: (s.inactive_users ?? 0) > 0 ? 'Perlu peninjauan akun' : 'Tidak ada akun nonaktif',
+        subtext:
+          (s.inactive_users ?? 0) > 0
+            ? 'Perlu peninjauan akun'
+            : 'Tidak ada akun nonaktif',
         icon: UserX,
         iconVariant: 'red',
         subtextLeftIcon: GoDotFill,
@@ -107,34 +114,65 @@ export default function SuperAdminDashboard() {
 
       {/* Stat Cards */}
       <div className={styles.statGrid} ref={sectionRef}>
-        {statCards.map((stat, index) => {
-          const delay = 0.1 + index * 0.15;
-
-          return (
-            <div
-              key={stat.id}
-              className={isInView ? 'slide-down' : ''}
-              style={{ animationDelay: `${delay}s` }}
-            >
-              <StatCard
-                {...stat}
-                animationDelay={delay}
-              />
-            </div>
-          );
-        })}
+        {statCards.map((stat, index) => (
+          <div
+            key={stat.id}
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{
+              animationDelay: `${statsDelay + index * 0.15}s`,
+            }}
+          >
+            <StatCard {...stat} animationDelay={statsDelay + index * 0.15} />
+          </div>
+        ))}
       </div>
 
       {/* Donut Chart & Shortcuts */}
       <div className={styles.middleGrid}>
-        <RoleDistributionChart data={dashboardData.role_distribution} />
-        <SuperAdminShortcut shortcuts={SUPER_ADMIN_SHORTCUTS} />
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: `${chartDelay}s` }}
+        >
+          <RoleDistributionChart
+            data={dashboardData.role_distribution}
+            loading={isLoading}
+          />
+        </div>
+
+        <SuperAdminShortcut
+          shortcuts={SUPER_ADMIN_SHORTCUTS}
+          isInView={isInView}
+          animationDelay={shortcutDelay}
+        />
       </div>
 
       {/* Recent Users Table & Recent Activity Feed */}
       <div className={styles.bottomGrid}>
-        <RecentUsersTable users={dashboardData.recent_users} />
-        <RecentActivityFeed activities={dashboardData.recent_activities} />
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: `${usersDelay}s` }}
+        >
+          <RecentUsersTable
+            users={dashboardData.recent_users}
+            loading={isLoading}
+            isInView={isInView}
+            animationDelay={0}
+          />
+        </div>
+
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: `${activityDelay}s` }}
+        >
+          <RecentActivityFeed
+            activities={dashboardData.recent_activities}
+            loading={isLoading}
+            isInView={isInView}
+            animationDelay={0}
+          />
+        </div>
       </div>
     </div>
   );

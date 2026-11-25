@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
+import useInView from '@/hooks/useInView';
+import UserDetailSkeleton from './UserDetailSkeleton';
 import Button from '@/components/ui/Button/Button';
 import Alert from '@/components/ui/Alert/Alert';
 import UserHeaderCard from '@/features/user/components/UserHeaderCard/UserHeaderCard';
@@ -26,6 +28,13 @@ export default function UserDetail() {
   const { hasPermission } = usePermissions();
 
   const canEdit = hasPermission('USER_EDIT', 'ubah');
+
+  const { ref: sectionRef, isInView } = useInView();
+
+  const getAnimationProps = (delay) => ({
+    className: `${styles.animationItem} ${isInView ? 'slide-down' : ''}`,
+    style: { animationDelay: `${delay}s` },
+  });
 
   const [rawUser, setRawUser] = useState(null);
   const [permissions, setPermissions] = useState({});
@@ -55,9 +64,12 @@ export default function UserDetail() {
   const handleToggleStatus = async () => {
     if (!rawUser) return;
     const currentStatus = String(rawUser.status).toLowerCase();
-    const actionLabel = currentStatus === 'aktif' ? 'menonaktifkan' : 'mengaktifkan';
+    const actionLabel =
+      currentStatus === 'aktif' ? 'menonaktifkan' : 'mengaktifkan';
 
-    if (!window.confirm(`Apakah Anda yakin ingin ${actionLabel} pengguna ini?`)) {
+    if (
+      !window.confirm(`Apakah Anda yakin ingin ${actionLabel} pengguna ini?`)
+    ) {
       return;
     }
 
@@ -66,7 +78,9 @@ export default function UserDetail() {
       setSuccessMsg(res.message || 'Status pengguna berhasil diperbarui.');
       fetchUser();
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal mengubah status pengguna.');
+      setError(
+        err.response?.data?.message || 'Gagal mengubah status pengguna.'
+      );
     }
   };
 
@@ -144,13 +158,7 @@ export default function UserDetail() {
   }, [rawUser, permissions]);
 
   if (isLoading) {
-    return (
-      <div className={styles.container}>
-        <p style={{ padding: '2rem', textAlign: 'center' }}>
-          Memuat data pengguna...
-        </p>
-      </div>
-    );
+    return <UserDetailSkeleton />;
   }
 
   if (error && !rawUser) {
@@ -171,41 +179,71 @@ export default function UserDetail() {
   const isExternal = formattedUser.userCategory === 'external';
 
   return (
-    <div className={styles.container}>
+    <div ref={sectionRef} className={styles.container}>
       {error && <Alert type="error">{error}</Alert>}
       {successMsg && <Alert type="success">{successMsg}</Alert>}
 
-      <UserHeaderCard
-        user={formattedUser}
-        onBack={() => navigate(ROUTES.USER_MANAGEMENT)}
-        onToggleStatus={handleToggleStatus}
-        canEdit={canEdit}
-      />
+      {/* HEADER */}
+      <div {...getAnimationProps(0)}>
+        <UserHeaderCard
+          user={formattedUser}
+          onBack={() => navigate(ROUTES.USER_MANAGEMENT)}
+          onToggleStatus={handleToggleStatus}
+          canEdit={canEdit}
+        />
+      </div>
 
+      {/* INFORMASI PERSONAL & AKUN */}
       <div className={styles.twoColumnGrid}>
-        <UserPersonalInfoCard user={formattedUser} />
-        <UserAccountInfoCard user={formattedUser} />
+        <div {...getAnimationProps(0.2)}>
+          <UserPersonalInfoCard user={formattedUser} />
+        </div>
+
+        <div {...getAnimationProps(0.4)}>
+          <UserAccountInfoCard user={formattedUser} />
+        </div>
       </div>
 
       {isExternal ? (
         <div className={styles.twoColumnGrid}>
           <div className={styles.leftColumn}>
-            <UserExternalInfoCard externalInfo={formattedUser.externalInfo} />
-            <UserDocumentsCard
-              documents={formattedUser.documents}
-              updatedAt={formattedUser.documentsUpdatedAt}
-            />
-            <UserActivityTable activities={formattedUser.activityHistory} />
+            {/* INFORMASI EKSTERNAL */}
+            <div {...getAnimationProps(0.6)}>
+              <UserExternalInfoCard externalInfo={formattedUser.externalInfo} />
+            </div>
+
+            {/* DOKUMEN */}
+            <div {...getAnimationProps(0.8)}>
+              <UserDocumentsCard
+                documents={formattedUser.documents}
+                updatedAt={formattedUser.documentsUpdatedAt}
+              />
+            </div>
+
+            {/* RIWAYAT AKTIVITAS */}
+            <div {...getAnimationProps(1.0)}>
+              <UserActivityTable activities={formattedUser.activityHistory} />
+            </div>
           </div>
 
           <div className={styles.rightColumn}>
-            <UserAccessRightsCard modules={formattedUser.accessModules} />
+            {/* HAK AKSES */}
+            <div {...getAnimationProps(0.8)}>
+              <UserAccessRightsCard modules={formattedUser.accessModules} />
+            </div>
           </div>
         </div>
       ) : (
         <div className={styles.bottomGrid}>
-          <UserActivityTable activities={formattedUser.activityHistory} />
-          <UserAccessRightsCard modules={formattedUser.accessModules} />
+          {/* RIWAYAT AKTIVITAS */}
+          <div {...getAnimationProps(0.6)}>
+            <UserActivityTable activities={formattedUser.activityHistory} />
+          </div>
+
+          {/* HAK AKSES */}
+          <div {...getAnimationProps(0.6)}>
+            <UserAccessRightsCard modules={formattedUser.accessModules} />
+          </div>
         </div>
       )}
     </div>

@@ -1,21 +1,23 @@
 import { useState } from 'react';
-import { MoreVertical } from 'lucide-react';
+
+import RoleDistributionChartSkeleton from './RoleDistributionChartSkeleton';
 import styles from './RoleDistributionChart.module.css';
 
-export default function RoleDistributionChart({ data = [] }) {
+export default function RoleDistributionChart({ data = [], loading = false }) {
   const [hoveredItem, setHoveredItem] = useState(null);
   const radius = 60;
   const circumference = 2 * Math.PI * radius;
 
   let accumulatedOffset = 0;
 
+  if (loading) {
+    return <RoleDistributionChartSkeleton />;
+  }
+
   return (
     <div className={styles.card}>
       <div className={styles.header}>
         <h3>Distribusi Pengguna Berdasarkan Role</h3>
-        <button className={styles.iconBtn}>
-          <MoreVertical size={18} />
-        </button>
       </div>
 
       <div className={styles.chartContainer}>

@@ -7,6 +7,7 @@ import {
   FaTrashCan,
 } from 'react-icons/fa6';
 
+import UserTableSkeleton from './UserTableSkeleton';
 import Badge from '@/components/ui/Badge/Badge';
 import { ROUTES } from '@/constants/routes.constants';
 import avatarPlaceholder from '@/assets/images/avatar-placeholder.png';
@@ -26,6 +27,8 @@ export default function UserTable({
   canDelete = true,
   onToggleStatus,
   onDelete,
+  isInView = false,
+  animationDelay = 0,
 }) {
   const navigate = useNavigate();
 
@@ -41,6 +44,7 @@ export default function UserTable({
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '-';
+
     return new Date(dateStr).toLocaleDateString('id-ID', {
       day: '2-digit',
       month: 'short',
@@ -49,29 +53,7 @@ export default function UserTable({
   };
 
   if (isLoading) {
-    return (
-      <div className={styles.tableResponsive}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>ID PENGGUNA</th>
-              <th>INFO PERSONAL</th>
-              <th>ROLE</th>
-              <th>STATUS</th>
-              <th>DIBUAT</th>
-              <th className={styles.right}>AKSI</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colSpan={6} style={{ textAlign: 'center', padding: '2rem' }}>
-                Memuat data...
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    );
+    return <UserTableSkeleton />;
   }
 
   return (
@@ -87,6 +69,7 @@ export default function UserTable({
             <th className={styles.right}>AKSI</th>
           </tr>
         </thead>
+
         <tbody>
           {users.length === 0 ? (
             <tr>
@@ -95,14 +78,23 @@ export default function UserTable({
               </td>
             </tr>
           ) : (
-            users.map((user) => (
-              <tr key={user.id_user}>
+            users.map((user, index) => (
+              <tr
+                key={user.id_user}
+                className={`${styles.animatedRow} ${
+                  isInView ? 'slide-down' : ''
+                }`}
+                style={{
+                  animationDelay: `${animationDelay + index * 0.15}s`,
+                }}
+              >
                 <td
                   className={`${styles.bold} ${styles.clickable}`}
                   onClick={() => handleGoToDetail(user.id_user)}
                 >
                   {user.id_user}
                 </td>
+
                 <td>
                   <div
                     className={`${styles.userCell} ${styles.clickable}`}
@@ -113,15 +105,20 @@ export default function UserTable({
                       alt={user.nama_user}
                       className={styles.avatar}
                     />
+
                     <div className={styles.userText}>
                       <span className={styles.userName}>{user.nama_user}</span>
                       <span className={styles.userEmail}>{user.email}</span>
                     </div>
                   </div>
                 </td>
+
                 <td>
-                  <Badge variant="cyan">{user.role?.nama_role ?? '-'}</Badge>
+                  <Badge variant="cyan">
+                    {user.role?.nama_role ?? user.nama_role ?? '-'}
+                  </Badge>
                 </td>
+
                 <td>
                   <span
                     className={
@@ -133,7 +130,11 @@ export default function UserTable({
                     ● {isActive(user.status) ? 'Aktif' : 'Nonaktif'}
                   </span>
                 </td>
-                <td className={styles.dateCell}>{formatDate(user.created_at)}</td>
+
+                <td className={styles.dateCell}>
+                  {formatDate(user.created_at)}
+                </td>
+
                 <td>
                   <div className={styles.actionCell}>
                     <button
@@ -143,6 +144,7 @@ export default function UserTable({
                     >
                       <FaEye size={18} />
                     </button>
+
                     {canEdit && (
                       <button
                         className={styles.iconBtnPurple}
@@ -152,6 +154,7 @@ export default function UserTable({
                         <FaPenToSquare size={18} />
                       </button>
                     )}
+
                     {canEdit && (
                       <button
                         className={
@@ -159,7 +162,9 @@ export default function UserTable({
                             ? styles.iconBtnRed
                             : styles.iconBtnGreen
                         }
-                        title={isActive(user.status) ? 'Nonaktifkan' : 'Aktifkan'}
+                        title={
+                          isActive(user.status) ? 'Nonaktifkan' : 'Aktifkan'
+                        }
                         onClick={() => onToggleStatus?.(user)}
                       >
                         {isActive(user.status) ? (
@@ -169,6 +174,7 @@ export default function UserTable({
                         )}
                       </button>
                     )}
+
                     {canDelete && (
                       <button
                         className={styles.iconBtnRed}

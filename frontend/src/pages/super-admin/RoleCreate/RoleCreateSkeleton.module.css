@@ -1,0 +1,224 @@
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 8px;
+}
+
+/* 1. Top Bar Buttons */
+.cancelBtn {
+  width: 96px;
+  height: 42px;
+  border-radius: 10px;
+}
+
+.saveBtn {
+  width: 142px;
+  height: 42px;
+  border-radius: 10px;
+}
+
+/* Base Card */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px 28px;
+  border-radius: 20px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+.cardHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardTitle {
+  width: 165px;
+  height: 20px;
+}
+
+.titleWide {
+  width: 235px;
+}
+
+.cardSubtitle {
+  width: 275px;
+  max-width: 90%;
+  height: 13px;
+}
+
+/* Form Stack & Inputs */
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldLabel {
+  width: 105px;
+  height: 14px;
+}
+
+.labelMedium {
+  width: 135px;
+}
+
+.labelWide {
+  width: 180px;
+}
+
+.inputBox {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.textareaBox {
+  width: 100%;
+  height: 104px;
+  border-radius: 10px;
+}
+
+.statusSwitchBox {
+  width: 150px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.helperText {
+  width: 185px;
+  height: 12px;
+  margin-top: 2px;
+}
+
+/* Radio Option Cards */
+.radioList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.radioCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+.radioCircle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.radioTextGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.radioTitle {
+  width: 135px;
+  height: 15px;
+}
+
+.radioSub {
+  width: 265px;
+  max-width: 95%;
+  height: 12px;
+}
+
+/* Bottom Summary Card */
+.summaryHeaderRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.configBtn {
+  width: 195px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.summaryItemCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background-color: #f8fafc;
+}
+
+.moduleName {
+  width: 125px;
+  max-width: 85%;
+  height: 12px;
+}
+
+.moduleCountRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.moduleCount {
+  width: 105px;
+  height: 14px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .configBtn {
+    width: 100%;
+  }
+}

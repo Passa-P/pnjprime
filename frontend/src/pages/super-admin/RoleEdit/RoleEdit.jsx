@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { FaSave } from 'react-icons/fa';
 
+import useInView from '@/hooks/useInView';
+import RoleEditSkeleton from './RoleEditSkeleton';
 import Button from '@/components/ui/Button/Button';
 import Alert from '@/components/ui/Alert/Alert';
 import RoleInfoForm from '@/features/role/components/RoleInfoForm/RoleInfoForm';
@@ -20,6 +22,7 @@ import styles from './RoleEdit.module.css';
 export default function RoleEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { ref, isInView } = useInView();
 
   const [roles, setRoles] = useState([]);
   const [modules, setModules] = useState([]);
@@ -122,20 +125,20 @@ export default function RoleEdit() {
   };
 
   if (isLoading) {
-    return (
-      <div className={styles.container}>
-        <p style={{ textAlign: 'center', padding: '2rem' }}>
-          Memuat data role...
-        </p>
-      </div>
-    );
+    return <RoleEditSkeleton />;
   }
 
   return (
-    <form onSubmit={handleSubmit} className={styles.container}>
+    <form ref={ref} onSubmit={handleSubmit} className={styles.container}>
       {error && <Alert type="error">{error}</Alert>}
 
-      <div className={styles.topBar}>
+      {/* Button */}
+      <div
+        className={`${styles.topBar} ${styles.animationItem} ${
+          isInView ? 'slide-down' : ''
+        }`}
+        style={{ animationDelay: '0s' }}
+      >
         <div className={styles.actionGroup}>
           <Button
             type="button"
@@ -154,28 +157,47 @@ export default function RoleEdit() {
         </div>
       </div>
 
+      {/* Informasi Role dan Hak Akses Awal */}
       <div className={styles.twoColumnGrid}>
-        <RoleInfoForm
-          formData={formData}
-          variant="edit"
-          onFormChange={handleFormChange}
-        />
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.15s' }}
+        >
+          <RoleInfoForm
+            formData={formData}
+            variant="edit"
+            onFormChange={handleFormChange}
+          />
+        </div>
 
-        <RoleAccessBaseForm
-          formData={formData}
-          roleOptions={roles}
-          permissionsMap={permissionsMatrix}
-          variant="edit"
-          onFormChange={handleFormChange}
-        />
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: '0.3s' }}
+        >
+          <RoleAccessBaseForm
+            formData={formData}
+            roleOptions={roles}
+            permissionsMap={permissionsMatrix}
+            variant="edit"
+            onFormChange={handleFormChange}
+          />
+        </div>
       </div>
 
-      <RolePermissionSummaryCard
-        summaryData={calculateSummary()}
-        onConfigureAccess={() =>
-          navigate(ROUTES.ROLE_MANAGEMENT, { state: { scrollToConfig: true } })
-        }
-      />
+      {/* Ringkasan Permission */}
+      <div
+        className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+        style={{ animationDelay: '0.45s' }}
+      >
+        <RolePermissionSummaryCard
+          summaryData={calculateSummary()}
+          onConfigureAccess={() =>
+            navigate(ROUTES.ROLE_MANAGEMENT, {
+              state: { scrollToConfig: true },
+            })
+          }
+        />
+      </div>
     </form>
   );
 }

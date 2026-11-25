@@ -6,13 +6,21 @@
   flex-direction: column;
   gap: 20px;
   overflow: hidden;
+  min-width: 0;
+}
+
+.animatedRow {
+  opacity: 0;
+  transform: translateY(40px);
+  filter: blur(5px);
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24px 24px 0 24px;
+  gap: 12px;
+  padding: 24px 24px 0;
 }
 
 .header h3 {
@@ -31,6 +39,8 @@
   font-weight: 600;
   font-family: var(--font-inter);
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .viewAllBtn:hover {
@@ -45,6 +55,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 620px;
 }
 
 .table thead {
@@ -57,8 +68,9 @@
   font-weight: 700;
   color: var(--color-subtitle);
   letter-spacing: 0.5px;
-  padding: 20px 0;
+  padding: 20px 12px;
   border-top: 1px solid var(--color-border);
+  white-space: nowrap;
 }
 
 .table th:first-child,
@@ -67,7 +79,7 @@
 }
 
 .table td {
-  padding: 16px 0;
+  padding: 16px 12px;
   border-bottom: 1px solid var(--color-border);
   font-size: 14px;
 }
@@ -83,12 +95,21 @@
   height: 36px;
   border-radius: 50%;
   object-fit: cover;
+  flex-shrink: 0;
 }
 
 .userText {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+}
+
+.userId,
+.userName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .userId {
@@ -104,10 +125,12 @@
 .roleCell {
   font-weight: 500;
   color: var(--color-body);
+  white-space: nowrap;
 }
 
 .dateCell {
   color: var(--color-subtitle);
+  white-space: nowrap;
 }
 
 .table th.alignCenter,
@@ -121,4 +144,92 @@
   color: #9200a9;
   cursor: pointer;
   padding: 4px;
+}
+
+/* Tablet dan laptop kecil */
+@media (max-width: 1024px) {
+  .header {
+    padding: 20px 20px 0;
+  }
+
+  .table th {
+    padding: 16px 10px;
+    font-size: 11px;
+  }
+
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: 20px;
+  }
+
+  .table td {
+    padding: 14px 10px;
+    font-size: 13px;
+  }
+
+  .userCell {
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .card {
+    border-radius: 16px;
+    gap: 16px;
+  }
+
+  .header {
+    padding: 18px 16px 0;
+  }
+
+  .header h3 {
+    font-size: 16px;
+  }
+
+  .viewAllBtn {
+    font-size: 12px;
+  }
+
+  .table {
+    min-width: 600px;
+  }
+
+  .table th {
+    padding: 14px 10px;
+    font-size: 10px;
+  }
+
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: 16px;
+  }
+
+  .table td {
+    padding: 12px 10px;
+    font-size: 12px;
+  }
+
+  .userCell {
+    gap: 8px;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .userName {
+    font-size: 11px;
+  }
+
+  .actionBtn svg {
+    width: 16px;
+    height: 16px;
+  }
 }

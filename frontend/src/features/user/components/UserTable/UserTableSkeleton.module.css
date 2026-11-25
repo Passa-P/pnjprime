@@ -1,0 +1,74 @@
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 6px;
+}
+
+.idText {
+  width: 28px;
+  height: 16px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.userName {
+  width: 195px;
+  height: 15px;
+}
+
+.userEmail {
+  width: 155px;
+  height: 12px;
+}
+
+.roleBadge {
+  width: 112px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+.statusText {
+  width: 62px;
+  height: 15px;
+}
+
+.dateText {
+  width: 88px;
+  height: 14px;
+}
+
+.actionIcon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+@media (max-width: 640px) {
+  .avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .userName {
+    width: 145px;
+  }
+
+  .userEmail {
+    width: 120px;
+  }
+}

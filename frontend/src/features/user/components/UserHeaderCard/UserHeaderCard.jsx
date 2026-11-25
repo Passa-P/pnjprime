@@ -12,6 +12,7 @@ export default function UserHeaderCard({
   onToggleStatus,
   canEdit = true,
   variant = 'default',
+  passwordSectionRef,
 }) {
   const navigate = useNavigate();
   const isEdit = variant === 'edit';
@@ -52,7 +53,21 @@ export default function UserHeaderCard({
           <ArrowLeft size={16} />
           Kembali
         </Button>
-        <Button variant="outlineBlue">
+        <Button
+          variant="outlineBlue"
+          onClick={() => {
+            if (isEdit) {
+              passwordSectionRef?.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+              });
+            } else {
+              navigate(
+                `${ROUTES.USER_EDIT.replace(':id', user.id)}#reset-password`
+              );
+            }
+          }}
+        >
           <KeyRound size={16} />
           Reset Password
         </Button>
