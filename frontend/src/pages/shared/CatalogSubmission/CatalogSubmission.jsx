@@ -223,6 +223,13 @@ export default function CatalogSubmission() {
           'tipe_transaksi',
           produkForm.category === 'featured' ? 'jual' : 'sewa'
         );
+        console.log('=== CEK DATA PRODUK ===');
+console.log('Department:', produkForm.department);
+console.log('Status:', produkForm.status);
+
+for (const [key, value] of formData.entries()) {
+  console.log(`${key}:`, value);
+}
       } else if (layananType === 'ruangan') {
         endpoint = '/ruangan';
         formData.append('nama_ruangan', ruanganForm.name);

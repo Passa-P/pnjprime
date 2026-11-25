@@ -21,9 +21,13 @@ class DatabaseSeeder extends Seeder
             PajakSeeder::class,           // 6. Pajak (dirujuk oleh PengajuanLayanan)
             MetodePembayaranSeeder::class,// 7. MetodePembayaran (dirujuk oleh Pembayaran)
             UserSeeder::class,            // 8. User default per role (butuh Role)
-            KomoditasSeeder::class,       // 9. Master katalog (Produk, Ruangan, Jasa)
-            MediaSeeder::class,           // 10. Media
-            MetodePengirimanSeeder::class, //11. MetodePengiriman
+            ActivityLogSeeder::class,      // 9. Log aktivitas
+            KomoditasSeeder::class,        // 10. Master katalog (Produk, Ruangan, Jasa)
+            JasaSeeder::class,             // 11. Data tambahan Jasa
+            MasterDataSeeder::class,       // 12. Data master (Jurusan, Status, Jenis Produk, dll.)
+            UserDocumentSeeder::class,     // 13. Dokumen identitas Customer Demo
+            MediaSeeder::class,            // 14. Media
+            MetodePengirimanSeeder::class, // 15. MetodePengiriman
         ]);
     }
 }

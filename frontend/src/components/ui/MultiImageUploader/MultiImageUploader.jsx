@@ -361,7 +361,7 @@ export default function MultiImageUploader({
           <Input
             label="Link Video"
             name="videoLink"
-            placeholder="https://youtube.com"
+            placeholder="https://www.youtube.com/watch?v=q6fgVVmdpgY"
             value={videoLink}
             onChange={(e) => onVideoLinkChange?.(e.target.value)}
             customInputWrapper={styles.videoLinkInput}

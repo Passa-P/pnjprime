@@ -34,26 +34,36 @@ export default function ProdukIdentityForm({
   // STATE UNTUK DATA DINAMIS
   const [jenisProdukList, setJenisProdukList] = useState([]);
   const [jurusanList, setJurusanList] = useState([]);
-  const [statusList, setStatusList] = useState(produkStatusOptions); 
+  const [statusList, setStatusList] = useState(produkStatusOptions);
 
   // TARIK DATA DARI API SAAT KOMPONEN DIMUAT
   useEffect(() => {
-    apiClient.get('/master/jenis-produk')
-      .then((res) => setJenisProdukList(res.data.data.map((j) => ({ value: j, label: j }))))
+    apiClient
+      .get('/master/jenis-produk')
+      .then((res) =>
+        setJenisProdukList(res.data.data.map((j) => ({ value: j, label: j })))
+      )
       .catch((err) => console.error('Gagal memuat jenis produk:', err));
   }, []);
 
   useEffect(() => {
     if (!showUnit) return;
-    apiClient.get('/master/jurusan')
-      .then((res) => setJurusanList(res.data.data.map((j) => ({ value: j, label: j }))))
+    apiClient
+      .get('/master/jurusan')
+      .then((res) =>
+        setJurusanList(res.data.data.map((j) => ({ value: j, label: j })))
+      )
       .catch((err) => console.error('Gagal memuat jurusan:', err));
   }, [showUnit]);
 
   useEffect(() => {
-    apiClient.get('/master/status-produk')
+    apiClient
+      .get('/master/status-produk')
       .then((res) => {
-        const options = res.data.data.map((name) => ({ value: name, label: name }));
+        const options = res.data.data.map((name) => ({
+          value: name,
+          label: name,
+        }));
         if (options.length) setStatusList(options);
       })
       .catch((err) => console.error('Gagal memuat status produk:', err));
@@ -62,7 +72,7 @@ export default function ProdukIdentityForm({
   // FUNGSI KHUSUS UNTUK HANYA MENERIMA ANGKA
   const handleNumberInput = (e) => {
     const val = e.target.value;
-    
+
     if (val === '') {
       setProdukForm({ ...produkForm, poDuration: '' });
       return;
@@ -174,7 +184,9 @@ export default function ProdukIdentityForm({
             placeholder="Pilih Jurusan/Unit"
             variant={variant}
             disabled={isView}
-            onChange={(val) => setProdukForm({ ...produkForm, department: val })}
+            onChange={(val) =>
+              setProdukForm({ ...produkForm, department: val })
+            }
           />
         )}
       </div>
@@ -193,8 +205,8 @@ export default function ProdukIdentityForm({
           <Input
             label="Durasi PO (Jika Produk PO)"
             placeholder="7 Hari"
-            type="text" 
-            inputMode="numeric" 
+            type="text"
+            inputMode="numeric"
             value={produkForm.poDuration || ''}
             variant={variant}
             disabled={isView}

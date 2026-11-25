@@ -3,6 +3,7 @@
   flex-direction: column;
   gap: 20px;
   margin: 32px 32px 16px;
+  min-width: 0;
 }
 
 .searchRow {
@@ -14,13 +15,16 @@
 
 .searchWrapper {
   flex: 1;
+  min-width: 0;
   box-shadow: 1px 6px 16px 0px rgba(0, 0, 0, 0.08);
 }
 
 .bottomRow {
   display: flex;
   align-items: center;
-  gap: 32px;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  min-width: 0;
 }
 
 .chipsGroup {
@@ -33,6 +37,21 @@
 .chipButton {
   height: 45px;
   padding: 7px 24px;
+  flex-shrink: 0;
+}
+
+.sourceFilter {
+  min-width: 200px;
+  max-width: 300px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.resetBtn {
+  height: 45px;
+  width: 45px;
+  flex-shrink: 0;
 }
 
 .totalText {
@@ -51,7 +70,7 @@
   }
 
   .bottomRow {
-    gap: 20px;
+    gap: 16px 20px;
   }
 
   .chipsGroup {
@@ -61,6 +80,10 @@
   .chipButton {
     height: 42px;
     padding: 7px 18px;
+  }
+
+  .sourceFilter {
+    min-width: 180px;
   }
 
   .totalText {
@@ -86,9 +109,7 @@
   }
 
   .bottomRow {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
+    gap: 12px;
   }
 
   .chipsGroup {
@@ -101,7 +122,20 @@
     padding: 6px 14px;
   }
 
+  .sourceFilter {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    flex: none;
+  }
+
+  .resetBtn {
+    width: 38px;
+    height: 38px;
+  }
+
   .totalText {
+    margin-left: 0;
     font-size: 12px;
   }
 }

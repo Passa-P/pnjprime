@@ -1,6 +1,9 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
+
+import useInView from '@/hooks/useInView';
 import MasterDataFilterBar from '@/features/masterData/components/MasterDataFilterBar/MasterDataFilterBar';
 import MasterDataGroupCard from '@/features/masterData/components/MasterDataGroupCard/MasterDataGroupCard';
+import MasterDataGroupCardSkeleton from '@/features/masterData/components/MasterDataGroupCard/MasterDataGroupCardSkeleton';
 import MasterDataFormModal from '@/features/masterData/components/MasterDataFormModal/MasterDataFormModal';
 import Alert from '@/components/ui/Alert/Alert';
 import {
@@ -24,6 +27,12 @@ export default function MasterDataPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const { ref: sectionRef, isInView } = useInView();
+
+  const alertDelay = 0.05;
+  const filterDelay = 0.15;
+  const groupDelay = 0.3;
+  const infoDelay = 0.6;
 
   // Modal State
   const [modalState, setModalState] = useState({
@@ -70,7 +79,10 @@ export default function MasterDataPage() {
     () =>
       MASTER_DATA_CATEGORIES.map((cat) => {
         const groups = masterData[cat.key] || [];
-        const total = groups.reduce((acc, g) => acc + (g.items?.length || 0), 0);
+        const total = groups.reduce(
+          (acc, g) => acc + (g.items?.length || 0),
+          0
+        );
         return {
           ...cat,
           badgeCount: total,
@@ -99,7 +111,8 @@ export default function MasterDataPage() {
   }, [currentGroups, searchQuery]);
 
   const totalValuesCount = useMemo(
-    () => currentGroups.reduce((acc, group) => acc + (group.items?.length || 0), 0),
+    () =>
+      currentGroups.reduce((acc, group) => acc + (group.items?.length || 0), 0),
     [currentGroups]
   );
 
@@ -159,9 +172,7 @@ export default function MasterDataPage() {
       await fetchData();
       handleCloseModal();
     } catch (err) {
-      setError(
-        err.response?.data?.message || 'Gagal menyimpan data master.'
-      );
+      setError(err.response?.data?.message || 'Gagal menyimpan data master.');
     } finally {
       setIsSubmitting(false);
     }
@@ -194,57 +205,92 @@ export default function MasterDataPage() {
       setSuccessMsg(res.message || 'Data master berhasil dihapus.');
       await fetchData();
     } catch (err) {
-      setError(
-        err.response?.data?.message || 'Gagal menghapus data master.'
-      );
+      setError(err.response?.data?.message || 'Gagal menghapus data master.');
     }
   };
 
   return (
-    <div className={styles.pageContainer}>
+    <div ref={sectionRef} className={styles.pageContainer}>
       {/* Alerts */}
-      {successMsg && <Alert type="success">{successMsg}</Alert>}
-      {error && <Alert type="error">{error}</Alert>}
+      {(successMsg || error) && (
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: `${alertDelay}s` }}
+        >
+          {successMsg && <Alert type="success">{successMsg}</Alert>}
+          {error && <Alert type="error">{error}</Alert>}
+        </div>
+      )}
 
       {/* Filter Bar */}
-      <MasterDataFilterBar
-        categories={dynamicCategories}
-        activeCategory={activeCategory}
-        onSelectCategory={handleSelectCategory}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        groupCount={currentGroups.length}
-        totalValuesCount={totalValuesCount}
-      />
+      <div
+        className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+        style={{ animationDelay: `${filterDelay}s` }}
+      >
+        <MasterDataFilterBar
+          categories={dynamicCategories}
+          activeCategory={activeCategory}
+          onSelectCategory={handleSelectCategory}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          groupCount={currentGroups.length}
+          totalValuesCount={totalValuesCount}
+        />
+      </div>
 
       {/* Grid Kelompok Mini Table */}
       {isLoading ? (
-        <div className={styles.emptyStateCard}>
-          <p>Memuat data master...</p>
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          } ${styles.groupsGrid}`}
+          style={{ animationDelay: `${groupDelay}s` }}
+        >
+          <MasterDataGroupCardSkeleton rows={4} />
+          <MasterDataGroupCardSkeleton rows={3} />
         </div>
       ) : filteredGroups.length > 0 ? (
         <div className={styles.groupsGrid}>
-          {filteredGroups.map((group) => (
-            <MasterDataGroupCard
+          {filteredGroups.map((group, index) => (
+            <div
               key={group.id}
-              title={group.title}
-              items={group.items}
-              totalItemsCount={group.totalItemsCount}
-              onAdd={() => handleOpenAddModal(group)}
-              onEdit={(item) => handleOpenEditModal(group, item)}
-              onToggleStatus={handleToggleStatus}
-              onDelete={handleDeleteMasterData}
-            />
+              className={`${styles.animationItem} ${
+                isInView ? 'slide-down' : ''
+              }`}
+              style={{
+                animationDelay: `${groupDelay + index * 0.15}s`,
+              }}
+            >
+              <MasterDataGroupCard
+                title={group.title}
+                items={group.items}
+                totalItemsCount={group.totalItemsCount}
+                onAdd={() => handleOpenAddModal(group)}
+                onEdit={(item) => handleOpenEditModal(group, item)}
+                onToggleStatus={handleToggleStatus}
+                onDelete={handleDeleteMasterData}
+              />
+            </div>
           ))}
         </div>
       ) : (
-        <div className={styles.emptyStateCard}>
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          } ${styles.emptyStateCard}`}
+          style={{ animationDelay: `${groupDelay}s` }}
+        >
           <p>Data untuk kategori ini sedang dalam pengembangan.</p>
         </div>
       )}
 
       {/* Container Informasi Terpusat Pilihan Dropdown */}
-      <div className={styles.infoBanner}>
+      <div
+        className={`${styles.animationItem} ${
+          isInView ? 'slide-down' : ''
+        } ${styles.infoBanner}`}
+        style={{ animationDelay: `${infoDelay}s` }}
+      >
         <h4 className={styles.infoBannerTitle}>
           Data terpusat untuk pilihan dropdown
         </h4>

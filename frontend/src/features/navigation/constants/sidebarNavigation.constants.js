@@ -61,6 +61,13 @@ export const SIDEBAR_NAVIGATION = {
       Icon: ClipboardCheck,
       requiredPermission: 'LAYANAN_VERIFY',
     },
+    {
+      label: 'Katalog Terjual',
+      path: ROUTES.SOLD_CATALOG,
+      Icon: PackageCheck,
+      end: false,
+      requiredPermission: 'PRODUK_VIEW',
+    },
   ],
 
   [ROLES.ADMIN_P3M]: [
