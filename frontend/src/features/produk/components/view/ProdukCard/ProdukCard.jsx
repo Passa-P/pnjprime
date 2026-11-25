@@ -13,7 +13,7 @@ export default function ProdukCard({
 }) {
   const navigate = useNavigate();
   const isPurchase = item.offeringsType === 'productOrder';
-  const availabilityStatus = item.availabilityStatus;
+  const availabilityStatus = item.availabilityStatus ?? item.statusKetersediaan;
 
   const handleClick = () => {
     const detailRoute = !isPurchase
@@ -41,7 +41,7 @@ export default function ProdukCard({
 
         <div className={styles.badgeWrapper}>
           <span className={styles.badgeType}>{item.type}</span>
-          
+
           {/* 
             Ini persis seperti JasaCard: 
             Tetap merender badge, meskipun item.department kosong (null).

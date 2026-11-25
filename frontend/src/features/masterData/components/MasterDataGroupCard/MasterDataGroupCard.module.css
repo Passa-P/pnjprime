@@ -6,6 +6,7 @@
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
+  min-width: 0;
 }
 
 .cardHeader {
@@ -20,6 +21,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .title {
@@ -36,12 +38,14 @@
 
 .tableResponsive {
   width: 100%;
-  overflow-x: auto;
+  overflow-x: hidden;
   flex: 1;
+  min-width: 0;
 }
 
 .table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 14px;
 }
@@ -64,8 +68,19 @@
   padding-right: 32px;
 }
 
+/* Lebar kolom */
 .colNo {
   width: 64px;
+}
+
+.table th:nth-child(3),
+.table td:nth-child(3) {
+  width: 112px;
+}
+
+.table th:nth-child(4),
+.table td:nth-child(4) {
+  width: 100px;
 }
 
 .right {
@@ -84,7 +99,7 @@
 }
 
 .table td:last-child {
-  padding-right: 24px;
+  padding-right: 32px;
 }
 
 .table tbody tr {
@@ -98,6 +113,7 @@
 .noCell {
   color: var(--color-subtitle, #9ca3af);
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .clickableRow {
@@ -107,16 +123,19 @@
 .bold {
   font-weight: 700;
   color: var(--color-title, #111827) !important;
+  overflow-wrap: anywhere;
 }
 
 .statusActive {
   color: #2dbb4e;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .statusInactive {
   color: #ff1e38;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -136,6 +155,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   transition: opacity 0.2s;
 }
 
@@ -162,4 +182,161 @@
   font-size: 13px;
   color: var(--color-subtitle, #6b7280);
   margin-top: auto;
+}
+
+/* Tablet - 1024px */
+@media (max-width: 1024px) {
+  .card {
+    border-radius: 16px;
+  }
+
+  .cardHeader {
+    padding: 20px 20px 16px;
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 16px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+  }
+
+  .table {
+    font-size: 13px;
+  }
+
+  .table th {
+    padding: 12px 12px;
+    font-size: 11px;
+  }
+
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: 16px;
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    padding-right: 20px;
+  }
+
+  .table th:nth-child(3),
+  .table td:nth-child(3) {
+    width: 104px;
+  }
+
+  .table th:nth-child(4),
+  .table td:nth-child(4) {
+    width: 92px;
+  }
+
+  .table td {
+    padding: 14px 12px;
+  }
+
+  .statusActive,
+  .statusInactive {
+    font-size: 11px;
+  }
+
+  .actionCell {
+    gap: 10px;
+  }
+
+  .cardFooter {
+    padding: 16px 20px;
+    font-size: 12px;
+  }
+}
+
+/* Mobile - 640px */
+@media (max-width: 640px) {
+  .card {
+    border-radius: 14px;
+  }
+
+  .cardHeader {
+    padding: 14px;
+    gap: 8px;
+  }
+
+  .headerText {
+    gap: 4px;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+
+  .subtitle {
+    font-size: 11px;
+  }
+
+  .table {
+    font-size: 11px;
+  }
+
+  .table th {
+    padding: 10px 8px;
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: 10px;
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    padding-right: 12px;
+  }
+
+  .colNo {
+    width: 38px;
+  }
+
+  .table th:nth-child(3),
+  .table td:nth-child(3) {
+    width: 82px;
+  }
+
+  .table th:nth-child(4),
+  .table td:nth-child(4) {
+    width: 68px;
+  }
+
+  .table td {
+    padding: 11px 8px;
+    font-size: 11px;
+  }
+
+  .statusActive,
+  .statusInactive {
+    font-size: 10px;
+  }
+
+  .actionCell {
+    gap: 6px;
+  }
+
+  .actionCell button {
+    padding: 3px;
+  }
+
+  .actionCell button svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .emptyCell {
+    padding: 24px 8px !important;
+  }
+
+  .cardFooter {
+    padding: 12px 14px;
+    font-size: 11px;
+  }
 }

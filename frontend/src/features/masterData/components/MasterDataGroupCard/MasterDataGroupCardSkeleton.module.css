@@ -1,0 +1,156 @@
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 6px;
+}
+
+/* Header Placeholders */
+.titlePlaceholder {
+  width: 135px;
+  height: 20px;
+}
+
+.subtitlePlaceholder {
+  width: 110px;
+  height: 14px;
+}
+
+.addBtnPlaceholder {
+  width: 102px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+/* Neutral Table Header */
+.neutralHeaderRow th {
+  background-color: #f8fafc !important;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.thLineShort {
+  width: 26px;
+  height: 11px;
+}
+
+.thLineMedium {
+  width: 48px;
+  height: 11px;
+}
+
+.thLineWide {
+  width: 78px;
+  height: 11px;
+}
+
+.thRight {
+  margin-left: auto;
+}
+
+/* Table Cell Placeholders */
+.noText {
+  width: 22px;
+  height: 14px;
+}
+
+.nameNormal {
+  width: 85px;
+  height: 15px;
+}
+
+.nameWide {
+  width: 130px;
+  max-width: 90%;
+  height: 15px;
+}
+
+.statusText {
+  width: 54px;
+  height: 14px;
+}
+
+.actionIcon {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+/* Footer Placeholder */
+.footerPlaceholder {
+  width: 165px;
+  height: 14px;
+}
+
+/* Mobile - 640px */
+@media (max-width: 640px) {
+  .titlePlaceholder {
+    width: 105px;
+    height: 16px;
+  }
+
+  .subtitlePlaceholder {
+    width: 88px;
+    height: 12px;
+  }
+
+  .addBtnPlaceholder {
+    width: 82px;
+    height: 34px;
+  }
+
+  .thLineShort {
+    width: 20px;
+    height: 9px;
+  }
+
+  .thLineMedium {
+    width: 38px;
+    height: 9px;
+  }
+
+  .thLineWide {
+    width: 60px;
+    height: 9px;
+  }
+
+  .noText {
+    width: 18px;
+    height: 12px;
+  }
+
+  .nameNormal {
+    width: 65px;
+    height: 13px;
+  }
+
+  .nameWide {
+    width: 95px;
+    height: 13px;
+  }
+
+  .statusText {
+    width: 44px;
+    height: 12px;
+  }
+
+  .actionIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .footerPlaceholder {
+    width: 135px;
+    height: 12px;
+  }
+}

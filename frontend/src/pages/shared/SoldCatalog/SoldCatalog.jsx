@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { ROLES } from '@/features/auth/constants/roles.constants';
 import { ROUTES } from '@/constants/routes.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 import useInView from '@/hooks/useInView';
 import SoldCatalogFilterBar from '@/features/catalog/components/SoldCatalogFilterBar/SoldCatalogFilterBar';
 import SoldCatalogTable from '@/features/catalog/components/SoldCatalogTable/SoldCatalogTable';
@@ -13,8 +15,11 @@ import { MOCK_SOLD_CATALOG } from './soldCatalogData';
 import styles from './SoldCatalog.module.css';
 
 export default function SoldCatalog() {
+  const { user } = useAuth();
+  const isAdminRTPU = user?.role === ROLES.ADMIN_RTPU;
   const navigate = useNavigate();
   const tableRef = useRef(null);
+  const [source, setSource] = useState('');
   const [hasChangedPage, setHasChangedPage] = useState(false);
   const [hasChangedFilter, setHasChangedFilter] = useState(false);
 
@@ -53,8 +58,21 @@ export default function SoldCatalog() {
       String(item.category ?? item.kategori ?? '').toLowerCase() ===
         category.toLowerCase();
 
-    return matchesSearch && matchesCategory;
+    const matchesSource =
+      !isAdminRTPU ||
+      !source ||
+      String(item.sourceCatalog ?? '').toLowerCase() === source.toLowerCase();
+
+    return matchesSearch && matchesCategory && matchesSource;
   });
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setCategory('all');
+    setSource('');
+    onPageChange(1);
+    setHasChangedFilter(true);
+  };
 
   // Total Akumulasi Terjual
   const totalSold = filteredData.reduce(
@@ -100,6 +118,15 @@ export default function SoldCatalog() {
             activeCategory={category}
             onCategoryChange={handleCategoryChange}
             totalSold={totalSold}
+            isAdminRTPU={isAdminRTPU}
+            source={source}
+            onSourceChange={(value) => {
+              setSource(value);
+              onPageChange(1);
+              setHasChangedFilter(true);
+              scrollToTable();
+            }}
+            onReset={handleResetFilters}
           />
         </div>
 
@@ -117,27 +144,30 @@ export default function SoldCatalog() {
             animationDelay={
               hasChangedPage || hasChangedFilter ? 0 : tableDelay + 0.3
             }
+            isAdminRTPU={isAdminRTPU}
           />
         </div>
       </section>
 
-      <div
-        className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
-        style={{ animationDelay: `${paginationDelay}s` }}
-      >
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          itemsPerPage={10}
-          className={styles.paginationWrapper}
-          onPageChange={(page) => {
-            setHasChangedPage(true);
-            onPageChange(page);
-            scrollToTable();
-          }}
-        />
-      </div>
+      {totalPages > 1 && (
+        <div
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+          style={{ animationDelay: `${paginationDelay}s` }}
+        >
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            itemsPerPage={10}
+            className={styles.paginationWrapper}
+            onPageChange={(page) => {
+              setHasChangedPage(true);
+              onPageChange(page);
+              scrollToTable();
+            }}
+          />
+        </div>
+      )}
     </main>
   );
 }

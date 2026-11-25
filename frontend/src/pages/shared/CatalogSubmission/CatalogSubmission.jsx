@@ -188,19 +188,23 @@ export default function CatalogSubmission() {
     setFacilities((prev) => prev.filter((item) => item.id !== id));
   };
 
-  //  FUNGSI SUBMIT KE API (DIPERBAIKI)
+  
+  // Validasi sebelum mulai submit
   const handleSubmit = async () => {
     // Validasi sebelum mulai submit
-    if (layananType === 'produk' && isAdminRtpu && !produkForm.department) {
-      setError('Pilih Jurusan/Unit asal produk terlebih dahulu.');
-      return;
-    }
-
     if (layananType === 'jasa' && !jasaForm.typeId) {
       setError('Pilih Jenis Jasa terlebih dahulu.');
       return;
     }
 
+    if (layananType === 'produk' && isAdminRtpu && !produkForm.department) {
+      setError('Pilih Jurusan/Unit asal produk terlebih dahulu.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setError('');
     try {
       setIsSubmitting(true);
       setError('');
@@ -230,6 +234,15 @@ export default function CatalogSubmission() {
           'tipe_transaksi',
           produkForm.category === 'featured' ? 'jual' : 'sewa'
         );
+
+    //     console.log('=== CEK DATA PRODUK ===');
+    //       console.log('Department:', produkForm.department);
+    //       console.log('Status:', produkForm.status);
+
+    // for (const [key, value] of formData.entries()) {
+    //   console.log(`${key}:`, value);
+    // }
+    
       } else if (layananType === 'ruangan') {
         endpoint = '/ruangan';
         formData.append('nama_ruangan', ruanganForm.name);
@@ -263,6 +276,7 @@ export default function CatalogSubmission() {
       if (videoLink.trim() !== '') {
         formData.append('video_link', videoLink.trim());
       }
+
 
       // PISAHKAN GAMBAR DAN VIDEO SAAT MENGIRIM 
       images.forEach((media) => {

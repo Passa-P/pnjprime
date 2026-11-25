@@ -1,6 +1,7 @@
 import { Clock } from 'lucide-react';
 
 import Button from '@/components/ui/Button/Button';
+import Badge from '@/components/ui/Badge/Badge';
 import styles from './SoldCatalogTable.module.css';
 
 export default function SoldCatalogTable({
@@ -8,6 +9,7 @@ export default function SoldCatalogTable({
   onViewCatalog,
   isInView,
   animationDelay = 0,
+  isAdminRTPU = false,
 }) {
   return (
     <div className={styles.tableResponsive}>
@@ -17,6 +19,7 @@ export default function SoldCatalogTable({
             <th>NO PRODUK</th>
             <th>PRODUK</th>
             <th>TANGGAL TERBIT PRODUK</th>
+            {isAdminRTPU && <th>SUMBER KATALOG</th>}
             <th className={styles.center}>TERJUAL</th>
             <th className={styles.right}>AKSI</th>
           </tr>
@@ -49,6 +52,13 @@ export default function SoldCatalogTable({
                   <span>{row.publishedDate}</span>
                 </div>
               </td>
+
+              {isAdminRTPU && (
+                <td>
+                  <Badge variant="blue">{row.sourceCatalog || '-'}</Badge>
+                </td>
+              )}
+
               <td className={`${styles.bold} ${styles.center}`}>
                 {row.soldCount}
               </td>

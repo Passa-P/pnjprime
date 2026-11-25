@@ -10,6 +10,7 @@ export const MOCK_SOLD_CATALOG = [
     image: produkImg,
     publishedDate: '29 Sep 2026',
     soldCount: 9,
+    sourceCatalog: 'TIK',
   },
   {
     id: '2',
@@ -19,6 +20,7 @@ export const MOCK_SOLD_CATALOG = [
     image: produkImg,
     publishedDate: '29 Sep 2026',
     soldCount: 12,
+    sourceCatalog: 'P3M',
   },
   {
     id: '3',
@@ -28,6 +30,7 @@ export const MOCK_SOLD_CATALOG = [
     image: produkImg,
     publishedDate: '29 Sep 2026',
     soldCount: 7,
+    sourceCatalog: 'RTPU',
   },
   {
     id: '4',
@@ -37,5 +40,6 @@ export const MOCK_SOLD_CATALOG = [
     image: ruanganImg,
     publishedDate: '29 Sep 2026',
     soldCount: 17,
+    sourceCatalog: 'Teknik Grafika',
   },
 ];

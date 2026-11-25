@@ -1,5 +1,12 @@
+import { useState, useEffect } from 'react';
+import { RotateCcw } from 'lucide-react';
+
 import Input from '@/components/ui/Input/Input';
 import ChipButton from '@/components/ui/ChipButton/ChipButton';
+import Dropdown from '@/components/ui/Dropdown/Dropdown';
+import Button from '@/components/ui/Button/Button';
+import apiClient from '@/lib/apiClient';
+
 import styles from './SoldCatalogFilterBar.module.css';
 
 const categories = [
@@ -15,7 +22,24 @@ export default function SoldCatalogFilterBar({
   activeCategory,
   onCategoryChange,
   totalSold = 0,
+  isAdminRTPU = false,
+  source = '',
+  onSourceChange,
+  onReset,
 }) {
+  const [jurusanList, setJurusanList] = useState([]);
+
+  useEffect(() => {
+    if (!isAdminRTPU) return;
+
+    apiClient
+      .get('/master/jurusan')
+      .then((res) =>
+        setJurusanList(res.data.data.map((j) => ({ value: j, label: j })))
+      )
+      .catch((err) => console.error('Gagal memuat jurusan:', err));
+  }, [isAdminRTPU]);
+
   return (
     <div className={styles.filterWrapper}>
       {/* Search Bar */}
@@ -43,6 +67,26 @@ export default function SoldCatalogFilterBar({
             />
           ))}
         </div>
+
+        {isAdminRTPU && (
+          <div className={styles.sourceFilter}>
+            <Dropdown
+              value={source}
+              options={jurusanList}
+              placeholder="Semua Sumber Data"
+              onChange={onSourceChange}
+            />
+          </div>
+        )}
+
+        <Button
+          variant="iconOnly"
+          title="Reset Filter"
+          onClick={onReset}
+          className={styles.resetBtn}
+        >
+          <RotateCcw size={16} />
+        </Button>
 
         <span className={styles.totalText}>{totalSold} Terjual</span>
       </div>
