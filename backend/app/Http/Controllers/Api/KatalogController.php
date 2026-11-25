@@ -31,7 +31,8 @@ class KatalogController extends Controller
     private function getUnitName($item)
     {
         if (!$item->user) return 'PNJ';
-        return $item->user->jurusan ?? $item->user->role->nama_role ?? 'PNJ';
+        return ($item->asal_unit ?? null)
+            ?: ($item->user->jurusan ?? $item->user->role->nama_role ?? 'PNJ');
     }
 
     public function produk(Request $request)
