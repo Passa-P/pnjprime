@@ -71,7 +71,11 @@ export default function RuanganDetail() {
       <div className={styles.detailGrid}>
         <div className={styles.leftColumn}>
           {/* 👇 Gallery dari API */}
-          <ImageGallery images={room.gallery || []} badges={[room.type]} />
+          <ImageGallery
+            images={room.gallery || []}
+            videoLink={room.videoLink}
+            badges={[room.type]}
+          />
 
           <div className={styles.tabSection}>
             <RuanganDetailTabs

@@ -85,6 +85,7 @@ const formatTanggalHariIni = () =>
 export default function CatalogSubmission() {
   const { user } = useAuth();
   const isAdminP3M = user?.role === ROLES.ADMIN_P3M;
+  const isAdminRtpu = user?.role === ROLES.ADMIN_RTPU;
   const navigate = useNavigate();
   const alertRef = useRef(null);
   const { ref: sectionRef, isInView } = useInView();
@@ -190,6 +191,10 @@ export default function CatalogSubmission() {
       return;
     }
 
+    if (layananType === 'produk' && isAdminRtpu && !produkForm.department) {
+      setError('Pilih Jurusan/Unit asal produk terlebih dahulu.');
+      return;
+    }
     try {
       setIsSubmitting(true);
       setError('');
@@ -203,6 +208,10 @@ export default function CatalogSubmission() {
         endpoint = '/produk';
         formData.append('nama_produk', produkForm.name);
         formData.append('jenis_produk', produkForm.type);
+        formData.append('status_ketersediaan', produkForm.status || 'Ready Stok');
+        if (isAdminRtpu) {
+          formData.append('asal_unit', produkForm.department);
+        }
         formData.append('deskripsi', produkForm.description);
         formData.append('spesifikasi', produkForm.specification);
         formData.append(
@@ -242,6 +251,10 @@ export default function CatalogSubmission() {
         formData.append('harga_jasa', jasaForm.baseRate || 0);
         formData.append('ketersediaan', 'Tersedia');
         formData.append('status', 'aktif');
+      }
+
+      if (videoLink.trim() !== '') {
+        formData.append('video_link', videoLink.trim());
       }
 
       // 👇 PISAHKAN GAMBAR DAN VIDEO SAAT MENGIRIM 👇
@@ -369,6 +382,7 @@ export default function CatalogSubmission() {
                   activeTab={activeTab}
                   setActiveTab={setActiveTab}
                   onRandomizeSku={handleRandomizeSku}
+                  showUnit={isAdminRtpu}
                 />
               ) : layananType === 'ruangan' ? (
                 <RuanganIdentityForm

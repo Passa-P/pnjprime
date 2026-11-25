@@ -168,6 +168,7 @@ class RuanganController extends Controller
             'images'        => 'nullable|array',
             'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120',
             'video'         => 'nullable|file|mimes:mp4,webm|max:20480',
+            'video_link' => 'nullable|url|max:255',
         ]);
 
         $user = $request->user();
@@ -190,6 +191,7 @@ class RuanganController extends Controller
             'tanggal_verifikasi' => $tanggalVerifikasi,
             // Tanpa json_encode: cast 'array' di model sudah meng-encode otomatis
             'fasilitas'          => $validated['facilities'] ?? null,
+            'video_link' => $validated['video_link'] ?? null,
         ]);
 
         $this->simpanMedia($request, $ruangan);
@@ -256,6 +258,7 @@ class RuanganController extends Controller
             'images'        => 'nullable|array',
             'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120',
             'video'         => 'nullable|file|mimes:mp4,webm|max:20480',
+            'video_link' => 'nullable|url|max:255',
         ]);
 
         // Field non-kolom dikeluarkan dulu supaya fill() hanya menerima kolom asli

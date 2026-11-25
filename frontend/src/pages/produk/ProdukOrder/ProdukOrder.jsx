@@ -290,9 +290,10 @@ export default function ProdukOrder() {
   const total = subtotal + nominalPajak; 
   const formatRupiah = (value) => `Rp ${Math.round(value).toLocaleString('id-ID')}`;
 
+
   const statusKetersediaan = produk.statusKetersediaan || 'ready';
-  const isPreOrder = statusKetersediaan !== 'ready';
   const isCustom = statusKetersediaan === 'custom';
+  const isPreOrder = /pre/i.test(statusKetersediaan) || isCustom;
   const isCustomApproved = isCustom && bookingStatus === 'approved';
   // const statusKetersediaan = 'custom';
   // const isPreOrder = true;

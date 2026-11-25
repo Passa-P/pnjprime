@@ -44,7 +44,7 @@ export default function ProdukCatalog() {
       positionRef.current = -cycleWidthRef.current;
       track.style.transition = 'none';
       track.style.transform = `translateX(${positionRef.current}px)`;
-    };
+    }; 
 
     measureSlider();
     window.addEventListener('resize', measureSlider);

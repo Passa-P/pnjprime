@@ -140,7 +140,7 @@ const {
       <Card variant="noBorder" className={styles.sectionCard}>
         <h2>Metode Pembayaran</h2>
         <div className={styles.paymentInfo}>
-          {statusKetersediaan !== 'ready' ? (
+          {/pre/i.test(statusKetersediaan) ? (
             <span>
               <b>Pre-Order:</b> Pembayaran manual via Transfer Bank.
             </span>

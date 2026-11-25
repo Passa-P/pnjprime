@@ -19,6 +19,7 @@ class Ruangan extends Model
         'harga_sewa',
         'durasi_sewa',
         'fasilitas',
+        'video_link',
         'status_verifikasi',
         'tanggal_verifikasi',
         'catatan_verifikasi',

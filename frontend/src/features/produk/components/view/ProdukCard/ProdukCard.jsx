@@ -66,7 +66,7 @@ export default function ProdukCard({
 
         {isPurchase && availabilityStatus && (
           <span className={styles.badgeAvailability}>
-            {availabilityStatus === 'ready' ? 'Ready' : 'Pre-Order'}
+            {/pre/i.test(availabilityStatus) ? 'Pre-Order' : 'Ready'}
           </span>
         )}
 

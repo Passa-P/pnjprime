@@ -48,6 +48,7 @@ export default function JasaDetail() {
           {/* 👇 Ganti gambar dummy dengan gambar dari API (mapper sudah handle fallback) */}
           <ImageGallery
             images={jasa.gallery || []}
+            videoLink={jasa.videoLink}
             badges={[jasa.type, jasa.status]}
           />
 

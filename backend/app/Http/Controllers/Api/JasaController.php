@@ -154,6 +154,7 @@ class JasaController extends Controller
             'images'        => 'nullable|array',                       // ← BARU
             'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120', // ← BARU
             'video'         => 'nullable|file|mimes:mp4,webm|max:20480', // ← BARU
+            'video_link'    => 'nullable|url|max:255',
         ]);
 
         $user = $request->user();
@@ -173,6 +174,7 @@ class JasaController extends Controller
             'deskripsi'          => $validated['deskripsi'],
             'spesifikasi'        => $validated['spesifikasi'] ?? null,
             'harga_jasa'         => $validated['harga_jasa'] ?? null,  // ← BARU
+            'video_link'         => $validated['video_link'] ?? null,
             'ketersediaan'       => $validated['ketersediaan'] ?? 'Tersedia',
             'status'             => $validated['status'] ?? 'aktif',
             'status_verifikasi'  => $statusVerifikasi,
@@ -243,6 +245,7 @@ class JasaController extends Controller
             'images'        => 'nullable|array',                       // ← BARU
             'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120', // ← BARU
             'video'         => 'nullable|file|mimes:mp4,webm|max:20480', // ← BARU
+            'video_link'    => 'nullable|url|max:255',
         ]);
 
         // KUNCI: jangan masukkan images/video ke fill()

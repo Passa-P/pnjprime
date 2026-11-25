@@ -117,6 +117,8 @@ export const mapRoomDetail = (room) => {
       ? room.galeri
       : [room.gambar || PLACEHOLDER_ROOM_IMAGE],
     media: room.media ?? [],
+
+    videoLink: room.video_link ?? null,
   };
 };
 
@@ -241,6 +243,8 @@ export const mapProductDetail = (product) => {
       : [product.gambar || PLACEHOLDER_PRODUCT_IMAGE],
     media: product.media ?? [],
 
+    videoLink: product.video_link ?? null,
+
     features: product.fitur ?? product.features ?? [],
 
     // Jangan timpa department dengan null. Ambil dari API jika ada.
@@ -258,4 +262,6 @@ export const mapServiceDetail = (service) => ({
     ? service.galeri
     : [service.gambar || PLACEHOLDER_SERVICE_IMAGE],
   media: service.media ?? [],
+
+  videoLink: service.video_link ?? null,
 });

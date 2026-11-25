@@ -15,8 +15,8 @@ const tabItems = [
 ];
 
 const produkStatusOptions = [
-  { value: 'ready', label: 'Ready Stok' },
-  { value: 'pre_order', label: 'Pre-Order (PO)' },
+  { value: 'Ready Stok', label: 'Ready Stok' },
+  { value: 'Pre-Order', label: 'Pre-Order' },
 ];
 
 export default function ProdukIdentityForm({
@@ -26,6 +26,7 @@ export default function ProdukIdentityForm({
   setActiveTab,
   onRandomizeSku,
   variant = 'default',
+  showUnit = false,
 }) {
   const isEdit = variant === 'edit';
   const isView = variant === 'view';
@@ -33,26 +34,29 @@ export default function ProdukIdentityForm({
   // STATE UNTUK DATA DINAMIS
   const [jenisProdukList, setJenisProdukList] = useState([]);
   const [jurusanList, setJurusanList] = useState([]);
+  const [statusList, setStatusList] = useState(produkStatusOptions); 
 
   // TARIK DATA DARI API SAAT KOMPONEN DIMUAT
   useEffect(() => {
-    // 1. Ambil Daftar Jurusan
-    apiClient.get('/master/jurusan')
-      .then((res) => {
-        // 👇 LANGSUNG MAP TANPA MENAMBAHKAN 'PILIH JURUSAN' 👇
-        const options = res.data.data.map(j => ({ value: j, label: j }));
-        setJurusanList(options);
-      })
-      .catch((err) => console.error("Gagal memuat jurusan:", err));
-
-    // 2. Ambil Daftar Jenis Produk
     apiClient.get('/master/jenis-produk')
+      .then((res) => setJenisProdukList(res.data.data.map((j) => ({ value: j, label: j }))))
+      .catch((err) => console.error('Gagal memuat jenis produk:', err));
+  }, []);
+
+  useEffect(() => {
+    if (!showUnit) return;
+    apiClient.get('/master/jurusan')
+      .then((res) => setJurusanList(res.data.data.map((j) => ({ value: j, label: j }))))
+      .catch((err) => console.error('Gagal memuat jurusan:', err));
+  }, [showUnit]);
+
+  useEffect(() => {
+    apiClient.get('/master/status-produk')
       .then((res) => {
-        // 👇 LANGSUNG MAP TANPA MENAMBAHKAN 'PILIH JENIS PRODUK' 👇
-        const options = res.data.data.map(j => ({ value: j, label: j }));
-        setJenisProdukList(options);
+        const options = res.data.data.map((name) => ({ value: name, label: name }));
+        if (options.length) setStatusList(options);
       })
-      .catch((err) => console.error("Gagal memuat jenis produk:", err));
+      .catch((err) => console.error('Gagal memuat status produk:', err));
   }, []);
 
   // FUNGSI KHUSUS UNTUK HANYA MENERIMA ANGKA
@@ -151,26 +155,28 @@ export default function ProdukIdentityForm({
         />
       </div>
 
-      {/* 3. Jenis & Jurusan */}
+      {/* 3. Jenis Produk & Jurusan/Unit (Jurusan/Unit khusus Admin RTPU) */}
       <div className={styles.twoColumnRow}>
         <Dropdown
           label="Jenis Produk"
           value={produkForm.type}
-          options={jenisProdukList} 
-          placeholder="Pilih Jenis Produk" // 👈 Gunakan placeholder
+          options={jenisProdukList}
+          placeholder="Pilih Jenis Produk"
           variant={variant}
           disabled={isView}
           onChange={(val) => setProdukForm({ ...produkForm, type: val })}
         />
-        {/* <Dropdown
-          label="Prodi / Jurusan"
-          value={produkForm.department}
-          options={jurusanList} 
-          placeholder="Pilih Jurusan" // 👈 Gunakan placeholder
-          variant={variant}
-          disabled={isView}
-          onChange={(val) => setProdukForm({ ...produkForm, department: val })}
-        /> */}
+        {showUnit && (
+          <Dropdown
+            label="Jurusan/Unit"
+            value={produkForm.department}
+            options={jurusanList}
+            placeholder="Pilih Jurusan/Unit"
+            variant={variant}
+            disabled={isView}
+            onChange={(val) => setProdukForm({ ...produkForm, department: val })}
+          />
+        )}
       </div>
 
       {/* 4. Status Produk & Durasi PO */}
@@ -178,8 +184,8 @@ export default function ProdukIdentityForm({
         <div className={styles.twoColumnRow}>
           <Dropdown
             label="Status Produk"
-            value={produkForm.status || 'ready'}
-            options={produkStatusOptions}
+            value={produkForm.status || statusList[0]?.value || ''}
+            options={statusList}
             variant={variant}
             disabled={isView}
             onChange={(val) => setProdukForm({ ...produkForm, status: val })}
