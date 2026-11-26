@@ -77,6 +77,8 @@ export default function CustomerPayments() {
 
           let orderStatus = 'pending';
           if (item.status_pengajuan === 'Disetujui' || item.status_pengajuan === 'Diproses') orderStatus = 'approved';
+          if (item.status_pengajuan === 'Selesai') orderStatus = 'completed';
+          if (item.status_pengajuan === 'Dibatalkan' || item.status_pengajuan === 'Ditolak') orderStatus = 'cancelled';
 
           // Tentukan status pembayaran
           let paymentStatus = 'waiting';
@@ -102,6 +104,7 @@ export default function CustomerPayments() {
             accountNo: item.pembayaran?.metode_pembayaran?.nomor_rekening || '-',
             canPay: item.pembayaran?.status_verifikasi === 'Menunggu Pembayaran', // 👈 Hanya bisa bayar jika statusnya menunggu
             canViewDetail: true,
+            
           };
         });
 
@@ -116,6 +119,7 @@ export default function CustomerPayments() {
 
   const waitingCount = payments.filter(p => p.paymentStatus === 'waiting').length;
   const verifyingCount = payments.filter(p => p.paymentStatus === 'verifying').length;
+  const pendingCount = payments.filter((p) => p.orderStatus === 'pending').length; // BARU
   const successCount = payments.filter(p => p.paymentStatus === 'paid').length;
 
   const filteredPayments = payments.filter((payment) => {
@@ -187,8 +191,9 @@ export default function CustomerPayments() {
           style={{ animationDelay: '0.3s' }}
         >
           <StatCard
-            title="Sedang Diverifikasi"
-            count={verifyingCount}
+            title="Menunggu"
+            // count={verifyingCount}
+            count={pendingCount}
             subtext="Perlu Konfirmasi"
             icon={Clock}
             iconVariant="orange"

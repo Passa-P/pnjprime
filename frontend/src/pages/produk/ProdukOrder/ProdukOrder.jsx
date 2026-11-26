@@ -55,6 +55,17 @@ export default function ProdukOrder() {
   const quantity = location.state?.quantity ?? 1;
 
   const [idPengajuan, setIdPengajuan] = useState(location.state?.orderId ?? null);
+
+  const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
+  const [shippingOptions, setShippingOptions] = useState([]);
+  const [formData, setFormData] = useState({
+    fullName: user?.name || user?.nama_user || '',
+    phone: user?.noTelp || user?.no_telp || '',
+    email: user?.email || '',
+    address: user?.alamat || user?.address || '',
+    postalCode: '', notes: '', shippingMethod: '', paymentMethod: '',
+  });
+
   const { item: produk, loading, error } = useCatalogDetail(getProductDetailApi, id);
 
   useEffect(() => {
@@ -120,16 +131,17 @@ export default function ProdukOrder() {
   const [flowLoading, setFlowLoading] = useState(Boolean(location.state?.orderId));
   const [bookingStatus, setBookingStatus] = useState(location.state?.bookingStatus || 'pending');
   // const [bookingStatus, setBookingStatus] = useState('approved');
-  const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
-  const [shippingOptions, setShippingOptions] = useState([]);
+  // const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
+  // const [shippingOptions, setShippingOptions] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [formData, setFormData] = useState({
-    fullName: user?.name || user?.nama_user || '',
-    phone: user?.noTelp || user?.no_telp || '', 
-    email: user?.email || '',
-    address: user?.alamat || user?.address || '',
-    postalCode: '', notes: '', shippingMethod: '', paymentMethod: '',
-  });
+  // const [formData, setFormData] = useState({
+  //   fullName: user?.name || user?.nama_user || '',
+  //   phone: user?.noTelp || user?.no_telp || '', 
+  //   email: user?.email || '',
+  //   address: user?.alamat || user?.address || '',
+  //   postalCode: '', notes: '', shippingMethod: '', paymentMethod: '',
+  // });
 
   const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(3);
 
@@ -192,10 +204,13 @@ export default function ProdukOrder() {
   useEffect(() => { window.scrollTo(0, 0); }, [currentStep]);
 
   const handleNext = async () => {
+    if (isSubmitting) return;
+
     const values = orderFormRef.current?.validateForm();
     if (!values) return;
 
     setFormData((prev) => ({ ...prev, ...values }));
+    setIsSubmitting(true);
 
     try {
       const payload = {
@@ -231,6 +246,8 @@ export default function ProdukOrder() {
     } catch (error) {
       console.error("Gagal simpan pesanan:", error.response?.data || error.message);
       alert("Gagal menyimpan pesanan. Cek console.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -318,6 +335,9 @@ export default function ProdukOrder() {
   const isCustom = /custom/i.test(statusKetersediaan);
   const isPreOrder = /pre/i.test(statusKetersediaan) || isCustom;
   const isCustomApproved = isCustom && bookingStatus === 'approved';
+
+  const effectiveStep =
+    isCustom && idPengajuan && !isAdmin ? Math.max(currentStep, 2) : currentStep;
   // const statusKetersediaan = 'custom';
   // const isPreOrder = true;
   // const isCustom = true;
@@ -332,7 +352,7 @@ export default function ProdukOrder() {
 
   const showOrderSuccess =
     isCustom
-      ? isCustomApproved
+      ? effectiveStep >= 2 || isCustomApproved
       : currentStep === 3 || isAdmin;
   
   const currentPaymentOptions = isPreOrder 
@@ -346,11 +366,11 @@ export default function ProdukOrder() {
           
           {/* SEMBUNYIIN STEPPER KALAU ADMIN */}
           {!isAdmin && (
-            <Stepper steps={stepLabels} currentStep={currentStep} completedStep={currentStep === 3 ? 3 : 0} />
+            <Stepper steps={stepLabels} currentStep={effectiveStep} completedStep={currentStep === 3 ? 3 : 0} />
           )}
           
           {/* SEMBUNYIIN STEP 1 & 2 KALAU ADMIN */}
-          {!isAdmin && currentStep === 1 && (
+          {!isAdmin && effectiveStep === 1 && (
             <OrderStep1Form
               ref={orderFormRef}
               formData={formData}
@@ -420,15 +440,16 @@ export default function ProdukOrder() {
             tax={formatRupiah(nominalPajak)}
             showTax={isKenaPajak}
             total={formatRupiah(total)}
-            showPromo={currentStep === 1 && !isAdmin}
-            onNext={currentStep === 1 && !isAdmin ? handleNext : null}
+            showPromo={effectiveStep === 1 && !isAdmin}
+            onNext={effectiveStep === 1 && !isAdmin ? handleNext : null}
+            isSubmitting={isSubmitting}
             promoCode={promoCode}
             onPromoChange={setPromoCode}
             isCustom={isCustom}
             isAdmin={isAdmin}
             bookingStatus={bookingStatus}
             onApproveOrder={handleApprove}
-            currentStep={currentStep}
+            currentStep={effectiveStep}
             preOrderDuration={produk.preOrderDuration}
             preOrderUnit={produk.preOrderUnit}
             onBack={() => navigate(-1)}

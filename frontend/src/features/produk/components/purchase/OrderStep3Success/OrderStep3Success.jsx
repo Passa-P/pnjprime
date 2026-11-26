@@ -17,8 +17,14 @@ import styles from './OrderStep3Success.module.css';
 
 // Origin backend tanpa "/api" (path bukti dari DB berbentuk /storage/...)
 const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
+const isPlaceholderProof = (path) => /^PAYMENT-GATEWAY/i.test(String(path || ''));
+
 const toFileUrl = (path) =>
-  !path ? null : /^https?:/.test(path) ? path : `${API_ORIGIN}${path}`;
+  !path || isPlaceholderProof(path)
+    ? null
+    : /^https?:/.test(path)
+      ? path
+      : `${API_ORIGIN}${path}`;
 
 export default function OrderStep3Success({
   idPengajuan,

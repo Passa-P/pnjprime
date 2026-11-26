@@ -205,9 +205,6 @@ export default function CatalogSubmission() {
     try {
       setIsSubmitting(true);
       setError('');
-    try {
-      setIsSubmitting(true);
-      setError('');
 
       const formData = new FormData();
 
@@ -242,7 +239,7 @@ export default function CatalogSubmission() {
     // for (const [key, value] of formData.entries()) {
     //   console.log(`${key}:`, value);
     // }
-    
+
       } else if (layananType === 'ruangan') {
         endpoint = '/ruangan';
         formData.append('nama_ruangan', ruanganForm.name);

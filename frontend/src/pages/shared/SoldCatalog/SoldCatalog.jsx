@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+// import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { ROLES } from '@/features/auth/constants/roles.constants';
@@ -10,7 +11,8 @@ import SoldCatalogTable from '@/features/catalog/components/SoldCatalogTable/Sol
 import Pagination from '@/components/ui/Pagination/Pagination';
 import usePagination from '@/hooks/usePagination';
 
-import { MOCK_SOLD_CATALOG } from './soldCatalogData';
+// import { useEffect } from 'react';
+import apiClient from '@/lib/apiClient';
 
 import styles from './SoldCatalog.module.css';
 
@@ -40,11 +42,21 @@ export default function SoldCatalog() {
 
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
+  const [catalog, setCatalog] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    apiClient
+      .get('/katalog/terjual')
+      .then((res) => setCatalog(Array.isArray(res.data) ? res.data : []))
+      .catch((err) => console.error('Gagal ambil katalog terjual:', err))
+      .finally(() => setLoading(false));
+  }, []);
 
   // Filter Data
   const keyword = search.trim().toLowerCase();
 
-  const filteredData = MOCK_SOLD_CATALOG.filter((item) => {
+  const filteredData = catalog.filter((item) => {
     const matchesSearch =
       String(item.title ?? '')
         .toLowerCase()
@@ -100,9 +112,12 @@ export default function SoldCatalog() {
   };
 
   const handleViewCatalog = (item) => {
-    // Sesuaikan dengan nama konstanta route detail katalog di routes.constants.js
-    const targetRoute = ROUTES.CATALOG_DETAIL || '/katalog/:id';
-    navigate(targetRoute.replace(':id', item.id));
+    let path = ROUTES.PRODUK_DETAIL;
+    if (item.category === 'ruangan') path = ROUTES.RUANGAN_DETAIL;
+    else if (item.category === 'jasa') path = ROUTES.JASA_DETAIL;
+    else if (item.tipe === 'sewa') path = ROUTES.PRODUK_BOOKING_DETAIL;
+
+    navigate(path.replace(':id', item.rawId));
   };
 
   return (

@@ -27,6 +27,7 @@ export const paymentStatusOptions = [
   { value: 'paid', label: 'Lunas' },
   { value: 'failed', label: 'Gagal' },
   { value: 'expired', label: 'Kadaluarsa' },
+  { value: 'none', label: 'Tanpa Pembayaran' },
 ];
 
 export const verificationStatusOptions = [
