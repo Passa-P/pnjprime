@@ -140,6 +140,8 @@ Route::middleware(['auth:sanctum', 'role:Pimpinan RTPU,Direktur,Super Admin'])->
     Route::patch('/produk/{id}/verifikasi', [ProdukController::class, 'verifikasi']);
 });
 
+Route::middleware('auth:sanctum')->get('/katalog/terjual', [KatalogController::class, 'terjual']);
+
 // =========================================================================
 // TAHAP 2: MODUL PENGAJUAN LAYANAN
 // =========================================================================

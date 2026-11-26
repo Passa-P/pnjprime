@@ -270,4 +270,80 @@ class KatalogController extends Controller
             'jasa'        => Jasa::where('status', 'aktif')->where('status_verifikasi', self::DISETUJUI)->count(),
         ]);
     }
+
+    public function terjual(Request $request)
+    {
+        $user        = $request->user();
+        $userRole    = strtolower($user->role->nama_role ?? '');
+        $isAdminRtpu = in_array($userRole, ['admin rtpu', 'super admin', 'pimpinan rtpu', 'direktur']);
+
+        // Admin RTPU melihat semua; admin lain hanya katalog miliknya
+        $milikSaya = fn ($q) => $q->whereHas('user', fn ($u) => $u->whereKey($user->getKey()));
+
+        $sah = fn ($q) => $q->whereHas('pengajuanLayanan', fn ($p) =>
+            $p->whereNotIn('status_pengajuan', ['Ditolak', 'Dibatalkan'])
+        );
+
+        $tgl = fn ($d) => $d ? $d->locale('id')->translatedFormat('d M Y') : '-';
+
+        $produk = Produk::where('status_verifikasi', self::DISETUJUI)
+            ->when(!$isAdminRtpu, $milikSaya)
+            ->with(['medias', 'user.role'])
+            ->withSum(['detailProduks as terjual' => $sah], 'jumlah')
+            ->get()
+            ->map(fn ($p) => [
+                'id'            => 'produk-' . $p->id_produk,
+                'rawId'         => $p->id_produk,
+                'tipe'          => $p->tipe_transaksi,
+                'noProduk'      => 'PRD-' . str_pad($p->id_produk, 4, '0', STR_PAD_LEFT),
+                'title'         => $p->nama_produk,
+                'category'      => 'produk',
+                'image'         => $this->gambar($p, 'placeholder-produk.png'),
+                'publishedDate' => $tgl($p->created_at),
+                'soldCount'     => (int) ($p->terjual ?? 0),
+                'sourceCatalog' => $isAdminRtpu ? $this->getUnitName($p) : null,
+            ]);
+
+        $ruangan = Ruangan::where('status_verifikasi', self::DISETUJUI)
+            ->when(!$isAdminRtpu, $milikSaya)
+            ->with(['medias', 'user.role'])
+            ->withCount(['detailRuangans as terjual' => $sah])
+            ->get()
+            ->map(fn ($r) => [
+                'id'            => 'ruangan-' . $r->id_ruangan,
+                'rawId'         => $r->id_ruangan,
+                'noProduk'      => 'RNG-' . str_pad($r->id_ruangan, 4, '0', STR_PAD_LEFT),
+                'title'         => $r->nama_ruangan,
+                'category'      => 'ruangan',
+                'image'         => $this->gambar($r, 'placeholder-ruangan.png'),
+                'publishedDate' => $tgl($r->created_at),
+                'soldCount'     => (int) $r->terjual,
+                'sourceCatalog' => $isAdminRtpu ? $this->getUnitName($r) : null,
+            ]);
+
+        $jasa = Jasa::where('status_verifikasi', self::DISETUJUI)
+            ->when(!$isAdminRtpu, $milikSaya)
+            ->with(['medias', 'user.role'])
+            ->withSum(['detailJasas as terjual' => $sah], 'jumlah')
+            ->get()
+            ->map(fn ($j) => [
+                'id'            => 'jasa-' . $j->id_jasa,
+                'rawId'         => $j->id_jasa,
+                'noProduk'      => 'JSA-' . str_pad($j->id_jasa, 4, '0', STR_PAD_LEFT),
+                'title'         => $j->nama_jasa,
+                'category'      => 'jasa',
+                'image'         => $this->gambar($j, 'placeholder-jasa.png'),
+                'publishedDate' => $tgl($j->created_at),
+                'soldCount'     => (int) ($j->terjual ?? 0),
+                'sourceCatalog' => $isAdminRtpu ? $this->getUnitName($j) : null,
+            ]);
+
+        return response()->json(
+            $produk->concat($ruangan)->concat($jasa)
+                ->filter(fn ($r) => $r['soldCount'] > 0)
+                ->sortByDesc('soldCount')
+                ->values()
+        );
+    }
+
 }

@@ -431,7 +431,8 @@ class PembayaranController extends Controller
             if ($pembayaran) {
                 $pembayaran->update([
                     'status_verifikasi' => 'Lunas',
-                    'tanggal_veifikasi' => now()->toDateString(),
+                    'tanggal_bayar'     => now()->toDateString(),
+                    'tanggal_verifikasi' => now()->toDateString(),
                     'bukti_pembayaran'  => 'PAYMENT-GATEWAY-MIDTRANS',
                 ]);
                 

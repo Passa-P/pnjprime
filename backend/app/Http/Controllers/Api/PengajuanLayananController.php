@@ -187,10 +187,11 @@ class PengajuanLayananController extends Controller
             ], 422);
         }
 
-        return DB::transaction(function () use ($request, $validated, $hasProduk, $hasRuangan, $hasJasa) {
+        $result = DB::transaction(function () use ($request, $validated, $hasProduk, $hasRuangan, $hasJasa) {
             $user = $request->user();
             $subtotal = 0;
             $hasPreOrder = false;
+            $hasCustom = false;
 
             // 1. Produk
             $produkRecords = [];
@@ -209,6 +210,10 @@ class PengajuanLayananController extends Controller
                         $hasPreOrder = true;
                     } elseif ($produk->kuantitas < $item['jumlah']) {
                         throw new \Exception("Stok produk '{$produk->nama_produk}' tidak mencukupi.");
+                    }
+
+                    if (stripos($produk->status_ketersediaan ?? '', 'custom') !== false) {
+                        $hasCustom = true;
                     }
 
                     $hargaItem = (float)$produk->harga_produk;
@@ -385,7 +390,7 @@ class PengajuanLayananController extends Controller
                     'id_metode_pembayaran'  => $validated['id_metode_pembayaran'] ?? null,
                     'tipe_alur'             => $tipeAlur,
                     'jumlah_bayar'          => $totalBayar,
-                    'waktu_kadaluarsa'      => now()->addHours(24),
+                    'waktu_kadaluarsa'      => $hasCustom ? null : now()->addHours(24),
                     'payment_gateway_token' => $gatewayToken,
                     'payment_gateway_url'   => $gatewayUrl,
                     'status_verifikasi'     => 'Menunggu Pembayaran',
@@ -397,7 +402,11 @@ class PengajuanLayananController extends Controller
         });
 
         // Kirim email pemberitahuan pengajuan baru ke Gmail (Admin & Pemohon)
-        MailNotificationService::kirimNotifikasiPengajuanBaru($result);
+        try {
+            MailNotificationService::kirimNotifikasiPengajuanBaru($result);
+        } catch (\Throwable $e) {
+            \Log::warning('Gagal kirim email pengajuan: ' . $e->getMessage());
+        }
 
         return response()->json([
             'success' => true,

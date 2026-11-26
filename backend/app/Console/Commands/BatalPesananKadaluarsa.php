@@ -22,6 +22,9 @@ class BatalPesananKadaluarsa extends Command
             ->where('status_verifikasi', 'Menunggu Pembayaran')
             ->whereNotNull('waktu_kadaluarsa')
             ->where('waktu_kadaluarsa', '<', $batasWaktu)
+            ->whereDoesntHave('pengajuan.detailProduks.produk', fn ($q) =>
+                $q->where('status_ketersediaan', 'ilike', '%custom%')
+            )
             ->get();
 
         $count = 0;
