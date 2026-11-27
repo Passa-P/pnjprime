@@ -21,6 +21,14 @@ class PengajuanLayanan extends Model
         'catatan_verifikasi',
         'nominal_pajak',
         'persentase_pajak',
+        'alamat_pengiriman',
+        'kode_pos',
+        'id_provinsi',
+        'nama_provinsi',
+        'id_kota',
+        'nama_kota',
+        'id_kecamatan',
+        'nama_kecamatan',
     ];
 
     protected function casts(): array

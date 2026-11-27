@@ -174,6 +174,15 @@ class PengajuanLayananController extends Controller
             'jasa_items.*.catatan'  => 'nullable|string',
 
             'id_metode_pembayaran' => 'nullable|exists:metode_pembayaran,id_metode_pembayaran',
+
+            'alamat_pengiriman' => 'nullable|string|max:500',
+            'kode_pos'          => 'nullable|string|max:10',
+            'id_provinsi'       => 'nullable|string|max:13',
+            'nama_provinsi'     => 'nullable|string|max:100',
+            'id_kota'           => 'nullable|string|max:13',
+            'nama_kota'         => 'nullable|string|max:100',
+            'id_kecamatan'      => 'nullable|string|max:13',
+            'nama_kecamatan'    => 'nullable|string|max:100',
         ]);
 
         $hasProduk  = !empty($validated['produk_items']);
@@ -350,6 +359,14 @@ class PengajuanLayananController extends Controller
                 'keterangan'         => $validated['keterangan'] ?? null,
                 'nominal_pajak'      => $nominalPajak,
                 'persentase_pajak'   => $persentasePajak,
+                'alamat_pengiriman'  => $validated['alamat_pengiriman'] ?? null,
+                'kode_pos'           => $validated['kode_pos'] ?? null,
+                'id_provinsi'        => $validated['id_provinsi'] ?? null,
+                'nama_provinsi'      => $validated['nama_provinsi'] ?? null,
+                'id_kota'            => $validated['id_kota'] ?? null,
+                'nama_kota'          => $validated['nama_kota'] ?? null,
+                'id_kecamatan'       => $validated['id_kecamatan'] ?? null,
+                'nama_kecamatan'     => $validated['nama_kecamatan'] ?? null,
             ]);
 
             // Nomor booking dari id (unik). Assign langsung, jadi tidak perlu masuk $fillable.
@@ -603,7 +620,7 @@ class PengajuanLayananController extends Controller
             'pembayaran.metodePembayaran',
             'detailProduks.produk.medias',
             'detailRuangans.ruangan.medias',
-            'detailJasas.jasa',
+            'detailJasas.jasa.medias',
         ]);
 
         // status boleh dipisah koma: ?status=Disetujui,Ditolak
@@ -630,6 +647,120 @@ class PengajuanLayananController extends Controller
             'success' => true,
             'message' => 'Daftar seluruh pengajuan layanan berhasil diambil.',
             'data'    => $data,
+        ]);
+    }
+
+    public function ringkasanMonitoring(Request $request)
+    {
+        $hariIni = now()->toDateString();
+        $bulan   = $request->query('durasi') === '1year' ? 12 : 6;
+        $rp      = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+
+        $lunasHariIni = fn ($q) => $q->where('status_verifikasi', 'Lunas')
+            ->where(fn ($w) => $w->whereDate('tanggal_bayar', $hariIni)
+                ->orWhere(fn ($x) => $x->whereNull('tanggal_bayar')->whereDate('updated_at', $hariIni)));
+
+        $bukanAdminGlobal = fn ($q) => $q->whereDoesntHave('user.role', fn ($r) =>
+            $r->whereRaw('LOWER(nama_role) IN (?, ?)', ['admin rtpu', 'super admin'])
+        );
+
+        // Kartu statistik
+        $totalRuangan = PengajuanLayanan::whereHas('detailRuangans')->count();
+        $totalProduk  = PengajuanLayanan::whereHas('detailProduks')->count();
+
+        $masukHariIni = PengajuanLayanan::whereIn('jenis_pengajuan', ['Produk', 'Ruangan'])
+            ->whereHas('pembayaran', $lunasHariIni)
+            ->with('pembayaran:id_pengajuan,jumlah_bayar')
+            ->get();
+
+        $jumlahBayar = fn ($p) => (float) ($p->pembayaran->jumlah_bayar ?? 0);
+        $ruanganHariIni = $masukHariIni->where('jenis_pengajuan', 'Ruangan')->sum($jumlahBayar);
+        $produkHariIni  = $masukHariIni->where('jenis_pengajuan', 'Produk')->sum($jumlahBayar);
+
+        // Chip
+        $pesananHariIni = PengajuanLayanan::whereDate('tanggal_pengajuan', $hariIni)
+            ->whereNotIn('status_pengajuan', ['Ditolak', 'Dibatalkan'])->count();
+
+        $katalogBaru = Produk::whereDate('created_at', $hariIni)->count()
+            + Ruangan::whereDate('created_at', $hariIni)->count()
+            + Jasa::whereDate('created_at', $hariIni)->count();
+
+        $verifHariIni = fn ($model) => $model::where('status_verifikasi', 'disetujui')
+            ->whereDate('tanggal_verifikasi', $hariIni)
+            ->where($bukanAdminGlobal)
+            ->count();
+        $katalogTerverifikasi = $verifHariIni(Produk::class) + $verifHariIni(Ruangan::class) + $verifHariIni(Jasa::class);
+
+        // Grafik bulanan (pemasukan dari pembayaran Lunas)
+        $awal      = now()->startOfMonth()->subMonths($bulan - 1);
+        $bulanList = collect(range(0, $bulan - 1))->map(fn ($i) => $awal->copy()->addMonths($i));
+        $kunci     = $bulanList->map(fn ($m) => $m->format('Y-m'))->all();
+
+        $jumlah = [
+            'produk-sales' => array_fill_keys($kunci, 0),
+            'produk-rent'  => array_fill_keys($kunci, 0),
+            'ruangan-rent' => array_fill_keys($kunci, 0),
+        ];
+
+        $lunasSemua = PengajuanLayanan::whereIn('jenis_pengajuan', ['Produk', 'Ruangan'])
+            ->whereHas('pembayaran', fn ($q) => $q->where('status_verifikasi', 'Lunas'))
+            ->with([
+                'pembayaran:id_pengajuan,jumlah_bayar,tanggal_bayar,updated_at',
+                'detailProduks.produk:id_produk,tipe_transaksi',
+            ])
+            ->get();
+
+        foreach ($lunasSemua as $p) {
+            $k = Carbon::parse($p->pembayaran->tanggal_bayar ?? $p->pembayaran->updated_at)->format('Y-m');
+            if (!in_array($k, $kunci, true)) continue;
+
+            if ($p->jenis_pengajuan === 'Ruangan') {
+                $id = 'ruangan-rent';
+            } else {
+                $id = $p->detailProduks->first()?->produk?->tipe_transaksi === 'sewa'
+                    ? 'produk-rent' : 'produk-sales';
+            }
+
+            $jumlah[$id][$k] += (float) $p->pembayaran->jumlah_bayar;
+        }
+
+        $judul  = [
+            'produk-sales' => 'PENJUALAN PRODUK',
+            'produk-rent'  => 'PENYEWAAN PRODUK',
+            'ruangan-rent' => 'PENYEWAAN RUANGAN',
+        ];
+        $labels = $bulanList->map(fn ($m) => $m->locale('id')->translatedFormat('M'))->all();
+
+        $charts = collect($judul)->map(function ($title, $id) use ($jumlah, $labels, $rp) {
+            $nilai = array_values($jumlah[$id]);
+            $maks  = max($nilai) ?: 1;
+
+            return [
+                'id'     => $id,
+                'title'  => $title,
+                'value'  => $rp(array_sum($nilai)),
+                'data'   => array_map(fn ($v) => (int) round($v / $maks * 100), $nilai),
+                'labels' => $labels,
+            ];
+        })->values();
+
+        return response()->json([
+            'success' => true,
+            'data'    => [
+                'stats' => [
+                    ['id' => 1, 'count' => (string) $totalRuangan, 'subtext' => 'Semua pesanan'],
+                    ['id' => 2, 'count' => (string) $totalProduk,  'subtext' => 'Semua pesanan'],
+                    ['id' => 3, 'count' => $rp($ruanganHariIni),   'subtext' => 'Penghasilan hari ini'],
+                    ['id' => 4, 'count' => $rp($produkHariIni),    'subtext' => 'Penghasilan hari ini'],
+                ],
+                'chips' => [
+                    ['id' => 1, 'label' => "+{$pesananHariIni} Katalog Terjual / Terbooking Hari ini"],
+                    ['id' => 2, 'label' => "+{$katalogBaru} Katalog Baru Diajukan Hari ini"],
+                    ['id' => 3, 'label' => "+{$katalogTerverifikasi} Katalog Terverifikasi Hari ini"],
+                ],
+                'charts'  => $charts,
+                'periode' => $awal->locale('id')->translatedFormat('F Y') . ' - ' . now()->locale('id')->translatedFormat('F Y'),
+            ],
         ]);
     }
 

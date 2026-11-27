@@ -5,22 +5,59 @@ import RadioCard from '@/components/ui/RadioCard/RadioCard';
 import Card from '@/components/ui/Card/Card';
 import Alert from '@/components/ui/Alert/Alert';
 import useForm from '@/hooks/useForm';
+import useRegions from '@/hooks/useRegions';
 import { validateRequired, validatePhone } from '@/utils/validators';
 import styles from './OrderStep1Form.module.css';
 
-export const paymentOptions = [
-  { value: 1, title: 'Transfer Bank Manual', subtitle: 'Instruksi manual' }, // 👈 ID 1
-  { value: 7, title: 'Payment Gateway (QRIS)', subtitle: 'Pembayaran otomatis' }, // 👈 ID 7
-];
+// export const paymentOptions = [
+//   { value: 1, title: 'Transfer Bank Manual', subtitle: 'Instruksi manual' }, // 👈 ID 1
+//   { value: 7, title: 'Payment Gateway (QRIS)', subtitle: 'Pembayaran otomatis' }, // 👈 ID 7
+// ];
+
+function RegionSelect({
+  label,
+  placeholder,
+  options,
+  loading,
+  value,
+  onChange,
+  onBlur,
+  disabled,
+  error,
+}) {
+  return (
+    <label className={styles.field}>
+      <span className={styles.fieldLabel}>{label}</span>
+      <select
+        className={styles.select}
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+        disabled={disabled || loading}
+      >
+        <option value="">{loading ? 'Memuat...' : placeholder}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      {error && <small className={styles.fieldError}>{error}</small>}
+    </label>
+  );
+}
 
 const validators = {
   fullName: (data) => validateRequired(data.fullName, 'Nama lengkap'),
   phone: (data) => validatePhone(data.phone, 'Nomor telepon'),
   email: (data) => validateRequired(data.email, 'Email'),
   address: (data) => validateRequired(data.address, 'Alamat lengkap'),
+  provinceId: (data) => validateRequired(data.provinceId, 'Provinsi'),
+  regencyId: (data) => validateRequired(data.regencyId, 'Kota/Kabupaten'),
+  districtId: (data) => validateRequired(data.districtId, 'Kecamatan'),
   postalCode: (data) => validateRequired(data.postalCode, 'Kode pos'),
-  shippingMethod: (data) => validateRequired(String(data.shippingMethod), 'Metode pengiriman'),
-  paymentMethod: (data) => validateRequired(String(data.paymentMethod), 'Metode pembayaran'),
+  shippingMethod: (data) => validateRequired(data.shippingMethod, 'Metode pengiriman'),
+  paymentMethod: (data) => validateRequired(data.paymentMethod, 'Metode pembayaran'),
 };
 
 const OrderStep1Form = forwardRef(function OrderStep1Form(
@@ -43,9 +80,23 @@ const {
   formData: values,
   errors,
   handleChange,
+  handleChangeMany,
   handleBlur,
   validate,
 } = useForm(formData, activeValidators);
+
+const { provinces, regencies, districts } = useRegions({
+  provinceId: values.provinceId,
+  regencyId: values.regencyId,
+});
+
+const nameOf = (list, id) => list.find((o) => o.value === id)?.label ?? '';
+
+const handleProvinceChange = (value) =>
+  handleChangeMany({ provinceId: value, regencyId: '', districtId: '' });
+
+const handleRegencyChange = (value) =>
+  handleChangeMany({ regencyId: value, districtId: '' });
 
   useImperativeHandle(ref, () => ({
     validateForm: () => {
@@ -61,6 +112,9 @@ const {
 
       return {
         ...values,
+        provinceName: nameOf(provinces.options, values.provinceId),
+        regencyName: nameOf(regencies.options, values.regencyId),
+        districtName: nameOf(districts.options, values.districtId),
         shippingMethodId: values.shippingMethod,
         paymentMethodId: isCustom ? null : values.paymentMethod,
         shippingMethod: selectedShipping
@@ -99,13 +153,53 @@ const {
             <Textarea
               label="Alamat Lengkap"
               name="address"
-              value={values.address}
-              disabled
+              value={values.address ?? ''}
+              onChange={(e) => handleChange('address', e.target.value)}
+              onBlur={() => handleBlur('address')}
+              error={errors.address}
+              required
             />
           </div>
+
+          <div className={styles.regionRow}>
+            <RegionSelect
+              label="Provinsi"
+              placeholder="Pilih provinsi"
+              options={provinces.options}
+              loading={provinces.loading}
+              value={values.provinceId}
+              onChange={handleProvinceChange}
+              onBlur={() => handleBlur('provinceId')}
+              error={errors.provinceId}
+            />
+            <RegionSelect
+              label="Kota / Kabupaten"
+              placeholder="Pilih kota / kabupaten"
+              options={regencies.options}
+              loading={regencies.loading}
+              value={values.regencyId}
+              onChange={handleRegencyChange}
+              onBlur={() => handleBlur('regencyId')}
+              disabled={!values.provinceId}
+              error={errors.regencyId}
+            />
+            <RegionSelect
+              label="Kecamatan"
+              placeholder="Pilih kecamatan"
+              options={districts.options}
+              loading={districts.loading}
+              value={values.districtId}
+              onChange={(v) => handleChange('districtId', v)}
+              onBlur={() => handleBlur('districtId')}
+              disabled={!values.regencyId}
+              error={errors.districtId}
+            />
+          </div>
+
           <Input
             label="Kode Pos"
             name="postalCode"
+            placeholder="Masukkan kode pos"
             value={values.postalCode}
             onChange={(e) =>
               handleChange('postalCode', e.target.value.replace(/\D/g, ''))
@@ -138,7 +232,7 @@ const {
 
     {!isCustom && (
       <Card variant="noBorder" className={styles.sectionCard}>
-        <h2>Metode Pembayaran</h2>
+        <h2>Pilih Metode Pembayaran</h2>
         <div className={styles.paymentInfo}>
           {/pre/i.test(statusKetersediaan) ? (
             <span>

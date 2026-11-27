@@ -84,7 +84,18 @@ export default function OrderStep3Success({
     orderDetails.shippingMethod = detailData.shipping_method_name || orderDetails.shippingMethod;
     orderDetails.recipientName = detailData.user?.nama_user || orderDetails.recipientName;
     orderDetails.recipientPhone = detailData.user?.no_telp || orderDetails.recipientPhone;
-    orderDetails.shippingAddress = detailData.user?.alamat || orderDetails.shippingAddress;
+    const alamatOrder = detailData.alamat_pengiriman
+      ? [
+          detailData.alamat_pengiriman,
+          detailData.nama_kecamatan,
+          detailData.nama_kota,
+          detailData.nama_provinsi,
+          detailData.kode_pos,
+        ].filter(Boolean).join(', ')
+      : null;
+
+    orderDetails.shippingAddress =
+      alamatOrder || detailData.user?.alamat || orderDetails.shippingAddress;
     orderDetails.notes = detailData.keterangan || orderDetails.notes;
   }
 

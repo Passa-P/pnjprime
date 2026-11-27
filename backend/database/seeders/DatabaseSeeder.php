@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             UserDocumentSeeder::class,     // 13. Dokumen identitas Customer Demo
             MediaSeeder::class,            // 14. Media
             MetodePengirimanSeeder::class, // 15. MetodePengiriman
+            WilayahSeeder::class,          // 16. Wilayah (provinsi, kota/kab, kecamatan)
         ]);
     }
 }
