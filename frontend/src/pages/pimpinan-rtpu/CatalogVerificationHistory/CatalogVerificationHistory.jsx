@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import useInView from '@/hooks/useInView';
@@ -9,7 +9,7 @@ import CatalogSubmissionTable from '@/features/catalogSubmissions/components/Cat
 import Pagination from '@/components/ui/Pagination/Pagination';
 import usePagination from '@/hooks/usePagination';
 
-import { MOCK_CATALOG_VERIFICATION } from './catalogVerificationData';
+import { getPimpinanSubmissionsApi } from '@/features/catalogSubmissions/services/catalogSubmissionService';
 
 import styles from './CatalogVerificationHistory.module.css';
 
@@ -19,6 +19,18 @@ export default function CatalogVerificationHistory() {
 
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
+  const [submissions, setSubmissions] = useState([]);
+
+  useEffect(() => {
+    getPimpinanSubmissionsApi()
+      .then(setSubmissions)
+      .catch((err) =>
+        console.error(
+          'Gagal ambil riwayat verifikasi:',
+          err.response?.data || err.message
+        )
+      );
+  }, []);
 
   const [hasChangedPage, setHasChangedPage] = useState(false);
   const [hasChangedFilter, setHasChangedFilter] = useState(false);
@@ -36,7 +48,7 @@ export default function CatalogVerificationHistory() {
   // Filter Data
   const keyword = search.trim().toLowerCase();
 
-  const filteredData = MOCK_CATALOG_VERIFICATION.filter((item) => {
+  const filteredData = submissions.filter((item) => {
     const matchesSearch =
       String(item.title ?? '')
         .toLowerCase()
