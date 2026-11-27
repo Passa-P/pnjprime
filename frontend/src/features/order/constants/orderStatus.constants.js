@@ -51,7 +51,12 @@ export const PAYMENT_STATUS_CONFIG = {
     variant: 'danger',
     icon: X,
   },
+  none: {
+    label: 'Tanpa Pembayaran',
+    variant: 'muted',
+  },
 };
+
 
 export const VERIFICATION_STATUS_CONFIG = {
   verified: {

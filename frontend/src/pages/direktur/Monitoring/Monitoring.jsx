@@ -15,12 +15,11 @@ import OrderFilterBar from '@/features/order/components/OrderFilterBar/OrderFilt
 import OrderTable from '@/components/table/OrderTable/OrderTable';
 import Pagination from '@/components/ui/Pagination/Pagination';
 
+import { MONITORING_STATS, MONITORING_CHIPS } from './monitoringData';
 import {
-  MONITORING_STATS,
-  OVERVIEW_CHARTS,
-  MONITORING_TRANSACTIONS,
-  MONITORING_CHIPS,
-} from './monitoringData';
+  getMonitoringTransactionsApi,
+  getMonitoringSummaryApi,
+} from './monitoringService';
 
 import styles from './Monitoring.module.css';
 
@@ -66,6 +65,42 @@ export default function Monitoring() {
   }, []);
 
   const isPimpinanRTPU = user?.role === ROLES.PIMPINAN_RTPU;
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState(null);
+
+  useEffect(() => {
+    getMonitoringTransactionsApi()
+      .then(setTransactions)
+      .catch((err) =>
+        console.error('Gagal ambil transaksi:', err.response?.data || err.message)
+      )
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Statistik, chip, dan grafik hanya tampil untuk Direktur
+  useEffect(() => {
+    if (isPimpinanRTPU) return;
+
+    getMonitoringSummaryApi(selectedDuration)
+      .then(setSummary)
+      .catch((err) =>
+        console.error('Gagal ambil ringkasan:', err.response?.data || err.message)
+      );
+  }, [selectedDuration, isPimpinanRTPU]);
+
+  // Ikon dan warna tetap dari monitoringData; angka dan label dari API
+  const stats = MONITORING_STATS.map((s) => {
+    const api = summary?.stats?.find((x) => x.id === s.id);
+    return { ...s, count: api?.count ?? '-', subtext: api?.subtext ?? s.subtext };
+  });
+
+  const chips = (summary?.chips ?? []).map((c) => ({
+    ...MONITORING_CHIPS.find((m) => m.id === c.id),
+    ...c,
+  }));
+
+  const charts = summary?.charts ?? [];
 
   const heroDelay = 0.1;
   const statsDelay = 0.3;
@@ -78,7 +113,7 @@ export default function Monitoring() {
   const paginationDelay = tableDelay + 0.4;
 
   // --- Filtering ---
-  let filteredTransactions = MONITORING_TRANSACTIONS;
+  let filteredTransactions = transactions;
 
   if (filters.search && filters.search.trim() !== '') {
     const q = filters.search.toLowerCase();
@@ -167,13 +202,13 @@ export default function Monitoring() {
             <DashboardHero
               userName={user?.name ?? 'Direktur PNJ'}
               dateText={dateText}
-              monitoringChips={MONITORING_CHIPS}
+              monitoringChips={chips}
               variant="monitoring"
             />
           </div>
 
           <div className={styles.statGrid}>
-            {MONITORING_STATS.map((stat, index) => (
+            {stats.map((stat, index) => (
               <div
                 key={stat.id}
                 className={`${styles.animationItem} ${
@@ -201,7 +236,7 @@ export default function Monitoring() {
               <div className={styles.overviewHeader}>
                 <div>
                   <h2>Management Overview</h2>
-                  <p>Laporan Penghasilan Bulanan (Januari - Juni 2026)</p>
+                  <p>Laporan Penghasilan Bulanan{summary?.periode ? ` (${summary.periode})` : ''}</p>
                 </div>
 
                 <div className={styles.dropdownWrapper}>
@@ -215,7 +250,7 @@ export default function Monitoring() {
             </div>
 
             <div className={styles.chartGrid}>
-              {OVERVIEW_CHARTS.map((chart, index) => (
+              {charts.map((chart, index) => (
                 <div
                   key={chart.id}
                   className={`${styles.animationItem} ${
@@ -271,9 +306,11 @@ export default function Monitoring() {
             />
           ) : (
             <p style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
-              {MONITORING_TRANSACTIONS.length === 0
-                ? 'Belum ada transaksi.'
-                : 'Tidak ada transaksi yang cocok dengan filter.'}
+              {loading
+                ? 'Memuat data...'
+                : transactions.length === 0
+                  ? 'Belum ada transaksi.'
+                  : 'Tidak ada transaksi yang cocok dengan filter.'}
             </p>
           )}
         </div>
