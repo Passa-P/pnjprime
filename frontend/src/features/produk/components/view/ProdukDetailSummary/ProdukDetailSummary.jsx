@@ -121,7 +121,12 @@ export default function ProdukDetailSummary({
             {/pre/i.test(availabilityStatus || '') && (
               <div className={styles.preOrderInfo}>
                 <Clock size={15} />
-                <span>Pre-Order {preOrderDuration} {preOrderUnit}</span>
+                <span>
+                  Pre-Order
+                  {Number(preOrderDuration) > 0
+                    ? ` ${preOrderDuration} ${preOrderUnit}`
+                    : ''}
+                </span>
               </div>
             )}
 
