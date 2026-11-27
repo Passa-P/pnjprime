@@ -47,5 +47,6 @@ Thumbs.db
 # ==========================================
 
 *.log
-npm-debug.log*backend/wilayah.sql
+npm-debug.log*
+backend/wilayah.sql
 backend/convert_wilayah.php
