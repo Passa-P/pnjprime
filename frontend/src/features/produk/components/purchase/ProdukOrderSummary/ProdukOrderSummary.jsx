@@ -242,8 +242,10 @@ export default function ProdukOrderSummary({
             </div>
 
             <div className={styles.priceRow}>
-              <span>Total Ongkos Kirim</span>
-              <span>{shippingFee}</span>
+              <span>Ongkos Kirim</span>
+              <span className={styles.shippingNote}>
+                Dikabarkan admin via email/chat
+              </span>
             </div>
 
             <div className={styles.priceRow}>
