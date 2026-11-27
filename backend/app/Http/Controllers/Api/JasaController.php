@@ -345,7 +345,9 @@ class JasaController extends Controller
             'jenisJasa',
             'user:id_user,nama_user,email,jurusan',
             'medias',
-        ]);
+        ])->whereDoesntHave('user.role', fn ($r) =>
+            $r->whereRaw('LOWER(nama_role) IN (?, ?)', ['admin rtpu', 'super admin'])
+        );
 
         if ($request->filled('status_verifikasi')) {
             $query->where('status_verifikasi', $request->query('status_verifikasi'));
