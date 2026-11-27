@@ -22,8 +22,8 @@ class PembayaranController extends Controller
             $query->where('kategori', $request->query('kategori'));
         } elseif ($request->filled('tipe_pemesanan')) {
             $kategori = ($request->query('tipe_pemesanan') === 'pre_order') 
-                ? 'payment_gateway' 
-                : 'rekening_kampus';
+                ? 'rekening_kampus' 
+                : 'payment_gateway';
             $query->where('kategori', $kategori);
         }
 
@@ -81,15 +81,15 @@ class PembayaranController extends Controller
         $totalBayar = $pengajuan->pembayaran ? (float)$pengajuan->pembayaran->jumlah_bayar : ($subtotal + $nominalPajak);
 
         $isPreOrder = ($pengajuan->tipe_pemesanan === 'pre_order');
-        $kategoriWajib = $isPreOrder ? 'payment_gateway' : 'rekening_kampus';
+        $kategoriWajib = $isPreOrder ? 'rekening_kampus' : 'payment_gateway';
 
         $metodeTersedia = MetodePembayaran::where('kategori', $kategoriWajib)
             ->whereIn('status', ['aktif', 'Aktif'])
             ->get();
 
         $instruksi = $isPreOrder
-            ? 'Pesanan ini mengandung produk Pre-Order (PO). Silakan selesaikan transaksi secara otomatis melalui Payment Gateway terintegrasi.'
-            : 'Pesanan ini merupakan produk Ready Stock / Fasilitas. Silakan melakukan transfer ke Rekening Resmi Kampus / VA Politeknik Negeri Jakarta.';
+            ? 'Pesanan ini mengandung produk Pre-Order (PO). Silakan transfer ke Rekening Resmi Kampus dan unggah bukti pembayaran.'
+            : 'Pesanan ini merupakan produk Ready Stock. Silakan selesaikan pembayaran melalui Payment Gateway (Virtual Account).';
 
         return response()->json([
             'success' => true,
@@ -155,7 +155,7 @@ class PembayaranController extends Controller
         }
 
         $metode = MetodePembayaran::find($validated['id_metode_pembayaran']);
-        $isGateway = ($metode && $metode->kategori === 'payment_gateway') || ($pengajuan->tipe_pemesanan === 'pre_order');
+        $isGateway = $metode && $metode->kategori === 'payment_gateway';
 
         if (!$isGateway && empty($validated['bukti_pembayaran']) && !$request->hasFile('bukti_pembayaran')) {
             return response()->json([
@@ -432,7 +432,7 @@ class PembayaranController extends Controller
                 $pembayaran->update([
                     'status_verifikasi' => 'Lunas',
                     'tanggal_bayar'     => now()->toDateString(),
-                    'tanggal_verifikasi' => now()->toDateString(),
+                    'tanggal_veifikasi' => now()->toDateString(),
                     'bukti_pembayaran'  => 'PAYMENT-GATEWAY-MIDTRANS',
                 ]);
                 

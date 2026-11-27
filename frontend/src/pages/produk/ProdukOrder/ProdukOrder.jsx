@@ -14,6 +14,7 @@ import {
   getProductDetailApi,
   getUserProfileApi,
   getShippingMethodsApi,
+  getPaymentMethodsApi,
 } from '@/features/catalog/services/catalogService';
 import useAuth from '@/features/auth/hooks/useAuth';
 import apiClient from '@/lib/apiClient';
@@ -58,11 +59,14 @@ export default function ProdukOrder() {
 
   const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
   const [shippingOptions, setShippingOptions] = useState([]);
+  const [manualPaymentOptions, setManualPaymentOptions] = useState([]);
+  const [gatewayPaymentOptions, setGatewayPaymentOptions] = useState([]);
   const [formData, setFormData] = useState({
     fullName: user?.name || user?.nama_user || '',
     phone: user?.noTelp || user?.no_telp || '',
     email: user?.email || '',
     address: user?.alamat || user?.address || '',
+    provinceId: '', regencyId: '', districtId: '',
     postalCode: '', notes: '', shippingMethod: '', paymentMethod: '',
   });
 
@@ -80,9 +84,11 @@ export default function ProdukOrder() {
 
     const fetchOrderInitialData = async () => {
       try {
-        const [userResult, shippingResult] = await Promise.allSettled([
+        const [userResult, shippingResult, paymentResult, gatewayResult] = await Promise.allSettled([
           getUserProfileApi(),
           getShippingMethodsApi(),
+          getPaymentMethodsApi({ kategori: 'rekening_kampus' }),
+          getPaymentMethodsApi({ kategori: 'payment_gateway' }),
         ]);
 
         if (!alive) return;
@@ -96,6 +102,9 @@ export default function ProdukOrder() {
             phone: profile.no_telp || '',
             email: profile.email || '',
             address: profile.alamat || '',
+            provinceId: profile.id_provinsi ?? '',
+            regencyId: profile.id_kota ?? '',
+            districtId: profile.id_kecamatan ?? '',
           }));
         } else if (userResult.status === 'rejected') {
           console.error('Gagal ambil data user:', userResult.reason);
@@ -113,6 +122,29 @@ export default function ProdukOrder() {
             'Gagal ambil metode pengiriman:',
             shippingResult.reason
           );
+        }
+
+        if (paymentResult.status === 'fulfilled') {
+          setManualPaymentOptions(
+            paymentResult.value.map((item) => ({
+              value: Number(item.id_metode_pembayaran), // sesuaikan nama kolom
+              title: item.nama_metode,
+              subtitle: item.keterangan || 'Instruksi manual', // sesuaikan
+            }))
+          );
+        } else {
+          console.error('Gagal ambil metode pembayaran:', paymentResult.reason);
+        }
+        if (gatewayResult.status === 'fulfilled') {
+          setGatewayPaymentOptions(
+            gatewayResult.value.map((item) => ({
+              value: Number(item.id_metode_pembayaran),
+              title: item.nama_metode,
+              subtitle: 'Pembayaran otomatis',
+            }))
+          );
+        } else {
+          console.error('Gagal ambil metode gateway:', gatewayResult.reason);
         }
       } finally {
         if (alive) setOrderInitialDataLoading(false);
@@ -223,6 +255,14 @@ export default function ProdukOrder() {
           }
         ],
         id_metode_pembayaran: values.paymentMethodId,
+        alamat_pengiriman: values.address,
+        kode_pos: values.postalCode,
+        id_provinsi: values.provinceId,
+        nama_provinsi: values.provinceName,
+        id_kota: values.regencyId,
+        nama_kota: values.regencyName,
+        id_kecamatan: values.districtId,
+        nama_kecamatan: values.districtName,
       };
 
       const response = await apiClient.post('/pengajuan-layanan', payload);
@@ -355,9 +395,7 @@ export default function ProdukOrder() {
       ? effectiveStep >= 2 || isCustomApproved
       : currentStep === 3 || isAdmin;
   
-  const currentPaymentOptions = isPreOrder 
-    ? [{ value: 1, title: 'Transfer Bank Manual', subtitle: 'Instruksi manual' }]
-    : [{ value: 7, title: 'Payment Gateway (QRIS/Midtrans)', subtitle: 'Pembayaran otomatis' }];
+  const currentPaymentOptions = isPreOrder ? manualPaymentOptions : gatewayPaymentOptions;
 
   return (
     <div className={styles.pageWrapper}>
@@ -410,7 +448,13 @@ export default function ProdukOrder() {
                   shippingMethod: formData.shippingMethod || '-',
                   recipientName: formData.fullName,
                   recipientPhone: formData.phone,
-                  shippingAddress: [formData.address, formData.postalCode].filter(Boolean).join(', '),
+                  shippingAddress: [
+                    formData.address,
+                    formData.districtName,
+                    formData.regencyName,
+                    formData.provinceName,
+                    formData.postalCode,
+                  ].filter(Boolean).join(', '),
                   notes: formData.notes || '-',
                 }}
                 paymentProof={paymentProof}
