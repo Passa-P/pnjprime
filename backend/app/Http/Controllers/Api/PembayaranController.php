@@ -74,23 +74,49 @@ class PembayaranController extends Controller
         $subtotalRuangan = 0;
         foreach ($pengajuan->detailRuangans as $item) {
             $harga = (float)($item->ruangan->harga_sewa ?? 0);
-            $subtotalRuangan += $harga * ($item->jumlah ?? 1);
+            $days  = max(1, \Carbon\Carbon::parse($item->tanggal_mulai)
+                ->diffInDays(\Carbon\Carbon::parse($item->tanggal_selesai)) + 1);
+            $sewa  = $harga * $days * ($item->jumlah ?? 1);
+
+            // dipakai frontend untuk menampilkan durasi dan nilai sewa per baris
+            $item->setAttribute('jumlah_hari', $days);
+            $item->setAttribute('subtotal_sewa', $sewa);
+
+            $subtotalRuangan += $sewa;
         }
 
-        $subtotal = $subtotalProduk + $subtotalRuangan;
         $nominalPajak = (float)$pengajuan->nominal_pajak;
-        $totalBayar = $pengajuan->pembayaran ? (float)$pengajuan->pembayaran->jumlah_bayar : ($subtotal + $nominalPajak);
 
-        $isPreOrder = ($pengajuan->tipe_pemesanan === 'pre_order');
-        $kategoriWajib = $isPreOrder ? 'rekening_kampus' : 'payment_gateway';
+        // Sumber kebenaran: jumlah_bayar yang disimpan saat checkout.
+        // Fallback hitung ulang hanya kalau pembayaran belum ada.
+        if ($pengajuan->pembayaran) {
+            $totalBayar = (float)$pengajuan->pembayaran->jumlah_bayar;
+            $subtotal   = $totalBayar - $nominalPajak;
+        } else {
+            $subtotal   = $subtotalProduk + $subtotalRuangan;
+            $totalBayar = $subtotal + $nominalPajak;
+        }
+
+        $isPreOrder   = ($pengajuan->tipe_pemesanan === 'pre_order');
+        $adaRuangan   = $pengajuan->detailRuangans->isNotEmpty();
+        $adaJasa      = $pengajuan->detailJasas->isNotEmpty();
+
+        // Gateway hanya untuk pesanan produk Ready Stock murni.
+        // Pre-Order, ruangan, jasa, dan campuran bayar lewat rekening kampus.
+        $pakaiRekening = $isPreOrder || $adaRuangan || $adaJasa;
+        $kategoriWajib = $pakaiRekening ? 'rekening_kampus' : 'payment_gateway';
 
         $metodeTersedia = MetodePembayaran::where('kategori', $kategoriWajib)
             ->whereIn('status', ['aktif', 'Aktif'])
             ->get();
 
-        $instruksi = $isPreOrder
-            ? 'Pesanan ini mengandung produk Pre-Order (PO). Silakan transfer ke Rekening Resmi Kampus dan unggah bukti pembayaran.'
-            : 'Pesanan ini merupakan produk Ready Stock. Silakan selesaikan pembayaran melalui Payment Gateway (Virtual Account).';
+        if ($isPreOrder) {
+            $instruksi = 'Pesanan ini mengandung produk Pre-Order (PO). Silakan transfer ke Rekening Resmi Kampus dan unggah bukti pembayaran.';
+        } elseif ($pakaiRekening) {
+            $instruksi = 'Silakan transfer ke Rekening Resmi Kampus dan unggah bukti pembayaran.';
+        } else {
+            $instruksi = 'Silakan selesaikan pembayaran melalui Payment Gateway (Virtual Account).';
+        }
 
         return response()->json([
             'success' => true,
