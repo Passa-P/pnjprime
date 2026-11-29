@@ -17,8 +17,14 @@ import styles from './OrderStep3Success.module.css';
 
 // Origin backend tanpa "/api" (path bukti dari DB berbentuk /storage/...)
 const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
+const isPlaceholderProof = (path) => /^PAYMENT-GATEWAY/i.test(String(path || ''));
+
 const toFileUrl = (path) =>
-  !path ? null : /^https?:/.test(path) ? path : `${API_ORIGIN}${path}`;
+  !path || isPlaceholderProof(path)
+    ? null
+    : /^https?:/.test(path)
+      ? path
+      : `${API_ORIGIN}${path}`;
 
 export default function OrderStep3Success({
   idPengajuan,
@@ -78,7 +84,18 @@ export default function OrderStep3Success({
     orderDetails.shippingMethod = detailData.shipping_method_name || orderDetails.shippingMethod;
     orderDetails.recipientName = detailData.user?.nama_user || orderDetails.recipientName;
     orderDetails.recipientPhone = detailData.user?.no_telp || orderDetails.recipientPhone;
-    orderDetails.shippingAddress = detailData.user?.alamat || orderDetails.shippingAddress;
+    const alamatOrder = detailData.alamat_pengiriman
+      ? [
+          detailData.alamat_pengiriman,
+          detailData.nama_kecamatan,
+          detailData.nama_kota,
+          detailData.nama_provinsi,
+          detailData.kode_pos,
+        ].filter(Boolean).join(', ')
+      : null;
+
+    orderDetails.shippingAddress =
+      alamatOrder || detailData.user?.alamat || orderDetails.shippingAddress;
     orderDetails.notes = detailData.keterangan || orderDetails.notes;
   }
 

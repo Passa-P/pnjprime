@@ -83,3 +83,47 @@
     grid-template-columns: 1fr;
   }
 }
+
+.regionRow {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .regionRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.select {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.select:disabled {
+  background: #f2f4f7;
+  cursor: not-allowed;
+}
+
+.fieldError {
+  color: #d92d20;
+  font-size: 12px;
+}

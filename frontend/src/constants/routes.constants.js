@@ -29,6 +29,7 @@ export const ROUTES = {
 
   DASHBOARD: '/dashboard',
   MY_ORDERS: '/pesanan-saya',
+  INVOICE: '/pesanan-saya/:id/invoice',
   PAYMENT: '/pembayaran',
   REFUNDS: '/pengembalian-dana',
 

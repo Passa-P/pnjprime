@@ -41,6 +41,10 @@ const getProdukLayananType = (produk) =>
     ? 'produkBooking'
     : 'produkOrder';
 
+// Pre-order custom: harga ditentukan admin, jadi belum ada tagihan
+const isCustomProduk = (produk) =>
+  /custom/i.test(String(produk?.status_ketersediaan ?? ''));
+
 const mapOrder = (item) => {
   const isProduk = item.jenis_pengajuan === 'Produk';
   const isRuangan = item.jenis_pengajuan === 'Ruangan';
@@ -76,6 +80,9 @@ const mapOrder = (item) => {
   }
 
   let orderStatus = 'pending';
+  const isCustomOrder =
+    isProduk &&
+    item.detail_produks?.some((d) => isCustomProduk(d.produk));
   if (
     item.status_pengajuan === 'Disetujui' ||
     item.status_pengajuan === 'Diproses'
@@ -89,7 +96,7 @@ const mapOrder = (item) => {
     orderStatus = 'cancelled';
 
   // Pesanan tanpa tagihan (konsultasi jasa) tidak punya pembayaran
-  const hasPayment = Boolean(item.pembayaran);
+  const hasPayment = Boolean(item.pembayaran) && !isCustomOrder;
 
   let paymentStatus = hasPayment ? 'waiting' : 'none';
   const statusBayar = item.pembayaran?.status_verifikasi;

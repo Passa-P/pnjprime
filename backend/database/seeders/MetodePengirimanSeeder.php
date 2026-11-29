@@ -9,25 +9,17 @@ class MetodePengirimanSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('metode_pengiriman')->insert([
-            [
-                'nama_kurir' => 'Reguler (JNE / JNT / SiCepat)', 
-                'status_aktif' => true, 
-                'created_at' => now(), 
-                'updated_at' => now()
-            ],
-            [
-                'nama_kurir' => 'Express (Go-Send / GrabInstant)', 
-                'status_aktif' => true, 
-                'created_at' => now(), 
-                'updated_at' => now()
-            ],
-            [
-                'nama_kurir' => 'PickUp Di Tempat (Ambil Di Tempat)', 
-                'status_aktif' => true, 
-                'created_at' => now(), 
-                'updated_at' => now()
-            ],
-        ]);
+        $metodes = [
+            'Reguler (JNE / JNT / SiCepat)',
+            'Express (Go-Send / GrabInstant)',
+            'PickUp Di Tempat (Ambil Di Tempat)',
+        ];
+
+        foreach ($metodes as $nama) {
+            DB::table('metode_pengiriman')->updateOrInsert(
+                ['nama_kurir' => $nama],
+                ['status_aktif' => true, 'created_at' => now(), 'updated_at' => now()]
+            );
+        }
     }
 }

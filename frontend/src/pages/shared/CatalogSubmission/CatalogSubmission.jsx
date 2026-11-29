@@ -139,6 +139,11 @@ export default function CatalogSubmission() {
     rentDuration: '',
   });
 
+  const isCustomProduk =
+    layananType === 'produk' &&
+    produkForm.category === 'featured' &&
+    /custom/i.test(produkForm.status || '');
+
   const [ruanganForm, setRuanganForm] = useState({
     name: '',
     code: 'ROOM-1312-2353',
@@ -183,7 +188,8 @@ export default function CatalogSubmission() {
     setFacilities((prev) => prev.filter((item) => item.id !== id));
   };
 
-  //  FUNGSI SUBMIT KE API (DIPERBAIKI)
+  
+  // Validasi sebelum mulai submit
   const handleSubmit = async () => {
     // Validasi sebelum mulai submit
     if (layananType === 'jasa' && !jasaForm.typeId) {
@@ -195,6 +201,7 @@ export default function CatalogSubmission() {
       setError('Pilih Jurusan/Unit asal produk terlebih dahulu.');
       return;
     }
+
     try {
       setIsSubmitting(true);
       setError('');
@@ -216,20 +223,23 @@ export default function CatalogSubmission() {
         formData.append('spesifikasi', produkForm.specification);
         formData.append(
           'harga_produk',
-          produkForm.sellPrice || produkForm.rentPrice || 0
+          isCustomProduk ? 0 : produkForm.sellPrice || produkForm.rentPrice || 0
         );
-        formData.append('kuantitas', produkForm.stock);
+        formData.append('kuantitas', isCustomProduk ? 0 : produkForm.stock);
+        // formData.append('kuantitas', produkForm.stock);
         formData.append(
           'tipe_transaksi',
           produkForm.category === 'featured' ? 'jual' : 'sewa'
         );
-        console.log('=== CEK DATA PRODUK ===');
-console.log('Department:', produkForm.department);
-console.log('Status:', produkForm.status);
 
-for (const [key, value] of formData.entries()) {
-  console.log(`${key}:`, value);
-}
+    //     console.log('=== CEK DATA PRODUK ===');
+    //       console.log('Department:', produkForm.department);
+    //       console.log('Status:', produkForm.status);
+
+    // for (const [key, value] of formData.entries()) {
+    //   console.log(`${key}:`, value);
+    // }
+
       } else if (layananType === 'ruangan') {
         endpoint = '/ruangan';
         formData.append('nama_ruangan', ruanganForm.name);
@@ -264,7 +274,8 @@ for (const [key, value] of formData.entries()) {
         formData.append('video_link', videoLink.trim());
       }
 
-      // 👇 PISAHKAN GAMBAR DAN VIDEO SAAT MENGIRIM 👇
+
+      // PISAHKAN GAMBAR DAN VIDEO SAAT MENGIRIM 
       images.forEach((media) => {
         if (media.file) {
           if (media.type === 'video') {
@@ -404,7 +415,7 @@ for (const [key, value] of formData.entries()) {
           </div>
         </div>
 
-        {layananType !== 'jasa' && (
+        {layananType !== 'jasa' && !isCustomProduk && (
           <div
             key={`pricing-${layananType}`}
             className={`${styles.cardContainer} ${styles.animationItem} ${

@@ -1,5 +1,5 @@
 export const validateRequired = (value, label = 'Field') => {
-  if (!value || !value.trim()) {
+  if (value == null || !String(value).trim()) {
     return `${label} wajib diisi.`;
   }
 

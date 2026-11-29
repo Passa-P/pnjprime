@@ -1,0 +1,76 @@
+.page { background: #eef1f3; min-height: 100vh; padding: 24px 16px; }
+.state { padding: 48px; text-align: center; }
+
+.actions { max-width: 794px; margin: 0 auto 16px; display: flex; justify-content: space-between; }
+.actions button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+  border: 1px solid #2db3a5; background: #fff; color: #0f766e;
+  border-radius: 8px; cursor: pointer; font-weight: 500;
+}
+
+/* Lembar A4 */
+.sheet {
+  position: relative; overflow: hidden; background: #fff;
+  width: 794px; max-width: 100%; min-height: 1123px; margin: 0 auto;
+  padding: 56px 72px 96px; box-sizing: border-box;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Sudut dekoratif (SVG inline) */
+.cornerTop, .cornerBottom { position: absolute; width: 62px; height: 270px; pointer-events: none; }
+.cornerTop { top: 0; right: 0; }
+.cornerBottom { bottom: 0; left: 0; transform: rotate(180deg); }
+
+/* Header */
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-right: 40px; }
+.wordmark { height: 40px; width: auto; }
+.badges { display: flex; gap: 8px; align-items: center; }
+.badges img { height: 30px; width: auto; }
+
+.title {
+  width: fit-content; margin: 36px 56px 56px auto; font-size: 44px;
+  font-style: italic; font-weight: 800; line-height: 1.1;
+  border-bottom: 4px solid #f5d400; padding-bottom: 4px;
+}
+
+/* Info */
+.info { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; margin-bottom: 56px; font-size: 13px; }
+.info dl { display: grid; grid-template-columns: 138px 1fr; row-gap: 18px; margin: 0; align-content: start; }
+.info dt { font-weight: 600; }
+.info dd { margin: 0; }
+.info dt::after { content: ' :'; float: right; padding-right: 6px; }
+.addrLabel::after { float: none; }
+.addrLabel { grid-column: 1 / -1; margin-bottom: -6px; }
+.addr { grid-column: 1 / -1; line-height: 2; }
+
+/* Tabel */
+.table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.table th {
+  background: #2db3a5; color: #fff; text-align: left; padding: 14px 12px;
+  font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.table th:first-child { border-top-left-radius: 14px; }
+.table th:last-child { border-top-right-radius: 14px; }
+.table td { padding: 16px 12px; border-bottom: 1px solid #e5e7eb; }
+.right { text-align: right !important; }
+.center { text-align: center !important; }
+
+/* Rincian */
+.summary { width: 46%; margin: 20px 0 0 auto; font-size: 11px; }
+.sumHead { display: flex; justify-content: space-between; font-size: 14px; }
+.summary small { font-size: 10px; font-weight: 600; }
+.sumLines { margin-top: 28px; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; }
+.sumLines > div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; font-weight: 500; }
+.note { font-style: italic; text-align: right; }
+.total {
+  display: flex; justify-content: space-between; margin-top: 14px; padding: 14px 16px;
+  background: #2db3a5; color: #fff; border-radius: 8px; font-weight: 600; font-size: 12px;
+}
+
+@media print {
+  @page { size: A4; margin: 0; }
+  .page { background: #fff; padding: 0; min-height: 0; }
+  .actions { display: none; }
+  .sheet { box-shadow: none; width: 100%; max-width: none; min-height: 100vh; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\RuanganController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\KatalogController;
+use App\Http\Controllers\Api\WilayahController;
 use Illuminate\Support\Facades\Route;
 use App\Models\MetodePengiriman;
 use App\Models\MetodePembayaran;
@@ -44,6 +45,8 @@ Route::get('/metode-pengiriman', function () {
         'data' => MetodePengiriman::where('status_aktif', true)->get()
     ]);
 });
+
+Route::get('/wilayah', [WilayahController::class, 'index']);
 
 Route::get('/master/jurusan', function () {
     $jurusan = \App\Models\MasterData::where('group_id', 'jurusan-unit')
@@ -140,6 +143,8 @@ Route::middleware(['auth:sanctum', 'role:Pimpinan RTPU,Direktur,Super Admin'])->
     Route::patch('/produk/{id}/verifikasi', [ProdukController::class, 'verifikasi']);
 });
 
+Route::middleware('auth:sanctum')->get('/katalog/terjual', [KatalogController::class, 'terjual']);
+
 // =========================================================================
 // TAHAP 2: MODUL PENGAJUAN LAYANAN
 // =========================================================================
@@ -159,6 +164,7 @@ Route::middleware('auth:sanctum')->prefix('pemesan')->group(function () {
 Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU,Direktur'])->prefix('admin/pengajuan-layanan')->group(function () {
     Route::get('/', [PengajuanLayananController::class, 'indexAdmin']);
     Route::patch('/{id}/verifikasi', [PengajuanLayananController::class, 'verifikasi'])->middleware('role:Admin RTPU,Super Admin');
+    Route::get('/ringkasan', [PengajuanLayananController::class, 'ringkasanMonitoring']);
 });
 
 // =========================================================================

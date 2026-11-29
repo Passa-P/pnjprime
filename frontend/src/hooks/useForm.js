@@ -9,8 +9,8 @@ export default function useForm(initialValues, validators) {
     return validators[field]?.(values) || '';
   };
 
-  const handleChange = (field, value) => {
-    const updatedData = { ...formData, [field]: value };
+  const handleChangeMany = (patch) => {
+    const updatedData = { ...formData, ...patch };
     setFormData(updatedData);
 
     setErrors((prev) => {
@@ -31,6 +31,8 @@ export default function useForm(initialValues, validators) {
       return updatedErrors;
     });
   };
+
+  const handleChange = (field, value) => handleChangeMany({ [field]: value });
 
   const handleBlur = (field) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -82,6 +84,7 @@ export default function useForm(initialValues, validators) {
     errors,
     touched,
     handleChange,
+    handleChangeMany,
     handleBlur,
     validate,
     reset,

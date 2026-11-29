@@ -59,6 +59,8 @@ export default function ProdukDetail() {
     features: produk.features || [], 
   };
 
+  const isCustom = /custom/i.test(produk.statusKetersediaan || '')
+
   return (
     <div className={`container ${styles.pageWrapper}`}>
       <div className={styles.detailGrid}>
@@ -95,6 +97,7 @@ export default function ProdukDetail() {
             department={produk.department}
             preOrderDuration={produk.preOrderDuration}
             preOrderUnit={produk.preOrderUnit}
+            isCustom={isCustom}
           />
         </div>
       </div>

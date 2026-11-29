@@ -44,6 +44,10 @@ const getProdukLayananType = (produk) =>
     ? 'produkBooking'
     : 'produkOrder';
 
+// Pre-order custom: harga ditentukan admin, belum ada tagihan
+const isCustomProduk = (produk) =>
+  /custom/i.test(String(produk?.status_ketersediaan ?? ''));
+
 const mapRow = (item) => {
   let title = 'Pesanan Kustom';
   let image = produkImg;
@@ -69,12 +73,17 @@ const mapRow = (item) => {
     layananType = 'ruanganBooking';
   }
 
+  const isCustomOrder =
+    item.jenis_pengajuan === 'Produk' &&
+    item.detail_produks?.some((d) => isCustomProduk(d.produk));
+  const hasPayment = Boolean(item.pembayaran) && !isCustomOrder;
+
   let orderStatus = 'pending';
   if (['Disetujui', 'Diproses'].includes(item.status_pengajuan)) orderStatus = 'approved';
   if (item.status_pengajuan === 'Selesai') orderStatus = 'completed';
   if (['Dibatalkan', 'Ditolak'].includes(item.status_pengajuan)) orderStatus = 'cancelled';
 
-  let paymentStatus = 'waiting';
+  let paymentStatus = hasPayment ? 'waiting' : 'none';
   const statusBayar = item.pembayaran?.status_verifikasi;
   if (['Lunas', 'Terverifikasi', 'Disetujui'].includes(statusBayar)) paymentStatus = 'paid';
   else if (statusBayar === 'Dibatalkan') paymentStatus = 'failed';
@@ -89,7 +98,7 @@ const mapRow = (item) => {
     location,
     image,
     schedule,
-    totalPrice: formatRupiah(item.pembayaran?.jumlah_bayar || 0),
+    totalPrice: hasPayment ? formatRupiah(item.pembayaran?.jumlah_bayar || 0) : '-',
     orderStatus,
     paymentStatus,
     verificationStatus: item.status_pengajuan === 'Ditolak' ? 'rejected' : 'verified',

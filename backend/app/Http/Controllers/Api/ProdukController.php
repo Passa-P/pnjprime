@@ -165,7 +165,9 @@ class ProdukController extends Controller
             'id_user'             => $user->id_user,
             'nama_produk'         => $validated['nama_produk'],
             'jenis_produk'        => $validated['jenis_produk'] ?? 'Barang Jadi',
-            'asal_unit' => $isAdminRtpu ? ($validated['asal_unit'] ?? null) : null,
+            'asal_unit'           => $isAdminRtpu
+                                    ? ($validated['asal_unit'] ?? null)
+                                    : ($user->jurusan ?: null),
             'deskripsi'           => $validated['deskripsi'] ?? null,
             'spesifikasi'         => $validated['spesifikasi'] ?? null,
             'kuantitas'           => $validated['kuantitas'],
@@ -435,7 +437,9 @@ class ProdukController extends Controller
         $query = Produk::with([
             'user:id_user,nama_user,email,jurusan',
             'medias',
-        ]);
+        ])->whereDoesntHave('user.role', fn ($r) =>
+            $r->whereRaw('LOWER(nama_role) IN (?, ?)', ['admin rtpu', 'super admin'])
+        );
 
         if ($request->filled('status_verifikasi')) {
             $query->where('status_verifikasi', $request->query('status_verifikasi'));

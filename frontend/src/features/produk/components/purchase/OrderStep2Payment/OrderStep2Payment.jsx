@@ -173,8 +173,11 @@ export default function OrderStep2Payment({
     vaDetails.bankName = `Virtual Account ${midtransVa.va_numbers?.[0]?.bank?.toUpperCase() || 'Bank'}`;
     vaDetails.vaNumber = midtransVa.va_numbers?.[0]?.va_number || '-';
   } else if (isManual && manualMethods.length > 0) {
-    vaDetails.bankName = manualMethods[0].nama_metode;
-    vaDetails.vaNumber = manualMethods[0].nomor_rekening;
+    const picked =
+      manualMethods.find((m) => m.nama_metode === vaDetailsProps.paymentMethod) ||
+      manualMethods[0];
+    vaDetails.bankName = picked.nama_metode;
+    vaDetails.vaNumber = picked.nomor_rekening;
   } else {
     vaDetails.bankName = 'Memuat data...';
     vaDetails.vaNumber = '...';

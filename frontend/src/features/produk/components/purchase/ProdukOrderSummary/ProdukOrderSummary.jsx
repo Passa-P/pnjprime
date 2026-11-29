@@ -28,8 +28,8 @@ export default function ProdukOrderSummary({
   bookingStatus = 'pending',
   onApproveOrder,
   currentStep = 1,
-  preOrderDuration = 7,
-  preOrderUnit = 'hari',
+  preOrderDuration,
+  preOrderUnit,
   onBack,
   onSubmitRating,
 }) {
@@ -42,6 +42,7 @@ export default function ProdukOrderSummary({
       review,
     });
   };
+  
 
   return (
     <Card className={styles.summaryCard} variant="noBorder">
@@ -67,7 +68,8 @@ export default function ProdukOrderSummary({
               <div className={styles.preOrderInfo}>
                 <Clock size={14} />
                 <span>
-                  Pre-Order {preOrderDuration} {preOrderUnit}
+                  Pre-Order
+                  {preOrderDuration ? ` ${preOrderDuration} ${preOrderUnit || 'hari'}` : ''}
                 </span>
               </div>
             </>
@@ -85,13 +87,24 @@ export default function ProdukOrderSummary({
 
           {/* Admin + Custom + Pending */}
           {isAdmin && bookingStatus === 'pending' && (
-            <Button
-              variant="yellowDarkText"
-              className={styles.nextBtn}
-              onClick={onApproveOrder}
-            >
-              Setujui Pesanan <CheckCircle2 size={16} />
-            </Button>
+            <div className={styles.customActions}>
+              <Button
+                variant="yellowDarkText"
+                className={styles.nextBtn}
+                onClick={onApproveOrder}
+              >
+                Setujui Pesanan <CheckCircle2 size={16} />
+              </Button>
+
+              <Button
+                variant="outlineYellowDarkText"
+                className={styles.nextBtn}
+                onClick={onBack}
+              >
+                <ChevronLeft size={18} />
+                Kembali
+              </Button>
+            </div>
           )}
 
           {/* Admin + Custom + Approved */}
@@ -109,25 +122,38 @@ export default function ProdukOrderSummary({
           {/* Customer + Custom + Pending */}
           {!isAdmin && bookingStatus === 'pending' && (
             <div className={styles.customActions}>
-              <Badge
-                variant="secondary"
-                size="large"
-                className={styles.fullWidthBadge}
-              >
-                Menunggu...
-              </Badge>
+              {onNext ? (
+                <Button
+                  variant="yellowDarkText"
+                  className={styles.nextBtn}
+                  onClick={onNext}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Memproses...' : 'Pesan Sekarang'}
+                  <Send size={16} />
+                </Button>
+              ) : (
+                <>
+                  <Badge
+                    variant="secondary"
+                    size="large"
+                    className={styles.fullWidthBadge}
+                  >
+                    Menunggu...
+                  </Badge>
 
-              <Button
-                variant="outlineYellowDarkText"
-                className={styles.nextBtn}
-                onClick={onBack}
-              >
-                <ChevronLeft size={18} />
-                Kembali
-              </Button>
+                  <Button
+                    variant="outlineYellowDarkText"
+                    className={styles.nextBtn}
+                    onClick={onBack}
+                  >
+                    <ChevronLeft size={18} />
+                    Kembali
+                  </Button>
+                </>
+              )}
             </div>
           )}
-
           {/* Customer + Custom + Approved */}
           {!isAdmin && bookingStatus === 'approved' && (
             <>
@@ -216,8 +242,10 @@ export default function ProdukOrderSummary({
             </div>
 
             <div className={styles.priceRow}>
-              <span>Total Ongkos Kirim</span>
-              <span>{shippingFee}</span>
+              <span>Ongkos Kirim</span>
+              <span className={styles.shippingNote}>
+                Dikabarkan admin via email/chat
+              </span>
             </div>
 
             <div className={styles.priceRow}>

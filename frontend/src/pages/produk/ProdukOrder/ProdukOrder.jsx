@@ -14,11 +14,14 @@ import {
   getProductDetailApi,
   getUserProfileApi,
   getShippingMethodsApi,
+  getPaymentMethodsApi,
 } from '@/features/catalog/services/catalogService';
 import useAuth from '@/features/auth/hooks/useAuth';
 import apiClient from '@/lib/apiClient';
 import formatOrderNumber from '@/utils/formatOrderNumber';
 import styles from './ProdukOrder.module.css';
+import Button from '@/components/ui/Button/Button';
+
 
 const flowFromTipeAlur = (tipeAlur) => {
   if (tipeAlur === 'rekening_kampus') return 'manual';
@@ -53,7 +56,21 @@ export default function ProdukOrder() {
   const quantity = location.state?.quantity ?? 1;
 
   const [idPengajuan, setIdPengajuan] = useState(location.state?.orderId ?? null);
-  const { item: produk, loading } = useCatalogDetail(getProductDetailApi, id);
+
+  const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
+  const [shippingOptions, setShippingOptions] = useState([]);
+  const [manualPaymentOptions, setManualPaymentOptions] = useState([]);
+  const [gatewayPaymentOptions, setGatewayPaymentOptions] = useState([]);
+  const [formData, setFormData] = useState({
+    fullName: user?.name || user?.nama_user || '',
+    phone: user?.noTelp || user?.no_telp || '',
+    email: user?.email || '',
+    address: user?.alamat || user?.address || '',
+    provinceId: '', regencyId: '', districtId: '',
+    postalCode: '', notes: '', shippingMethod: '', paymentMethod: '',
+  });
+
+  const { item: produk, loading, error } = useCatalogDetail(getProductDetailApi, id);
 
   useEffect(() => {
     if (isAdmin) {
@@ -67,9 +84,11 @@ export default function ProdukOrder() {
 
     const fetchOrderInitialData = async () => {
       try {
-        const [userResult, shippingResult] = await Promise.allSettled([
+        const [userResult, shippingResult, paymentResult, gatewayResult] = await Promise.allSettled([
           getUserProfileApi(),
           getShippingMethodsApi(),
+          getPaymentMethodsApi({ kategori: 'rekening_kampus' }),
+          getPaymentMethodsApi({ kategori: 'payment_gateway' }),
         ]);
 
         if (!alive) return;
@@ -83,6 +102,9 @@ export default function ProdukOrder() {
             phone: profile.no_telp || '',
             email: profile.email || '',
             address: profile.alamat || '',
+            provinceId: profile.id_provinsi ?? '',
+            regencyId: profile.id_kota ?? '',
+            districtId: profile.id_kecamatan ?? '',
           }));
         } else if (userResult.status === 'rejected') {
           console.error('Gagal ambil data user:', userResult.reason);
@@ -101,6 +123,29 @@ export default function ProdukOrder() {
             shippingResult.reason
           );
         }
+
+        if (paymentResult.status === 'fulfilled') {
+          setManualPaymentOptions(
+            paymentResult.value.map((item) => ({
+              value: Number(item.id_metode_pembayaran), // sesuaikan nama kolom
+              title: item.nama_metode,
+              subtitle: item.keterangan || 'Instruksi manual', // sesuaikan
+            }))
+          );
+        } else {
+          console.error('Gagal ambil metode pembayaran:', paymentResult.reason);
+        }
+        if (gatewayResult.status === 'fulfilled') {
+          setGatewayPaymentOptions(
+            gatewayResult.value.map((item) => ({
+              value: Number(item.id_metode_pembayaran),
+              title: item.nama_metode,
+              subtitle: 'Pembayaran otomatis',
+            }))
+          );
+        } else {
+          console.error('Gagal ambil metode gateway:', gatewayResult.reason);
+        }
       } finally {
         if (alive) setOrderInitialDataLoading(false);
       }
@@ -118,16 +163,17 @@ export default function ProdukOrder() {
   const [flowLoading, setFlowLoading] = useState(Boolean(location.state?.orderId));
   const [bookingStatus, setBookingStatus] = useState(location.state?.bookingStatus || 'pending');
   // const [bookingStatus, setBookingStatus] = useState('approved');
-  const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
-  const [shippingOptions, setShippingOptions] = useState([]);
+  // const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
+  // const [shippingOptions, setShippingOptions] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [formData, setFormData] = useState({
-    fullName: user?.name || user?.nama_user || '',
-    phone: user?.noTelp || user?.no_telp || '', 
-    email: user?.email || '',
-    address: user?.alamat || user?.address || '',
-    postalCode: '', notes: '', shippingMethod: '', paymentMethod: '',
-  });
+  // const [formData, setFormData] = useState({
+  //   fullName: user?.name || user?.nama_user || '',
+  //   phone: user?.noTelp || user?.no_telp || '', 
+  //   email: user?.email || '',
+  //   address: user?.alamat || user?.address || '',
+  //   postalCode: '', notes: '', shippingMethod: '', paymentMethod: '',
+  // });
 
   const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(3);
 
@@ -190,10 +236,13 @@ export default function ProdukOrder() {
   useEffect(() => { window.scrollTo(0, 0); }, [currentStep]);
 
   const handleNext = async () => {
+    if (isSubmitting) return;
+
     const values = orderFormRef.current?.validateForm();
     if (!values) return;
 
     setFormData((prev) => ({ ...prev, ...values }));
+    setIsSubmitting(true);
 
     try {
       const payload = {
@@ -206,6 +255,14 @@ export default function ProdukOrder() {
           }
         ],
         id_metode_pembayaran: values.paymentMethodId,
+        alamat_pengiriman: values.address,
+        kode_pos: values.postalCode,
+        id_provinsi: values.provinceId,
+        nama_provinsi: values.provinceName,
+        id_kota: values.regencyId,
+        nama_kota: values.regencyName,
+        id_kecamatan: values.districtId,
+        nama_kecamatan: values.districtName,
       };
 
       const response = await apiClient.post('/pengajuan-layanan', payload);
@@ -229,6 +286,8 @@ export default function ProdukOrder() {
     } catch (error) {
       console.error("Gagal simpan pesanan:", error.response?.data || error.message);
       alert("Gagal menyimpan pesanan. Cek console.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -266,6 +325,27 @@ export default function ProdukOrder() {
      handleVerify('Ditolak', text.trim());
    };
 
+  if (!isLoading && user && !loading && !produk) {
+    return (
+      <div className={styles.emptyState}>
+        {/* <div className={styles.emptyIcon}>📦</div> */}
+        <h2 className={styles.emptyTitle}>Produk tidak tersedia</h2>
+        <p className={styles.emptyText}>
+          {error || 'Produk ini belum bisa ditampilkan saat ini.'}
+        </p>
+        <div className={styles.emptyButtonWrap}>
+          <Button
+            variant="green"
+            icon="arrow"
+            onClick={() => navigate(ROUTES.MY_ORDERS)}
+          >
+            Kembali ke Pesanan Saya
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   if (isLoading || !user || loading || (!isAdmin && orderInitialDataLoading)) {
     return <ProdukOrderSkeleton isAdmin={isAdmin} />;
   }
@@ -292,9 +372,12 @@ export default function ProdukOrder() {
 
 
   const statusKetersediaan = produk.statusKetersediaan || 'ready';
-  const isCustom = statusKetersediaan === 'custom';
+  const isCustom = /custom/i.test(statusKetersediaan);
   const isPreOrder = /pre/i.test(statusKetersediaan) || isCustom;
   const isCustomApproved = isCustom && bookingStatus === 'approved';
+
+  const effectiveStep =
+    isCustom && idPengajuan && !isAdmin ? Math.max(currentStep, 2) : currentStep;
   // const statusKetersediaan = 'custom';
   // const isPreOrder = true;
   // const isCustom = true;
@@ -309,12 +392,10 @@ export default function ProdukOrder() {
 
   const showOrderSuccess =
     isCustom
-      ? isCustomApproved
+      ? effectiveStep >= 2 || isCustomApproved
       : currentStep === 3 || isAdmin;
   
-  const currentPaymentOptions = isPreOrder 
-    ? [{ value: 1, title: 'Transfer Bank Manual', subtitle: 'Instruksi manual' }]
-    : [{ value: 7, title: 'Payment Gateway (QRIS/Midtrans)', subtitle: 'Pembayaran otomatis' }];
+  const currentPaymentOptions = isPreOrder ? manualPaymentOptions : gatewayPaymentOptions;
 
   return (
     <div className={styles.pageWrapper}>
@@ -323,11 +404,11 @@ export default function ProdukOrder() {
           
           {/* SEMBUNYIIN STEPPER KALAU ADMIN */}
           {!isAdmin && (
-            <Stepper steps={stepLabels} currentStep={currentStep} completedStep={currentStep === 3 ? 3 : 0} />
+            <Stepper steps={stepLabels} currentStep={effectiveStep} completedStep={currentStep === 3 ? 3 : 0} />
           )}
           
           {/* SEMBUNYIIN STEP 1 & 2 KALAU ADMIN */}
-          {!isAdmin && currentStep === 1 && (
+          {!isAdmin && effectiveStep === 1 && (
             <OrderStep1Form
               ref={orderFormRef}
               formData={formData}
@@ -367,7 +448,13 @@ export default function ProdukOrder() {
                   shippingMethod: formData.shippingMethod || '-',
                   recipientName: formData.fullName,
                   recipientPhone: formData.phone,
-                  shippingAddress: [formData.address, formData.postalCode].filter(Boolean).join(', '),
+                  shippingAddress: [
+                    formData.address,
+                    formData.districtName,
+                    formData.regencyName,
+                    formData.provinceName,
+                    formData.postalCode,
+                  ].filter(Boolean).join(', '),
                   notes: formData.notes || '-',
                 }}
                 paymentProof={paymentProof}
@@ -397,15 +484,16 @@ export default function ProdukOrder() {
             tax={formatRupiah(nominalPajak)}
             showTax={isKenaPajak}
             total={formatRupiah(total)}
-            showPromo={currentStep === 1 && !isAdmin}
-            onNext={currentStep === 1 && !isAdmin ? handleNext : null}
+            showPromo={effectiveStep === 1 && !isAdmin}
+            onNext={effectiveStep === 1 && !isAdmin ? handleNext : null}
+            isSubmitting={isSubmitting}
             promoCode={promoCode}
             onPromoChange={setPromoCode}
             isCustom={isCustom}
             isAdmin={isAdmin}
             bookingStatus={bookingStatus}
             onApproveOrder={handleApprove}
-            currentStep={currentStep}
+            currentStep={effectiveStep}
             preOrderDuration={produk.preOrderDuration}
             preOrderUnit={produk.preOrderUnit}
             onBack={() => navigate(-1)}

@@ -36,7 +36,7 @@ export default function ProdukDetailSummary({
   const { user, isAuthenticated } = useAuth();
 
   const isCustomer = user?.role === 'customer';
-  const isCustom = availabilityStatus === 'custom';
+  const isCustom = /custom/i.test(availabilityStatus || '');
   const isBooking = layananType === 'produkBooking';
 
   const handleOrder = () => {
@@ -100,10 +100,12 @@ export default function ProdukDetailSummary({
               </div>
             </div>
 
-            <div className={styles.preOrderInfo}>
-              <Clock size={15} />
-              <span>Pre-Order {preOrderDuration} {preOrderUnit}</span>
-            </div>
+            {Number(preOrderDuration) > 0 && (
+              <div className={styles.preOrderInfo}>
+                <Clock size={15} />
+                <span>Pre-Order {preOrderDuration} {preOrderUnit}</span>
+              </div>
+            )}
 
             <div className={styles.priceNoticeBox}>
               <div className={styles.priceIconBox}>
@@ -116,10 +118,15 @@ export default function ProdukDetailSummary({
           <>
             <div className={styles.priceTag}>{price}</div>
 
-            {availabilityStatus === 'preorder' && (
+            {/pre/i.test(availabilityStatus || '') && (
               <div className={styles.preOrderInfo}>
                 <Clock size={15} />
-                <span>Pre-Order {preOrderDuration} {preOrderUnit}</span>
+                <span>
+                  Pre-Order
+                  {Number(preOrderDuration) > 0
+                    ? ` ${preOrderDuration} ${preOrderUnit}`
+                    : ''}
+                </span>
               </div>
             )}
 
