@@ -248,6 +248,52 @@ export default function ProdukOrderSummary({
               {isSubmitting ? 'Memproses...' : 'Lanjut Pembayaran'}
             </Button>
           )}
+
+          {bookingStatus === 'approved' && (
+            <>
+              <div className={styles.ratingRow}>
+                <span>Nilai produk ini</span>
+                <RatingStars
+                  value={rating}
+                  onChange={setRating}
+                  size={36}
+                  readOnly={false}
+                />
+              </div>
+
+              <div>
+                {rating > 0 && (
+                  <>
+                    <Textarea
+                      className={styles.ratingTextarea}
+                      placeholder="Berikan penilaian Anda terhadap produk ini..."
+                      value={review}
+                      onChange={(e) => setReview(e.target.value)}
+                      rows={4}
+                    />
+
+                    <Button
+                      variant="yellowDarkText"
+                      className={styles.nextBtn}
+                      onClick={handleSubmitRating}
+                    >
+                      <Send size={16} />
+                      Kirim
+                    </Button>
+                  </>
+                )}
+
+                <Button
+                  variant="outlineYellowDarkText"
+                  className={styles.nextBtn}
+                  onClick={onBack}
+                >
+                  <ChevronLeft size={18} />
+                  Kembali
+                </Button>
+              </div>
+            </>
+          )}
         </>
       )}
     </Card>

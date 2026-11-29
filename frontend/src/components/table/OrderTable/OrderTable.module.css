@@ -85,6 +85,16 @@
   overflow-wrap: anywhere;
 }
 
+.preOrderInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: #D97706;
+  font-family: var(--font-sf);
+  font-size: 12px;
+}
+
 .scheduleBadge {
   margin-top: 6px;
   display: inline-flex;

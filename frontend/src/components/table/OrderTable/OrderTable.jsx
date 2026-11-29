@@ -54,6 +54,14 @@ export default function OrderTable({
                     <div className={styles.produkDetails}>
                       <span className={styles.produkTitle}>{row.title}</span>
                       <span className={styles.produkLoc}>{row.location}</span>
+                      {row.preOrderDuration && row.preOrderUnit && (
+                        <div className={styles.preOrderInfo}>
+                          <Clock size={14} />
+                          <span>
+                            Pre-Order {row.preOrderDuration} {row.preOrderUnit}
+                          </span>
+                        </div>
+                      )}
                       <div className={styles.scheduleBadge}>
                         <Clock size={12} color="var(--color-blue)" />
                         <span>{row.schedule}</span>
@@ -105,6 +113,9 @@ export default function OrderTable({
                     )}
                     {row.canReorder && (
                       <Button variant="outlineBlue">Pesan Lagi</Button>
+                    )}
+                    {row.canRate && (
+                      <Button variant="outlineYellow">Nilai Produk</Button>
                     )}
                     {row.canViewDetail && (
                       <Button
