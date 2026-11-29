@@ -41,6 +41,7 @@ import JasaConsultation from '@/pages/jasa/JasaConsultation/JasaConsultation';
 import About from '@/pages/public/About/About';
 import Information from '@/pages/public/Information/Information';
 import Support from '@/pages/public/Support/Support';
+import Invoice from '@/pages/invoice/Invoice';
 
 import CustomerDashboard from '@/pages/customer/CustomerDashboard/CustomerDashboard';
 import CustomerOrders from '@/pages/Customer/CustomerOrders/CustomerOrders';
@@ -151,6 +152,7 @@ export default function AppRoutes() {
 
       {/* Portal Routes: semua halaman terautentikasi */}
       <Route element={<ProtectedRoute />}>
+      <Route path={ROUTES.INVOICE} element={<Invoice />} />
         <Route element={<PortalLayout />}>
           <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
           <Route path={ROUTES.PROFILE} element={<ProfilePage />} />

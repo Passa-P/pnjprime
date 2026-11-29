@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\MetodePembayaran;
+use App\Models\MetodePengiriman;
 use App\Models\Pembayaran;
 use App\Models\PengajuanLayanan;
 use App\Services\MailNotificationService;
@@ -99,7 +100,15 @@ class PembayaranController extends Controller
                 'nomor_invoice'       => 'INV-' . str_pad($pengajuan->id_pengajuan, 6, '0', STR_PAD_LEFT),
                 'tanggal_pengajuan'   => $pengajuan->tanggal_pengajuan,
                 'jenis_pengajuan'     => $pengajuan->jenis_pengajuan,
-                'tipe_pemesanan'      => $pengajuan->tipe_pemesanan, 
+                'tipe_pemesanan'      => $pengajuan->tipe_pemesanan,
+                'nomor_booking'       => $pengajuan->nomor_booking,
+                'pengiriman'          => [
+                    'alamat'    => $pengajuan->alamat_pengiriman,
+                    'kode_pos'  => $pengajuan->kode_pos,
+                    'kecamatan' => $pengajuan->nama_kecamatan,
+                    'kota'      => $pengajuan->nama_kota,
+                    'provinsi'  => $pengajuan->nama_provinsi,
+                ],
                 'alur_pembayaran'     => [
                     'kategori'          => $kategoriWajib,
                     'instruksi'         => $instruksi,
