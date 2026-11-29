@@ -38,6 +38,8 @@ class PengajuanLayanan extends Model
             'tanggal_verifikasi' => 'date',
             'nominal_pajak'      => 'decimal:2',
             'persentase_pajak'   => 'decimal:2',
+            'biaya_tambahan'     => 'array',
+            'invoice_dikirim_at' => 'datetime',
         ];
     }
 

@@ -153,6 +153,7 @@ Route::middleware('auth:sanctum')->prefix('pengajuan-layanan')->group(function (
     Route::get('/my', [PengajuanLayananController::class, 'myPengajuan']);
     Route::get('/{id}', [PengajuanLayananController::class, 'show']);
     Route::post('/{id}/bukti-pembayaran', [PengajuanLayananController::class, 'uploadBukti']);
+    Route::get('/{id}/kontrak', [PengajuanLayananController::class, 'unduhKontrak']);
     Route::patch('/{id}/batal', [PengajuanLayananController::class, 'batal']);
 });
 
@@ -164,6 +165,7 @@ Route::middleware('auth:sanctum')->prefix('pemesan')->group(function () {
 Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU,Direktur'])->prefix('admin/pengajuan-layanan')->group(function () {
     Route::get('/', [PengajuanLayananController::class, 'indexAdmin']);
     Route::patch('/{id}/verifikasi', [PengajuanLayananController::class, 'verifikasi'])->middleware('role:Admin RTPU,Super Admin');
+    Route::post('/{id}/kirim-invoice', [PengajuanLayananController::class, 'kirimInvoice'])->middleware('role:Admin RTPU,Super Admin');
     Route::get('/ringkasan', [PengajuanLayananController::class, 'ringkasanMonitoring']);
 });
 

@@ -95,8 +95,11 @@ const mapOrder = (item) => {
   )
     orderStatus = 'cancelled';
 
-  // Pesanan tanpa tagihan (konsultasi jasa) tidak punya pembayaran
-  const hasPayment = Boolean(item.pembayaran) && !isCustomOrder;
+  // Pesanan tanpa tagihan (konsultasi jasa) tidak punya pembayaran.
+  // Pre-order custom baru punya tagihan setelah admin mengirim invoice.
+  const hasPayment =
+    Boolean(item.pembayaran) &&
+    (!isCustomOrder || Boolean(item.invoice_dikirim_at));
 
   let paymentStatus = hasPayment ? 'waiting' : 'none';
   const statusBayar = item.pembayaran?.status_verifikasi;
@@ -135,6 +138,7 @@ const mapOrder = (item) => {
       : '',
     canViewDetail: true,
     canPay: paymentStatus === 'waiting',
+    canDownload: hasPayment && layananType !== 'jasa',
   };
 };
 

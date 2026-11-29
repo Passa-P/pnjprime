@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, Printer } from 'lucide-react';
+import { ChevronLeft, Download, Printer } from 'lucide-react';
 
 import apiClient from '@/lib/apiClient';
-// import logo from '@/assets/images/logo-2.png';
 import styles from './Invoice.module.css';
 
 import wordmark from '@/assets/images/wordmark-pnj-prime.png';
@@ -21,6 +20,26 @@ const tanggal = (v) =>
         year: 'numeric',
       })
     : '-';
+
+const STATUS_LUNAS = ['Lunas', 'Terverifikasi', 'Disetujui'];
+const STATUS_ACC = ['Disetujui', 'Diproses', 'Selesai'];
+
+// Tambahkan bagian alamat hanya kalau belum tercantum di teks alamat
+const gabungAlamat = (p) => {
+  const hasil = [p.alamat].filter(Boolean);
+  const sudah = () => hasil.join(' ').toLowerCase();
+  [
+    p.kecamatan && `Kec. ${p.kecamatan}`,
+    p.kota,
+    p.provinsi,
+    p.kode_pos,
+  ].forEach((bagian) => {
+    if (!bagian) return;
+    const kunci = String(bagian).replace(/^Kec\.\s*/i, '').toLowerCase();
+    if (!sudah().includes(kunci)) hasil.push(bagian);
+  });
+  return hasil.join(', ');
+};
 
 function Corner({ className }) {
   return (
@@ -50,29 +69,53 @@ export default function Invoice() {
   if (!d) return <p className={styles.state}>Memuat invoice...</p>;
 
   const rows = [
-    ...(d.rincian_item?.produk ?? []).map((i) => ({
-      name: i.produk?.nama_produk ?? '-',
-      price: Number(i.harga_saat_pesan ?? 0),
-      qty: Number(i.jumlah ?? 1),
-    })),
-    ...(d.rincian_item?.ruangan ?? []).map((i) => ({
-      name: i.ruangan?.nama_ruangan ?? '-',
-      price: Number(i.ruangan?.harga_sewa ?? 0),
-      qty: Number(i.jumlah ?? 1),
-    })),
+    ...(d.rincian_item?.produk ?? []).map((i) => {
+      const price = Number(i.harga_saat_pesan ?? 0);
+      const qty = Number(i.jumlah ?? 1);
+      return {
+        name: i.produk?.nama_produk ?? '-',
+        price,
+        qty,
+        subtotal: price * qty,
+      };
+    }),
+    ...(d.rincian_item?.ruangan ?? []).map((i) => {
+      const hari = Number(i.jumlah_hari ?? 1);
+      const qty = Number(i.jumlah ?? 1);
+      return {
+        name: `${i.ruangan?.nama_ruangan ?? '-'}${hari > 1 ? ` (${hari} hari)` : ''}`,
+        price: Number(i.ruangan?.harga_sewa ?? 0),
+        qty,
+        subtotal: Number(i.subtotal_sewa ?? (i.ruangan?.harga_sewa ?? 0) * qty),
+      };
+    }),
   ];
 
   const totalQty = rows.reduce((s, r) => s + r.qty, 0);
   const p = d.pengiriman ?? {};
-  const alamat = [
-    p.alamat,
-    p.kecamatan && `Kec. ${p.kecamatan}`,
-    p.kota,
-    p.provinsi,
-    p.kode_pos,
-  ]
-    .filter(Boolean)
-    .join(', ');
+  const alamat = gabungAlamat(p);
+
+  const bayar = d.pembayaran ?? {};
+  const sudahBayar = STATUS_LUNAS.includes(bayar.status_verifikasi);
+  const sudahAcc = STATUS_ACC.includes(d.status_pengajuan);
+  const isPaid = sudahBayar && sudahAcc;
+  const judul = isPaid ? 'Kuitansi' : 'Invoice';
+
+  const unduhKontrak = async () => {
+    try {
+      const res = await apiClient.get(`/pengajuan-layanan/${id}/kontrak`, {
+        responseType: 'blob',
+      });
+      const url = window.URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = d.kontrak?.nama || 'kontrak';
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      alert('Gagal mengunduh kontrak.');
+    }
+  };
 
   return (
     <div className={styles.page}>
@@ -80,6 +123,11 @@ export default function Invoice() {
         <button type="button" onClick={() => navigate(-1)}>
           <ChevronLeft size={16} /> Kembali
         </button>
+        {d.kontrak && (
+          <button type="button" onClick={unduhKontrak}>
+            <Download size={16} /> Unduh Kontrak
+          </button>
+        )}
         <button type="button" onClick={() => window.print()}>
           <Printer size={16} /> Unduh / Cetak
         </button>
@@ -88,15 +136,16 @@ export default function Invoice() {
       <div className={styles.sheet}>
         <Corner className={styles.cornerTop} />
         <Corner className={styles.cornerBottom} />
+        {isPaid && <div className={styles.stamp}>LUNAS</div>}
         <header className={styles.header}>
-        <img src={wordmark} alt="PNJ Prime - Politeknik Negeri Jakarta" className={styles.wordmark} />
-        <div className={styles.badges}>
+          <img src={wordmark} alt="PNJ Prime - Politeknik Negeri Jakarta" className={styles.wordmark} />
+          <div className={styles.badges}>
             <img src={badgeUnggul} alt="Unggul" />
             <img src={badgePnj} alt="PNJ" />
             <img src={badgeBlu} alt="BLU" />
-        </div>
+          </div>
         </header>
-        <h1 className={styles.title}>Invoice</h1>
+        <h1 className={styles.title}>{judul}</h1>
 
         <section className={styles.info}>
           <dl>
@@ -110,10 +159,14 @@ export default function Invoice() {
           <dl>
             <dt>No Pesanan</dt>
             <dd>{d.nomor_booking ?? d.nomor_invoice}</dd>
-            <dt>Waktu Pembayaran</dt>
-            <dd>{tanggal(d.pembayaran?.tanggal_bayar)}</dd>
+            <dt>{isPaid ? 'Waktu Pembayaran' : 'Batas Pembayaran'}</dt>
+            <dd>
+              {isPaid
+                ? tanggal(bayar.tanggal_bayar ?? bayar.tanggal_veifikasi)
+                : tanggal(bayar.waktu_kadaluarsa)}
+            </dd>
             <dt>Metode Pembayaran</dt>
-            <dd>{d.pembayaran?.metode_pembayaran?.nama_metode ?? '-'}</dd>
+            <dd>{bayar.metode_pembayaran?.nama_metode ?? '-'}</dd>
             <dt>Metode Pengiriman</dt>
             <dd>{p.metode ?? '-'}</dd>
           </dl>
@@ -136,7 +189,7 @@ export default function Invoice() {
                 <td>{r.name}</td>
                 <td className={styles.right}>{rp(r.price)}</td>
                 <td className={styles.center}>{r.qty}</td>
-                <td className={styles.right}>{rp(r.price * r.qty)}</td>
+                <td className={styles.right}>{rp(r.subtotal)}</td>
               </tr>
             ))}
           </tbody>
@@ -150,7 +203,20 @@ export default function Invoice() {
           <small>Total Kuantitas {totalQty} Katalog</small>
 
           <div className={styles.sumLines}>
-            <div><span>Ongkos Kirim</span><span className={styles.note}>Dikabarkan admin via email/chat</span></div>
+            <div>
+              <span>Ongkos Kirim</span>
+              {d.invoice_dikirim ? (
+                <span>{rp(d.biaya_pengiriman)}</span>
+              ) : (
+                <span className={styles.note}>Dikabarkan admin via email/chat</span>
+              )}
+            </div>
+            {(d.biaya_tambahan ?? []).map((b, i) => (
+              <div key={i}>
+                <span>{b.label}</span>
+                <span>{b.tipe === 'potong' ? '-' : ''}{rp(b.nominal)}</span>
+              </div>
+            ))}
             <div><span>Diskon Voucher</span><span>{rp(0)}</span></div>
             <div>
               <span>
