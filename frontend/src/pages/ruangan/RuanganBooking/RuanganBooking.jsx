@@ -392,6 +392,8 @@ export default function RuanganBooking() {
             selectedAddons={formData.selectedAddons}
             totalBooking={finalTotal ?? totalBooking}
             showAddons={currentStep >= 3 || isAdmin}
+            bookingStatus={bookingStatus}
+            onBack={() => navigate(-1)}
           />
         </div>
       </div>

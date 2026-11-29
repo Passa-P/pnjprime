@@ -235,6 +235,8 @@ export default function ProdukBooking() {
             produk={produkBookingData}
             selectedAddons={formData.selectedAddons}
             showAddons={currentStep >= 3 || isAdmin}
+            bookingStatus={bookingStatus}
+            onBack={() => navigate(-1)}
           />
         </div>
       </div>

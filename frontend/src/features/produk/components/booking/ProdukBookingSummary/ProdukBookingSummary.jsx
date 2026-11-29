@@ -1,8 +1,28 @@
-import { Tag } from 'lucide-react';
+import { useState } from 'react';
+import { Tag, Send, ChevronLeft } from 'lucide-react';
+
 import styles from './ProdukBookingSummary.module.css';
 import Card from '@/components/ui/Card/Card';
+import Textarea from '@/components/ui/Textarea/Textarea';
+import Button from '@/components/ui/Button/Button';
+import RatingStars from '@/components/ui/RatingStars/RatingStars';
 
-export default function ProdukBookingSummary({ produk }) {
+export default function ProdukBookingSummary({
+  produk,
+  bookingStatus = 'review',
+  onSubmitRating,
+  onBack
+}) {
+  const [rating, setRating] = useState(0);
+  const [review, setReview] = useState('');
+
+  const handleSubmitRating = () => {
+    onSubmitRating?.({
+      rating,
+      review,
+    });
+  };
+
   if (!produk) return null;
 
   const produkPrice =
@@ -44,6 +64,52 @@ export default function ProdukBookingSummary({ produk }) {
           Rp {produkPrice.toLocaleString('id-ID')}
         </span>
       </div>
+
+      {bookingStatus === 'finished' && (
+        <>
+          <div className={styles.ratingRow}>
+            <span>Nilai produk ini</span>
+            <RatingStars
+              value={rating}
+              onChange={setRating}
+              size={36}
+              readOnly={false}
+            />
+          </div>
+
+          <div>
+            {rating > 0 && (
+              <>
+                <Textarea
+                  className={styles.ratingTextarea}
+                  placeholder="Berikan penilaian Anda terhadap produk ini..."
+                  value={review}
+                  onChange={(e) => setReview(e.target.value)}
+                  rows={4}
+                />
+
+                <Button
+                  variant="yellowDarkText"
+                  className={styles.nextBtn}
+                  onClick={handleSubmitRating}
+                >
+                  <Send size={16} />
+                  Kirim
+                </Button>
+              </>
+            )}
+
+            <Button
+              variant="outlineYellowDarkText"
+              className={styles.nextBtn}
+              onClick={onBack}
+            >
+              <ChevronLeft size={18} />
+              Kembali
+            </Button>
+          </div>
+        </>
+      )}
     </Card>
   );
 }
