@@ -215,12 +215,14 @@ export default function BookingStep1Form({
 
             <div className={styles.fullRow}>
               <Input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 label={`Jumlah Peserta${capacity ? ` (maks. ${capacity})` : ''}`}
                 name="participants"
                 placeholder="Contoh: 10"
                 value={values.participants}
-                onChange={(e) => handleChange('participants', e.target.value)}
+                onChange={(e) => handleChange('participants', e.target.value.replace(/\D/g, ''))}
                 onBlur={() => handleBlur('participants')}
                 error={errors.participants}
                 required

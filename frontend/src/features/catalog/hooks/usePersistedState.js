@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // 👇 Fungsi buat ngubah File ke Base64
 const fileToBase64 = (file) => {
@@ -23,6 +23,7 @@ const base64ToFile = (base64, filename, mimeType) => {
 };
 
 export default function usePersistedState(key, initialValue) {
+  const clearedRef = useRef(false);
   const [state, setState] = useState(() => {
     try {
       const raw = sessionStorage.getItem(key);
@@ -52,6 +53,7 @@ export default function usePersistedState(key, initialValue) {
 
   useEffect(() => {
     const saveState = async () => {
+      if (clearedRef.current) return;
       try {
         const toSave = { ...state };
         
@@ -69,6 +71,7 @@ export default function usePersistedState(key, initialValue) {
           toSave.companyNpwpFile = null;
         }
 
+        if (clearedRef.current) return;
         sessionStorage.setItem(key, JSON.stringify(toSave));
       } catch {
         /* storage penuh / diblokir: abaikan */
@@ -79,6 +82,7 @@ export default function usePersistedState(key, initialValue) {
   }, [key, state]);
 
   const clear = () => {
+    clearedRef.current = true;
     try {
       sessionStorage.removeItem(key);
     } catch {

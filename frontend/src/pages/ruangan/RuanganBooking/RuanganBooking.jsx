@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom'; 
 import { Megaphone } from 'lucide-react';
 
 import apiClient from '@/lib/apiClient';
@@ -62,6 +62,7 @@ const resolveDocNumbers = (form, saved) => {
 export default function RuanganBooking() {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(4);
 
   const isAdmin = location.state?.isAdmin ?? false;
@@ -85,7 +86,7 @@ export default function RuanganBooking() {
   );
 
   const [formData, setFormData, clearDraft] = usePersistedState(
-    `booking-draft-${id}`,
+    existingOrderId ? `booking-view-${existingOrderId}` : `booking-draft-${id}`,
     {
       bookingNumber: '', fullName: '', email: '', bookingDate: '', orderDate: '',
       startTime: '', endTime: '', checkInTime: '', checkOutTime: '', session: '',
@@ -97,7 +98,7 @@ export default function RuanganBooking() {
   );
 
   const [persistedStep, setPersistedStep] = usePersistedState(
-    `booking-step-${id}`,
+    existingOrderId ? `booking-view-step-${existingOrderId}` : `booking-step-${id}`,
     1
   );
 
