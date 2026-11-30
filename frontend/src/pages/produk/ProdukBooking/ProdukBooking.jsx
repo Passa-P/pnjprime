@@ -30,6 +30,10 @@ const bookingStatusFrom = (statusPengajuan) => {
   return 'pending';
 };
 
+const handleFinishOrder = () => {
+  setBookingStatus('finished');
+};
+
 export default function ProdukBooking() {
   const location = useLocation();
   const { id } = useParams();
@@ -236,6 +240,7 @@ export default function ProdukBooking() {
             selectedAddons={formData.selectedAddons}
             showAddons={currentStep >= 3 || isAdmin}
             bookingStatus={bookingStatus}
+            onFinishOrder={handleFinishOrder}
             onBack={() => navigate(-1)}
           />
         </div>

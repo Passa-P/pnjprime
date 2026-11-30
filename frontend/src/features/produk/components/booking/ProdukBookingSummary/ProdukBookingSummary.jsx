@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Tag, Send, ChevronLeft } from 'lucide-react';
+import { Tag, Send, ChevronLeft, CheckCircle2 } from 'lucide-react';
 
 import styles from './ProdukBookingSummary.module.css';
 import Card from '@/components/ui/Card/Card';
@@ -11,7 +11,8 @@ export default function ProdukBookingSummary({
   produk,
   bookingStatus = 'review',
   onSubmitRating,
-  onBack
+  onFinishOrder,
+  onBack,
 }) {
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
@@ -65,8 +66,35 @@ export default function ProdukBookingSummary({
         </span>
       </div>
 
+      {/* Paid */}
+      {bookingStatus === 'paid' && (
+        <div className={styles.customActions}>
+          <hr className={styles.divider} />
+
+          <Button
+            variant="yellowDarkText"
+            className={styles.nextBtn}
+            onClick={onFinishOrder}
+          >
+            Selesaikan Pesanan <CheckCircle2 size={16} />
+          </Button>
+
+          <Button
+            variant="outlineYellowDarkText"
+            className={styles.nextBtn}
+            onClick={onBack}
+          >
+            <ChevronLeft size={18} />
+            Kembali
+          </Button>
+        </div>
+      )}
+
+      {/* Finished */}
       {bookingStatus === 'finished' && (
         <>
+          <hr className={styles.divider} />
+          
           <div className={styles.ratingRow}>
             <span>Nilai produk ini</span>
             <RatingStars
