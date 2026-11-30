@@ -1,7 +1,54 @@
 .pageWrapper {
   max-width: 1280px;
-  margin-top: 60px;
+  margin-top: 40px;
   padding: 48px 60px;
+}
+
+.breadcrumb {
+  max-width: 1280px;
+  margin: 60px auto 0px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-title);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.backButton svg {
+  color: var(--color-title);
+}
+
+.backButton span {
+  color: var(--color-title);
+  transition: color 0.2s ease;
+}
+
+.backButton:hover span {
+  color: var(--color-secondary-dark);
+}
+
+.breadcrumbSeparator {
+  color: var(--color-title);
+  font-size: 14px;
+}
+
+.breadcrumbCurrent {
+  color: var(--color-secondary-dark);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .detailGrid {

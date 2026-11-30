@@ -23,6 +23,7 @@ export default function OrderTable({
   const handleDownload = (row) => {
     navigate(generatePath(ROUTES.INVOICE, { id: row.id }));
   };
+
   return (
     <div className={styles.tableResponsive}>
       <table className={styles.table}>
@@ -121,10 +122,28 @@ export default function OrderTable({
                       </Button>
                     )}
                     {row.canReorder && (
-                      <Button variant="outlineBlue">Pesan Lagi</Button>
+                      <Button
+                        variant="outlineBlue"
+                        onClick={() => onViewDetail?.(row)}
+                      >
+                        Pesan Lagi
+                      </Button>
                     )}
                     {row.canRate && (
-                      <Button variant="outlineYellow">Nilai Produk</Button>
+                      <Button
+                        variant="outlineYellow"
+                        onClick={() => onViewDetail?.(row)}
+                      >
+                        Nilai Produk
+                      </Button>
+                    )}
+                    {row.canFinish && (
+                      <Button
+                        variant="orange"
+                        onClick={() => onViewDetail?.(row)}
+                      >
+                        Selesaikan
+                      </Button>
                     )}
                     {row.canViewDetail && (
                       <Button

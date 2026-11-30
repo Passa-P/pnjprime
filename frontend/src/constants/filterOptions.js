@@ -25,9 +25,9 @@ export const RUANGAN_FILTERS = [
 ];
 
 export const PURCHASE_FILTERS = [
-  ...JURUSAN_FILTERS,
   { id: 'ready', label: 'Ready' },
   { id: 'pre_order', label: 'Pre-Order' },
+  ...JURUSAN_FILTERS,
 ];
 
 export const JASA_FILTERS = [

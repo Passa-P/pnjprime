@@ -336,6 +336,10 @@ export default function RuanganBooking() {
     }
   };
 
+  const handleFinishOrder = () => {
+    setBookingStatus('finished');
+  };
+
   return (
     <div className={styles.pageWrapper}>
       {bookingStatus === 'cancelled' && (
@@ -407,6 +411,7 @@ export default function RuanganBooking() {
             totalBooking={finalTotal ?? totalBooking}
             showAddons={currentStep >= 3 || isAdmin}
             bookingStatus={bookingStatus}
+            onFinishOrder={handleFinishOrder}
             onBack={() => navigate(-1)}
           />
         </div>

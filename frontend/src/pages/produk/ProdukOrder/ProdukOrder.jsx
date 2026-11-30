@@ -327,11 +327,16 @@ export default function ProdukOrder() {
   };
 
   const handleApprove = () => handleVerify('Disetujui');
-   const handleReject = (alasan) => {
-     const text = typeof alasan === 'string' ? alasan : window.prompt('Alasan penolakan:');
-     if (!text || !text.trim()) return;
-     handleVerify('Ditolak', text.trim());
-   };
+
+  const handleReject = (alasan) => {
+    const text = typeof alasan === 'string' ? alasan : window.prompt('Alasan penolakan:');
+    if (!text || !text.trim()) return;
+    handleVerify('Ditolak', text.trim());
+  };
+
+  const handleFinishOrder = () => {
+    setBookingStatus('finished');
+  };
 
   if (!isLoading && user && !loading && !produk) {
     return (
@@ -527,6 +532,7 @@ export default function ProdukOrder() {
             total={formatRupiah(displayTotal)}
             showPromo={effectiveStep === 1 && !isAdmin}
             onNext={effectiveStep === 1 && !isAdmin ? handleNext : null}
+            onFinishOrder={handleFinishOrder}
             isSubmitting={isSubmitting}
             promoCode={promoCode}
             onPromoChange={setPromoCode}

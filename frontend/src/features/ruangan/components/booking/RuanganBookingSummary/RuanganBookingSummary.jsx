@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Tag, UserGroup, Send, ChevronLeft } from 'lucide-react';
+import { Tag, UserGroup, Send, ChevronLeft, CheckCircle2 } from 'lucide-react';
 
 import styles from './RuanganBookingSummary.module.css';
 import Button from '@/components/ui/Button/Button';
@@ -13,7 +13,9 @@ export default function RuanganBookingSummary({
   totalBooking = 0,
   showAddons = false,
   bookingStatus = 'review',
+  isAdmin = false,
   onSubmitRating,
+  onFinishOrder,
   onBack,
 }) {
   const [rating, setRating] = useState(0);
@@ -86,10 +88,37 @@ export default function RuanganBookingSummary({
         </span>
       </div>
 
-      {bookingStatus === 'finished' && (
+      {/* Paid */}
+      {!isAdmin && bookingStatus === 'paid' && (
+        <div className={styles.customActions}>
+          <hr className={styles.divider} />
+
+          <Button
+            variant="yellowDarkText"
+            className={styles.nextBtn}
+            onClick={onFinishOrder}
+          >
+            Selesaikan Pesanan <CheckCircle2 size={16} />
+          </Button>
+
+          <Button
+            variant="outlineYellowDarkText"
+            className={styles.nextBtn}
+            onClick={onBack}
+          >
+            <ChevronLeft size={18} />
+            Kembali
+          </Button>
+        </div>
+      )}
+
+      {/* Finished */}
+      {!isAdmin && bookingStatus === 'finished' && (
         <>
+          <hr className={styles.divider} />
+
           <div className={styles.ratingRow}>
-            <span>Nilai produk ini</span>
+            <span>Nilai ruangan ini</span>
             <RatingStars
               value={rating}
               onChange={setRating}
@@ -103,7 +132,7 @@ export default function RuanganBookingSummary({
               <>
                 <Textarea
                   className={styles.ratingTextarea}
-                  placeholder="Berikan penilaian Anda terhadap produk ini..."
+                  placeholder="Berikan penilaian Anda terhadap ruangan ini..."
                   value={review}
                   onChange={(e) => setReview(e.target.value)}
                   rows={4}

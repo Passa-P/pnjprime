@@ -22,6 +22,7 @@ export default function ProdukOrderSummary({
   total,
   showPromo,
   onNext,
+  onFinishOrder,
   isSubmitting,
   isCustom = false,
   isAdmin = false,
@@ -42,7 +43,6 @@ export default function ProdukOrderSummary({
       review,
     });
   };
-  
 
   return (
     <Card className={styles.summaryCard} variant="noBorder">
@@ -69,7 +69,9 @@ export default function ProdukOrderSummary({
                 <Clock size={14} />
                 <span>
                   Pre-Order
-                  {preOrderDuration ? ` ${preOrderDuration} ${preOrderUnit || 'hari'}` : ''}
+                  {preOrderDuration
+                    ? ` ${preOrderDuration} ${preOrderUnit || 'hari'}`
+                    : ''}
                 </span>
               </div>
             </>
@@ -156,6 +158,28 @@ export default function ProdukOrderSummary({
           )}
           {/* Customer + Custom + Approved */}
           {!isAdmin && bookingStatus === 'approved' && (
+            <div className={styles.customActions}>
+              <Button
+                variant="yellowDarkText"
+                className={styles.nextBtn}
+                onClick={onFinishOrder}
+              >
+                Selesaikan Pesanan <CheckCircle2 size={16} />
+              </Button>
+
+              <Button
+                variant="outlineYellowDarkText"
+                className={styles.nextBtn}
+                onClick={onBack}
+              >
+                <ChevronLeft size={18} />
+                Kembali
+              </Button>
+            </div>
+          )}
+
+          {/* Customer + Custom + Finished */}
+          {!isAdmin && bookingStatus === 'finished' && (
             <>
               <div className={styles.ratingRow}>
                 <span>Nilai produk ini</span>
@@ -277,8 +301,33 @@ export default function ProdukOrderSummary({
             </Button>
           )}
 
-          {bookingStatus === 'approved' && (
+          {/* Customer + Non-Custom + Approved */}
+          {!isAdmin && bookingStatus === 'approved' && (
+            <div className={styles.customActions}>
+              <hr className={styles.divider} />
+              <Button
+                variant="yellowDarkText"
+                className={styles.nextBtn}
+                onClick={onFinishOrder}
+              >
+                Selesaikan Pesanan <CheckCircle2 size={16} />
+              </Button>
+
+              <Button
+                variant="outlineYellowDarkText"
+                className={styles.nextBtn}
+                onClick={onBack}
+              >
+                <ChevronLeft size={18} />
+                Kembali
+              </Button>
+            </div>
+          )}
+
+          {/* Customer + Non-Custom + Finished */}
+          {!isAdmin && bookingStatus === 'finished' && (
             <>
+              <hr className={styles.divider} />
               <div className={styles.ratingRow}>
                 <span>Nilai produk ini</span>
                 <RatingStars

@@ -19,7 +19,9 @@ const toLabel = (key) =>
 
 const buildKeterangan = (formData) =>
   Object.entries(formData ?? {})
-    .filter(([, value]) => value !== '' && value !== null && value !== undefined)
+    .filter(
+      ([, value]) => value !== '' && value !== null && value !== undefined
+    )
     .map(([key, value]) => `${toLabel(key)}: ${value}`)
     .join('\n');
 
@@ -37,6 +39,7 @@ export default function JasaConsultation() {
   const navigate = useNavigate();
   const { id } = useParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState('pending');
 
   const { item: jasa, loading } = useCatalogDetail(getServiceDetailApi, id);
 
@@ -65,7 +68,10 @@ export default function JasaConsultation() {
       alert(res.data?.message || 'Permintaan konsultasi berhasil dikirim!');
       navigate(ROUTES.MY_ORDERS);
     } catch (err) {
-      console.error('Gagal kirim konsultasi:', err.response?.data || err.message);
+      console.error(
+        'Gagal kirim konsultasi:',
+        err.response?.data || err.message
+      );
       alert(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
@@ -92,6 +98,8 @@ export default function JasaConsultation() {
             jasaId={id}
             onBack={handleBack}
             onSubmit={handleSubmit}
+            status={status}
+            onFinishOrder={() => setStatus('finished')}
           />
         </div>
         <div className={styles.rightSummaryArea}>

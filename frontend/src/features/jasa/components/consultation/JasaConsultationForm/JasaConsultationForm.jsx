@@ -7,6 +7,7 @@ import Textarea from '@/components/ui/Textarea/Textarea';
 import FileUpload from '@/components/ui/FileUpload/FileUpload';
 import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import Button from '@/components/ui/Button/Button';
+import Badge from '@/components/ui/Badge/Badge';
 import Alert from '@/components/ui/Alert/Alert';
 
 import useForm from '@/hooks/useForm';
@@ -41,7 +42,14 @@ const validators = {
     validateRequired(data.consultationMethod, 'Metode konsultasi'),
 };
 
-export default function JasaConsultationForm({ jasaId, onBack, onSubmit }) {
+export default function JasaConsultationForm({
+  jasaId,
+  onBack,
+  onSubmit,
+  status = 'pending',
+  isAdmin = false,
+  onFinishOrder,
+}) {
   const [showErrorAlert, setShowErrorAlert] = useState(false);
 
   const initialValues = {
@@ -90,9 +98,9 @@ export default function JasaConsultationForm({ jasaId, onBack, onSubmit }) {
     if (!isValid) return;
 
     // 👇 Masukkan jasaId ke dalam data yang dikirim
-    onSubmit(event, { 
-      ...values, 
-      jasaId: jasaId 
+    onSubmit(event, {
+      ...values,
+      jasaId: jasaId,
     });
   };
 
@@ -503,9 +511,27 @@ export default function JasaConsultationForm({ jasaId, onBack, onSubmit }) {
           <ArrowLeft size={16} /> Kembali
         </Button>
 
-        <Button variant="yellowDarkText" type="submit">
-          <Check size={16} /> Kirim Permintaan Konsultasi
-        </Button>
+        {!isAdmin && status === 'pending' && (
+          <Button variant="yellowDarkText" type="submit">
+            <Check size={16} /> Kirim Permintaan Konsultasi
+          </Button>
+        )}
+
+        {!isAdmin && status === 'processing' && (
+          <Button
+            variant="yellowDarkText"
+            type="button"
+            onClick={onFinishOrder}
+          >
+            <Check size={16} /> Selesaikan Pesanan
+          </Button>
+        )}
+
+        {status === 'finished' && (
+          <Badge variant="success" size="large">
+            Pesanan Selesai
+          </Badge>
+        )}
       </div>
     </form>
   );

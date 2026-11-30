@@ -140,6 +140,12 @@
   color: var(--color-green);
 }
 
+.customActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .ratingRow {
   display: flex;
   align-items: center;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams, useNavigate } from 'react-router-dom';
 import { Megaphone } from 'lucide-react';
 import useMultiStep from '@/hooks/useMultiStep';
 import apiClient from '@/lib/apiClient';
@@ -56,9 +56,11 @@ const resolveDocNumbers = (form, saved) => {
   };
 };
 
+
 export default function ProdukBooking() {
   const location = useLocation();
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const isAdmin = location.state?.isAdmin || false; 
   const existingOrderId = location.state?.orderId;
@@ -76,6 +78,9 @@ export default function ProdukBooking() {
 
   const [bookingResult, setBookingResult] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const handleFinishOrder = () => {
+    setBookingStatus('finished');
+  };
 
   const { item: produk, loading } = useCatalogDetail(getProductDetailApi, id);
 
@@ -278,6 +283,7 @@ export default function ProdukBooking() {
             selectedAddons={formData.selectedAddons}
             showAddons={currentStep >= 3 || isAdmin}
             bookingStatus={bookingStatus}
+            onFinishOrder={handleFinishOrder}
             onBack={() => navigate(-1)}
           />
         </div>

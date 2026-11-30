@@ -1,4 +1,5 @@
-import { RotateCcw } from 'lucide-react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import Card from '@/components/ui/Card/Card';
 import Input from '@/components/ui/Input/Input';
@@ -18,9 +19,26 @@ export default function JasaFilterBar({
   onSearchChange,
   onReset,
 }) {
+  const navigate = useNavigate();
+
   return (
     <Card variant="noBorder" className={styles.filterBarCard}>
       <div className={styles.filterBarContainer}>
+        <div className={styles.breadcrumb}>
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={() => navigate(-1)}
+          >
+            <ArrowLeft size={17} strokeWidth={2} />
+            <span>Kembali</span>
+          </button>
+
+          <span className={styles.breadcrumbSeparator}>/</span>
+
+          <span className={styles.breadcrumbCurrent}>Pelayanan Jasa</span>
+        </div>
+
         <div className={styles.topRow}>
           <div className={styles.leftGroup}>
             <ChipButton

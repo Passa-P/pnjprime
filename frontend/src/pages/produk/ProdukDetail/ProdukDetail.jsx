@@ -1,4 +1,5 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { ROUTES } from '@/constants/routes.constants';
 
 import ProdukDetailSkeleton from './ProdukDetailSkeleton';
@@ -12,7 +13,7 @@ import { getProductDetailApi } from '@/features/catalog/services/catalogService'
 
 import styles from './ProdukDetail.module.css';
 
-export default function ProdukDetail() {
+export default function ProdukDetail(isProdukUnggulan = true) {
   const navigate = useNavigate();
   const { id } = useParams();
   const { pathname } = useLocation();
@@ -23,7 +24,11 @@ export default function ProdukDetail() {
     : 'produkOrder';
 
   // 👇 TARIK DATA DARI DATABASE BERDASARKAN ID
-  const { item: produk, loading, error } = useCatalogDetail(getProductDetailApi, id);
+  const {
+    item: produk,
+    loading,
+    error,
+  } = useCatalogDetail(getProductDetailApi, id);
 
   const handleOrder = (quantity) => {
     const produkId = id || produk?.id;
@@ -39,7 +44,7 @@ export default function ProdukDetail() {
 
   // 👇 TAMPILAN LOADING & ERROR
   if (loading) {
-    return <ProdukDetailSkeleton />
+    return <ProdukDetailSkeleton />;
   }
 
   if (error || !produk) {
@@ -56,51 +61,71 @@ export default function ProdukDetail() {
     title: produk.name,
     text: produk.description,
     // Fallback jika fitur kosong
-    features: produk.features || [], 
+    features: produk.features || [],
   };
 
-  const isCustom = /custom/i.test(produk.statusKetersediaan || '')
+  const isCustom = /custom/i.test(produk.statusKetersediaan || '');
 
   return (
-    <div className={`container ${styles.pageWrapper}`}>
-      <div className={styles.detailGrid}>
-        <div className={styles.leftColumn}>
-          <ImageGallery
-            // Ambil gambar dari database (mapper sudah handle fallback gambar)
-            images={produk.gallery || []} 
-            videoLink={produk.videoLink}
-            badges={[produk.category, produk.department]}
-            availabilityStatus={produk.statusKetersediaan}
-          />
+    <>
+      <div className={styles.breadcrumb}>
+        <button
+          type="button"
+          className={styles.backButton}
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft size={17} strokeWidth={2} />
+          <span>Kembali</span>
+        </button>
 
-          <div className={styles.tabSection}>
-            <ProdukDetailTabs
-              description={descriptionData}
-              specification={produk.specification || []}
-              reviewsStats={produk.reviewsStats}
+        <span className={styles.breadcrumbSeparator}>/</span>
+
+        <span className={styles.breadcrumbCurrent}>
+          {layananType === 'produkBooking'
+            ? 'Produk Unggulan'
+            : 'Produk Pengujian'}
+        </span>
+      </div>
+      <div className={`container ${styles.pageWrapper}`}>
+        <div className={styles.detailGrid}>
+          <div className={styles.leftColumn}>
+            <ImageGallery
+              // Ambil gambar dari database (mapper sudah handle fallback gambar)
+              images={produk.gallery || []}
+              videoLink={produk.videoLink}
+              badges={[produk.category, produk.department]}
+              availabilityStatus={produk.statusKetersediaan}
+            />
+
+            <div className={styles.tabSection}>
+              <ProdukDetailTabs
+                description={descriptionData}
+                specification={produk.specification || []}
+                reviewsStats={produk.reviewsStats}
+                layananType={layananType}
+                availabilityData={produk.availabilityData || {}}
+              />
+            </div>
+          </div>
+
+          <div className={styles.rightColumn}>
+            <ProdukDetailSummary
+              name={produk.name}
+              orders={produk.orders}
+              price={produk.price}
+              stock={produk.stock}
               layananType={layananType}
-              availabilityData={produk.availabilityData || {}}
+              onOrder={handleOrder}
+              availabilityStatus={produk.statusKetersediaan}
+              type={produk.category}
+              department={produk.department}
+              preOrderDuration={produk.preOrderDuration}
+              preOrderUnit={produk.preOrderUnit}
+              isCustom={isCustom}
             />
           </div>
         </div>
-
-        <div className={styles.rightColumn}>
-          <ProdukDetailSummary
-            name={produk.name}
-            orders={produk.orders}
-            price={produk.price}
-            stock={produk.stock}
-            layananType={layananType}
-            onOrder={handleOrder}
-            availabilityStatus={produk.statusKetersediaan}
-            type={produk.category}
-            department={produk.department}
-            preOrderDuration={produk.preOrderDuration}
-            preOrderUnit={produk.preOrderUnit}
-            isCustom={isCustom}
-          />
-        </div>
       </div>
-    </div>
+    </>
   );
 }

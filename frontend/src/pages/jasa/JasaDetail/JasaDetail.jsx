@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants.js';
 import ImageGallery from '@/components/ui/ImageGallery/ImageGallery';
@@ -42,43 +43,60 @@ export default function JasaDetail() {
   }
 
   return (
-    <div className={`container ${styles.pageWrapper}`}>
-      <div className={styles.detailGrid}>
-        <div className={styles.leftColumn}>
-          {/* 👇 Ganti gambar dummy dengan gambar dari API (mapper sudah handle fallback) */}
-          <ImageGallery
-            images={jasa.gallery || []}
-            videoLink={jasa.videoLink}
-            badges={[jasa.type, jasa.status]}
-          />
+    <>
+      <div className={styles.breadcrumb}>
+        <button
+          type="button"
+          className={styles.backButton}
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft size={17} strokeWidth={2} />
+          <span>Kembali</span>
+        </button>
 
-          <div className={styles.descriptionSection}>
-            {/* 👇 Ambil Nama Jasa dari Database */}
-            <h2 className={styles.jasaTitle}>{jasa.name}</h2>
-            <h3 className={styles.sectionHeading}>Deskripsi</h3>
-            <div className={styles.descriptionText}>
-              {/* 👇 Ambil Deskripsi dari Database, pecah per paragraf */}
-              {jasa.description ? (
-                jasa.description
-                  .split('\n\n')
-                  .map((paragraph, idx) => <p key={idx}>{paragraph}</p>)
-              ) : (
-                <p>Belum ada deskripsi untuk jasa ini.</p>
-              )}
+        <span className={styles.breadcrumbSeparator}>/</span>
+
+        <span className={styles.breadcrumbCurrent}>Pelayanan Jasa</span>
+      </div>
+      
+      <div className={`container ${styles.pageWrapper}`}>
+        <div className={styles.detailGrid}>
+          <div className={styles.leftColumn}>
+            {/* 👇 Ganti gambar dummy dengan gambar dari API (mapper sudah handle fallback) */}
+            <ImageGallery
+              images={jasa.gallery || []}
+              videoLink={jasa.videoLink}
+              badges={[jasa.type, jasa.status]}
+            />
+
+            <div className={styles.descriptionSection}>
+              {/* 👇 Ambil Nama Jasa dari Database */}
+              <h2 className={styles.jasaTitle}>{jasa.name}</h2>
+              <h3 className={styles.sectionHeading}>Deskripsi</h3>
+              <div className={styles.descriptionText}>
+                {/* 👇 Ambil Deskripsi dari Database, pecah per paragraf */}
+                {jasa.description ? (
+                  jasa.description
+                    .split('\n\n')
+                    .map((paragraph, idx) => <p key={idx}>{paragraph}</p>)
+                ) : (
+                  <p>Belum ada deskripsi untuk jasa ini.</p>
+                )}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className={styles.rightColumn}>
-          {/* 👇 Lempar data dari database ke Summary */}
-          <JasaDetailSummary
-            name={jasa.name}
-            type={jasa.type}
-            department={jasa.department}
-            onOrder={handleConsultation}
-          />
+          <div className={styles.rightColumn}>
+            {/* 👇 Lempar data dari database ke Summary */}
+            <JasaDetailSummary
+              name={jasa.name}
+              type={jasa.type}
+              department={jasa.department}
+              onOrder={handleConsultation}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
