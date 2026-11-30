@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Building2, FileText, PlusCircle, SquarePen, Info, ChevronLeft, ChevronRight,
   Megaphone, XCircle, CheckCircle2, Clock, ClockFading, Copy, Landmark,
@@ -10,6 +10,11 @@ import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import Checkbox from '@/components/ui/Checkbox/Checkbox';
 import { getDurasiLabel } from '@/constants/durasiSewa'; 
+
+import apiClient from '@/lib/apiClient';
+import FileCard from '@/components/ui/FileCard/FileCard';
+import FilePreviewModal from '@/components/ui/FilePreviewModal/FilePreviewModal';
+
 
 import styles from './BookingStep4Review.module.css';
 
@@ -27,9 +32,35 @@ export default function BookingStep4Review({
   onPrev,
   onSubmit,
   onReject, // 👈 FUNGSI REJECT DARI PARENT
+  orderId,
 }) {
   const [agreed, setAgreed] = useState(false);
   const [copiedText, setCopiedText] = useState('');
+
+    const [dokumen, setDokumen] = useState(null);
+    const [preview, setPreview] = useState(null); // { jenis, nama }
+
+  useEffect(() => {
+    if (!orderId) return;
+    apiClient
+      .get(`/pengajuan-layanan/${orderId}/dokumen`)
+      .then((res) => setDokumen(res.data?.data || null))
+      .catch(() => setDokumen(null));
+  }, [orderId]);
+
+  const unduhDokumen = async (jenis, nama) => {
+    try {
+      const res = await apiClient.get(`/pengajuan-layanan/${orderId}/dokumen/${jenis}`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nama || jenis;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      alert('Gagal mengunduh dokumen.');
+    }
+  };
 
   const isSubmitted = bookingStatus !== 'review';
 
@@ -49,6 +80,12 @@ export default function BookingStep4Review({
           : formData.npwpFile
       );
 
+
+  const jenisNpwp = formData.bookingType === 'company' ? 'npwp_perusahaan' : 'npwp';
+  const dokKtp = orderId && dokumen ? dokumen.ktp : null;
+  const dokNpwp = orderId && dokumen ? dokumen[jenisNpwp] : null;
+  const ktpAda = dokKtp ? dokKtp.tersedia : hasKtp;
+  const npwpAda = dokNpwp ? dokNpwp.tersedia : hasNpwp;
   const rupiah = (n) => `Rp ${Number(n || 0).toLocaleString('id-ID')}`;
 
   const bookingDate = formData.bookingDate
@@ -79,6 +116,18 @@ export default function BookingStep4Review({
 
   return (
     <div className={styles.stepContainer}>
+      <FilePreviewModal
+        open={Boolean(preview)}
+        nama={preview?.nama}
+        fetchFile={() =>
+          apiClient
+            .get(`/pengajuan-layanan/${orderId}/dokumen/${preview.jenis}`, { responseType: 'blob' })
+            .then((res) => res.data)
+        }
+        onDownload={() => unduhDokumen(preview.jenis, preview.nama)}
+        onClose={() => setPreview(null)}
+      />
+
       {['pending', 'review'].includes(bookingStatus) && (
         <Card variant="noBorder" className={styles.formCard}>
           <div className={styles.formHeader}>
@@ -172,9 +221,13 @@ export default function BookingStep4Review({
 
                   <div className={styles.dataCol}>
                     <span className={styles.dataLabel}>File KTP</span>
-                    <span className={hasKtp ? styles.statusAvailable : styles.statusUnavailable}>
-                      {hasKtp ? 'Tersedia' : 'Belum tersedia'}
-                    </span>
+                    {dokKtp?.tersedia ? (
+                      <FileCard nama={dokKtp.nama} onView={() => setPreview({ jenis: 'ktp', nama: dokKtp.nama })} onDownload={() => unduhDokumen('ktp', dokKtp.nama)} />
+                    ) : (
+                      <span className={ktpAda ? styles.statusAvailable : styles.statusUnavailable}>
+                        {ktpAda ? 'Tersedia' : 'Belum tersedia'}
+                      </span>
+                    )}
                   </div>
                 </>
               )}
@@ -194,9 +247,13 @@ export default function BookingStep4Review({
 
               <div className={styles.dataCol}>
                 <span className={styles.dataLabel}>File NPWP</span>
-                <span className={hasNpwp ? styles.statusAvailable : styles.statusUnavailable}>
-                  {hasNpwp ? 'Tersedia' : 'Belum tersedia'}
-                </span>
+                {dokNpwp?.tersedia ? (
+                  <FileCard nama={dokNpwp.nama} onView={() => setPreview({ jenis: jenisNpwp, nama: dokNpwp.nama })} onDownload={() => unduhDokumen(jenisNpwp, dokNpwp.nama)} />
+                ) : (
+                  <span className={npwpAda ? styles.statusAvailable : styles.statusUnavailable}>
+                    {npwpAda ? 'Tersedia' : 'Belum tersedia'}
+                  </span>
+                )}
               </div>
             </div>
 

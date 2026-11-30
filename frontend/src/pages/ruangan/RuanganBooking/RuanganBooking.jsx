@@ -167,6 +167,13 @@ export default function RuanganBooking() {
             ktpNumber: detail?.no_ktp || '',
             npwpNumber: detail?.no_npwp || '',
             useSavedData: false,
+            selectedAddons: (detail?.addons || []).map((a, i) => ({
+              id: `${a.nama}-${i}`,
+              name: a.nama,
+              quantity: a.jumlah,
+              unitPrice: Number(a.harga_satuan) || 0,
+              totalPrice: (Number(a.harga_satuan) || 0) * (Number(a.jumlah) || 0),
+            })),
           }));
           
           if (data.status_pengajuan === 'Menunggu Verifikasi') setBookingStatus('pending');
@@ -382,6 +389,7 @@ export default function RuanganBooking() {
               onPrev={prevStep}
               onSubmit={isAdmin ? () => handleAdminVerifikasi('Disetujui') : handleSubmitBooking}
               onReject={isAdmin ? () => handleAdminVerifikasi('Ditolak') : undefined}
+              orderId={existingOrderId}
             />
           )}
         </div>

@@ -1020,4 +1020,58 @@ class PengajuanLayananController extends Controller
 
         return response()->json(['success' => true, 'message' => 'Kontrak disetujui.']);
     }
+
+    private const DOKUMEN_KOLOM = [
+        'ktp'             => 'file_ktp',
+        'npwp'            => 'file_npwp',
+        'npwp_perusahaan' => 'file_npwp_perusahaan',
+    ];
+
+    private function pemilikDokumen(Request $request, $id)
+    {
+        $p       = PengajuanLayanan::findOrFail($id);
+        $user    = $request->user();
+        $role    = strtolower($user->role->nama_role ?? '');
+        $isAdmin = in_array($role, ['super admin', 'admin rtpu', 'pimpinan rtpu', 'direktur']);
+
+        if (!$isAdmin && $p->id_user !== $user->id_user) {
+            abort(response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403));
+        }
+
+        return \App\Models\User::findOrFail($p->id_user);
+    }
+
+    public function daftarDokumen(Request $request, $id)
+    {
+        $pemilik = $this->pemilikDokumen($request, $id);
+        $hasil   = [];
+
+        foreach (self::DOKUMEN_KOLOM as $jenis => $kolom) {
+            $path = $pemilik->getAttribute($kolom);
+            $ada  = $path && Storage::exists($path);
+            $hasil[$jenis] = [
+                'tersedia' => (bool) $ada,
+                'nama'     => $ada ? strtoupper($jenis) . '.' . pathinfo($path, PATHINFO_EXTENSION) : null,
+            ];
+        }
+
+        return response()->json(['success' => true, 'data' => $hasil]);
+    }
+
+    public function unduhDokumen(Request $request, $id, $jenis)
+    {
+        $kolom = self::DOKUMEN_KOLOM[$jenis] ?? null;
+        if (!$kolom) {
+            return response()->json(['success' => false, 'message' => 'Jenis dokumen tidak dikenal.'], 404);
+        }
+
+        $pemilik = $this->pemilikDokumen($request, $id);
+        $path    = $pemilik->getAttribute($kolom);
+
+        if (!$path || !Storage::exists($path)) {
+            return response()->json(['success' => false, 'message' => 'Dokumen belum tersedia.'], 404);
+        }
+
+        return Storage::download($path, strtoupper($jenis) . '.' . pathinfo($path, PATHINFO_EXTENSION));
+    }
 }
