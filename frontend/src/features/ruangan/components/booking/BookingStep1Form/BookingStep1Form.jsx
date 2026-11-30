@@ -231,6 +231,14 @@ export default function BookingStep1Form({
               </div>
             )}
 
+            <Input
+              label="Sesi"
+              name="session"
+              value={durasi.label}
+              disabled
+              readOnly
+            />
+
             <div className={styles.fullRow}>
               <Textarea
                 label="Tujuan Pemesanan"
