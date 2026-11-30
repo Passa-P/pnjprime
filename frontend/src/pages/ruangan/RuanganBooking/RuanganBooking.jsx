@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom'; 
 import { Megaphone } from 'lucide-react';
 
 import apiClient from '@/lib/apiClient';
@@ -62,6 +62,7 @@ const resolveDocNumbers = (form, saved) => {
 export default function RuanganBooking() {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(4);
 
   const isAdmin = location.state?.isAdmin ?? false;
@@ -85,7 +86,7 @@ export default function RuanganBooking() {
   );
 
   const [formData, setFormData, clearDraft] = usePersistedState(
-    `booking-draft-${id}`,
+    existingOrderId ? `booking-view-${existingOrderId}` : `booking-draft-${id}`,
     {
       bookingNumber: '', fullName: '', email: '', bookingDate: '', orderDate: '',
       startTime: '', endTime: '', checkInTime: '', checkOutTime: '', session: '',
@@ -97,7 +98,7 @@ export default function RuanganBooking() {
   );
 
   const [persistedStep, setPersistedStep] = usePersistedState(
-    `booking-step-${id}`,
+    existingOrderId ? `booking-view-step-${existingOrderId}` : `booking-step-${id}`,
     1
   );
 
@@ -159,6 +160,8 @@ export default function RuanganBooking() {
             bookingDate: detail?.tanggal_mulai || '', 
             startTime: detail?.jam_mulai || '',
             endTime: detail?.jam_selesai || '',
+            estimasiDatang: (detail?.estimasi_datang || '').slice(0, 5),
+            estimasiSelesai: (detail?.estimasi_selesai || '').slice(0, 5),
             purpose: detail?.keperluan || '',
             participants: detail?.jumlah_peserta || '',
             bookingNumber: data.nomor_booking || '',
@@ -277,6 +280,8 @@ export default function RuanganBooking() {
             tanggal_mulai: formData.bookingDate,
             tanggal_selesai: formData.bookingDate,
             jam_mulai: formData.startTime || null,
+            estimasi_datang: formData.estimasiDatang || null,
+            estimasi_selesai: formData.estimasiSelesai || null,
             jumlah: 1,
             jumlah_peserta: Number(formData.participants) || null,
             keperluan: formData.purpose,

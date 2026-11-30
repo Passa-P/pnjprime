@@ -16,6 +16,8 @@ class DetailRuangan extends Model
         'tanggal_selesai',
         'jam_mulai',
         'jam_selesai',
+        'estimasi_datang',
+        'estimasi_selesai',
         'jumlah',
         'jumlah_peserta',
         'keperluan',

@@ -16,7 +16,13 @@ import Button from '@/components/ui/Button/Button';
 import Alert from '@/components/ui/Alert/Alert';
 
 import useForm from '@/hooks/useForm';
-import { validateRequired } from '@/utils/validators';
+import {
+  validateRequired,
+  validateKtpNumberRequired,
+  validateNpwp16Required,
+  sanitizeKtpNumber,
+  formatNpwp16,
+} from '@/utils/validators';
 
 import styles from './BookingStep2Document.module.css';
 
@@ -79,7 +85,7 @@ export default function BookingStep2Document({
     companyNpwpNumber: (data) =>
       data.bookingType === 'company' &&
       (!checkSavedDocuments(data.bookingType) || data.useSavedData === false)
-        ? validateRequired(data.companyNpwpNumber, 'Nomor NPWP perusahaan')
+        ? validateNpwp16Required(data.companyNpwpNumber)
         : '',
 
     companyNpwpFile: (data) =>
@@ -93,7 +99,7 @@ export default function BookingStep2Document({
     ktpNumber: (data) =>
       data.bookingType === 'individual' &&
       (!checkSavedDocuments(data.bookingType) || data.useSavedData === false)
-        ? validateRequired(data.ktpNumber, 'Nomor KTP')
+        ? validateKtpNumberRequired(data.ktpNumber)
         : '',
 
     ktpFile: (data) =>
@@ -107,7 +113,7 @@ export default function BookingStep2Document({
     npwpNumber: (data) =>
       data.bookingType === 'individual' &&
       (!checkSavedDocuments(data.bookingType) || data.useSavedData === false)
-        ? validateRequired(data.npwpNumber, 'Nomor NPWP')
+        ? validateNpwp16Required(data.npwpNumber)
         : '',
 
     npwpFile: (data) =>
@@ -327,10 +333,13 @@ export default function BookingStep2Document({
                         label="Nomor NPWP"
                         name="companyNpwpNumber"
                         required
-                        placeholder="Masukkan nomor NPWP"
+                        placeholder="001.234.567.8-012.345"
                         value={values.companyNpwpNumber}
                         onChange={(e) =>
-                          handleChange('companyNpwpNumber', e.target.value)
+                          handleChange(
+                            'companyNpwpNumber',
+                            formatNpwp16(e.target.value)
+                          )
                         }
                         onBlur={() => handleBlur('companyNpwpNumber')}
                         error={errors.companyNpwpNumber}
@@ -367,7 +376,10 @@ export default function BookingStep2Document({
                           placeholder="Masukkan 16 digit nomor KTP"
                           value={values.ktpNumber}
                           onChange={(e) =>
-                            handleChange('ktpNumber', e.target.value)
+                            handleChange(
+                              'ktpNumber',
+                              sanitizeKtpNumber(e.target.value)
+                            )
                           }
                           onBlur={() => handleBlur('ktpNumber')}
                           error={errors.ktpNumber}
@@ -396,10 +408,13 @@ export default function BookingStep2Document({
                           label="Nomor NPWP"
                           name="npwpNumber"
                           required
-                          placeholder="Masukkan nomor NPWP"
+                          placeholder="16 digit (sama dengan NIK)"
                           value={values.npwpNumber}
                           onChange={(e) =>
-                            handleChange('npwpNumber', e.target.value)
+                            handleChange(
+                              'npwpNumber',
+                              sanitizeKtpNumber(e.target.value)
+                            )
                           }
                           onBlur={() => handleBlur('npwpNumber')}
                           error={errors.npwpNumber}

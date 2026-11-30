@@ -113,9 +113,19 @@ export const mapRoomDetail = (room) => {
       ? facilities.map((f) => f.nama).join(', ')
       : '-',
     operatingHours: `${JAM_BUKA} - ${JAM_TUTUP}`,
-    gallery: room.galeri?.length
-      ? room.galeri
-      : [room.gambar || PLACEHOLDER_ROOM_IMAGE],
+    gallery: (() => {
+      const bukanPlaceholder = (u) => u && !/placeholder/i.test(u);
+      const dariMedias = (room.medias || [])
+        .filter((m) => m.tipe_file === 'image')
+        .map((m) => mediaUrl(m.url_file))
+        .filter(bukanPlaceholder);
+      if (dariMedias.length) return dariMedias;
+      const dariGaleri = (room.galeri || [])
+        .map((u) => mediaUrl(u))
+        .filter(bukanPlaceholder);
+      if (dariGaleri.length) return dariGaleri;
+      return [room.gambar || PLACEHOLDER_ROOM_IMAGE];
+    })(),
     media: room.media ?? [],
 
     videoLink: room.video_link ?? null,
