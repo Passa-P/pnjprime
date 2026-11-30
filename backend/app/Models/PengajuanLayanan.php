@@ -40,6 +40,7 @@ class PengajuanLayanan extends Model
             'persentase_pajak'   => 'decimal:2',
             'biaya_tambahan'     => 'array',
             'invoice_dikirim_at' => 'datetime',
+            'kontrak_disetujui_at' => 'datetime',
         ];
     }
 

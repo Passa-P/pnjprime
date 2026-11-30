@@ -154,6 +154,7 @@ Route::middleware('auth:sanctum')->prefix('pengajuan-layanan')->group(function (
     Route::get('/{id}', [PengajuanLayananController::class, 'show']);
     Route::post('/{id}/bukti-pembayaran', [PengajuanLayananController::class, 'uploadBukti']);
     Route::get('/{id}/kontrak', [PengajuanLayananController::class, 'unduhKontrak']);
+    Route::post('/{id}/setujui-kontrak', [PengajuanLayananController::class, 'setujuiKontrak']);
     Route::patch('/{id}/batal', [PengajuanLayananController::class, 'batal']);
 });
 

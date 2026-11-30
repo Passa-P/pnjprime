@@ -40,6 +40,7 @@ class PengajuanLayananController extends Controller
 
         return (int) explode('_', $durasi)[0];
     }
+    
 
     /**
      * Tentukan jam mulai & selesai sesuai paket ruangan.
@@ -483,6 +484,12 @@ class PengajuanLayananController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Invoice belum dikirim oleh admin.',
+            ], 422);
+        }
+        if ($adaCustom && !$pengajuan->kontrak_disetujui_at) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kontrak belum disetujui.',
             ], 422);
         }
 
@@ -953,6 +960,7 @@ class PengajuanLayananController extends Controller
             $pengajuan->biaya_pengiriman   = $ongkir;
             $pengajuan->biaya_tambahan     = $biayaTambahan;
             $pengajuan->invoice_dikirim_at = now();
+            $pengajuan->kontrak_disetujui_at = null;
 
             if ($request->hasFile('file_kontrak')) {
                 $file = $request->file('file_kontrak');
@@ -989,5 +997,27 @@ class PengajuanLayananController extends Controller
         }
 
         return Storage::disk('local')->download($p->file_kontrak, $p->nama_file_kontrak ?? 'kontrak.pdf');
+    }
+
+    public function setujuiKontrak(Request $request, $id)
+    {
+        $p = PengajuanLayanan::with('pembayaran')->findOrFail($id);
+
+        if ($p->id_user !== $request->user()->id_user) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+        if (!$p->invoice_dikirim_at || !$p->file_kontrak) {
+            return response()->json(['success' => false, 'message' => 'Invoice atau kontrak belum tersedia.'], 422);
+        }
+        if (in_array($p->pembayaran?->status_verifikasi, ['Dibatalkan', 'Lunas'], true)) {
+            return response()->json(['success' => false, 'message' => 'Pesanan tidak dapat disetujui lagi.'], 422);
+        }
+
+        if (!$p->kontrak_disetujui_at) {
+            $p->kontrak_disetujui_at = now();
+            $p->save();
+        }
+
+        return response()->json(['success' => true, 'message' => 'Kontrak disetujui.']);
     }
 }
