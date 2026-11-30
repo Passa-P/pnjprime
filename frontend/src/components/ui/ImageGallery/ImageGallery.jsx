@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './ImageGallery.module.css';
 
 // Ambil ID video dari link YouTube (watch, youtu.be, shorts, embed)
@@ -33,6 +33,14 @@ export default function ImageGallery({
   });
 
   const [selectedMedia, setSelectedMedia] = useState(allMedia[0]);
+  const firstUrl = allMedia.length
+    ? (typeof allMedia[0] === 'object' ? allMedia[0].url : allMedia[0])
+    : '';
+
+  useEffect(() => {
+    setSelectedMedia(allMedia[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstUrl]);
 
   // BARU (3): deteksi item YouTube
   const isYouTube = (item) => typeof item === 'object' && item?.type === 'youtube';
