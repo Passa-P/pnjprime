@@ -17,6 +17,7 @@ import FilePreviewModal from '@/components/ui/FilePreviewModal/FilePreviewModal'
 
 
 import styles from './BookingStep4Review.module.css';
+import { getManualPaymentMethodsApi } from '@/features/catalog/services/paymentService';
 
 export default function BookingStep4Review({
   ruangan = {},
@@ -113,6 +114,42 @@ export default function BookingStep4Review({
     setCopiedText(text);
     setTimeout(() => setCopiedText(''), 2000);
   };
+
+  const [manualMethods, setManualMethods] = useState([]);
+
+  useEffect(() => {
+    if (bookingStatus !== 'approved' || isAdmin) return;
+    let alive = true;
+    getManualPaymentMethodsApi()
+      .then((data) => { if (alive) setManualMethods(data || []); })
+      .catch((err) => console.error(err));
+    return () => { alive = false; };
+  }, [bookingStatus, isAdmin]);
+
+  const picked = manualMethods[0];
+  const bankName = picked?.nama_metode || 'Transfer Manual';
+  const accountNumber = picked?.nomor_rekening || 'Belum Tersedia';
+  const deadlineMs = formData.waktuKadaluarsa
+    ? new Date(formData.waktuKadaluarsa).getTime()
+    : null;
+
+  const calcTimeLeft = () =>
+    deadlineMs ? Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000)) : 0;
+
+  const [timeLeft, setTimeLeft] = useState(calcTimeLeft);
+
+  useEffect(() => {
+    setTimeLeft(calcTimeLeft());
+    if (!deadlineMs) return;
+    const id = setInterval(() => setTimeLeft(calcTimeLeft()), 1000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deadlineMs]);
+
+  const formatTime = (s) =>
+    [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':');
 
   return (
     <div className={styles.stepContainer}>
@@ -459,7 +496,7 @@ export default function BookingStep4Review({
             <div className={styles.bankMeta}>
               <div className={styles.bankIconWrapper}><Landmark size={24} /></div>
               <div>
-                <h3 className={styles.bankTitle}>Transfer Manual - Bank Mandiri</h3>
+                <h3 className={styles.bankTitle}>{bankName}</h3>
                 <p className={styles.bankSubtitle}>Konfirmasi Pesanan Dalam 24 jam</p>
               </div>
             </div>
@@ -476,22 +513,24 @@ export default function BookingStep4Review({
             </div>
             <div className={styles.statusCard}>
               <div className={styles.billMetaLabel}>Batas Waktu Pembayaran</div>
-              <div className={styles.timerCount}>23:59:00</div>
+              <div className={styles.timerCount}>{deadlineMs ? formatTime(timeLeft) : '-'}</div>
             </div>
           </div>
 
           <div className={styles.vaNumberSection}>
             <label className={styles.sectionLabel}>Nomor Rekening</label>
             <div className={styles.vaInputWrapper}>
-              <span className={styles.vaNumberText}>8800 1223 7766 9890</span>
-              <Button
-                variant="yellowDarkText"
-                className={styles.copyBtn}
-                onClick={() => handleCopy('8800 1223 7766 9890')}
-              >
-                <Copy size={14} />
-                {copiedText === '8800 1223 7766 9890' ? 'Tersalin' : 'Salin'}
-              </Button>
+              <span className={styles.vaNumberText}>{accountNumber}</span>
+              {accountNumber !== 'Belum Tersedia' && (
+                <Button
+                  variant="yellowDarkText"
+                  className={styles.copyBtn}
+                  onClick={() => handleCopy(accountNumber)}
+                >
+                  <Copy size={14} />
+                  {copiedText === accountNumber ? 'Tersalin' : 'Salin'}
+                </Button>
+              )}
             </div>
           </div>
 

@@ -155,6 +155,11 @@ class PengajuanLayananController extends Controller
             'produk_items.*.id_produk' => 'required_with:produk_items|exists:produk,id_produk',
             'produk_items.*.jumlah'    => 'required_with:produk_items|integer|min:1',
             'produk_items.*.id_metode_pengiriman' => 'nullable|exists:metode_pengiriman,id_metode_pengiriman',
+            'produk_items.*.tanggal_mulai'        => 'nullable|date',
+            'produk_items.*.waktu_mulai'          => 'nullable|string|max:8',
+            'produk_items.*.waktu_selesai'        => 'nullable|string|max:8',
+            'produk_items.*.keperluan'            => 'nullable|string',
+            'produk_items.*.permintaan_tambahan'  => 'nullable|string',
 
             'ruangan_items'   => 'nullable|array',
             'ruangan_items.*.id_ruangan'          => 'required_with:ruangan_items|exists:ruangan,id_ruangan',
@@ -240,6 +245,15 @@ class PengajuanLayananController extends Controller
                         'jumlah'           => $item['jumlah'],
                         'harga_saat_pesan' => $hargaItem,
                         'id_metode_pengiriman' => $item['id_metode_pengiriman'] ?? null,
+                        'tanggal_mulai'       => $item['tanggal_mulai'] ?? null,
+                        'waktu_mulai'         => $item['waktu_mulai'] ?? null,
+                        'waktu_selesai'       => $item['waktu_selesai'] ?? null,
+                        'keperluan'           => $item['keperluan'] ?? null,
+                        'permintaan_tambahan' => $item['permintaan_tambahan'] ?? null,
+                        'kode_marketing'      => $validated['kode_marketing'] ?? null,
+                        'tipe_pemesan'        => $validated['tipe_pemesan'] ?? null,
+                        'no_ktp'              => $validated['no_ktp'] ?? null,
+                        'no_npwp'             => $validated['no_npwp'] ?? null,
                     ];
                 }
             }

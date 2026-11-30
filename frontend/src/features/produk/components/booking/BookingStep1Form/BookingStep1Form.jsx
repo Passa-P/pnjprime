@@ -17,9 +17,26 @@ import styles from './BookingStep1Form.module.css';
 const validators = {
   fullName: (data) => validateRequired(data.fullName, 'Nama pemesan'),
   email: (data) => validateEmail(data.email),
-  bookingDate: (data) => validateRequired(data.bookingDate, 'Tanggal mulai booking'),
+  bookingDate: (data) => {
+    const required = validateRequired(data.bookingDate, 'Tanggal mulai booking');
+    if (required) return required;
+
+    const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD (waktu lokal)
+    return data.bookingDate < today
+      ? 'Tanggal booking tidak boleh di masa lalu'
+      : '';
+  },
   bookingTime: (data) => validateRequired(data.bookingTime, 'Waktu booking'),
-  returnTime: (data) => validateRequired(data.returnTime, 'Waktu pengembalian barang'),
+  returnTime: (data) => {
+
+    const required = validateRequired(data.returnTime, 'Waktu pengembalian barang');
+    if (required) return required;
+
+    if (data.bookingTime && data.returnTime <= data.bookingTime) {
+      return 'Waktu pengembalian harus setelah waktu booking';
+    }
+    return '';
+  },
   purpose: (data) => validateRequired(data.purpose, 'Tujuan pemesanan'),
 };
 
@@ -130,6 +147,7 @@ export default function BookingStep1Form({ produk, formData, onNext }) {
                 type="date"
                 label="Tanggal Mulai Booking"
                 name="bookingDate"
+                min={new Date().toLocaleDateString('en-CA')}
                 value={values.bookingDate}
                 onChange={(e) => handleChange('bookingDate', e.target.value)}
                 onBlur={() => handleBlur('bookingDate')}
@@ -145,7 +163,10 @@ export default function BookingStep1Form({ produk, formData, onNext }) {
                 name="bookingTime"
                 value={values.bookingTime}
                 onChange={(e) => handleChange('bookingTime', e.target.value)}
-                onBlur={() => handleBlur('bookingTime')}
+                onBlur={() => {
+                  handleBlur('bookingTime');
+                  if (values.returnTime) handleBlur('returnTime');
+                }}
                 error={errors.bookingTime}
                 required
               />

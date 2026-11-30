@@ -165,6 +165,7 @@ export default function RuanganBooking() {
             purpose: detail?.keperluan || '',
             participants: detail?.jumlah_peserta || '',
             bookingNumber: data.nomor_booking || '',
+            waktuKadaluarsa: data.pembayaran?.waktu_kadaluarsa || null,
             totalPrice: data.pembayaran?.jumlah_bayar || 0,
             bookingType: detail?.tipe_pemesan || 'individual',
             ktpNumber: detail?.no_ktp || '',

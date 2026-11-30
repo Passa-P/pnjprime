@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { Megaphone } from 'lucide-react';
 import useMultiStep from '@/hooks/useMultiStep';
+import apiClient from '@/lib/apiClient';
 
 import ProdukBookingSkeleton from './ProdukBookingSkeleton';
 import Stepper from '@/components/ui/Stepper/Stepper';
@@ -28,6 +29,31 @@ const bookingStatusFrom = (statusPengajuan) => {
   }
   if (['Ditolak', 'Dibatalkan'].includes(statusPengajuan)) return 'cancelled';
   return 'pending';
+};
+
+const mapSavedDocuments = (p) => ({
+  ktpNumber: p.dokumen?.no_ktp || '',
+  hasKtpFile: Boolean(p.dokumen?.has_file_ktp),
+  npwpNumber: p.dokumen?.no_npwp || '',
+  hasNpwpFile: Boolean(p.dokumen?.has_file_npwp),
+  companyNpwpNumber: p.dokumen?.no_npwp_perusahaan || '',
+  hasCompanyNpwpFile: Boolean(p.dokumen?.has_file_npwp_perusahaan),
+});
+
+const resolveDocNumbers = (form, saved) => {
+  const useSaved = form.useSavedData !== false;
+
+  if (form.bookingType === 'company') {
+    const npwp = useSaved
+      ? saved.companyNpwpNumber || saved.npwpNumber
+      : form.companyNpwpNumber;
+    return { no_ktp: null, no_npwp: npwp || null };
+  }
+
+  return {
+    no_ktp: (useSaved ? saved.ktpNumber : form.ktpNumber) || null,
+    no_npwp: (useSaved ? saved.npwpNumber : form.npwpNumber) || null,
+  };
 };
 
 export default function ProdukBooking() {
@@ -82,6 +108,20 @@ export default function ProdukBooking() {
     window.scrollTo(0, 0);
   }, [currentStep]);
 
+  const [savedDocuments, setSavedDocuments] = useState({});
+
+  useEffect(() => {
+    if (isAdmin) return;
+    let alive = true;
+    apiClient
+      .get('/pemesan/profil')
+      .then((res) => {
+        if (alive) setSavedDocuments(mapSavedDocuments(res.data.data));
+      })
+      .catch((err) => console.error(err));
+    return () => { alive = false; };
+  }, [isAdmin]);
+
   const [formData, setFormData] = useState({
     fullName: '', email: '', bookingDate: '', bookingTime: '', returnTime: '',
     purpose: '', marketingCode: '', additionalRequests: '', bookingType: '',
@@ -97,13 +137,13 @@ export default function ProdukBooking() {
   const handleSubmitBooking = async () => {
     setIsSubmitting(true);
     try {
-      const isCompany = formData.bookingType === 'company';
+      const docNumbers = resolveDocNumbers(formData, savedDocuments);
 
       const payload = {
         keterangan: formData.additionalRequests || null,
         tipe_pemesan: formData.bookingType || null,
-        no_ktp: isCompany ? null : (formData.ktpNumber || null),
-        no_npwp: (isCompany ? formData.companyNpwpNumber : formData.npwpNumber) || null,
+        no_ktp: docNumbers.no_ktp,
+        no_npwp: docNumbers.no_npwp,
         kode_marketing: formData.marketingCode || null,
         produk_items: [
           {
@@ -208,7 +248,7 @@ export default function ProdukBooking() {
           )}
 
           {!isAdmin && currentStep === 2 && (
-            <BookingStep2Document formData={formData} onPrev={prevStep} onNext={handleStepNext} />
+            <BookingStep2Document formData={formData} onPrev={prevStep} onNext={handleStepNext} savedDocuments={savedDocuments} />
           )}
 
           {/* 👇 KALAU ADMIN, LANGSUNG TAMPILIN STEP 3 (REVIEW) */}
@@ -225,7 +265,9 @@ export default function ProdukBooking() {
               onSubmit={isAdmin ? () => handleAdminVerifikasi('Disetujui') : handleSubmitBooking}
               onReject={isAdmin ? () => handleAdminVerifikasi('Ditolak') : undefined}
               isSubmitting={isSubmitting}
-              isAdmin={isAdmin} 
+              isAdmin={isAdmin}
+              savedDocuments={savedDocuments}
+              orderId={existingOrderId}
             />
           )}
         </div>
