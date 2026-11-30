@@ -58,6 +58,15 @@ export default function BookingStep1Form({
       },
       startTime: (data) =>
         isFullDay ? '' : validateRequired(data.startTime, 'Jam mulai'),
+      estimasiSelesai: (data) => {
+        if (!isFullDay || !data.estimasiDatang || !data.estimasiSelesai) return '';
+        if (data.estimasiDatang < JAM_BUKA || data.estimasiSelesai > JAM_TUTUP) {
+          return `Estimasi harus di antara ${JAM_BUKA} dan ${JAM_TUTUP}`;
+        }
+        return data.estimasiSelesai <= data.estimasiDatang
+          ? 'Estimasi selesai harus setelah estimasi datang'
+          : '';
+      },
       purpose: (data) => validateRequired(data.purpose, 'Tujuan pemesanan'),
       participants: (data) => {
         const required = validateRequired(data.participants, 'Jumlah peserta');
@@ -79,6 +88,8 @@ export default function BookingStep1Form({
     email: pemesan.email || formData.email || '',
     bookingDate: formData.bookingDate || '',
     startTime: formData.startTime || '',
+    estimasiDatang: formData.estimasiDatang || '',
+    estimasiSelesai: formData.estimasiSelesai || '',
     purpose: formData.purpose || '',
     participants: formData.participants || '',
     marketingCode: formData.marketingCode || '',
@@ -113,6 +124,8 @@ export default function BookingStep1Form({
       checkInTime: startTime,
       checkOutTime: endTime,
       session: durasi.value,
+      estimasiDatang: isFullDay ? values.estimasiDatang : '',
+      estimasiSelesai: isFullDay ? values.estimasiSelesai : '',
     });
   };
 
@@ -121,10 +134,7 @@ export default function BookingStep1Form({
       <Card variant="noBorder" className={styles.formCard}>
         <div className={styles.formHeader}>
           <h2>Detail Booking</h2>
-          <p>
-            Nama dan email diambil dari akun Anda. Pilih tanggal, jam, dan
-            lengkapi informasi pemesanan.
-          </p>
+          <p>Pilih tanggal, sesi, dan informasi pemesanan Anda</p>
         </div>
 
         <div className={styles.ruanganInfoBanner}>
@@ -169,7 +179,7 @@ export default function BookingStep1Form({
             <div className={styles.fullRow}>
               <Input
                 type="date"
-                label="Tanggal Booking"
+                label="Tanggal Mulai Booking"
                 name="bookingDate"
                 value={values.bookingDate}
                 onChange={(e) => handleChange('bookingDate', e.target.value)}
@@ -179,14 +189,35 @@ export default function BookingStep1Form({
               />
             </div>
 
-            <div className={styles.fullRow}>
-              {isFullDay ? (
-                <Input
-                  label="Jam Sewa"
-                  value={`Full Day (${JAM_BUKA} - ${JAM_TUTUP})`}
-                  disabled
-                />
-              ) : (
+            {isFullDay ? (
+              <>
+                <div className={styles.fullRow}>
+                  <Input
+                    type="time"
+                    label="Estimasi Waktu Check-in"
+                    name="estimasiDatang"
+                    min={JAM_BUKA}
+                    max={JAM_TUTUP}
+                    value={values.estimasiDatang}
+                    onChange={(e) => handleChange('estimasiDatang', e.target.value)}
+                  />
+                </div>
+                <div className={styles.fullRow}>
+                  <Input
+                    type="time"
+                    label="Estimasi Waktu Check-out"
+                    name="estimasiSelesai"
+                    min={JAM_BUKA}
+                    max={JAM_TUTUP}
+                    value={values.estimasiSelesai}
+                    onChange={(e) => handleChange('estimasiSelesai', e.target.value)}
+                    onBlur={() => handleBlur('estimasiSelesai')}
+                    error={errors.estimasiSelesai}
+                  />
+                </div>
+              </>
+            ) : (
+              <div className={styles.fullRow}>
                 <Dropdown
                   label={`Jam Mulai (paket ${durasi.label})`}
                   required
@@ -197,8 +228,8 @@ export default function BookingStep1Form({
                   onBlur={() => handleBlur('startTime')}
                   error={errors.startTime}
                 />
-              )}
-            </div>
+              </div>
+            )}
 
             <div className={styles.fullRow}>
               <Textarea

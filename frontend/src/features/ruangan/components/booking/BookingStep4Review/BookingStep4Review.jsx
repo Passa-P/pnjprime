@@ -161,6 +161,15 @@ export default function BookingStep4Review({
                 </span>
               </div>
 
+              {(formData.estimasiDatang || formData.estimasiSelesai) && (
+                <div className={styles.dataCol}>
+                  <span className={styles.dataLabel}>Estimasi Datang - Selesai</span>
+                  <strong className={styles.dataTitle}>
+                    {formData.estimasiDatang || '-'} – {formData.estimasiSelesai || '-'}
+                  </strong>
+                </div>
+              )}
+
               <div className={styles.dataCol}>
                 <span className={styles.dataLabel}>Tujuan</span>
                 <span className={styles.dataTitle}>{formData.purpose || '-'}</span>
