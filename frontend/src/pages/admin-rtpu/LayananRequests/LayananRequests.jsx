@@ -70,7 +70,9 @@ const mapRow = (item) => {
   const isCustomOrder =
     item.jenis_pengajuan === 'Produk' &&
     item.detail_produks?.some((d) => isCustomProduk(d.produk));
-  const hasPayment = Boolean(item.pembayaran) && !isCustomOrder;
+  const hasPayment =
+    Boolean(item.pembayaran) &&
+    (!isCustomOrder || Boolean(item.invoice_dikirim_at));
 
   let orderStatus = 'pending';
   if (['Disetujui', 'Diproses'].includes(item.status_pengajuan)) orderStatus = 'approved';

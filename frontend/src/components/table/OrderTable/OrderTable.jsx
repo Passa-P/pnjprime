@@ -9,12 +9,20 @@ import Badge from '@/components/ui/Badge/Badge';
 import Button from '@/components/ui/Button/Button';
 import styles from './OrderTable.module.css';
 
+import { generatePath, useNavigate } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes.constants';
+
 export default function OrderTable({
   data = [],
   onViewDetail,
   isInView = false,
   animationDelay = 0,
 }) {
+  const navigate = useNavigate();
+
+  const handleDownload = (row) => {
+    navigate(generatePath(ROUTES.INVOICE, { id: row.id }));
+  };
   return (
     <div className={styles.tableResponsive}>
       <table className={styles.table}>
@@ -97,8 +105,9 @@ export default function OrderTable({
                     {row.canDownload && (
                       <Button
                         variant="iconOnly"
-                        title="Download"
+                        title="Download Invoice"
                         className={styles.downloadButton}
+                        onClick={() => handleDownload(row)}
                       >
                         <Download size={16} />
                       </Button>

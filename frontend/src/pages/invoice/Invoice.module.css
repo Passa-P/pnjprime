@@ -34,14 +34,21 @@
 }
 
 /* Info */
-.info { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; margin-bottom: 56px; font-size: 13px; }
-.info dl { display: grid; grid-template-columns: 138px 1fr; row-gap: 18px; margin: 0; align-content: start; }
-.info dt { font-weight: 600; }
-.info dd { margin: 0; }
-.info dt::after { content: ' :'; float: right; padding-right: 6px; }
-.addrLabel::after { float: none; }
-.addrLabel { grid-column: 1 / -1; margin-bottom: -6px; }
-.addr { grid-column: 1 / -1; line-height: 2; }
+.info {
+  display: grid; grid-template-columns: 1fr 1.2fr; column-gap: 28px;
+  margin-bottom: 56px; font-size: 12px; line-height: 1.5;
+}
+.info dl {
+  display: grid; grid-template-columns: 128px 1fr;
+  column-gap: 8px; row-gap: 14px; margin: 0; align-content: start;
+}
+.info dl:last-child { grid-template-columns: 140px 1fr; }
+.info dt {
+  display: flex; justify-content: space-between; gap: 4px;
+  font-weight: 600; white-space: nowrap;
+}
+.info dt::after { content: ':'; font-weight: 400; }
+.info dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
 /* Tabel */
 .table { width: 100%; border-collapse: collapse; font-size: 11px; }
@@ -65,6 +72,15 @@
 .total {
   display: flex; justify-content: space-between; margin-top: 14px; padding: 14px 16px;
   background: #2db3a5; color: #fff; border-radius: 8px; font-weight: 600; font-size: 12px;
+}
+
+/* Stempel LUNAS */
+.stamp {
+  position: absolute; top: 38%; left: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  border: 4px solid #0f9d8f; border-radius: 8px; color: #0f9d8f;
+  padding: 6px 28px; font-size: 48px; font-weight: 800; letter-spacing: 4px;
+  opacity: 0.18; pointer-events: none; z-index: 1;
 }
 
 @media print {

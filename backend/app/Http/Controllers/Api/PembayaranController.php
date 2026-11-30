@@ -43,6 +43,7 @@ class PembayaranController extends Controller
             'user:id_user,nama_user,email,no_telp,alamat',
             'pajak:id_pajak,nama_pajak,persentase_pajak',
             'detailProduks.produk',
+            'detailProduks.metodePengiriman',
             'detailRuangans.ruangan',
             'detailJasas.jasa',
             'pembayaran.metodePembayaran',
@@ -74,23 +75,53 @@ class PembayaranController extends Controller
         $subtotalRuangan = 0;
         foreach ($pengajuan->detailRuangans as $item) {
             $harga = (float)($item->ruangan->harga_sewa ?? 0);
-            $subtotalRuangan += $harga * ($item->jumlah ?? 1);
+            $days  = max(1, \Carbon\Carbon::parse($item->tanggal_mulai)
+                ->diffInDays(\Carbon\Carbon::parse($item->tanggal_selesai)) + 1);
+            $sewa  = $harga * $days * ($item->jumlah ?? 1);
+
+            // dipakai frontend untuk menampilkan durasi dan nilai sewa per baris
+            $item->setAttribute('jumlah_hari', $days);
+            $item->setAttribute('subtotal_sewa', $sewa);
+
+            $subtotalRuangan += $sewa;
         }
 
-        $subtotal = $subtotalProduk + $subtotalRuangan;
         $nominalPajak = (float)$pengajuan->nominal_pajak;
-        $totalBayar = $pengajuan->pembayaran ? (float)$pengajuan->pembayaran->jumlah_bayar : ($subtotal + $nominalPajak);
 
-        $isPreOrder = ($pengajuan->tipe_pemesanan === 'pre_order');
-        $kategoriWajib = $isPreOrder ? 'rekening_kampus' : 'payment_gateway';
+        // Sumber kebenaran: jumlah_bayar yang disimpan saat checkout.
+        // Fallback hitung ulang hanya kalau pembayaran belum ada.
+        if ($pengajuan->pembayaran) {
+            $totalBayar = (float)$pengajuan->pembayaran->jumlah_bayar;
+            // Subtotal = total dikurangi komponen yang ditampilkan di baris terpisah
+            // (ongkir, biaya tambahan, pajak). Komponen itu tetap ada di invoice.
+            $biayaTambahanTotal = collect($pengajuan->biaya_tambahan ?? [])
+                ->sum(fn ($b) => (($b['tipe'] ?? 'tambah') === 'potong' ? -1 : 1) * (float) ($b['nominal'] ?? 0));
+            $subtotal   = $totalBayar - $nominalPajak - (float)$pengajuan->biaya_pengiriman - $biayaTambahanTotal;
+        } else {
+            $subtotal   = $subtotalProduk + $subtotalRuangan;
+            $totalBayar = $subtotal + $nominalPajak;
+        }
+
+        $isPreOrder   = ($pengajuan->tipe_pemesanan === 'pre_order');
+        $adaRuangan   = $pengajuan->detailRuangans->isNotEmpty();
+        $adaJasa      = $pengajuan->detailJasas->isNotEmpty();
+
+        // Gateway hanya untuk pesanan produk Ready Stock murni.
+        // Pre-Order, ruangan, jasa, dan campuran bayar lewat rekening kampus.
+        $pakaiRekening = $isPreOrder || $adaRuangan || $adaJasa;
+        $kategoriWajib = $pakaiRekening ? 'rekening_kampus' : 'payment_gateway';
 
         $metodeTersedia = MetodePembayaran::where('kategori', $kategoriWajib)
             ->whereIn('status', ['aktif', 'Aktif'])
             ->get();
 
-        $instruksi = $isPreOrder
-            ? 'Pesanan ini mengandung produk Pre-Order (PO). Silakan transfer ke Rekening Resmi Kampus dan unggah bukti pembayaran.'
-            : 'Pesanan ini merupakan produk Ready Stock. Silakan selesaikan pembayaran melalui Payment Gateway (Virtual Account).';
+        if ($isPreOrder) {
+            $instruksi = 'Pesanan ini mengandung produk Pre-Order (PO). Silakan transfer ke Rekening Resmi Kampus dan unggah bukti pembayaran.';
+        } elseif ($pakaiRekening) {
+            $instruksi = 'Silakan transfer ke Rekening Resmi Kampus dan unggah bukti pembayaran.';
+        } else {
+            $instruksi = 'Silakan selesaikan pembayaran melalui Payment Gateway (Virtual Account).';
+        }
 
         return response()->json([
             'success' => true,
@@ -102,12 +133,21 @@ class PembayaranController extends Controller
                 'jenis_pengajuan'     => $pengajuan->jenis_pengajuan,
                 'tipe_pemesanan'      => $pengajuan->tipe_pemesanan,
                 'nomor_booking'       => $pengajuan->nomor_booking,
+                'biaya_pengiriman'    => (float) $pengajuan->biaya_pengiriman,
+                'biaya_tambahan'      => $pengajuan->biaya_tambahan ?? [],
+                'invoice_dikirim'     => (bool) $pengajuan->invoice_dikirim_at,
+                'kontrak'             => $pengajuan->file_kontrak ? ['nama' => $pengajuan->nama_file_kontrak] : null,
                 'pengiriman'          => [
                     'alamat'    => $pengajuan->alamat_pengiriman,
                     'kode_pos'  => $pengajuan->kode_pos,
                     'kecamatan' => $pengajuan->nama_kecamatan,
                     'kota'      => $pengajuan->nama_kota,
                     'provinsi'  => $pengajuan->nama_provinsi,
+                    'metode' => $pengajuan->detailProduks
+                        ->pluck('metodePengiriman.nama_kurir')
+                        ->filter()
+                        ->unique()
+                        ->implode(', ') ?: null,
                 ],
                 'alur_pembayaran'     => [
                     'kategori'          => $kategoriWajib,

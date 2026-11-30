@@ -21,6 +21,7 @@ import apiClient from '@/lib/apiClient';
 import formatOrderNumber from '@/utils/formatOrderNumber';
 import styles from './ProdukOrder.module.css';
 import Button from '@/components/ui/Button/Button';
+import KontrakPreview from '@/features/produk/components/purchase/KontrakPreview/KontrakPreview';
 
 
 const flowFromTipeAlur = (tipeAlur) => {
@@ -161,6 +162,7 @@ export default function ProdukOrder() {
   const [paymentFlow, setPaymentFlow] = useState(null);
   const [paymentInfo, setPaymentInfo] = useState({ expiresAt: null, vaNumber: null });
   const [flowLoading, setFlowLoading] = useState(Boolean(location.state?.orderId));
+  const [customBill, setCustomBill] = useState({ invoiceSent: false, contractApproved: false, paid: false, total: 0 });
   const [bookingStatus, setBookingStatus] = useState(location.state?.bookingStatus || 'pending');
   // const [bookingStatus, setBookingStatus] = useState('approved');
   // const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
@@ -211,6 +213,12 @@ export default function ProdukOrder() {
         setPaymentFlow(flowFromTipeAlur(data.pembayaran?.tipe_alur));
         setPaymentInfo(paymentInfoFrom(data.pembayaran));
         setBookingStatus(bookingStatusFrom(data.status_pengajuan)); 
+        setCustomBill({
+          invoiceSent: Boolean(data.invoice_dikirim_at),
+          contractApproved: Boolean(data.kontrak_disetujui_at),
+          paid: ['Lunas', 'Terverifikasi', 'Disetujui'].includes(data.pembayaran?.status_verifikasi),
+          total: Number(data.pembayaran?.jumlah_bayar) || 0,
+        });
         setFormData((prev) => ({
           ...prev,
           paymentMethod: prev.paymentMethod || metode?.nama_metode || '',
@@ -375,6 +383,12 @@ export default function ProdukOrder() {
   const isCustom = /custom/i.test(statusKetersediaan);
   const isPreOrder = /pre/i.test(statusKetersediaan) || isCustom;
   const isCustomApproved = isCustom && bookingStatus === 'approved';
+  const customAktif =
+    isCustom && !isAdmin && !isDirektur && isCustomApproved &&
+    customBill.invoiceSent && !customBill.paid;
+  const showCustomContract = customAktif && !customBill.contractApproved;
+  const showCustomPayment = customAktif && customBill.contractApproved;
+  const displayTotal = isCustom && customBill.invoiceSent ? customBill.total : total;
 
   const effectiveStep =
     isCustom && idPengajuan && !isAdmin ? Math.max(currentStep, 2) : currentStep;
@@ -384,7 +398,7 @@ export default function ProdukOrder() {
   // const isCustomApproved = true;
 
   const stepLabels = isCustom
-    ? ['Data Pesanan', 'Verifikasi Admin', 'Selesai']
+    ? ['Data Pesanan', customBill.invoiceSent ? (customBill.contractApproved ? 'Pembayaran' : 'Kontrak') : 'Verifikasi Admin', 'Selesai']
     : ['Data Pesanan', 'Pembayaran', 'Selesai'];
 
   const showCustomVerification =
@@ -438,8 +452,35 @@ export default function ProdukOrder() {
             />
           )}
 
+          {showCustomContract && !flowLoading && (
+            <KontrakPreview
+              idPengajuan={idPengajuan}
+              onBack={() => navigate(-1)}
+              onApproved={() => setCustomBill((b) => ({ ...b, contractApproved: true }))}
+            />
+          )}
+
+          {showCustomPayment && !flowLoading && (
+            <OrderStep2Payment
+              vaDetails={{
+                totalBill: formatRupiah(customBill.total),
+                paymentMethod: formData.paymentMethod,
+                paymentFlow: 'manual',
+                expiresAt: paymentInfo.expiresAt,
+                savedVaNumber: null,
+                shippingMethod: formData.shippingMethod,
+                orderId: idPengajuan,
+                displayOrderId: formatOrderNumber(idPengajuan),
+              }}
+              paymentProof={paymentProof}
+              onUploadProof={setPaymentProof}
+              onBack={() => navigate(-1)}
+              onNext={() => navigate(ROUTES.MY_ORDERS, { replace: true })}
+            />
+          )}
+
           {/* TAMPILIN STEP 3 KALAU ADMIN ATAU UDAH DI STEP 3 */}
-            {(showCustomVerification || showOrderSuccess) && !flowLoading && (
+            {(showCustomVerification || showOrderSuccess) && !showCustomPayment && !showCustomContract && !flowLoading && (
               <OrderStep3Success
                 idPengajuan={idPengajuan}
                 orderDetails={{
@@ -483,7 +524,7 @@ export default function ProdukOrder() {
             discount={formatRupiah(0)}
             tax={formatRupiah(nominalPajak)}
             showTax={isKenaPajak}
-            total={formatRupiah(total)}
+            total={formatRupiah(displayTotal)}
             showPromo={effectiveStep === 1 && !isAdmin}
             onNext={effectiveStep === 1 && !isAdmin ? handleNext : null}
             isSubmitting={isSubmitting}

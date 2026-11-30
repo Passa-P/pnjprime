@@ -40,6 +40,7 @@ class PengajuanLayananController extends Controller
 
         return (int) explode('_', $durasi)[0];
     }
+    
 
     /**
      * Tentukan jam mulai & selesai sesuai paket ruangan.
@@ -474,6 +475,23 @@ class PengajuanLayananController extends Controller
                 'message' => 'Pesanan sudah dibatalkan.',
             ], 422);
         }
+        
+        // Pesanan custom: bayar baru boleh setelah admin mengirim invoice
+        $adaCustom = $pengajuan->detailProduks()
+            ->whereHas('produk', fn ($q) => $q->where('status_ketersediaan', 'ilike', '%custom%'))
+            ->exists();
+        if ($adaCustom && !$pengajuan->invoice_dikirim_at) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invoice belum dikirim oleh admin.',
+            ], 422);
+        }
+        if ($adaCustom && !$pengajuan->kontrak_disetujui_at) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kontrak belum disetujui.',
+            ], 422);
+        }
 
         $file      = $request->file('bukti_pembayaran');
         $cleanName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
@@ -481,6 +499,12 @@ class PengajuanLayananController extends Controller
         $path      = $file->storeAs('media/bukti_bayar', $finalName, 'public');
 
         $pembayaran->update([
+            // Samakan dengan rekening yang ditampilkan Step 2 (rekening aktif pertama)
+            'id_metode_pembayaran' => $pembayaran->id_metode_pembayaran
+                ?? MetodePembayaran::where('kategori', 'rekening_kampus')
+                    ->whereIn('status', ['aktif', 'Aktif'])
+                    ->orderBy('id_metode_pembayaran')
+                    ->value('id_metode_pembayaran'),
             'bukti_pembayaran'  => Storage::url($path),
             'tanggal_bayar'     => now()->toDateString(),
             'status_verifikasi' => 'Lunas',
@@ -568,6 +592,8 @@ class PengajuanLayananController extends Controller
 
         // Masukkan ke dalam 'data' supaya frontend cukup baca res.data.data
         $pengajuan->setAttribute('shipping_method_name', $shippingName);
+        $pajakAktif = Pajak::where('status_aktif', 'aktif')->first();
+        $pengajuan->setAttribute('persentase_pajak_aktif', $pajakAktif ? (float) $pajakAktif->persentase_pajak : 11.00);
 
         return response()->json([
             'success' => true,
@@ -844,5 +870,208 @@ class PengajuanLayananController extends Controller
             'message' => 'Pengajuan layanan berhasil diverifikasi.',
             'data'    => $pengajuan->fresh()->load(['user:id_user,nama_user,email', 'pajak', 'pembayaran']),
         ]);
+    }
+
+    public function kirimInvoice(Request $request, $id)
+    {
+        $pengajuan = PengajuanLayanan::with(['detailProduks.produk', 'pembayaran'])->findOrFail($id);
+
+        $v = $request->validate([
+            'items'                    => 'required|array|min:1',
+            'items.*.id_detail_produk' => 'required|integer',
+            'items.*.harga'            => 'required|numeric|min:0',
+            'items.*.jumlah'           => 'required|integer|min:1',
+            'biaya_pengiriman'         => 'nullable|numeric|min:0',
+            'biaya_tambahan'           => 'nullable|array|max:10',
+            'biaya_tambahan.*.label'   => 'required|string|max:100',
+            'biaya_tambahan.*.nominal' => 'required|numeric|min:0',
+            'biaya_tambahan.*.tipe'    => 'nullable|in:tambah,potong',
+            'file_kontrak'             => [$pengajuan->file_kontrak ? 'nullable' : 'required', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+        ]);
+
+        $isCustom = $pengajuan->detailProduks->contains(
+            fn ($d) => stripos($d->produk->status_ketersediaan ?? '', 'custom') !== false
+        );
+        if (!$isCustom) {
+            return response()->json(['success' => false, 'message' => 'Hanya untuk pesanan custom.'], 422);
+        }
+        if ($pengajuan->status_pengajuan !== 'Disetujui') {
+            return response()->json(['success' => false, 'message' => 'Pesanan harus disetujui dulu.'], 422);
+        }
+        if (!$pengajuan->pembayaran) {
+            return response()->json(['success' => false, 'message' => 'Data pembayaran tidak ditemukan.'], 422);
+        }
+        if (in_array($pengajuan->pembayaran->status_verifikasi, ['Lunas', 'Terverifikasi', 'Disetujui'])) {
+            return response()->json(['success' => false, 'message' => 'Pesanan sudah dibayar.'], 422);
+        }
+
+        DB::transaction(function () use ($request, $v, $pengajuan) {
+            $harga  = collect($v['items'])->pluck('harga', 'id_detail_produk');
+            $jumlah = collect($v['items'])->pluck('jumlah', 'id_detail_produk');
+
+            $subtotal = 0;
+            foreach ($pengajuan->detailProduks as $detail) {
+                if (!$harga->has($detail->id_detail_produk)) {
+                    throw ValidationException::withMessages(['items' => 'Harga semua item wajib diisi.']);
+                }
+                $detail->harga_saat_pesan = (float) $harga[$detail->id_detail_produk];
+
+                // Jumlah hanya boleh diubah untuk item custom (stok item ready sudah dipotong saat checkout)
+                $itemCustom = stripos($detail->produk->status_ketersediaan ?? '', 'custom') !== false;
+                if ($itemCustom && $jumlah->has($detail->id_detail_produk)) {
+                    $detail->jumlah = (int) $jumlah[$detail->id_detail_produk];
+                }
+
+                $detail->save();
+                $subtotal += $detail->harga_saat_pesan * $detail->jumlah;
+            }
+
+            $biayaTambahan = collect($v['biaya_tambahan'] ?? [])
+                ->map(fn ($b) => [
+                    'label'   => $b['label'],
+                    'nominal' => (float) $b['nominal'],
+                    'tipe'    => ($b['tipe'] ?? 'tambah') === 'potong' ? 'potong' : 'tambah',
+                ])
+                ->values()->all();
+            $totalTambahan = 0;
+            foreach ($biayaTambahan as $b) {
+                $totalTambahan += $b['tipe'] === 'potong' ? -$b['nominal'] : $b['nominal'];
+            }
+            if ($subtotal + $totalTambahan < 0) {
+                throw ValidationException::withMessages(['biaya_tambahan' => 'Total potongan melebihi subtotal barang.']);
+            }
+            $ongkir        = (float) ($v['biaya_pengiriman'] ?? 0);
+
+            // Pajak mengikuti checkout: ambang Rp1.000.000. Dasar = barang + biaya tambahan (ongkir tidak kena pajak)
+            $dasarPajak   = $subtotal + $totalTambahan;
+            $pajak        = null;
+            $persen       = 0;
+            $nominalPajak = 0;
+            if ($dasarPajak >= 1000000) {
+                $pajak        = Pajak::where('status_aktif', 'aktif')->first();
+                $persen       = $pajak ? (float) $pajak->persentase_pajak : 11.00;
+                $nominalPajak = round($dasarPajak * ($persen / 100), 2);
+            }
+            $total = $dasarPajak + $nominalPajak + $ongkir;
+
+            $pengajuan->id_pajak           = $pajak ? $pajak->id_pajak : null;
+            $pengajuan->persentase_pajak   = $persen;
+            $pengajuan->nominal_pajak      = $nominalPajak;
+            $pengajuan->biaya_pengiriman   = $ongkir;
+            $pengajuan->biaya_tambahan     = $biayaTambahan;
+            $pengajuan->invoice_dikirim_at = now();
+            $pengajuan->kontrak_disetujui_at = null;
+
+            if ($request->hasFile('file_kontrak')) {
+                $file = $request->file('file_kontrak');
+                if ($pengajuan->file_kontrak) {
+                    Storage::disk('local')->delete($pengajuan->file_kontrak);
+                }
+                $pengajuan->file_kontrak      = $file->store('kontrak', 'local');
+                $pengajuan->nama_file_kontrak = $file->getClientOriginalName();
+            }
+            $pengajuan->save();
+
+            $pengajuan->pembayaran->update([
+                'jumlah_bayar'      => $total,
+                'waktu_kadaluarsa'  => now()->addHours(24),
+                'status_verifikasi' => 'Menunggu Pembayaran',
+            ]);
+        });
+
+        return response()->json(['success' => true, 'message' => 'Invoice dan kontrak berhasil dikirim.']);
+    }
+
+    public function unduhKontrak(Request $request, $id)
+    {
+        $p       = PengajuanLayanan::findOrFail($id);
+        $user    = $request->user();
+        $role    = strtolower($user->role->nama_role ?? '');
+        $isAdmin = in_array($role, ['super admin', 'admin rtpu', 'pimpinan rtpu', 'direktur']);
+
+        if (!$isAdmin && $p->id_user !== $user->id_user) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+        if (!$p->file_kontrak || !Storage::disk('local')->exists($p->file_kontrak)) {
+            return response()->json(['success' => false, 'message' => 'Kontrak belum tersedia.'], 404);
+        }
+
+        return Storage::disk('local')->download($p->file_kontrak, $p->nama_file_kontrak ?? 'kontrak.pdf');
+    }
+
+    public function setujuiKontrak(Request $request, $id)
+    {
+        $p = PengajuanLayanan::with('pembayaran')->findOrFail($id);
+
+        if ($p->id_user !== $request->user()->id_user) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+        if (!$p->invoice_dikirim_at || !$p->file_kontrak) {
+            return response()->json(['success' => false, 'message' => 'Invoice atau kontrak belum tersedia.'], 422);
+        }
+        if (in_array($p->pembayaran?->status_verifikasi, ['Dibatalkan', 'Lunas'], true)) {
+            return response()->json(['success' => false, 'message' => 'Pesanan tidak dapat disetujui lagi.'], 422);
+        }
+
+        if (!$p->kontrak_disetujui_at) {
+            $p->kontrak_disetujui_at = now();
+            $p->save();
+        }
+
+        return response()->json(['success' => true, 'message' => 'Kontrak disetujui.']);
+    }
+
+    private const DOKUMEN_KOLOM = [
+        'ktp'             => 'file_ktp',
+        'npwp'            => 'file_npwp',
+        'npwp_perusahaan' => 'file_npwp_perusahaan',
+    ];
+
+    private function pemilikDokumen(Request $request, $id)
+    {
+        $p       = PengajuanLayanan::findOrFail($id);
+        $user    = $request->user();
+        $role    = strtolower($user->role->nama_role ?? '');
+        $isAdmin = in_array($role, ['super admin', 'admin rtpu', 'pimpinan rtpu', 'direktur']);
+
+        if (!$isAdmin && $p->id_user !== $user->id_user) {
+            abort(response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403));
+        }
+
+        return \App\Models\User::findOrFail($p->id_user);
+    }
+
+    public function daftarDokumen(Request $request, $id)
+    {
+        $pemilik = $this->pemilikDokumen($request, $id);
+        $hasil   = [];
+
+        foreach (self::DOKUMEN_KOLOM as $jenis => $kolom) {
+            $path = $pemilik->getAttribute($kolom);
+            $ada  = $path && Storage::exists($path);
+            $hasil[$jenis] = [
+                'tersedia' => (bool) $ada,
+                'nama'     => $ada ? strtoupper($jenis) . '.' . pathinfo($path, PATHINFO_EXTENSION) : null,
+            ];
+        }
+
+        return response()->json(['success' => true, 'data' => $hasil]);
+    }
+
+    public function unduhDokumen(Request $request, $id, $jenis)
+    {
+        $kolom = self::DOKUMEN_KOLOM[$jenis] ?? null;
+        if (!$kolom) {
+            return response()->json(['success' => false, 'message' => 'Jenis dokumen tidak dikenal.'], 404);
+        }
+
+        $pemilik = $this->pemilikDokumen($request, $id);
+        $path    = $pemilik->getAttribute($kolom);
+
+        if (!$path || !Storage::exists($path)) {
+            return response()->json(['success' => false, 'message' => 'Dokumen belum tersedia.'], 404);
+        }
+
+        return Storage::download($path, strtoupper($jenis) . '.' . pathinfo($path, PATHINFO_EXTENSION));
     }
 }

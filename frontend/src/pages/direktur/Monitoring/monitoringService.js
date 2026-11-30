@@ -124,7 +124,7 @@ const mapRow = (p) => {
       : (pembayaran.metode_pembayaran?.nama_metode ??
         (pembayaran.tipe_alur === 'rekening_kampus' ? 'Transfer Bank' : 'Payment Gateway')),
     accountNo: pembayaran?.va_number ?? '-',
-    canDownload: paymentStatus === 'paid',
+    canDownload: !!pembayaran && layananType !== 'jasa',
     canViewDetail: layananType !== 'jasa',
     created_at: p.created_at,
   };

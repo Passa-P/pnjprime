@@ -12,6 +12,7 @@ import Button from '@/components/ui/Button/Button';
 import Textarea from '@/components/ui/Textarea/Textarea';
 import Badge from '@/components/ui/Badge/Badge';
 import apiClient from '@/lib/apiClient';
+import KirimInvoiceModal from '../KirimInvoiceModal/KirimInvoiceModal';
 import formatOrderNumber from '@/utils/formatOrderNumber';
 import styles from './OrderStep3Success.module.css';
 
@@ -42,6 +43,7 @@ export default function OrderStep3Success({
   const navigate = useNavigate();
   const [detailData, setDetailData] = useState(null);
   const [loading, setLoading] = useState(!!idPengajuan);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     if (idPengajuan) {
@@ -51,7 +53,7 @@ export default function OrderStep3Success({
         .catch((err) => console.error('Gagal narik detail:', err))
         .finally(() => setLoading(false));
     }
-  }, [idPengajuan]);
+  }, [idPengajuan, refreshKey]);
 
   const orderDetails = {
     orderId: orderDetailsProps.orderId || '-',
@@ -111,6 +113,11 @@ export default function OrderStep3Success({
   const [sentReason, setSentReason] = useState('');
   const shownReason = sentReason || detailData?.catatan_verifikasi || '';
   const isCustomApproved = isCustom && bookingStatus === 'approved';
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+  const STATUS_LUNAS = ['Lunas', 'Terverifikasi', 'Disetujui'];
+  const sudahBayar = STATUS_LUNAS.includes(detailData?.pembayaran?.status_verifikasi);
+  const sudahDikirim = Boolean(detailData?.invoice_dikirim_at);
+  const bisaKirimInvoice = isAdmin && isCustomApproved && Boolean(detailData) && !sudahBayar;
 
   const handleSendReject = () => {
     const text = rejectReason.trim();
@@ -407,9 +414,16 @@ export default function OrderStep3Success({
               </div>
             )
           ) : isAdmin && bookingStatus === 'approved' ? (
-            <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
-              Pesanan Disetujui
-            </Badge>
+            <div className={styles.adminActionGroup}>
+              {bisaKirimInvoice && (
+                <Button variant="yellowDarkText" onClick={() => setShowInvoiceModal(true)}>
+                  {sudahDikirim ? 'Kirim Ulang Invoice' : 'Kirim Invoice'} <Send size={16} />
+                </Button>
+              )}
+              <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
+                Pesanan Disetujui
+              </Badge>
+            </div>
           ) : isDirektur && bookingStatus === 'approved' ? (
             <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
               Pesanan Disetujui Admin RTPU
@@ -461,6 +475,18 @@ export default function OrderStep3Success({
           )}
         </div>
       </Card>
+
+      {showInvoiceModal && (
+        <KirimInvoiceModal
+          data={detailData}
+          idPengajuan={idPengajuan}
+          onClose={() => setShowInvoiceModal(false)}
+          onSuccess={() => {
+            setShowInvoiceModal(false);
+            setRefreshKey((k) => k + 1);
+          }}
+        />
+      )}
     </div>
   );
 }
