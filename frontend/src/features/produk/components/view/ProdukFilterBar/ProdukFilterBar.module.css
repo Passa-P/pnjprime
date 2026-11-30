@@ -9,6 +9,51 @@
   gap: 16px;
 }
 
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-title);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.backButton svg {
+  color: var(--color-title);
+}
+
+.backButton span {
+  color: var(--color-title);
+  transition: color 0.2s ease;
+}
+
+.backButton:hover span {
+  color: var(--color-secondary-dark);
+}
+
+.breadcrumbSeparator {
+  color: var(--color-title);
+  font-size: 14px;
+}
+
+.breadcrumbCurrent {
+  color: var(--color-secondary-dark);
+  font-size: 14px;
+  font-weight: 500;
+}
+
 .topRow {
   display: flex;
   align-items: center;

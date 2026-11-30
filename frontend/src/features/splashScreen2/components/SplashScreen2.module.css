@@ -1,0 +1,237 @@
+.splashScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  width: 100%;
+  height: 100vh;
+  background-color: #ffffff;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  overflow: hidden;
+}
+
+.exiting {
+  pointer-events: none;
+}
+
+.scene {
+  position: relative;
+  width: min(100vw, calc(100vh * 1535 / 1024));
+  aspect-ratio: 1535 / 1024;
+  flex-shrink: 0;
+}
+
+.mainGroup {
+  position: absolute;
+  inset: 0;
+
+  transform: none;
+  opacity: 1;
+  transform-origin: center;
+}
+
+.wordmarkFragment,
+.brandFragment,
+.lineFragment {
+  position: absolute;
+  height: auto;
+}
+
+.wordmarkFragment {
+  width: 15.3746%;
+  left: 48.5%;
+  top: 46.8193%;
+}
+
+.brandPosition {
+  position: absolute;
+  width: 17.2655%;
+  height: auto;
+
+  animation: brandPosition 1830ms forwards;
+}
+
+.brandRotation {
+  --inner-shadow-opacity: 0;
+
+  position: relative;
+  width: 100%;
+  height: auto;
+
+  transform-origin: 37.36% 89.65%;
+
+  animation:
+    brandRotation 1880ms forwards,
+    brandScale 1830ms forwards,
+    brandDropShadow 4980ms forwards;
+}
+
+.brandRotation img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.brandShadowOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+
+  animation: brandShadow 4950ms forwards;
+}
+
+@keyframes brandPosition {
+  0% {
+    left: -8.7453%;
+    top: 58.5576%;
+    transform: translate(-37.36%, -89.65%);
+    animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+  }
+
+  10.929% {
+    left: -4.2125%;
+    top: 58.5576%;
+    transform: translate(-37.36%, -89.65%);
+    animation-timing-function: linear;
+  }
+
+  50.273% {
+    left: 27.4424%;
+    top: 58.5576%;
+    transform: translate(-37.36%, -89.65%);
+    animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+  }
+
+  81.967% {
+    left: 40.2794%;
+    top: 58.5576%;
+    transform: translate(-37.36%, -89.65%);
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  100% {
+    left: 39.5404%;
+    top: 58.5576%;
+    transform: translate(-37.36%, -89.65%);
+  }
+}
+
+@keyframes brandRotation {
+  0% {
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  25.5319% {
+    rotate: -24deg;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  54.2553% {
+    rotate: -20deg;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  80.8511% {
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+  }
+
+  88.8298% {
+    rotate: 3deg;
+    animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+  }
+
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@keyframes brandScale {
+  0% {
+    scale: 1 1;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  81.148% {
+    scale: 1 1;
+    animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+  }
+
+  85.246% {
+    scale: 1.035 0.965;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  100% {
+    scale: 1 1;
+  }
+}
+
+@keyframes brandShadow {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  90.7071% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  93.9394% {
+    opacity: 0.95;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes brandDropShadow {
+  0% {
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0));
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  90.1606% {
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0));
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  93.7751% {
+    filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.8));
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  100% {
+    filter: drop-shadow(0 0 38px rgba(255, 255, 255, 0));
+  }
+}
+
+.accentCircle {
+  position: absolute;
+
+  width: 2.0047%;
+  aspect-ratio: 1;
+
+  left: 55.7616%;
+  top: 42.3828%;
+
+  background-color: #ee0000;
+  border-radius: 50%;
+}
+
+.lineFragment {
+  width: 4.1694%;
+  left: 40.1303%;
+  top: 47.168%;
+}

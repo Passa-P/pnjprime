@@ -151,6 +151,7 @@ export default function ProdukBookingCatalog() {
         style={{ animationDelay: '0.1s' }}
       >
         <ProdukFilterBar
+          isProdukUnggulan={false}
           totalProduk={totalItems}
           filterOptions={filterOptions}
           selectedFilters={selectedFilters}

@@ -11,6 +11,7 @@ import useCatalogList from '@/features/catalog/hooks/useCatalogList';
 import { getProductsApi } from '@/features/catalog/services/catalogService';
 import usePagination from '@/hooks/usePagination';
 import Pagination from '@/components/ui/Pagination/Pagination';
+import { PURCHASE_FILTERS } from '@/constants/filterOptions';
 import { JURUSAN_FILTERS } from '@/constants/filterOptions';
 
 import styles from './ProdukPurchaseCatalog.module.css';
@@ -31,7 +32,7 @@ export default function ProdukPurchaseCatalog() {
     { maxWidth: Infinity, columns: 3 },
   ]);
 
-  const filterOptions = JURUSAN_FILTERS;
+  const filterOptions = PURCHASE_FILTERS;
 
   const handleReset = () => {
     setSelectedFilters([]);
@@ -43,18 +44,59 @@ export default function ProdukPurchaseCatalog() {
   let dataProduk =
     produk?.filter((p) => p.offeringsType === 'productOrder') || [];
 
-  // 2. Filter Jurusan
   const selectedDepartments = selectedFilters.filter((id) =>
-    filterOptions.some((filter) => filter.id === id)
+    JURUSAN_FILTERS.some((filter) => filter.id === id)
   );
 
+  const selectedAvailability = selectedFilters.filter((id) =>
+    ['ready', 'pre_order'].includes(id)
+  );
+
+  // 2. Filter Jurusan
   if (selectedDepartments.length > 0) {
     dataProduk = dataProduk.filter((item) =>
       selectedDepartments.includes(item.department)
     );
   }
 
-  // 3. Search
+  // 3. Filter Ketersediaan Produk
+  if (selectedAvailability.length > 0) {
+    dataProduk = dataProduk.filter((item) => {
+      const status = (
+        item.availabilityStatus ??
+        item.statusKetersediaan ??
+        ''
+      ).toLowerCase();
+
+      return selectedAvailability.some((filter) => {
+        if (filter === 'ready') {
+          return status === 'ready' || status === 'ready stok';
+        }
+
+        if (filter === 'pre_order') {
+          return status === 'pre_order' || status === 'pre-order';
+        }
+
+        return false;
+      });
+    });
+  }
+
+  console.log('SELECTED FILTERS:', selectedFilters);
+  console.log('SELECTED AVAILABILITY:', selectedAvailability);
+
+  console.log(
+    'PRODUCT DATA:',
+    produk?.map((item) => ({
+      id: item.id,
+      name: item.name,
+      availabilityStatus: item.availabilityStatus,
+      statusKetersediaan: item.statusKetersediaan,
+      allKeys: Object.keys(item),
+    }))
+  );
+
+  // 4. Search
   if (searchValue) {
     dataProduk = dataProduk.filter(
       (p) =>
@@ -63,7 +105,7 @@ export default function ProdukPurchaseCatalog() {
     );
   }
 
-  // 4. Sort
+  // 5. Sort
   dataProduk.sort((a, b) => {
     if (activeChip === 'Rekomendasi') {
       return (parseInt(b.orders) || 0) - (parseInt(a.orders) || 0);
@@ -74,7 +116,7 @@ export default function ProdukPurchaseCatalog() {
     return 0;
   });
 
-  // 5. Pagination
+  // 6. Pagination
   const { currentPage, totalPages, totalItems, paginatedData, onPageChange } =
     usePagination(dataProduk, 9);
 

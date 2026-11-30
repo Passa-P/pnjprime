@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { ROUTES } from '@/constants/routes.constants';
 
 import RuanganDetailSkeleton from './RuanganDetailSkeleton';
@@ -67,34 +68,53 @@ export default function RuanganDetail() {
   const availabilityData = room.availabilityData || {};
 
   return (
-    <div className={`container ${styles.pageWrapper}`}>
-      <div className={styles.detailGrid}>
-        <div className={styles.leftColumn}>
-          {/* 👇 Gallery dari API */}
-          <ImageGallery
-            images={room.gallery || []}
-            videoLink={room.videoLink}
-            badges={[room.type]}
-          />
+    <>
+      <div className={styles.breadcrumb}>
+        <button
+          type="button"
+          className={styles.backButton}
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft size={17} strokeWidth={2} />
+          <span>Kembali</span>
+        </button>
 
-          <div className={styles.tabSection}>
-            <RuanganDetailTabs
-              description={description}
-              availabilityData={availabilityData}
-              reviewsStats={reviewsStats}
+        <span className={styles.breadcrumbSeparator}>/</span>
+
+        <span className={styles.breadcrumbCurrent}>
+          Peminjaman Ruangan
+        </span>
+      </div>
+      
+      <div className={`container ${styles.pageWrapper}`}>
+        <div className={styles.detailGrid}>
+          <div className={styles.leftColumn}>
+            {/* 👇 Gallery dari API */}
+            <ImageGallery
+              images={room.gallery || []}
+              videoLink={room.videoLink}
+              badges={[room.type]}
+            />
+
+            <div className={styles.tabSection}>
+              <RuanganDetailTabs
+                description={description}
+                availabilityData={availabilityData}
+                reviewsStats={reviewsStats}
+              />
+            </div>
+          </div>
+
+          <div className={styles.rightColumn}>
+            <RuanganDetailSummary
+              name={room.name}
+              price={room.price}
+              ruanganInfo={roomInfo}
+              onBooking={handleBooking}
             />
           </div>
         </div>
-
-        <div className={styles.rightColumn}>
-          <RuanganDetailSummary
-            name={room.name}
-            price={room.price}
-            ruanganInfo={roomInfo}
-            onBooking={handleBooking}
-          />
-        </div>
       </div>
-    </div>
+    </>
   );
 }
