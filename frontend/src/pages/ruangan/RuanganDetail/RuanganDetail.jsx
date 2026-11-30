@@ -18,6 +18,13 @@ export default function RuanganDetail() {
   const { item: room, loading, error } = useCatalogDetail(getRoomDetailApi, id);
 
   const handleBooking = () => {
+    try {
+      sessionStorage.removeItem(`booking-draft-${id}`);
+      sessionStorage.removeItem(`booking-step-${id}`);
+    } catch {
+      /* storage diblokir: abaikan */
+    }
+
     navigate(ROUTES.RUANGAN_BOOKING.replace(':id', id));
   };
 
