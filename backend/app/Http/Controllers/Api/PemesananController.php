@@ -109,7 +109,24 @@ class PemesananController extends Controller
         }
 
         if ($simpan) {
+            // Catat path file lama (hanya kolom file yang akan diganti)
+            $fileLama = [];
+            foreach ($simpan as $col => $val) {
+                if (str_starts_with($col, 'file_') && $user->{$col} && $user->{$col} !== $val) {
+                    $fileLama[] = $user->{$col};
+                }
+            }
+
             $user->forceFill($simpan)->save();
+
+            // Hapus file lama setelah yang baru tersimpan; gagal hapus tidak menggagalkan respons
+            foreach ($fileLama as $path) {
+                try {
+                    \Illuminate\Support\Facades\Storage::delete($path);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
         }
 
         return response()->json([
