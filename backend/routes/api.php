@@ -164,6 +164,8 @@ Route::middleware('auth:sanctum')->prefix('pengajuan-layanan')->group(function (
 Route::middleware('auth:sanctum')->prefix('pemesan')->group(function () {
     Route::get('/profil', [PemesananController::class, 'profil']);
     Route::post('/dokumen', [PemesananController::class, 'simpanDokumen']);
+    Route::get('/dokumen/{jenis}', [PemesananController::class, 'lihatDokumen'])
+        ->whereIn('jenis', ['ktp', 'npwp']);
 });
 
 Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU,Direktur'])->prefix('admin/pengajuan-layanan')->group(function () {

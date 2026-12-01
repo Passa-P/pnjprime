@@ -113,4 +113,23 @@ class PemesananController extends Controller
             'kolom_tidak_ada'  => $tidakTersimpan,
         ]);
     }
+
+    /**
+     * Alirkan file KTP/NPWP milik user yang login (disk private).
+     * User hanya bisa membuka file miliknya sendiri.
+     */
+    public function lihatDokumen(Request $request, string $jenis)
+    {
+        abort_unless(in_array($jenis, ['ktp', 'npwp'], true), 404);
+
+        $path = $this->nilai($request->user(), 'file_' . $jenis);
+
+        abort_if(
+            empty($path) || !\Illuminate\Support\Facades\Storage::exists($path),
+            404,
+            'File tidak ditemukan.'
+        );
+
+        return \Illuminate\Support\Facades\Storage::response($path);
+    }
 }

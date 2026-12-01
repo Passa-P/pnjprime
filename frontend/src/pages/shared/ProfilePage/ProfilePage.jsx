@@ -111,8 +111,23 @@ export default function ProfilePage() {
       if (profilRes.status === 'fulfilled') {
         const data = profilRes.value.data?.data ?? {};
         setProfil(data);
-        const docs = data.dokumen ?? data.documents ?? data.dokumens ?? [];
-        setDocuments(Array.isArray(docs) ? docs.map(mapDocument) : []);
+        const dok = data.dokumen ?? {};
+        const rows = [
+          { id: 'ktp', name: 'KTP', number: dok.no_ktp, has: dok.has_file_ktp },
+          { id: 'npwp', name: 'NPWP', number: dok.no_npwp, has: dok.has_file_npwp },
+        ];
+        setDocuments(
+          rows
+            .filter((r) => r.number || r.has)
+            .map((r) => ({
+              id: r.id,
+              name: r.name,
+              docNumber: r.number || '-',
+              status: r.has ? 'Tersedia' : 'Belum ada file',
+              fileAvailable: Boolean(r.has),
+              fileUrl: r.has ? `/pemesan/dokumen/${r.id}` : null,
+            }))
+        );
       } else {
         console.error(
           'Gagal memuat profil:',
@@ -157,9 +172,9 @@ export default function ProfilePage() {
     avatar: source.avatar ? getMediaUrl({ url_file: source.avatar }) || avatarImg : avatarImg,
     userCategory: pick(source, ['userCategory', 'kategori_user'], 'eksternal'),
     userType: pick(source, ['tipe_pemesan', 'userType']),
-    identityNumber: pick(source, ['no_ktp', 'identityNumber']),
+    identityNumber: pick(profil?.dokumen, ['no_ktp'], pick(source, ['no_ktp', 'identityNumber'])),
     address: pick(source, ['alamat', 'address']),
-    npwpNumber: pick(source, ['no_npwp', 'npwpNumber']),
+    npwpNumber: pick(profil?.dokumen, ['no_npwp'], pick(source, ['no_npwp', 'npwpNumber'])),
   };
 
   const isCivitas = profileData.userCategory === 'civitas_pnj';
