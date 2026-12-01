@@ -23,6 +23,7 @@ function normalizeUser(apiUser, permissions = {}) {
     name: apiUser.nama_user ?? apiUser.nama ?? '',
     email: apiUser.email,
     jurusan: apiUser.jurusan ?? null,
+    nimNip: apiUser.nim_nip ?? '',
     noTelp: apiUser.no_telp ?? '',
     alamat: apiUser.alamat ?? '', // 👈 INI HARUS ADA
     noKtp: apiUser.no_ktp ?? '',
@@ -131,8 +132,9 @@ export default function AuthProvider({ children }) {
       isLoading,
       login,
       logout,
+      refreshUser: fetchUserProfile,
     }),
-    [user, isLoading, login, logout]
+    [user, isLoading, login, logout, fetchUserProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

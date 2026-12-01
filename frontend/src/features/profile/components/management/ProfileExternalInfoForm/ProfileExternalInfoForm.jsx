@@ -7,12 +7,15 @@ import Textarea from '@/components/ui/Textarea/Textarea';
 import Alert from '@/components/ui/Alert/Alert';
 
 import apiClient from '@/lib/apiClient';
+import useAuth from '@/features/auth/hooks/useAuth';
 import useForm from '@/hooks/useForm';
 import { validateKtpNumber, validateNpwpNumber } from '@/utils/validators';
 
 import styles from './ProfileExternalInfoForm.module.css';
 
 export default function ProfileExternalInfoForm({ profileData }) {
+  const { refreshUser } = useAuth();
+
   const initialValues = {
     identityNumber: profileData?.identityNumber || '',
     address: profileData?.address || '',
@@ -66,6 +69,7 @@ export default function ProfileExternalInfoForm({ profileData }) {
       });
 
       setSuccessMessage('Informasi eksternal berhasil diperbarui.');
+      refreshUser().catch(() => {});
     } catch (err) {
       setError(
         err.response?.data?.errors

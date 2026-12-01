@@ -6,6 +6,7 @@ import Input from '@/components/ui/Input/Input';
 import Alert from '@/components/ui/Alert/Alert';
 
 import apiClient from '@/lib/apiClient';
+import useAuth from '@/features/auth/hooks/useAuth';
 import useForm from '@/hooks/useForm';
 import { validatePhone } from '@/utils/validators';
 
@@ -16,6 +17,7 @@ const validators = {
 };
 
 export default function ProfileInfoForm({ profileData }) {
+  const { refreshUser } = useAuth();
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -56,6 +58,7 @@ export default function ProfileInfoForm({ profileData }) {
       });
 
       setSuccessMessage('Informasi profil berhasil diperbarui.');
+      refreshUser().catch(() => {});
     } catch (err) {
       setError(
         err.response?.data?.errors
