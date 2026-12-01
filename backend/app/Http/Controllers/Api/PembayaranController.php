@@ -203,6 +203,19 @@ class PembayaranController extends Controller
             ], 403);
         }
 
+        // Booking ruangan, produk sewa, dan custom: bayar hanya setelah admin meng-acc
+        $accDulu = $pengajuan->detailRuangans()->exists()
+            || $pengajuan->detailProduks()->whereHas('produk', fn ($q) => $q
+                ->where('tipe_transaksi', 'sewa')
+                ->orWhere('status_ketersediaan', 'ilike', '%custom%'))->exists();
+
+        if ($accDulu && !in_array($pengajuan->status_pengajuan, ['Disetujui', 'Pembayaran Ditolak'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pembayaran hanya dapat dilakukan setelah pesanan disetujui admin.',
+            ], 422);
+        }
+
         $metode = MetodePembayaran::find($validated['id_metode_pembayaran']);
         $isGateway = $metode && $metode->kategori === 'payment_gateway';
 
@@ -237,9 +250,11 @@ class PembayaranController extends Controller
             if ($isGateway) {
                 $pembayaran->status_verifikasi = 'Lunas';
                 $pembayaran->tanggal_veifikasi = now()->toDateString();
-                $pengajuan->update([
-                    'status_pengajuan' => 'Diproses',
-                ]);
+                // Purchase bayar-dulu tetap "Menunggu Verifikasi" supaya admin masih meng-acc.
+                // Pesanan acc-dulu (sudah Disetujui) lanjut ke Diproses.
+                if ($pengajuan->status_pengajuan === 'Disetujui') {
+                    $pengajuan->update(['status_pengajuan' => 'Diproses']);
+                }
             } else {
                 $pembayaran->status_verifikasi = 'Menunggu Verifikasi';
                 $pengajuan->update([
@@ -315,6 +330,13 @@ class PembayaranController extends Controller
                 'success' => false,
                 'message' => 'Data pembayaran tidak ditemukan.',
             ], 404);
+        }
+
+        if ($pembayaran->status_verifikasi !== 'Menunggu Verifikasi') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya pembayaran yang menunggu verifikasi yang dapat diproses.',
+            ], 422);
         }
 
         $validated = $request->validate([
@@ -485,7 +507,10 @@ class PembayaranController extends Controller
                     'bukti_pembayaran'  => 'PAYMENT-GATEWAY-MIDTRANS',
                 ]);
                 
-                if ($pembayaran->pengajuanLayanan) {
+                // Purchase bayar-dulu tetap "Menunggu Verifikasi" supaya admin masih meng-acc.
+                // Pesanan acc-dulu (sudah Disetujui) lanjut ke Diproses.
+                if ($pembayaran->pengajuanLayanan
+                    && $pembayaran->pengajuanLayanan->status_pengajuan === 'Disetujui') {
                     $pembayaran->pengajuanLayanan->update([
                         'status_pengajuan' => 'Diproses',
                     ]);

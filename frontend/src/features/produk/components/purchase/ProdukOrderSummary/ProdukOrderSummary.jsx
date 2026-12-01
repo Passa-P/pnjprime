@@ -23,6 +23,7 @@ export default function ProdukOrderSummary({
   showPromo,
   onNext,
   onFinishOrder,
+  canFinish = false,
   isSubmitting,
   isCustom = false,
   isAdmin = false,
@@ -159,13 +160,15 @@ export default function ProdukOrderSummary({
           {/* Customer + Custom + Approved */}
           {!isAdmin && bookingStatus === 'approved' && (
             <div className={styles.customActions}>
-              <Button
-                variant="yellowDarkText"
-                className={styles.nextBtn}
-                onClick={onFinishOrder}
-              >
-                Selesaikan Pesanan <CheckCircle2 size={16} />
-              </Button>
+              {canFinish && (
+                <Button
+                  variant="yellowDarkText"
+                  className={styles.nextBtn}
+                  onClick={onFinishOrder}
+                >
+                  Selesaikan Pesanan <CheckCircle2 size={16} />
+                </Button>
+              )}
 
               <Button
                 variant="outlineYellowDarkText"
@@ -305,13 +308,15 @@ export default function ProdukOrderSummary({
           {!isAdmin && bookingStatus === 'approved' && (
             <div className={styles.customActions}>
               <hr className={styles.divider} />
-              <Button
-                variant="yellowDarkText"
-                className={styles.nextBtn}
-                onClick={onFinishOrder}
-              >
-                Selesaikan Pesanan <CheckCircle2 size={16} />
-              </Button>
+              {canFinish && (
+                <Button
+                  variant="yellowDarkText"
+                  className={styles.nextBtn}
+                  onClick={onFinishOrder}
+                >
+                  Selesaikan Pesanan <CheckCircle2 size={16} />
+                </Button>
+              )}
 
               <Button
                 variant="outlineYellowDarkText"

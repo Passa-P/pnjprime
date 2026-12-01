@@ -27,11 +27,21 @@ const toFileUrl = (path) =>
       ? path
       : `${API_ORIGIN}${path}`;
 
+const PAYMENT_STATUS_LABEL = {
+  Lunas: 'Terverifikasi / Lunas',
+  'Menunggu Pembayaran': 'Menunggu Pembayaran',
+  'Menunggu Verifikasi': 'Menunggu Verifikasi Admin',
+  Ditolak: 'Ditolak',
+  Dibatalkan: 'Dibatalkan',
+};
+
 export default function OrderStep3Success({
   idPengajuan,
   orderDetails: orderDetailsProps = {},
   paymentProof,
   bookingStatus,
+  paymentStatus,
+  cancelServerError = '',
   onCheckOrder,
   onCancelOrder,
   isAdmin = false,
@@ -238,7 +248,9 @@ export default function OrderStep3Success({
                 <Landmark size={16} className={styles.metaIcon} />
                 {orderDetails.paymentMethod}
               </div>
-              <span className={styles.statusText}>Status: Terverifikasi / Lunas</span>
+              <span className={styles.statusText}>
+                Status: {PAYMENT_STATUS_LABEL[paymentStatus] ?? '-'}
+              </span>
             </div>
           )}
 
@@ -354,7 +366,9 @@ export default function OrderStep3Success({
                     ? 'Pesanan sedang menunggu verifikasi admin dan akan segera diproses.'
                     : bookingStatus === 'approved'
                       ? 'Pesanan telah disetujui admin, cek pesanan segera.'
-                      : 'Pembayaran berhasil, pesanan sedang menunggu persetujuan dan segera diproses.'}
+                      : paymentStatus === 'Lunas'
+                        ? 'Pembayaran berhasil, pesanan sedang menunggu persetujuan dan segera diproses.'
+                        : 'Pesanan belum dibayar.'}
               </p>
             </div>
           </div>
@@ -368,7 +382,7 @@ export default function OrderStep3Success({
               value={cancelReason}
               onChange={(e) => { setCancelReason(e.target.value); if (e.target.value.trim()) setCancelError(''); }}
               className={styles.inputWrapper}
-              error={cancelError}
+              error={cancelError || cancelServerError}
             />
           </div>
         )}

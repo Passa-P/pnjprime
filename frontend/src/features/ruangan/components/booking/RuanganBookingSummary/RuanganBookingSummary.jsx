@@ -16,6 +16,7 @@ export default function RuanganBookingSummary({
   isAdmin = false,
   onSubmitRating,
   onFinishOrder,
+  isPaid = false,
   onBack,
 }) {
   const [rating, setRating] = useState(0);
@@ -89,7 +90,7 @@ export default function RuanganBookingSummary({
       </div>
 
       {/* Paid */}
-      {!isAdmin && bookingStatus === 'paid' && (
+      {!isAdmin && bookingStatus === 'approved' && isPaid && (
         <div className={styles.customActions}>
           <hr className={styles.divider} />
 

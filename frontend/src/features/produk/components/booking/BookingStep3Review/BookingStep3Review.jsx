@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Package2, FileText, SquarePen, Info, ChevronLeft, ChevronRight,
-  Megaphone, XCircle, CheckCircle2, Clock, ClockFading, Copy, Landmark,
+  Megaphone, XCircle, CheckCircle2, Clock, ClockFading, Copy, Landmark, Download,
 } from 'lucide-react';
 import { FaCircleCheck, FaCircleXmark } from 'react-icons/fa6';
 
@@ -18,12 +18,27 @@ import styles from './BookingStep3Review.module.css';
 import { getManualPaymentMethodsApi } from '@/features/catalog/services/paymentService';
 
 const formatRupiah = (value) => `Rp${new Intl.NumberFormat('id-ID').format(Number(value) || 0)}`;
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
+const toFileUrl = (path) =>
+  !path ? null : /^https?:/.test(path) ? path : `${API_ORIGIN}${path}`;
+
+const getFileInfo = (path) => {
+  const name = (path || '').split('/').pop() || 'bukti-pembayaran';
+  const ext = (name.split('.').pop() || '').toUpperCase();
+  return { name, ext, isImage: /^(PNG|JPG|JPEG|GIF|WEBP)$/.test(ext) };
+};
 
 export default function BookingStep3Review({
   produk,
   formData = {},
   bookingResult = null, 
   paymentProof,
+  onSubmitPayment,
+  isSubmittingPayment = false,
+  paymentError = '',
+  proofUrl = null,
+  onVerifyPayment,
+  // onFinish,
   onUploadProof,
   bookingStatus = 'review', 
   onGoToStep,
@@ -97,6 +112,7 @@ export default function BookingStep3Review({
   };
 
   const isSubmitted = bookingStatus !== 'review';
+  const isPaid = bookingResult?.pembayaran?.status_verifikasi === 'Lunas';
   
   // Tampilkan form review kalau statusnya 'review' ATAU (Admin dan status 'pending')
   const showReviewCard = ['pending', 'review'].includes(bookingStatus);
@@ -301,14 +317,20 @@ export default function BookingStep3Review({
           {bookingStatus !== 'cancelled' && <div className={styles.badgeSuccess}>BOOKINGAN BERHASIL DIKIRIM</div>}
           <h2 className={styles.heroTitle}>{bookingStatus === 'cancelled' ? 'Pesanan di Batalkan' : 'Pesanan Berhasil Dibuat!'}</h2>
           <p className={styles.heroSubtitle}>
-            {bookingStatus === 'cancelled' ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah di Batalkan.' : 'Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu persetujuan serta konfirmasi dari admin.'}
+            {bookingStatus === 'cancelled'
+              ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah di Batalkan.'
+              : bookingStatus === 'finished'
+                ? 'Terima kasih, pesanan Anda telah selesai.'
+              : bookingStatus === 'verifying'
+                ? 'Bukti pembayaran Anda sudah diterima dan sedang diverifikasi oleh admin.'
+                : 'Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu persetujuan serta konfirmasi dari admin.'}
           </p>
 
           <div className={styles.gridSummaryContainer}>
             <div className={styles.summaryGridBox}>
                 <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>NOMOR BOOKINGAN</span>
-                {bookingStatus === 'approved' || bookingStatus === 'pending' ? (
+                {['approved', 'pending', 'verifying', 'finished'].includes(bookingStatus) ? (
                   <div className={styles.copyRow}>
                     <strong className={styles.summaryValueTitle}>
                       {nomorBooking || '-'}
@@ -328,7 +350,13 @@ export default function BookingStep3Review({
                 {bookingStatus === 'cancelled' ? (
                   <div className={styles.statusApprovalBadge}><XCircle size={14} /> Di Batalkan Admin</div>
                 ) : bookingStatus === 'approved' ? (
-                  <div className={styles.statusApprovalBadge}><CheckCircle2 size={14} /> Telah Disetujui Oleh Admin</div>
+                  <div className={styles.statusApprovalBadge}>
+                    <CheckCircle2 size={14} /> {isPaid ? 'Pembayaran Lunas, Pesanan Diproses' : 'Telah Disetujui Oleh Admin'}
+                  </div>
+                ) : bookingStatus === 'finished' ? (
+                  <div className={styles.statusApprovalBadge}><CheckCircle2 size={14} /> Pesanan Selesai</div>
+                ) : bookingStatus === 'verifying' ? (
+                  <div className={styles.statusApprovalBadge}><ClockFading size={16} /> Verifikasi Pembayaran</div>
                 ) : (
                   <div className={styles.statusApprovalBadge}><ClockFading size={16} /> Menunggu Konfirmasi</div>
                 )}
@@ -350,9 +378,75 @@ export default function BookingStep3Review({
            </div>
          </div>
       )}
+      {/* 3b. Bukti sudah dikirim, menunggu verifikasi admin */}
+      {bookingStatus === 'verifying' && (
+        <Card variant="noBorder" className={styles.paymentCard} style={{ marginTop: '2rem' }}>
+          <div className={styles.submittedInfoCard}>
+            <div className={styles.submittedInfoIconBox}><Megaphone size={18} /></div>
+            <div className={styles.submittedInfoText}>
+              <h4>Informasi</h4>
+              <p>Bukti pembayaran sudah diterima. Admin sedang memverifikasi pembayaran Anda.</p>
+            </div>
+          </div>
+
+          <div className={styles.instructionBox}>
+            <span className={styles.instructionTitle}>Bukti Pembayaran</span>
+            {toFileUrl(proofUrl) ? (() => {
+              const url = toFileUrl(proofUrl);
+              const { name, ext, isImage } = getFileInfo(proofUrl);
+              return (
+                <>
+                  {isImage && (
+                    <a href={url} target="_blank" rel="noreferrer">
+                      <img
+                        src={url}
+                        alt="Bukti pembayaran"
+                        style={{ maxWidth: 280, width: '100%', height: 'auto', display: 'block', margin: '8px 0 12px', borderRadius: 8 }}
+                      />
+                    </a>
+                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, border: '1px solid #E5E7EB', borderRadius: 12, maxWidth: 300, background: '#fff' }}>
+                    <span style={{ padding: '10px 8px', borderRadius: 8, background: '#F9FAFB', color: '#EF4444', fontWeight: 700, fontSize: 12 }}>{ext || 'FILE'}</span>
+                    <span style={{ flex: 1, fontWeight: 600, fontSize: 13, wordBreak: 'break-all' }}>{name}</span>
+                    <a href={url} target="_blank" rel="noreferrer" download={name} title="Unduh"
+                       style={{ width: 32, height: 32, borderRadius: '50%', background: '#F3F4F6', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#374151' }}>
+                      <Download size={16} />
+                    </a>
+                  </div>
+                </>
+              );
+            })() : (
+              <p className={styles.instructionText}>Bukti tidak tersedia.</p>
+            )}
+          </div>
+
+          {isAdmin && onVerifyPayment && (
+            <div className={styles.navigationRow}>
+              <Button variant="red" onClick={() => onVerifyPayment('Ditolak')} disabled={isSubmitting}>
+                Tolak Pembayaran
+              </Button>
+              <Button variant="yellowDarkText" onClick={() => onVerifyPayment('Lunas')} disabled={isSubmitting}>
+                Verifikasi Lunas
+              </Button>
+            </div>
+          )}
+        </Card>
+      )}
 
       {/* 4. CARD PEMBAYARAN (DARI DATABASE) */}
-      {bookingStatus === 'approved' && !isAdmin && (
+      {bookingStatus === 'approved' && !isAdmin && isPaid && (
+        <Card variant="noBorder" className={styles.paymentCard} style={{ marginTop: '2rem' }}>
+          <div className={styles.submittedInfoCard}>
+            <div className={styles.submittedInfoIconBox}><CheckCircle2 size={18} /></div>
+            <div className={styles.submittedInfoText}>
+              <h4>Pembayaran Lunas</h4>
+              <p>Pembayaran Anda sudah diverifikasi admin. Pesanan sedang diproses.</p>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {bookingStatus === 'approved' && !isAdmin && !isPaid && (
         <Card variant="noBorder" className={styles.paymentCard} style={{ marginTop: '2rem' }}>
           <div className={styles.submittedInfoCard}>
             <div className={styles.submittedInfoIconBox}><Megaphone size={18} /></div>
@@ -414,12 +508,17 @@ export default function BookingStep3Review({
             />
           </div>
 
+          {paymentError && <p style={{ color: '#DC2626', fontSize: 13 }}>{paymentError}</p>}
           <div className={styles.navigationRow}>
             <Button variant="outlineYellowDarkText" className={styles.backBtn} onClick={onPrev}>
               <ChevronLeft size={16} /> Kembali
             </Button>
-            <Button variant="yellowDarkText" disabled={!paymentProof}>
-              Konfirmasi Pesanan <ChevronRight size={16} />
+            <Button
+              variant="yellowDarkText"
+              onClick={onSubmitPayment}
+              disabled={!paymentProof || isSubmittingPayment}
+            >
+              {isSubmittingPayment ? 'Mengirim...' : 'Konfirmasi Pesanan'} <ChevronRight size={16} />
             </Button>
           </div>
         </Card>

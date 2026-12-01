@@ -40,6 +40,12 @@ export async function verifikasiPengajuanApi(id, payload) {
   return data;
 }
 
+// Customer menyelesaikan pesanannya sendiri
+export async function selesaikanPengajuanApi(id) {
+  const { data } = await apiClient.patch(`/pengajuan-layanan/${id}/selesai`);
+  return data;
+}
+
 export async function getPengajuanDetailApi(id) {
   const { data } = await apiClient.get(`/pengajuan-layanan/${id}`);
   return data.data;

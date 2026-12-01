@@ -27,12 +27,16 @@ const ORDER_FLOW_CONFIG = {
     stepMapping: {
       pending: 3,
       approved: 3,
+      verifying: 3,
+      rejected_payment: 3,
       cancelled: 3,
       completed: 3,
     },
     statusMapping: {
       pending: 'pending',
       approved: 'approved',
+      verifying: 'verifying',
+      rejected_payment: 'approved',
       cancelled: 'cancelled',
       completed: 'approved',
     },
@@ -44,12 +48,16 @@ const ORDER_FLOW_CONFIG = {
     stepMapping: {
       pending: 4,
       approved: 4,
+      verifying: 4,
+      rejected_payment: 4,
       cancelled: 4,
       completed: 4,
     },
     statusMapping: {
       pending: 'pending',
       approved: 'approved',
+      verifying: 'verifying',
+      rejected_payment: 'approved',
       cancelled: 'cancelled',
       completed: 'approved',
     },

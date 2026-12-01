@@ -12,6 +12,8 @@ export default function ProdukBookingSummary({
   bookingStatus = 'review',
   onSubmitRating,
   onFinishOrder,
+  isPaid = false,
+  isAdmin = false,
   onBack,
 }) {
   const [rating, setRating] = useState(0);
@@ -67,7 +69,7 @@ export default function ProdukBookingSummary({
       </div>
 
       {/* Paid */}
-      {bookingStatus === 'paid' && (
+      {!isAdmin && bookingStatus === 'approved' && isPaid && (
         <div className={styles.customActions}>
           <hr className={styles.divider} />
 

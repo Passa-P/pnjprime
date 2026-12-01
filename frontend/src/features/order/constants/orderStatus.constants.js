@@ -14,6 +14,17 @@ export const ORDER_STATUS_CONFIG = {
     variant: 'success',
     icon: VscCircleFilled,
   },
+  verifying: {
+    label: 'Verifikasi Pembayaran',
+    variant: 'warning',
+    icon: Clock,
+    iconColor: '#E17100',
+  },
+  rejected_payment: {
+    label: 'Pembayaran Ditolak',
+    variant: 'danger',
+    icon: X,
+  },
   completed: {
     label: 'Selesai',
     variant: 'muted',
@@ -33,6 +44,12 @@ export const PAYMENT_STATUS_CONFIG = {
   },
   waiting: {
     label: 'Menunggu Pembayaran',
+    variant: 'warning',
+    icon: Clock,
+    iconColor: '#E17100',
+  },
+  verifying: {
+    label: 'Menunggu Verifikasi',
     variant: 'warning',
     icon: Clock,
     iconColor: '#E17100',
