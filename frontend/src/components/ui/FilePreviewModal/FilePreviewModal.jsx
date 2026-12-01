@@ -58,9 +58,11 @@ export default function FilePreviewModal({ open, nama, fetchFile, onDownload, on
         <div className={styles.header}>
           <h3 className={styles.title}>{nama}</h3>
           <div className={styles.actions}>
-            <button type="button" className={styles.iconBtn} onClick={onDownload} aria-label="Unduh">
-              <Download size={18} />
-            </button>
+            {onDownload && (
+              <button type="button" className={styles.iconBtn} onClick={onDownload} aria-label="Unduh">
+                <Download size={18} />
+              </button>
+            )}
             <button type="button" className={styles.iconBtn} onClick={onClose} aria-label="Tutup">
               <X size={18} />
             </button>

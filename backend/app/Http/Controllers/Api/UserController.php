@@ -93,6 +93,25 @@ class UserController extends Controller
     }
 
     /**
+     * Alirkan file KTP/NPWP milik user tertentu (disk private). Hanya Super Admin.
+     */
+    public function lihatDokumen($id, string $jenis)
+    {
+        abort_unless(in_array($jenis, ['ktp', 'npwp'], true), 404);
+
+        $user = User::findOrFail($id);
+        $path = $user->{'file_' . $jenis};
+
+        abort_if(
+            empty($path) || !\Illuminate\Support\Facades\Storage::exists($path),
+            404,
+            'File tidak ditemukan.'
+        );
+
+        return \Illuminate\Support\Facades\Storage::response($path);
+    }
+
+    /**
      * UC-18: Mendaftarkan Akun Pegawai / Admin Baru (Super Admin)
      */
     public function store(Request $request)

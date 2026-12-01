@@ -232,6 +232,7 @@ Route::middleware(['auth:sanctum', 'role:Super Admin'])->prefix('admin')->group(
     Route::get('/users', [UserController::class, 'index'])->middleware('permission:USER_VIEW');
     Route::post('/users', [UserController::class, 'store'])->middleware('permission:USER_CREATE,tambah');
     Route::get('/users/{id}', [UserController::class, 'show'])->middleware('permission:USER_VIEW');
+    Route::get('/users/{id}/dokumen/{jenis}', [UserController::class, 'lihatDokumen'])->middleware('permission:USER_VIEW');
     Route::put('/users/{id}', [UserController::class, 'update'])->middleware('permission:USER_EDIT,ubah');
     Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->middleware('permission:USER_EDIT,ubah');
     Route::delete('/users/{id}', [UserController::class, 'destroy'])->middleware('permission:USER_DELETE,hapus');

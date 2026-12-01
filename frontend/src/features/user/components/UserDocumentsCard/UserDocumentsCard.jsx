@@ -34,9 +34,20 @@ export default function UserDocumentsCard({ documents = [], updatedAt = '' }) {
                 <Badge variant="success" className={styles.badgeSuccess}>
                   {doc.status}
                 </Badge>
-                <a href={doc.downloadUrl || '#'} className={styles.downloadLink}>
-                  Download
-                </a>
+                {doc.onView ? (
+                  <button
+                    type="button"
+                    className={styles.downloadLink}
+                    onClick={doc.onView}
+                    disabled={!doc.fileAvailable}
+                  >
+                    Lihat
+                  </button>
+                ) : (
+                  <a href={doc.downloadUrl || '#'} className={styles.downloadLink}>
+                    Download
+                  </a>
+                )}
               </div>
             </div>
           ))
