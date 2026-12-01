@@ -34,6 +34,8 @@ export default function FilePreviewModal({ open, nama, fetchFile, onDownload, on
     return () => {
       cancelled = true;
       if (objectUrl) window.URL.revokeObjectURL(objectUrl);
+      setUrl('');
+      setTipe('');
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);

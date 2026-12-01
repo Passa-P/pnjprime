@@ -246,9 +246,9 @@ class AuthController extends Controller
                     'no_telp'   => $user->no_telp,
                     'alamat'    => $user->alamat,
                     'no_ktp'    => $user->no_ktp,
-                    'foto_ktp'  => $user->foto_ktp,   // ✅ BARU
+                    'foto_ktp'  => $user->file_ktp ?: $user->foto_ktp,
                     'no_npwp'   => $user->no_npwp,
-                    'foto_npwp' => $user->foto_npwp,  // ✅ BARU
+                    'foto_npwp' => $user->file_npwp ?: $user->foto_npwp,
                     'status'    => $user->status,
                     'created_at' => $user->created_at,
                     'role'      => $user->role ? $user->role->nama_role : null,

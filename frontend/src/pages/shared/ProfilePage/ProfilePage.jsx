@@ -101,10 +101,13 @@ export default function ProfilePage() {
   const loadData = () => {
     let alive = true;
 
+    // /profil/aktivitas hanya untuk staff; Customer akan 403
+    const isStaff = Boolean(user?.role) && user.role !== 'customer';
+
     Promise.allSettled([
       apiClient.get('/pemesan/profil'),
       getMyOrdersApi(),
-      apiClient.get('/profil/aktivitas'),
+      isStaff ? apiClient.get('/profil/aktivitas') : Promise.resolve(null),
     ]).then(([profilRes, ordersRes, logRes]) => {
       if (!alive) return;
 
@@ -141,7 +144,7 @@ export default function ProfilePage() {
           ? ordersRes.value.slice(0, 5).map(mapActivity)
           : [];
       const fromLog =
-        logRes.status === 'fulfilled'
+        logRes.status === 'fulfilled' && logRes.value
           ? (logRes.value.data?.data ?? []).map(mapStaffActivity)
           : [];
 
