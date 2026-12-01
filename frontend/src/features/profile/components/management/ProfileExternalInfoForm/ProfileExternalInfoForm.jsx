@@ -6,6 +6,7 @@ import Input from '@/components/ui/Input/Input';
 import Textarea from '@/components/ui/Textarea/Textarea';
 import Alert from '@/components/ui/Alert/Alert';
 
+import apiClient from '@/lib/apiClient';
 import useForm from '@/hooks/useForm';
 import { validateKtpNumber, validateNpwpNumber } from '@/utils/validators';
 
@@ -13,16 +14,18 @@ import styles from './ProfileExternalInfoForm.module.css';
 
 export default function ProfileExternalInfoForm({ profileData }) {
   const initialValues = {
-    userType: profileData?.userType || 'Individual',
-    identityNumber: profileData?.identityNumber || '224221123',
-    address: profileData?.address || 'Jl.Keramat',
-    npwpNumber: profileData?.npwpNumber || '224221123',
+    identityNumber: profileData?.identityNumber || '',
+    address: profileData?.address || '',
+    npwpNumber: profileData?.npwpNumber || '',
   };
 
+  // Kosong = belum punya, tidak divalidasi
   const validators = {
-    identityNumber: (data) => validateKtpNumber(data.identityNumber),
+    identityNumber: (data) =>
+      data.identityNumber ? validateKtpNumber(data.identityNumber) : '',
 
-    npwpNumber: (data) => validateNpwpNumber(data.npwpNumber),
+    npwpNumber: (data) =>
+      data.npwpNumber ? validateNpwpNumber(data.npwpNumber) : '',
   };
 
   const { formData, errors, handleChange, handleBlur, validate } = useForm(
@@ -56,12 +59,20 @@ export default function ProfileExternalInfoForm({ profileData }) {
     setIsSubmitting(true);
 
     try {
-      // TODO: Integrasi API update informasi eksternal
-      console.log('Update Informasi Eksternal Data:', formData);
+      await apiClient.put('/auth/profil', {
+        no_ktp: formData.identityNumber,
+        alamat: formData.address,
+        no_npwp: formData.npwpNumber,
+      });
 
       setSuccessMessage('Informasi eksternal berhasil diperbarui.');
     } catch (err) {
-      setError('Gagal memperbarui informasi eksternal. Silakan coba kembali.');
+      setError(
+        err.response?.data?.errors
+          ? Object.values(err.response.data.errors).flat()[0]
+          : err.response?.data?.message ||
+              'Gagal memperbarui informasi eksternal. Silakan coba kembali.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -72,15 +83,7 @@ export default function ProfileExternalInfoForm({ profileData }) {
       <h2 className={styles.sectionTitle}>Informasi Eksternal</h2>
 
       <form onSubmit={handleSubmit} className={styles.formGroup} noValidate>
-        <div className={styles.gridTwoCols}>
-          <Input
-            label="Tipe User"
-            name="userType"
-            value={formData.userType}
-            disabled
-            hint="Tidak dapat diubah"
-          />
-
+        <div className={styles.fullWidth}>
           <Input
             label="Nomor KTP"
             name="identityNumber"

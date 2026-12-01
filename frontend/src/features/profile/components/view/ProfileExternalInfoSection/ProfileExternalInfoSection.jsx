@@ -22,28 +22,28 @@ export default function ProfileExternalInfoSection({ profileData }) {
         <div className={styles.infoItem}>
           <span className={styles.infoLabel}>Tipe User</span>
           <span className={styles.infoValue}>
-            {profileData?.userType || 'Individual'}
+            {profileData?.userType || '-'}
           </span>
         </div>
 
         <div className={styles.infoItem}>
           <span className={styles.infoLabel}>Nomor KTP</span>
           <span className={styles.infoValue}>
-            {profileData?.identityNumber || '5555555'}
+            {profileData?.identityNumber || '-'}
           </span>
         </div>
 
         <div className={styles.infoItem}>
           <span className={styles.infoLabel}>Alamat Pribadi</span>
           <span className={styles.infoValue}>
-            {profileData?.address || 'Jl. Keramat'}
+            {profileData?.address || '-'}
           </span>
         </div>
 
         <div className={styles.infoItem}>
           <span className={styles.infoLabel}>Nomor NPWP</span>
           <span className={styles.infoValue}>
-            {profileData?.npwpNumber || '5555555'}
+            {profileData?.npwpNumber || '-'}
           </span>
         </div>
       </div>

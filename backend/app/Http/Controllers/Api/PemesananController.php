@@ -49,6 +49,11 @@ class PemesananController extends Controller
                 'nama'    => $user->nama_user,
                 'email'   => $user->email,
                 'no_telp' => $user->no_telp,
+                'role'    => optional($user->role)->nama_role,
+                'jurusan' => $user->jurusan,
+                'alamat'  => $user->alamat,
+                'nim_nip' => $user->nim_nip,
+                'created_at' => $user->created_at,
                 'dokumen' => [
                     'no_ktp'                  => $this->nilai($user, 'no_ktp'),
                     'has_file_ktp'            => !empty($this->nilai($user, 'file_ktp')),

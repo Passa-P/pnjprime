@@ -33,6 +33,12 @@ export default function UserDocumentsCard({ documents = [] }) {
     []
   );
 
+  // Dokumen diperbarui (misalnya setelah upload): buang preview lama
+  useEffect(() => {
+    setPreviews({});
+    setOpenId(null);
+  }, [documents]);
+
   const fetchBlob = async (doc) => {
     const res = await apiClient.get(doc.fileUrl, { responseType: 'blob' });
     return res.data;

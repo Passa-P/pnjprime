@@ -79,6 +79,7 @@ class AuthController extends Controller
             'alamat'    => 'nullable|string',
             'no_ktp'    => 'nullable|string|max:50|unique:user,no_ktp',
             'no_npwp'   => 'nullable|string|max:50|unique:user,no_npwp',
+            'nim_nip'   => 'nullable|string|max:30|unique:user,nim_nip',
         ]);
 
         // Role default saat registrasi adalah Customer
@@ -93,6 +94,7 @@ class AuthController extends Controller
             'alamat'    => $validated['alamat'] ?? null,
             'no_ktp'    => $validated['no_ktp'] ?? null,
             'no_npwp'   => $validated['no_npwp'] ?? null,
+            'nim_nip'   => $validated['nim_nip'] ?? null,
             'status'    => 'aktif',
         ]);
 
@@ -137,6 +139,7 @@ class AuthController extends Controller
             'alamat'    => 'nullable|string',
             'no_ktp'    => 'nullable|string|max:50|unique:user,no_ktp',
             'no_npwp'   => 'nullable|string|max:50|unique:user,no_npwp',
+            'nim_nip'   => 'nullable|string|max:30|unique:user,nim_nip',
         ]);
 
         $pengelolaRole = Role::where('nama_role', 'Admin Pengelola')->first();
@@ -151,6 +154,7 @@ class AuthController extends Controller
             'alamat'    => $validated['alamat'] ?? null,
             'no_ktp'    => $validated['no_ktp'] ?? null,
             'no_npwp'   => $validated['no_npwp'] ?? null,
+            'nim_nip'   => $validated['nim_nip'] ?? null,
             'status'    => 'menunggu_verifikasi', // Memerlukan verifikasi pimpinan RTPU
         ]);
 
@@ -170,6 +174,25 @@ class AuthController extends Controller
         ], 201);
     }
 
+        public function updateProfil(Request $request)
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'no_telp' => 'nullable|string|max:20',
+            'alamat'  => 'nullable|string|max:500',
+            'jurusan' => 'nullable|string|max:100',
+            'nim_nip' => 'nullable|string|max:30|unique:user,nim_nip,' . $user->id_user . ',id_user',
+            'no_ktp'  => 'nullable|string|max:32|unique:user,no_ktp,' . $user->id_user . ',id_user',
+            'no_npwp' => 'nullable|string|max:32|unique:user,no_npwp,' . $user->id_user . ',id_user',
+        ]);
+
+        // Hanya field di atas yang bisa diubah sendiri (email, role, status tidak)
+        $user->forceFill($validated)->save();
+
+        return $this->me($request);
+    }
+
     /**
      * Mengambil data profil user yang sedang login beserta izin/permissions
      */
@@ -185,6 +208,7 @@ class AuthController extends Controller
                     'nama_user' => $user->nama_user,
                     'email'     => $user->email,
                     'jurusan'   => $user->jurusan,
+                    'nim_nip'   => $user->nim_nip,
                     'no_telp'   => $user->no_telp,
                     'alamat'    => $user->alamat,
                     'no_ktp'    => $user->no_ktp,
@@ -192,6 +216,7 @@ class AuthController extends Controller
                     'no_npwp'   => $user->no_npwp,
                     'foto_npwp' => $user->foto_npwp,  // ✅ BARU
                     'status'    => $user->status,
+                    'created_at' => $user->created_at,
                     'role'      => $user->role ? $user->role->nama_role : null,
                 ],
                 'permissions' => $user->getPermissions(),

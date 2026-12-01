@@ -165,13 +165,14 @@ export default function ProfilePage() {
   const profileData = {
     fullName: pick(source, ['nama_user', 'name', 'nama']),
     email: pick(source, ['email']),
-    username: pick(source, ['username']),
+    // username: pick(source, ['username']),
     phone: pick(source, ['no_telp', 'noTelp', 'phone']),
-    nipNim: pick(source, ['nim', 'nip', 'nipNim']),
+    nipNim: pick(source, ['nim_nip', 'nim', 'nip', 'nipNim']),
+    jurusan: pick(source, ['jurusan']),
     joinedDate: formatJoinDate(source.created_at),
     avatar: source.avatar ? getMediaUrl({ url_file: source.avatar }) || avatarImg : avatarImg,
     userCategory: pick(source, ['userCategory', 'kategori_user'], 'eksternal'),
-    userType: pick(source, ['tipe_pemesan', 'userType']),
+    userType: pick(source, ['role']),
     identityNumber: pick(profil?.dokumen, ['no_ktp'], pick(source, ['no_ktp', 'identityNumber'])),
     address: pick(source, ['alamat', 'address']),
     npwpNumber: pick(profil?.dokumen, ['no_npwp'], pick(source, ['no_npwp', 'npwpNumber'])),
@@ -225,7 +226,7 @@ export default function ProfilePage() {
               className={`${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
               style={{ animationDelay: '0.7s' }}
             >
-              <UploadDocumentForm />
+              <UploadDocumentForm onUploaded={loadData} />
             </div>
           </div>
         )}
