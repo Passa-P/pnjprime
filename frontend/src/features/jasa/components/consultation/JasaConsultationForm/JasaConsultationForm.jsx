@@ -49,6 +49,9 @@ export default function JasaConsultationForm({
   status = 'pending',
   isAdmin = false,
   onFinishOrder,
+  readOnly = false,
+  initialData = null,
+  adminActions = null,
 }) {
   const [showErrorAlert, setShowErrorAlert] = useState(false);
 
@@ -88,7 +91,7 @@ export default function JasaConsultationForm({
     handleChange,
     handleBlur,
     validate,
-  } = useForm(initialValues, validators);
+  } = useForm({ ...initialValues, ...(initialData ?? {}) }, validators);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -106,6 +109,16 @@ export default function JasaConsultationForm({
 
   return (
     <form className={styles.formContainer} onSubmit={handleSubmit} noValidate>
+      <fieldset
+        disabled={readOnly}
+        style={{
+          display: 'contents',
+          border: 0,
+          padding: 0,
+          margin: 0,
+          pointerEvents: readOnly ? 'none' : undefined,
+        }}
+      >
       {/* Section 1: Informasi Institusi & PIC */}
       <Card className={styles.sectionCard} variant="noBorder">
         <div className={styles.sectionHeader}>
@@ -499,6 +512,8 @@ export default function JasaConsultationForm({
         </div>
       </Card>
 
+      </fieldset>
+
       {showErrorAlert && (
         <Alert type="error">
           Mohon periksa kembali formulir Anda. Pastikan semua field wajib telah
@@ -507,11 +522,13 @@ export default function JasaConsultationForm({
       )}
 
       <div className={styles.actionRow}>
-        <Button variant="outlineYellowDarkText" type="button" onClick={onBack}>
-          <ArrowLeft size={16} /> Kembali
-        </Button>
+        {!adminActions && (
+          <Button variant="outlineYellowDarkText" type="button" onClick={onBack}>
+            <ArrowLeft size={16} /> Kembali
+          </Button>
+        )}
 
-        {!isAdmin && status === 'pending' && (
+        {!readOnly && !isAdmin && status === 'pending' && (
           <Button variant="yellowDarkText" type="submit">
             <Check size={16} /> Kirim Permintaan Konsultasi
           </Button>
@@ -526,6 +543,8 @@ export default function JasaConsultationForm({
             <Check size={16} /> Selesaikan Pesanan
           </Button>
         )}
+
+        {adminActions}
 
         {status === 'finished' && (
           <Badge variant="success" size="large">

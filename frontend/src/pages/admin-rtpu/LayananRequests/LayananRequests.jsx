@@ -65,6 +65,13 @@ const mapRow = (item) => {
     schedule = `${formatDate(detail.tanggal_mulai)} - ${formatDate(detail.tanggal_selesai)}`;
     layananId = detail.id_ruangan;
     layananType = 'ruanganBooking';
+  } else if (item.jenis_pengajuan === 'Jasa' && item.detail_jasas?.length > 0) {
+    const detail = item.detail_jasas[0];
+    title = detail.jasa?.nama_jasa || 'Jasa';
+    schedule = `Diajukan ${formatDate(item.created_at)}`;
+    image = getMediaUrl(detail.jasa?.medias?.[0]) || produkImg;
+    layananId = detail.id_jasa;
+    layananType = 'jasa';
   }
 
   const isCustomOrder =
