@@ -70,7 +70,7 @@ export default function JasaCatalog() {
               className={`${styles.headerGroup} ${isInView ? 'slide-down' : ''}`}
             >
               <h2>Pelayanan Jasa</h2>
-              <p>Produk Unggulan dan Produk Disewakan</p>
+              <p>Layanan jasa konsultasi, desain, pelatihan, dan pengujian dari PNJ</p>
             </div>
 
             <p style={{ padding: '2rem', textAlign: 'center' }}>
@@ -120,7 +120,7 @@ export default function JasaCatalog() {
             className={`${styles.headerGroup} ${isInView ? 'slide-down' : ''}`}
           >
             <h2>Pelayanan Jasa</h2>
-            <p>Produk Unggulan dan Produk Disewakan</p>
+            <p>Layanan jasa konsultasi, desain, pelatihan, dan pengujian dari PNJ</p>
           </div>
 
           <div className={styles.jasaGrid}>
