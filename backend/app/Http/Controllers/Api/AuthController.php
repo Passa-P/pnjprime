@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
@@ -191,6 +192,39 @@ class AuthController extends Controller
         $user->forceFill($validated)->save();
 
         return $this->me($request);
+    }
+
+    /**
+     * Ubah password user yang sedang login
+     */
+    public function updatePassword(Request $request)
+    {
+        $validated = $request->validate([
+            'current_password' => 'required|string',
+            'password'         => ['required', 'confirmed', 'different:current_password', Password::min(8)->mixedCase()->numbers()],
+        ]);
+
+        $user = $request->user();
+
+        if (!Hash::check($validated['current_password'], $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Password saat ini salah.',
+                'errors'  => ['current_password' => ['Password saat ini salah.']],
+            ], 422);
+        }
+
+        // Plain text: otomatis di-hash oleh cast 'hashed' di model User
+        $user->forceFill(['password' => $validated['password']])->save();
+
+        // Cabut token di perangkat lain, token yang sedang dipakai tetap hidup
+        $currentId = $request->user()->currentAccessToken()->id;
+        $user->tokens()->where('id', '!=', $currentId)->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password berhasil diperbarui.',
+        ]);
     }
 
     /**
