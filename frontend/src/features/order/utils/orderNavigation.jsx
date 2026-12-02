@@ -27,12 +27,16 @@ const ORDER_FLOW_CONFIG = {
     stepMapping: {
       pending: 3,
       approved: 3,
+      verifying: 3,
+      rejected_payment: 3,
       cancelled: 3,
       completed: 3,
     },
     statusMapping: {
       pending: 'pending',
       approved: 'approved',
+      verifying: 'verifying',
+      rejected_payment: 'approved',
       cancelled: 'cancelled',
       completed: 'approved',
     },
@@ -44,15 +48,38 @@ const ORDER_FLOW_CONFIG = {
     stepMapping: {
       pending: 4,
       approved: 4,
+      verifying: 4,
+      rejected_payment: 4,
       cancelled: 4,
       completed: 4,
     },
     statusMapping: {
       pending: 'pending',
       approved: 'approved',
+      verifying: 'verifying',
+      rejected_payment: 'approved',
       cancelled: 'cancelled',
       completed: 'approved',
     },
+  },
+};
+
+// 4. JASA: /jasa/:id/konsultasi (preview pengajuan + setujui/tolak admin)
+ORDER_FLOW_CONFIG.jasa = {
+  route: ROUTES.JASA_CONSULTATION,
+  stepMapping: {
+    pending: 1,
+    approved: 1,
+    verifying: 1,
+    cancelled: 1,
+    completed: 1,
+  },
+  statusMapping: {
+    pending: 'pending',
+    approved: 'approved',
+    verifying: 'pending',
+    cancelled: 'cancelled',
+    completed: 'approved',
   },
 };
 

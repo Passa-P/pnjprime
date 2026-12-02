@@ -25,9 +25,14 @@ export default function ProfileInfoSection({ profileData }) {
           <span className={styles.infoValue}>{profileData.fullName}</span>
         </div>
 
-        <div className={styles.infoItem}>
+        {/* <div className={styles.infoItem}>
           <span className={styles.infoLabel}>Username</span>
           <span className={styles.infoValue}>{profileData.username}</span>
+        </div> */}
+
+        <div className={styles.infoItem}>
+          <span className={styles.infoLabel}>Jurusan</span>
+          <span className={styles.infoValue}>{profileData.jurusan}</span>
         </div>
 
         <div className={styles.infoItem}>

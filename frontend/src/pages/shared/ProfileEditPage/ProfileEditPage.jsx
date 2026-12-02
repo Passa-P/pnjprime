@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import useInView from '@/hooks/useInView';
 import useAuth from '@/features/auth/hooks/useAuth';
+import apiClient from '@/lib/apiClient';
 import ProfileHero from '@/features/profile/components/view/ProfileHero/ProfileHero';
 import ProfileBackground from '@/features/profile/components/view/ProfileBackground/ProfileBackground';
 import ProfileInfoForm from '@/features/profile/components/management/ProfileInfoForm/ProfileInfoForm';
@@ -11,11 +12,53 @@ import ProfileExternalInfoForm from '@/features/profile/components/management/Pr
 import avatarImg from '@/assets/images/avatar-placeholder.png';
 import styles from './ProfileEditPage.module.css';
 
+const formatJoinDate = (value) => {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
 export default function ProfileEditPage() {
   const location = useLocation();
   const { ref: sectionRef, isInView } = useInView();
+  const { user } = useAuth();
 
+  const [profil, setProfil] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+
+  // Data profil dari server; useAuth hanya cadangan
   useEffect(() => {
+    let alive = true;
+
+    apiClient
+      .get('/pemesan/profil')
+      .then((res) => {
+        if (alive) setProfil(res.data?.data ?? null);
+      })
+      .catch((err) => {
+        console.error(
+          'Gagal memuat profil:',
+          err.response?.data || err.message
+        );
+      })
+      .finally(() => {
+        if (alive) setLoaded(true);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Scroll ke section setelah form selesai dirender
+  useEffect(() => {
+    if (!loaded) return;
+
     const sectionId = location.hash.slice(1);
 
     if (!sectionId) return;
@@ -26,25 +69,25 @@ export default function ProfileEditPage() {
         block: 'start',
       });
     });
-  }, [location.hash]);
+  }, [location.hash, loaded]);
 
-  const { user } = useAuth();
+  const src = profil ?? {};
+  const dok = src.dokumen ?? {};
 
   const profileData = {
-    name: user?.name || user?.nama_user || 'Putrangr',
-    fullName: user?.name || user?.nama_user || 'Putra Nugraha',
-    email: user?.email || 'Putrangr@gmail.com',
-    username: user?.username || 'Putrangr',
-    phone: user?.noTelp || user?.no_telp || '085930176783',
-    nipNim: user?.nipNim || user?.nim || user?.nip || '2407411070',
-    joinedDate: user?.joinedDate || '06 Sep 2026',
-    avatar: user?.avatar || avatarImg,
+    name: src.nama || user?.name || '',
+    fullName: src.nama || user?.name || '',
+    email: src.email || user?.email || '',
+    phone: src.no_telp || user?.noTelp || '',
+    jurusan: src.jurusan || user?.jurusan || '',
+    nipNim: src.nim_nip || '',
+    joinedDate: formatJoinDate(src.created_at),
+    avatar: avatarImg,
     userCategory: user?.userCategory || 'eksternal', // 'civitas_pnj' | 'eksternal'
-    // Properti Eksternal
-    userType: user?.userType || 'Individual',
-    identityNumber: user?.identityNumber || '224221123',
-    address: user?.address || 'Jl.Keramat',
-    npwpNumber: user?.npwpNumber || '224221123',
+    userType: src.role || user?.roleLabel || '',
+    identityNumber: dok.no_ktp || user?.noKtp || '',
+    address: src.alamat || user?.alamat || '',
+    npwpNumber: dok.no_npwp || user?.noNpwp || '',
   };
 
   const isCivitas = profileData.userCategory === 'civitas_pnj';
@@ -66,7 +109,11 @@ export default function ProfileEditPage() {
           className={`${styles.scrollTarget} ${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
           style={{ animationDelay: '0.3s' }}
         >
-          <ProfileInfoForm profileData={profileData} />
+          {loaded ? (
+            <ProfileInfoForm profileData={profileData} />
+          ) : (
+            <p>Memuat data...</p>
+          )}
         </div>
 
         {!isCivitas && (
@@ -75,7 +122,11 @@ export default function ProfileEditPage() {
             className={`${styles.scrollTarget} ${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
             style={{ animationDelay: '0.5s' }}
           >
-            <ProfileExternalInfoForm />
+            {loaded ? (
+              <ProfileExternalInfoForm profileData={profileData} />
+            ) : (
+              <p>Memuat data...</p>
+            )}
           </div>
         )}
 

@@ -18,6 +18,8 @@ import {
   toggleUserStatusApi,
 } from '@/features/user/services/userService';
 import usePermissions from '@/features/auth/hooks/usePermissions';
+import apiClient from '@/lib/apiClient';
+import FilePreviewModal from '@/components/ui/FilePreviewModal/FilePreviewModal';
 import { ROUTES } from '@/constants/routes.constants';
 import avatarPlaceholder from '@/assets/images/avatar-placeholder.png';
 import styles from './UserDetail.module.css';
@@ -41,6 +43,7 @@ export default function UserDetail() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [preview, setPreview] = useState(null); // { jenis, nama }
 
   const fetchUser = useCallback(async () => {
     setIsLoading(true);
@@ -98,9 +101,9 @@ export default function UserDetail() {
         id: 1,
         name: 'Dokumen KTP',
         docNumber: rawUser.no_ktp,
-        fileAvailable: Boolean(rawUser.foto_ktp),
+        fileAvailable: Boolean(rawUser.file_ktp),
         status: 'Tercatat',
-        downloadUrl: rawUser.foto_ktp ? `/storage/${rawUser.foto_ktp}` : '#',
+        onView: () => setPreview({ jenis: 'ktp', nama: 'Dokumen KTP' }),
       });
     }
     if (rawUser.no_npwp) {
@@ -108,9 +111,9 @@ export default function UserDetail() {
         id: 2,
         name: 'Dokumen NPWP',
         docNumber: rawUser.no_npwp,
-        fileAvailable: Boolean(rawUser.foto_npwp),
+        fileAvailable: Boolean(rawUser.file_npwp),
         status: 'Tercatat',
-        downloadUrl: rawUser.foto_npwp ? `/storage/${rawUser.foto_npwp}` : '#',
+        onView: () => setPreview({ jenis: 'npwp', nama: 'Dokumen NPWP' }),
       });
     }
 
@@ -182,6 +185,18 @@ export default function UserDetail() {
     <div ref={sectionRef} className={styles.container}>
       {error && <Alert type="error">{error}</Alert>}
       {successMsg && <Alert type="success">{successMsg}</Alert>}
+
+      <FilePreviewModal
+        open={Boolean(preview)}
+        nama={preview?.nama}
+        fetchFile={() =>
+          apiClient
+            .get(`/admin/users/${rawUser.id_user}/dokumen/${preview.jenis}`, { responseType: 'blob' })
+            .then((res) => res.data)
+        }
+        /* onDownload dinonaktifkan: Super Admin hanya melihat */   
+        onClose={() => setPreview(null)}
+      />
 
       {/* HEADER */}
       <div {...getAnimationProps(0)}>

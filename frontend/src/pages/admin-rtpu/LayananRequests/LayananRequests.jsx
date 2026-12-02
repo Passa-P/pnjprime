@@ -65,6 +65,13 @@ const mapRow = (item) => {
     schedule = `${formatDate(detail.tanggal_mulai)} - ${formatDate(detail.tanggal_selesai)}`;
     layananId = detail.id_ruangan;
     layananType = 'ruanganBooking';
+  } else if (item.jenis_pengajuan === 'Jasa' && item.detail_jasas?.length > 0) {
+    const detail = item.detail_jasas[0];
+    title = detail.jasa?.nama_jasa || 'Jasa';
+    schedule = `Diajukan ${formatDate(item.created_at)}`;
+    image = getMediaUrl(detail.jasa?.medias?.[0]) || produkImg;
+    layananId = detail.id_jasa;
+    layananType = 'jasa';
   }
 
   const isCustomOrder =
@@ -78,11 +85,12 @@ const mapRow = (item) => {
   if (['Disetujui', 'Diproses'].includes(item.status_pengajuan)) orderStatus = 'approved';
   if (item.status_pengajuan === 'Selesai') orderStatus = 'completed';
   if (['Dibatalkan', 'Ditolak'].includes(item.status_pengajuan)) orderStatus = 'cancelled';
+  if (item.status_pengajuan === 'Menunggu Verifikasi Pembayaran') orderStatus = 'verifying';
 
   let paymentStatus = hasPayment ? 'waiting' : 'none';
   const statusBayar = item.pembayaran?.status_verifikasi;
   if (['Lunas', 'Terverifikasi', 'Disetujui'].includes(statusBayar)) paymentStatus = 'paid';
-  else if (statusBayar === 'Dibatalkan') paymentStatus = 'failed';
+  else if (statusBayar === 'Menunggu Verifikasi') paymentStatus = 'verifying';
 
   return {
     id: item.id_pengajuan,
@@ -177,7 +185,7 @@ export default function LayananRequests() {
   const paginationDelay = 0.7;
 
   useEffect(() => {
-    getAdminPengajuanApi({ status: 'Menunggu Verifikasi' })
+    getAdminPengajuanApi({ status: 'Menunggu Verifikasi,Menunggu Verifikasi Pembayaran' })
       .then((data) => setRequests(data.map(mapRow)))
       .catch((err) => setError(err.message || 'Gagal memuat data pengajuan'))
       .finally(() => setLoading(false));

@@ -5,27 +5,29 @@ import Button from '@/components/ui/Button/Button';
 import Input from '@/components/ui/Input/Input';
 import Alert from '@/components/ui/Alert/Alert';
 
+import apiClient from '@/lib/apiClient';
+import useAuth from '@/features/auth/hooks/useAuth';
 import useForm from '@/hooks/useForm';
-import { validateRequired, validatePhone } from '@/utils/validators';
+import { validatePhone } from '@/utils/validators';
 
 import styles from './ProfileInfoForm.module.css';
 
 const validators = {
-  username: (data) => validateRequired(data.username, 'Username'),
   phone: (data) => validatePhone(data.phone),
 };
 
 export default function ProfileInfoForm({ profileData }) {
+  const { refreshUser } = useAuth();
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const initialValues = {
     fullName: profileData?.fullName || '',
-    username: profileData?.username || '',
     email: profileData?.email || '',
     phone: profileData?.phone || '',
     nipNim: profileData?.nipNim || '',
+    jurusan: profileData?.jurusan || '',
   };
 
   const { formData, errors, handleChange, handleBlur, validate } = useForm(
@@ -36,11 +38,6 @@ export default function ProfileInfoForm({ profileData }) {
   const handleNumericChange = (field, value) => {
     const numericValue = value.replace(/[^0-9]/g, '');
     handleChange(field, numericValue);
-  };
-
-  const handleUsernameChange = (value) => {
-    const sanitizedValue = value.replace(/[^a-zA-Z0-9._]/g, '');
-    handleChange('username', sanitizedValue);
   };
 
   const handleSubmit = async (e) => {
@@ -54,13 +51,21 @@ export default function ProfileInfoForm({ profileData }) {
     setIsSubmitting(true);
 
     try {
-      // TODO: Hubungkan dengan API update profil.
-
-      console.log('Update Info Data:', formData);
+      await apiClient.put('/auth/profil', {
+        no_telp: formData.phone,
+        nim_nip: formData.nipNim,
+        jurusan: formData.jurusan,
+      });
 
       setSuccessMessage('Informasi profil berhasil diperbarui.');
+      refreshUser().catch(() => {});
     } catch (err) {
-      setError('Gagal memperbarui informasi profil. Silakan coba kembali.');
+      setError(
+        err.response?.data?.errors
+          ? Object.values(err.response.data.errors).flat()[0]
+          : err.response?.data?.message ||
+              'Gagal memperbarui informasi profil. Silakan coba kembali.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -84,17 +89,6 @@ export default function ProfileInfoForm({ profileData }) {
 
         <div className={styles.gridTwoCols}>
           <Input
-            label="Username"
-            name="username"
-            value={formData.username}
-            onChange={(e) => handleUsernameChange(e.target.value)}
-            onBlur={() => handleBlur('username')}
-            error={errors.username}
-            required
-            disabled={isSubmitting}
-          />
-
-          <Input
             label="Email"
             name="email"
             type="email"
@@ -102,9 +96,7 @@ export default function ProfileInfoForm({ profileData }) {
             disabled
             hint="Email tidak dapat diubah"
           />
-        </div>
 
-        <div className={styles.gridTwoCols}>
           <Input
             label="Nomor Telepon"
             name="phone"
@@ -115,12 +107,22 @@ export default function ProfileInfoForm({ profileData }) {
             required
             disabled={isSubmitting}
           />
+        </div>
 
+        <div className={styles.gridTwoCols}>
           <Input
             label="NIP / NIM"
             name="nipNim"
             value={formData.nipNim}
             onChange={(e) => handleNumericChange('nipNim', e.target.value)}
+            disabled={isSubmitting}
+          />
+
+          <Input
+            label="Jurusan"
+            name="jurusan"
+            value={formData.jurusan}
+            onChange={(e) => handleChange('jurusan', e.target.value)}
             disabled={isSubmitting}
           />
         </div>

@@ -84,11 +84,13 @@ const mapRow = (item) => {
   if (['Disetujui', 'Diproses'].includes(item.status_pengajuan)) orderStatus = 'approved';
   if (item.status_pengajuan === 'Selesai') orderStatus = 'completed';
   if (['Dibatalkan', 'Ditolak'].includes(item.status_pengajuan)) orderStatus = 'cancelled';
+  if (item.status_pengajuan === 'Menunggu Verifikasi Pembayaran') orderStatus = 'verifying';
 
   let paymentStatus = hasPayment ? 'waiting' : 'none';
   const statusBayar = item.pembayaran?.status_verifikasi;
   if (['Lunas', 'Terverifikasi', 'Disetujui'].includes(statusBayar)) paymentStatus = 'paid';
   else if (statusBayar === 'Dibatalkan') paymentStatus = 'failed';
+  else if (statusBayar === 'Menunggu Verifikasi') paymentStatus = 'verifying';
 
   return {
     id: item.id_pengajuan,

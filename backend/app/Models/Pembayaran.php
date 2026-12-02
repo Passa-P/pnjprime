@@ -40,8 +40,13 @@ class Pembayaran extends Model
     // Relasi: Pembayaran milik satu PengajuanLayanan
     public function pengajuan()
     {
-        // 👆 Kita ganti namanya jadi 'pengajuan' agar sesuai standar pemanggilan di Controller/Model lain
         return $this->belongsTo(PengajuanLayanan::class, 'id_pengajuan', 'id_pengajuan');
+    }
+
+    // Alias: dipakai PembayaranController::verifikasi()
+    public function pengajuanLayanan()
+    {
+        return $this->pengajuan();
     }
 
     // Relasi: Pembayaran menggunakan satu MetodePembayaran

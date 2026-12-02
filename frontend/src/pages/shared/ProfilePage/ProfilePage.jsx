@@ -101,18 +101,36 @@ export default function ProfilePage() {
   const loadData = () => {
     let alive = true;
 
+    // /profil/aktivitas hanya untuk staff; Customer akan 403
+    const isStaff = Boolean(user?.role) && user.role !== 'customer';
+
     Promise.allSettled([
       apiClient.get('/pemesan/profil'),
       getMyOrdersApi(),
-      apiClient.get('/profil/aktivitas'),
+      isStaff ? apiClient.get('/profil/aktivitas') : Promise.resolve(null),
     ]).then(([profilRes, ordersRes, logRes]) => {
       if (!alive) return;
 
       if (profilRes.status === 'fulfilled') {
         const data = profilRes.value.data?.data ?? {};
         setProfil(data);
-        const docs = data.dokumen ?? data.documents ?? data.dokumens ?? [];
-        setDocuments(Array.isArray(docs) ? docs.map(mapDocument) : []);
+        const dok = data.dokumen ?? {};
+        const rows = [
+          { id: 'ktp', name: 'KTP', number: dok.no_ktp, has: dok.has_file_ktp },
+          { id: 'npwp', name: 'NPWP', number: dok.no_npwp, has: dok.has_file_npwp },
+        ];
+        setDocuments(
+          rows
+            .filter((r) => r.number || r.has)
+            .map((r) => ({
+              id: r.id,
+              name: r.name,
+              docNumber: r.number || '-',
+              status: r.has ? 'Tersedia' : 'Belum ada file',
+              fileAvailable: Boolean(r.has),
+              fileUrl: r.has ? `/pemesan/dokumen/${r.id}` : null,
+            }))
+        );
       } else {
         console.error(
           'Gagal memuat profil:',
@@ -126,7 +144,7 @@ export default function ProfilePage() {
           ? ordersRes.value.slice(0, 5).map(mapActivity)
           : [];
       const fromLog =
-        logRes.status === 'fulfilled'
+        logRes.status === 'fulfilled' && logRes.value
           ? (logRes.value.data?.data ?? []).map(mapStaffActivity)
           : [];
 
@@ -150,16 +168,17 @@ export default function ProfilePage() {
   const profileData = {
     fullName: pick(source, ['nama_user', 'name', 'nama']),
     email: pick(source, ['email']),
-    username: pick(source, ['username']),
+    // username: pick(source, ['username']),
     phone: pick(source, ['no_telp', 'noTelp', 'phone']),
-    nipNim: pick(source, ['nim', 'nip', 'nipNim']),
+    nipNim: pick(source, ['nim_nip', 'nim', 'nip', 'nipNim']),
+    jurusan: pick(source, ['jurusan']),
     joinedDate: formatJoinDate(source.created_at),
     avatar: source.avatar ? getMediaUrl({ url_file: source.avatar }) || avatarImg : avatarImg,
     userCategory: pick(source, ['userCategory', 'kategori_user'], 'eksternal'),
-    userType: pick(source, ['tipe_pemesan', 'userType']),
-    identityNumber: pick(source, ['no_ktp', 'identityNumber']),
+    userType: pick(source, ['role']),
+    identityNumber: pick(profil?.dokumen, ['no_ktp'], pick(source, ['no_ktp', 'identityNumber'])),
     address: pick(source, ['alamat', 'address']),
-    npwpNumber: pick(source, ['no_npwp', 'npwpNumber']),
+    npwpNumber: pick(profil?.dokumen, ['no_npwp'], pick(source, ['no_npwp', 'npwpNumber'])),
   };
 
   const isCivitas = profileData.userCategory === 'civitas_pnj';
@@ -210,7 +229,7 @@ export default function ProfilePage() {
               className={`${styles.profileItem} ${isInView ? 'slide-down' : ''}`}
               style={{ animationDelay: '0.7s' }}
             >
-              <UploadDocumentForm />
+              <UploadDocumentForm onUploaded={loadData} />
             </div>
           </div>
         )}

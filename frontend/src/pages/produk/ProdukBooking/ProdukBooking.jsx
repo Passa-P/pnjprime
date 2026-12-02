@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams, useNavigate } from 'react-router-dom';
 import { Megaphone } from 'lucide-react';
 import useMultiStep from '@/hooks/useMultiStep';
+import apiClient from '@/lib/apiClient';
 
 import ProdukBookingSkeleton from './ProdukBookingSkeleton';
 import Stepper from '@/components/ui/Stepper/Stepper';
@@ -15,33 +16,62 @@ import { getProductDetailApi } from '@/features/catalog/services/catalogService'
 import { 
   createPengajuanApi, 
   getPengajuanDetailApi, 
-  verifikasiPengajuanApi 
+  verifikasiPengajuanApi,
+  selesaikanPengajuanApi
 } from '@/features/order/services/orderService'; 
 
+import { ROUTES } from '@/constants/routes.constants.js';
 import styles from './ProdukBooking.module.css';
 
 const STEP_LABELS = ['Detail Booking', 'Dokumen', 'Review'];
 
 const bookingStatusFrom = (statusPengajuan) => {
-  if (['Disetujui', 'Diproses', 'Selesai', 'Menunggu Verifikasi Pembayaran'].includes(statusPengajuan)) {
+  if (statusPengajuan === 'Selesai') return 'finished';
+  if (statusPengajuan === 'Menunggu Verifikasi Pembayaran') return 'verifying';
+  if (['Disetujui', 'Diproses', 'Pembayaran Ditolak'].includes(statusPengajuan)) {
     return 'approved';
   }
   if (['Ditolak', 'Dibatalkan'].includes(statusPengajuan)) return 'cancelled';
   return 'pending';
 };
 
-const handleFinishOrder = () => {
-  setBookingStatus('finished');
+const mapSavedDocuments = (p) => ({
+  ktpNumber: p.dokumen?.no_ktp || '',
+  hasKtpFile: Boolean(p.dokumen?.has_file_ktp),
+  npwpNumber: p.dokumen?.no_npwp || '',
+  hasNpwpFile: Boolean(p.dokumen?.has_file_npwp),
+  companyNpwpNumber: p.dokumen?.no_npwp_perusahaan || '',
+  hasCompanyNpwpFile: Boolean(p.dokumen?.has_file_npwp_perusahaan),
+});
+
+const resolveDocNumbers = (form, saved) => {
+  const useSaved = form.useSavedData !== false;
+
+  if (form.bookingType === 'company') {
+    const npwp = useSaved
+      ? saved.companyNpwpNumber || saved.npwpNumber
+      : form.companyNpwpNumber;
+    return { no_ktp: null, no_npwp: npwp || null };
+  }
+
+  return {
+    no_ktp: (useSaved ? saved.ktpNumber : form.ktpNumber) || null,
+    no_npwp: (useSaved ? saved.npwpNumber : form.npwpNumber) || null,
+  };
 };
+
 
 export default function ProdukBooking() {
   const location = useLocation();
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const isAdmin = location.state?.isAdmin || false; 
   const existingOrderId = location.state?.orderId;
 
   const [paymentProof, setPaymentProof] = useState(null);
+  const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
   const { currentStep, nextStep, prevStep, goToStep } = useMultiStep(3);
   const [rejectReason] = useState('Produk tidak relevan');
 
@@ -54,6 +84,18 @@ export default function ProdukBooking() {
 
   const [bookingResult, setBookingResult] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const handleFinishOrder = async () => {
+    if (!existingOrderId) return;
+    setIsSubmitting(true);
+    try {
+      await selesaikanPengajuanApi(existingOrderId);
+      setBookingStatus('finished');
+    } catch (error) {
+      alert(error.response?.data?.message || 'Gagal menyelesaikan pesanan.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const { item: produk, loading } = useCatalogDetail(getProductDetailApi, id);
 
@@ -69,11 +111,12 @@ export default function ProdukBooking() {
         if (!alive) return;
         setExistingBooking(data);
         
-        // Paksa jadi review kalau Admin
-        if (isAdmin) {
+        // Admin dipaksa ke 'review', kecuali pembayaran sedang menunggu verifikasi
+        const nextStatus = bookingStatusFrom(data.status_pengajuan);
+        if (isAdmin && nextStatus !== 'verifying') {
           setBookingStatus('review');
         } else {
-          setBookingStatus(bookingStatusFrom(data.status_pengajuan));
+          setBookingStatus(nextStatus);
         }
       })
       .catch((err) => console.error(err))
@@ -85,6 +128,20 @@ export default function ProdukBooking() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [currentStep]);
+
+  const [savedDocuments, setSavedDocuments] = useState({});
+
+  useEffect(() => {
+    if (isAdmin) return;
+    let alive = true;
+    apiClient
+      .get('/pemesan/profil')
+      .then((res) => {
+        if (alive) setSavedDocuments(mapSavedDocuments(res.data.data));
+      })
+      .catch((err) => console.error(err));
+    return () => { alive = false; };
+  }, [isAdmin]);
 
   const [formData, setFormData] = useState({
     fullName: '', email: '', bookingDate: '', bookingTime: '', returnTime: '',
@@ -101,13 +158,13 @@ export default function ProdukBooking() {
   const handleSubmitBooking = async () => {
     setIsSubmitting(true);
     try {
-      const isCompany = formData.bookingType === 'company';
+      const docNumbers = resolveDocNumbers(formData, savedDocuments);
 
       const payload = {
         keterangan: formData.additionalRequests || null,
         tipe_pemesan: formData.bookingType || null,
-        no_ktp: isCompany ? null : (formData.ktpNumber || null),
-        no_npwp: (isCompany ? formData.companyNpwpNumber : formData.npwpNumber) || null,
+        no_ktp: docNumbers.no_ktp,
+        no_npwp: docNumbers.no_npwp,
         kode_marketing: formData.marketingCode || null,
         produk_items: [
           {
@@ -127,6 +184,51 @@ export default function ProdukBooking() {
       setBookingStatus('pending'); 
     } catch (error) {
       alert(error.response?.data?.message || 'Gagal membuat booking.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSubmitPayment = async () => {
+    if (!paymentProof || !existingOrderId || isSubmittingPayment) return;
+    setIsSubmittingPayment(true);
+    setPaymentError('');
+    try {
+      const body = new FormData();
+      body.append('bukti_pembayaran', paymentProof);
+      await apiClient.post(
+        `/pengajuan-layanan/${existingOrderId}/bukti-pembayaran`,
+        body,
+        { headers: { 'Content-Type': 'multipart/form-data' } },
+      );
+      navigate(ROUTES.MY_ORDERS, { replace: true });
+    } catch (err) {
+      console.error('Gagal kirim bukti:', err.response?.data || err.message);
+      setPaymentError(
+        err.response?.data?.message || 'Gagal mengirim bukti pembayaran. Silakan coba lagi.',
+      );
+    } finally {
+      setIsSubmittingPayment(false);
+    }
+  };
+
+  const handleVerifikasiPembayaran = async (status) => {
+    const paymentId = existingBooking?.pembayaran?.id_pembayaran;
+    if (!paymentId || isSubmitting) return;
+    let catatan;
+    if (status === 'Ditolak') {
+      catatan = window.prompt('Alasan penolakan pembayaran:');
+      if (!catatan) return;
+    }
+    setIsSubmitting(true);
+    try {
+      await apiClient.patch(`/admin/pembayaran/${paymentId}/verifikasi`, {
+        status_verifikasi: status,
+        catatan,
+      });
+      navigate(-1);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Gagal memverifikasi pembayaran.');
     } finally {
       setIsSubmitting(false);
     }
@@ -200,7 +302,7 @@ export default function ProdukBooking() {
           className={styles.stepperWrapper}
           steps={STEP_LABELS}
           currentStep={currentStep}
-          completedStep={currentStep === 3 && ['approved', 'cancelled', 'pending'].includes(bookingStatus) ? 3 : 0}
+          completedStep={currentStep === 3 && ['approved', 'verifying', 'cancelled', 'pending', 'finished'].includes(bookingStatus) ? 3 : 0}
         />
       )}
 
@@ -212,7 +314,7 @@ export default function ProdukBooking() {
           )}
 
           {!isAdmin && currentStep === 2 && (
-            <BookingStep2Document formData={formData} onPrev={prevStep} onNext={handleStepNext} />
+            <BookingStep2Document formData={formData} onPrev={prevStep} onNext={handleStepNext} savedDocuments={savedDocuments} />
           )}
 
           {/* 👇 KALAU ADMIN, LANGSUNG TAMPILIN STEP 3 (REVIEW) */}
@@ -223,13 +325,21 @@ export default function ProdukBooking() {
               bookingResult={existingBooking || bookingResult}
               bookingStatus={bookingStatus} 
               paymentProof={paymentProof}
+              onSubmitPayment={handleSubmitPayment}
+              proofUrl={existingBooking?.pembayaran?.bukti_pembayaran || null}
+              onVerifyPayment={isAdmin ? handleVerifikasiPembayaran : undefined}
+              // onFinish={!isAdmin ? handleFinishOrder : undefined}
+              isSubmittingPayment={isSubmittingPayment}
+              paymentError={paymentError}
               onUploadProof={setPaymentProof}
               onGoToStep={goToStep}
               onPrev={prevStep}
               onSubmit={isAdmin ? () => handleAdminVerifikasi('Disetujui') : handleSubmitBooking}
               onReject={isAdmin ? () => handleAdminVerifikasi('Ditolak') : undefined}
               isSubmitting={isSubmitting}
-              isAdmin={isAdmin} 
+              isAdmin={isAdmin}
+              savedDocuments={savedDocuments}
+              orderId={existingOrderId}
             />
           )}
         </div>
@@ -241,6 +351,8 @@ export default function ProdukBooking() {
             showAddons={currentStep >= 3 || isAdmin}
             bookingStatus={bookingStatus}
             onFinishOrder={handleFinishOrder}
+            isPaid={existingBooking?.pembayaran?.status_verifikasi === 'Lunas'}
+            isAdmin={isAdmin}
             onBack={() => navigate(-1)}
           />
         </div>

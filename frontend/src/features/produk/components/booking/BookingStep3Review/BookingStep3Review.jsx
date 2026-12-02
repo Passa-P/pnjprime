@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Package2, FileText, SquarePen, Info, ChevronLeft, ChevronRight,
-  Megaphone, XCircle, CheckCircle2, Clock, ClockFading, Copy, Landmark,
+  Megaphone, XCircle, CheckCircle2, Clock, ClockFading, Copy, Landmark, Download,
 } from 'lucide-react';
 import { FaCircleCheck, FaCircleXmark } from 'react-icons/fa6';
 
@@ -10,15 +10,35 @@ import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import Checkbox from '@/components/ui/Checkbox/Checkbox';
 
+import apiClient from '@/lib/apiClient';
+import FileCard from '@/components/ui/FileCard/FileCard';
+import FilePreviewModal from '@/components/ui/FilePreviewModal/FilePreviewModal';
+
 import styles from './BookingStep3Review.module.css';
+import { getManualPaymentMethodsApi } from '@/features/catalog/services/paymentService';
 
 const formatRupiah = (value) => `Rp${new Intl.NumberFormat('id-ID').format(Number(value) || 0)}`;
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
+const toFileUrl = (path) =>
+  !path ? null : /^https?:/.test(path) ? path : `${API_ORIGIN}${path}`;
+
+const getFileInfo = (path) => {
+  const name = (path || '').split('/').pop() || 'bukti-pembayaran';
+  const ext = (name.split('.').pop() || '').toUpperCase();
+  return { name, ext, isImage: /^(PNG|JPG|JPEG|GIF|WEBP)$/.test(ext) };
+};
 
 export default function BookingStep3Review({
   produk,
   formData = {},
   bookingResult = null, 
   paymentProof,
+  onSubmitPayment,
+  isSubmittingPayment = false,
+  paymentError = '',
+  proofUrl = null,
+  onVerifyPayment,
+  // onFinish,
   onUploadProof,
   bookingStatus = 'review', 
   onGoToStep,
@@ -27,30 +47,114 @@ export default function BookingStep3Review({
   onReject,
   isSubmitting,
   isAdmin = false, 
+  savedDocuments = {},
+  orderId,
 }) {
   const [agreed, setAgreed] = useState(false);
   const [copiedText, setCopiedText] = useState('');
 
+  const [manualMethods, setManualMethods] = useState([]);
+
+  useEffect(() => {
+    if (bookingStatus !== 'approved' || isAdmin) return;
+    let alive = true;
+    getManualPaymentMethodsApi()
+      .then((data) => { if (alive) setManualMethods(data || []); })
+      .catch((err) => console.error(err));
+    return () => { alive = false; };
+  }, [bookingStatus, isAdmin]);
+
+  const deadlineMs = bookingResult?.pembayaran?.waktu_kadaluarsa
+    ? new Date(bookingResult.pembayaran.waktu_kadaluarsa).getTime()
+    : null;
+
+  const calcTimeLeft = () =>
+    deadlineMs ? Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000)) : 0;
+
+  const [timeLeft, setTimeLeft] = useState(calcTimeLeft);
+
+  useEffect(() => {
+    setTimeLeft(calcTimeLeft());
+    if (!deadlineMs) return;
+    const id = setInterval(() => setTimeLeft(calcTimeLeft()), 1000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deadlineMs]);
+
+  const formatTime = (s) =>
+    [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':');
+
+  const [dokumen, setDokumen] = useState(null);
+  const [preview, setPreview] = useState(null); // { jenis, nama }
+
+  useEffect(() => {
+    if (!orderId) return;
+    apiClient
+      .get(`/pengajuan-layanan/${orderId}/dokumen`)
+      .then((res) => setDokumen(res.data?.data || null))
+      .catch(() => setDokumen(null));
+  }, [orderId]);
+
+  const unduhDokumen = async (jenis, nama) => {
+    try {
+      const res = await apiClient.get(`/pengajuan-layanan/${orderId}/dokumen/${jenis}`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nama || jenis;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      alert('Gagal mengunduh dokumen.');
+    }
+  };
+
   const isSubmitted = bookingStatus !== 'review';
+  const isPaid = bookingResult?.pembayaran?.status_verifikasi === 'Lunas';
   
   // Tampilkan form review kalau statusnya 'review' ATAU (Admin dan status 'pending')
-  const showReviewCard = bookingStatus === 'review' || (isAdmin && bookingStatus === 'pending');
+  const showReviewCard = ['pending', 'review'].includes(bookingStatus);
 
   const fallbackPrice = typeof produk.price === 'number' ? produk.price : Number(produk.price?.replace(/\D/g, '') || 0);
   const totalPrice = Number(bookingResult?.pembayaran?.jumlah_bayar) || fallbackPrice;
 
-  const hasKtp = formData.useSavedData ? true : Boolean(formData.ktpFile);
-  const hasNpwp = formData.useSavedData ? true : Boolean(formData.npwpFile || formData.companyNpwpFile);
+  const hasKtp = formData.useSavedData
+    ? savedDocuments.hasKtpFile
+    : Boolean(formData.ktpFile);
+
+  const hasNpwp = formData.useSavedData
+    ? formData.bookingType === 'company'
+      ? (savedDocuments.hasCompanyNpwpFile ?? savedDocuments.hasNpwpFile)
+      : savedDocuments.hasNpwpFile
+    : Boolean(formData.bookingType === 'company' ? formData.companyNpwpFile : formData.npwpFile);
+
+  const jenisNpwp = formData.bookingType === 'company' ? 'npwp_perusahaan' : 'npwp';
+  const dokKtp = orderId && dokumen ? dokumen.ktp : null;
+  const dokNpwp = orderId && dokumen ? dokumen[jenisNpwp] : null;
+  const ktpAda = dokKtp ? dokKtp.tersedia : hasKtp;
+  const npwpAda = dokNpwp ? dokNpwp.tersedia : hasNpwp;
+
+  const ktpNumber = formData.useSavedData ? savedDocuments.ktpNumber : formData.ktpNumber;
+  const npwpNumber = formData.useSavedData
+    ? (formData.bookingType === 'company'
+        ? savedDocuments.companyNpwpNumber || savedDocuments.npwpNumber
+        : savedDocuments.npwpNumber)
+    : (formData.bookingType === 'company' ? formData.companyNpwpNumber : formData.npwpNumber);
 
   const bookingTime = formData.bookingTime || '09:00';
   const returnTime = formData.returnTime || '16:00';
-  const bookingDate = formData.bookingDate ? new Date(formData.bookingDate) : new Date();
+  const bookingDate = formData.bookingDate ? new Date(`${formData.bookingDate}T00:00:00`) : null;
 
-  const formattedDate = bookingDate.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const formattedDateShort = bookingDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const formattedDate = bookingDate
+    ? bookingDate.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    : '-';
+  const formattedDateShort = bookingDate
+    ? bookingDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+    : '-';
   
   const nomorBooking = bookingResult?.nomor_booking || '';
-  const npwpNumber = (formData.bookingType === 'company' ? formData.companyNpwpNumber : formData.npwpNumber) || '-';
 
   const handleCopy = (text) => {
     if (!text) return;
@@ -59,13 +163,28 @@ export default function BookingStep3Review({
     setTimeout(() => setCopiedText(''), 2000);
   };
 
+
   // 👇 AMBIL DATA BANK DARI DATABASE
-  const bankName = bookingResult?.pembayaran?.metode_pembayaran?.nama_metode || 'Transfer Manual';
-  const accountNumber = bookingResult?.pembayaran?.metode_pembayaran?.nomor_rekening || bookingResult?.pembayaran?.va_number || 'Belum Tersedia';
-  const accountName = bookingResult?.pembayaran?.metode_pembayaran?.atas_nama || 'PNJ Prime Official';
+  const savedMethod = bookingResult?.pembayaran?.metode_pembayaran;
+  const picked =
+    manualMethods.find((m) => m.nama_metode === savedMethod?.nama_metode) || manualMethods[0];
+  const bankName = picked?.nama_metode || savedMethod?.nama_metode || 'Transfer Manual';
+  const accountNumber = picked?.nomor_rekening || savedMethod?.nomor_rekening || 'Belum Tersedia';
 
   return (
     <div className={styles.stepContainer}>
+
+      <FilePreviewModal
+        open={Boolean(preview)}
+        nama={preview?.nama}
+        fetchFile={() =>
+          apiClient
+            .get(`/pengajuan-layanan/${orderId}/dokumen/${preview.jenis}`, { responseType: 'blob' })
+            .then((res) => res.data)
+        }
+        onDownload={() => unduhDokumen(preview.jenis, preview.nama)}
+        onClose={() => setPreview(null)}
+      />
       
       {/* 1. FORM REVIEW / VERIFIKASI ADMIN */}
       {showReviewCard && (
@@ -98,22 +217,44 @@ export default function BookingStep3Review({
               <h3>Dokumen & Tipe Pemesanan</h3>
             </div>
             <div className={styles.dataGrid}>
-              <div className={styles.dataCol}><span className={styles.dataLabel}>Tipe Pemesanan</span><span className={styles.badgeIndividu}>{formData.bookingType === 'company' ? 'Perusahaan' : 'Individu'}</span></div>
-              <div className={styles.dataCol}><span className={styles.dataLabel}>Sumber Dokumen</span><strong className={styles.dataTitle}>{isAdmin ? 'Tercatat pada pesanan' : (formData.useSavedData !== false ? 'Dari Profil' : 'Dokumen Baru')}</strong></div>
-              
+              <div className={styles.dataCol}>
+                <span className={styles.dataLabel}>Tipe Pemesanan</span>
+                <span className={styles.badgeIndividu}>{formData.bookingType === 'company' ? 'Perusahaan' : 'Individu'}</span>
+              </div>
+              <div className={styles.dataCol}>
+                <span className={styles.dataLabel}>Sumber Dokumen</span>
+                <strong className={styles.dataTitle}>{formData.useSavedData !== false ? 'Dari Profil' : 'Dokumen Baru'}</strong>
+              </div>
+
               {formData.bookingType !== 'company' && (
                 <>
-                  <div className={styles.dataCol}><span className={styles.dataLabel}>Nomor KTP</span><strong className={styles.dataTitle}>{formData.ktpNumber || '-'}</strong></div>
-                  {isAdmin ? <div /> : (
-                    <div className={styles.dataCol}><span className={styles.dataLabel}>File KTP</span><span className={hasKtp ? styles.statusAvailable : styles.statusUnavailable}>{hasKtp ? 'Tersedia' : 'Belum tersedia'}</span></div>
-                  )}
+                  <div className={styles.dataCol}>
+                    <span className={styles.dataLabel}>Nomor KTP</span>
+                    <strong className={styles.dataTitle}>{ktpNumber || '-'}</strong>
+                  </div>
+                  <div className={styles.dataCol}>
+                    <span className={styles.dataLabel}>File KTP</span>
+                    {dokKtp?.tersedia ? (
+                      <FileCard nama={dokKtp.nama} onView={() => setPreview({ jenis: 'ktp', nama: dokKtp.nama })} onDownload={() => unduhDokumen('ktp', dokKtp.nama)} />
+                    ) : (
+                      <span className={ktpAda ? styles.statusAvailable : styles.statusUnavailable}>{ktpAda ? 'Tersedia' : 'Belum tersedia'}</span>
+                    )}
+                  </div>
                 </>
               )}
-              
-              <div className={styles.dataCol}><span className={styles.dataLabel}>Nomor NPWP</span><strong className={styles.dataTitle}>{npwpNumber}</strong></div>
-              {isAdmin ? <div /> : (
-                <div className={styles.dataCol}><span className={styles.dataLabel}>File NPWP</span><span className={hasNpwp ? styles.statusAvailable : styles.statusUnavailable}>{hasNpwp ? 'Tersedia' : 'Belum tersedia'}</span></div>
-              )}
+
+              <div className={styles.dataCol}>
+                <span className={styles.dataLabel}>Nomor NPWP</span>
+                <strong className={styles.dataTitle}>{npwpNumber || '-'}</strong>
+              </div>
+              <div className={styles.dataCol}>
+                <span className={styles.dataLabel}>File NPWP</span>
+                {dokNpwp?.tersedia ? (
+                  <FileCard nama={dokNpwp.nama} onView={() => setPreview({ jenis: jenisNpwp, nama: dokNpwp.nama })} onDownload={() => unduhDokumen(jenisNpwp, dokNpwp.nama)} />
+                ) : (
+                  <span className={npwpAda ? styles.statusAvailable : styles.statusUnavailable}>{npwpAda ? 'Tersedia' : 'Belum tersedia'}</span>
+                )}
+              </div>
             </div>
             {!isSubmitted && !isAdmin && (
               <button type="button" className={styles.editButton} onClick={() => onGoToStep?.(2)}><SquarePen size={15} /> Edit Dokumen</button>
@@ -122,7 +263,7 @@ export default function BookingStep3Review({
 
           {!isAdmin && (
             <div className={styles.termsCard}>
-              <Checkbox id="terms-checkbox" label="Saya menyetujui syarat dan ketentuan" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+              <Checkbox id="terms-checkbox" label="Saya menyetujui syarat dan ketentuan" checked={agreed || isSubmitted} onChange={(e) => setAgreed(e.target.checked)} disabled={isSubmitted} />
               <ul className={styles.termsList}>
                 <li>Booking ini bersifat permintaan dan menunggu persetujuan admin</li>
                 <li>Total harga final akan dikonfirmasi oleh admin</li>
@@ -143,6 +284,7 @@ export default function BookingStep3Review({
           )}
 
           {/* TOMBOL AKSI (ADMIN vs CUSTOMER) */}
+          {(isAdmin || !isSubmitted) && (
           <div className={styles.navigationRow}>
             {isAdmin ? (
               <>
@@ -162,11 +304,12 @@ export default function BookingStep3Review({
               </>
             )}
           </div>
+          )}
         </Card>
       )}
 
       {/* 2. HERO CARD SUKSES / PENDING */}
-      {isSubmitted && !showReviewCard && (
+      {isSubmitted && (
         <Card variant="softGradient" className={styles.heroCard}>
           <div className={bookingStatus === 'cancelled' ? styles.cancelledIconWrapper : styles.successIconWrapper}>
             {bookingStatus === 'cancelled' ? <FaCircleXmark size={32} /> : <FaCircleCheck size={32} />}
@@ -174,14 +317,20 @@ export default function BookingStep3Review({
           {bookingStatus !== 'cancelled' && <div className={styles.badgeSuccess}>BOOKINGAN BERHASIL DIKIRIM</div>}
           <h2 className={styles.heroTitle}>{bookingStatus === 'cancelled' ? 'Pesanan di Batalkan' : 'Pesanan Berhasil Dibuat!'}</h2>
           <p className={styles.heroSubtitle}>
-            {bookingStatus === 'cancelled' ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah di Batalkan.' : 'Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu persetujuan serta konfirmasi dari admin.'}
+            {bookingStatus === 'cancelled'
+              ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah di Batalkan.'
+              : bookingStatus === 'finished'
+                ? 'Terima kasih, pesanan Anda telah selesai.'
+              : bookingStatus === 'verifying'
+                ? 'Bukti pembayaran Anda sudah diterima dan sedang diverifikasi oleh admin.'
+                : 'Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu persetujuan serta konfirmasi dari admin.'}
           </p>
 
           <div className={styles.gridSummaryContainer}>
             <div className={styles.summaryGridBox}>
                 <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>NOMOR BOOKINGAN</span>
-                {bookingStatus === 'approved' || bookingStatus === 'pending' ? (
+                {['approved', 'pending', 'verifying', 'finished'].includes(bookingStatus) ? (
                   <div className={styles.copyRow}>
                     <strong className={styles.summaryValueTitle}>
                       {nomorBooking || '-'}
@@ -201,7 +350,13 @@ export default function BookingStep3Review({
                 {bookingStatus === 'cancelled' ? (
                   <div className={styles.statusApprovalBadge}><XCircle size={14} /> Di Batalkan Admin</div>
                 ) : bookingStatus === 'approved' ? (
-                  <div className={styles.statusApprovalBadge}><CheckCircle2 size={14} /> Telah Disetujui Oleh Admin</div>
+                  <div className={styles.statusApprovalBadge}>
+                    <CheckCircle2 size={14} /> {isPaid ? 'Pembayaran Lunas, Pesanan Diproses' : 'Telah Disetujui Oleh Admin'}
+                  </div>
+                ) : bookingStatus === 'finished' ? (
+                  <div className={styles.statusApprovalBadge}><CheckCircle2 size={14} /> Pesanan Selesai</div>
+                ) : bookingStatus === 'verifying' ? (
+                  <div className={styles.statusApprovalBadge}><ClockFading size={16} /> Verifikasi Pembayaran</div>
                 ) : (
                   <div className={styles.statusApprovalBadge}><ClockFading size={16} /> Menunggu Konfirmasi</div>
                 )}
@@ -223,9 +378,75 @@ export default function BookingStep3Review({
            </div>
          </div>
       )}
+      {/* 3b. Bukti sudah dikirim, menunggu verifikasi admin */}
+      {bookingStatus === 'verifying' && (
+        <Card variant="noBorder" className={styles.paymentCard} style={{ marginTop: '2rem' }}>
+          <div className={styles.submittedInfoCard}>
+            <div className={styles.submittedInfoIconBox}><Megaphone size={18} /></div>
+            <div className={styles.submittedInfoText}>
+              <h4>Informasi</h4>
+              <p>Bukti pembayaran sudah diterima. Admin sedang memverifikasi pembayaran Anda.</p>
+            </div>
+          </div>
+
+          <div className={styles.instructionBox}>
+            <span className={styles.instructionTitle}>Bukti Pembayaran</span>
+            {toFileUrl(proofUrl) ? (() => {
+              const url = toFileUrl(proofUrl);
+              const { name, ext, isImage } = getFileInfo(proofUrl);
+              return (
+                <>
+                  {isImage && (
+                    <a href={url} target="_blank" rel="noreferrer">
+                      <img
+                        src={url}
+                        alt="Bukti pembayaran"
+                        style={{ maxWidth: 280, width: '100%', height: 'auto', display: 'block', margin: '8px 0 12px', borderRadius: 8 }}
+                      />
+                    </a>
+                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, border: '1px solid #E5E7EB', borderRadius: 12, maxWidth: 300, background: '#fff' }}>
+                    <span style={{ padding: '10px 8px', borderRadius: 8, background: '#F9FAFB', color: '#EF4444', fontWeight: 700, fontSize: 12 }}>{ext || 'FILE'}</span>
+                    <span style={{ flex: 1, fontWeight: 600, fontSize: 13, wordBreak: 'break-all' }}>{name}</span>
+                    <a href={url} target="_blank" rel="noreferrer" download={name} title="Unduh"
+                       style={{ width: 32, height: 32, borderRadius: '50%', background: '#F3F4F6', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#374151' }}>
+                      <Download size={16} />
+                    </a>
+                  </div>
+                </>
+              );
+            })() : (
+              <p className={styles.instructionText}>Bukti tidak tersedia.</p>
+            )}
+          </div>
+
+          {isAdmin && onVerifyPayment && (
+            <div className={styles.navigationRow}>
+              <Button variant="red" onClick={() => onVerifyPayment('Ditolak')} disabled={isSubmitting}>
+                Tolak Pembayaran
+              </Button>
+              <Button variant="yellowDarkText" onClick={() => onVerifyPayment('Lunas')} disabled={isSubmitting}>
+                Verifikasi Lunas
+              </Button>
+            </div>
+          )}
+        </Card>
+      )}
 
       {/* 4. CARD PEMBAYARAN (DARI DATABASE) */}
-      {bookingStatus === 'approved' && !isAdmin && (
+      {bookingStatus === 'approved' && !isAdmin && isPaid && (
+        <Card variant="noBorder" className={styles.paymentCard} style={{ marginTop: '2rem' }}>
+          <div className={styles.submittedInfoCard}>
+            <div className={styles.submittedInfoIconBox}><CheckCircle2 size={18} /></div>
+            <div className={styles.submittedInfoText}>
+              <h4>Pembayaran Lunas</h4>
+              <p>Pembayaran Anda sudah diverifikasi admin. Pesanan sedang diproses.</p>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {bookingStatus === 'approved' && !isAdmin && !isPaid && (
         <Card variant="noBorder" className={styles.paymentCard} style={{ marginTop: '2rem' }}>
           <div className={styles.submittedInfoCard}>
             <div className={styles.submittedInfoIconBox}><Megaphone size={18} /></div>
@@ -239,7 +460,7 @@ export default function BookingStep3Review({
             <div className={styles.bankMeta}>
               <div className={styles.bankIconWrapper}><Landmark size={24} /></div>
               <div>
-                <h3 className={styles.bankTitle}>Transfer Manual - {bankName}</h3>
+                <h3 className={styles.bankTitle}>{bankName}</h3>
                 <p className={styles.bankSubtitle}>Konfirmasi Pesanan Dalam 24 jam</p>
               </div>
             </div>
@@ -256,17 +477,14 @@ export default function BookingStep3Review({
             </div>
             <div className={styles.statusCard}>
               <div className={styles.billMetaLabel}>Batas Waktu Pembayaran</div>
-              <div className={styles.timerCount}>23:59:00</div>
+              <div className={styles.timerCount}>{deadlineMs ? formatTime(timeLeft) : '-'}</div>
             </div>
           </div>
 
           <div className={styles.vaNumberSection}>
             <label className={styles.sectionLabel}>Nomor Rekening</label>
             <div className={styles.vaInputWrapper}>
-              <div>
-                <span className={styles.vaNumberText}>{accountNumber}</span>
-                <p style={{ fontSize: '12px', color: '#666', marginTop: '4px' }}>a.n. {accountName}</p>
-              </div>
+              <span className={styles.vaNumberText}>{accountNumber}</span>
               {accountNumber !== 'Belum Tersedia' && (
                 <Button variant="yellowDarkText" className={styles.copyBtn} onClick={() => handleCopy(accountNumber)}>
                   <Copy size={14} /> {copiedText === accountNumber ? 'Tersalin' : 'Salin'}
@@ -290,16 +508,22 @@ export default function BookingStep3Review({
             />
           </div>
 
+          {paymentError && <p style={{ color: '#DC2626', fontSize: 13 }}>{paymentError}</p>}
           <div className={styles.navigationRow}>
             <Button variant="outlineYellowDarkText" className={styles.backBtn} onClick={onPrev}>
               <ChevronLeft size={16} /> Kembali
             </Button>
-            <Button variant="yellowDarkText" disabled={!paymentProof}>
-              Konfirmasi Pesanan <ChevronRight size={16} />
+            <Button
+              variant="yellowDarkText"
+              onClick={onSubmitPayment}
+              disabled={!paymentProof || isSubmittingPayment}
+            >
+              {isSubmittingPayment ? 'Mengirim...' : 'Konfirmasi Pesanan'} <ChevronRight size={16} />
             </Button>
           </div>
         </Card>
       )}
     </div>
   );
+
 }

@@ -36,7 +36,8 @@ const paymentInfoFrom = (pembayaran) => ({
 });
 
 const bookingStatusFrom = (statusPengajuan) => {
-  if (['Disetujui', 'Diproses', 'Selesai'].includes(statusPengajuan)) return 'approved';
+  if (statusPengajuan === 'Selesai') return 'finished';
+  if (['Disetujui', 'Diproses'].includes(statusPengajuan)) return 'approved';
   if (['Dibatalkan', 'Ditolak'].includes(statusPengajuan)) return 'cancelled';
   return 'pending';
 };
@@ -164,6 +165,9 @@ export default function ProdukOrder() {
   const [flowLoading, setFlowLoading] = useState(Boolean(location.state?.orderId));
   const [customBill, setCustomBill] = useState({ invoiceSent: false, contractApproved: false, paid: false, total: 0 });
   const [bookingStatus, setBookingStatus] = useState(location.state?.bookingStatus || 'pending');
+  const [statusServer, setStatusServer] = useState(null);
+  const [paymentStatus, setPaymentStatus] = useState(null);
+  const [cancelServerError, setCancelServerError] = useState('');
   // const [bookingStatus, setBookingStatus] = useState('approved');
   // const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
   // const [shippingOptions, setShippingOptions] = useState([]);
@@ -213,6 +217,8 @@ export default function ProdukOrder() {
         setPaymentFlow(flowFromTipeAlur(data.pembayaran?.tipe_alur));
         setPaymentInfo(paymentInfoFrom(data.pembayaran));
         setBookingStatus(bookingStatusFrom(data.status_pengajuan)); 
+        setStatusServer(data.status_pengajuan);
+        setPaymentStatus(data.pembayaran?.status_verifikasi ?? null);
         setCustomBill({
           invoiceSent: Boolean(data.invoice_dikirim_at),
           contractApproved: Boolean(data.kontrak_disetujui_at),
@@ -334,8 +340,29 @@ export default function ProdukOrder() {
     handleVerify('Ditolak', text.trim());
   };
 
-  const handleFinishOrder = () => {
-    setBookingStatus('finished');
+  const handleFinishOrder = async () => {
+    if (!idPengajuan) return;
+    try {
+      await apiClient.patch(`/pengajuan-layanan/${idPengajuan}/selesai`);
+      setBookingStatus('finished');
+      setStatusServer('Selesai');
+    } catch (error) {
+      alert(error.response?.data?.message || 'Gagal menyelesaikan pesanan.');
+    }
+  };
+
+  const handleCancelOrder = async (reason) => {
+    if (!idPengajuan) return;
+    setCancelServerError('');
+    try {
+      await apiClient.patch(`/pengajuan-layanan/${idPengajuan}/batal`, { alasan: reason });
+      setStatusServer('Dibatalkan');
+      setPaymentStatus('Dibatalkan');
+    } catch (err) {
+      setCancelServerError(
+        err.response?.data?.message || 'Gagal membatalkan pesanan. Silakan coba lagi.',
+      );
+    }
   };
 
   if (!isLoading && user && !loading && !produk) {
@@ -387,7 +414,7 @@ export default function ProdukOrder() {
   const statusKetersediaan = produk.statusKetersediaan || 'ready';
   const isCustom = /custom/i.test(statusKetersediaan);
   const isPreOrder = /pre/i.test(statusKetersediaan) || isCustom;
-  const isCustomApproved = isCustom && bookingStatus === 'approved';
+  const isCustomApproved = isCustom && ['approved', 'finished'].includes(bookingStatus);
   const customAktif =
     isCustom && !isAdmin && !isDirektur && isCustomApproved &&
     customBill.invoiceSent && !customBill.paid;
@@ -453,7 +480,10 @@ export default function ProdukOrder() {
               paymentProof={paymentProof}
               onUploadProof={setPaymentProof}
               onBack={prevStep}
-              onNext={nextStep}
+              onNext={() => {
+                setPaymentStatus(paymentFlow === 'gateway' ? 'Lunas' : 'Menunggu Verifikasi');
+                nextStep();
+              }}
             />
           )}
 
@@ -504,13 +534,16 @@ export default function ProdukOrder() {
                   notes: formData.notes || '-',
                 }}
                 paymentProof={paymentProof}
-                bookingStatus={bookingStatus}
+                bookingStatus={bookingStatus === 'finished' ? 'approved' : bookingStatus}
                 onCheckOrder={() => navigate(ROUTES.MY_ORDERS)}
                 onApproveOrder={handleApprove}
                 onRejectOrder={handleReject}
                 isAdmin={isAdmin}
                 isDirektur={isDirektur}
                 isCustom={isCustom}
+                paymentStatus={paymentStatus}
+                onCancelOrder={handleCancelOrder}
+                cancelServerError={cancelServerError}
               />
             )}
         </div>
@@ -533,6 +566,7 @@ export default function ProdukOrder() {
             showPromo={effectiveStep === 1 && !isAdmin}
             onNext={effectiveStep === 1 && !isAdmin ? handleNext : null}
             onFinishOrder={handleFinishOrder}
+            canFinish={['Disetujui', 'Diproses'].includes(statusServer) && paymentStatus === 'Lunas'}
             isSubmitting={isSubmitting}
             promoCode={promoCode}
             onPromoChange={setPromoCode}

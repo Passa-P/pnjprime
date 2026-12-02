@@ -49,6 +49,11 @@ class PemesananController extends Controller
                 'nama'    => $user->nama_user,
                 'email'   => $user->email,
                 'no_telp' => $user->no_telp,
+                'role'    => optional($user->role)->nama_role,
+                'jurusan' => $user->jurusan,
+                'alamat'  => $user->alamat,
+                'nim_nip' => $user->nim_nip,
+                'created_at' => $user->created_at,
                 'dokumen' => [
                     'no_ktp'                  => $this->nilai($user, 'no_ktp'),
                     'has_file_ktp'            => !empty($this->nilai($user, 'file_ktp')),
@@ -104,7 +109,24 @@ class PemesananController extends Controller
         }
 
         if ($simpan) {
+            // Catat path file lama (hanya kolom file yang akan diganti)
+            $fileLama = [];
+            foreach ($simpan as $col => $val) {
+                if (str_starts_with($col, 'file_') && $user->{$col} && $user->{$col} !== $val) {
+                    $fileLama[] = $user->{$col};
+                }
+            }
+
             $user->forceFill($simpan)->save();
+
+            // Hapus file lama setelah yang baru tersimpan; gagal hapus tidak menggagalkan respons
+            foreach ($fileLama as $path) {
+                try {
+                    \Illuminate\Support\Facades\Storage::delete($path);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
         }
 
         return response()->json([
@@ -112,5 +134,24 @@ class PemesananController extends Controller
             'message'          => 'Dokumen berhasil disimpan ke profil.',
             'kolom_tidak_ada'  => $tidakTersimpan,
         ]);
+    }
+
+    /**
+     * Alirkan file KTP/NPWP milik user yang login (disk private).
+     * User hanya bisa membuka file miliknya sendiri.
+     */
+    public function lihatDokumen(Request $request, string $jenis)
+    {
+        abort_unless(in_array($jenis, ['ktp', 'npwp'], true), 404);
+
+        $path = $this->nilai($request->user(), 'file_' . $jenis);
+
+        abort_if(
+            empty($path) || !\Illuminate\Support\Facades\Storage::exists($path),
+            404,
+            'File tidak ditemukan.'
+        );
+
+        return \Illuminate\Support\Facades\Storage::response($path);
     }
 }

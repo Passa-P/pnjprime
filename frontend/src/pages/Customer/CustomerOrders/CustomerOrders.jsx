@@ -88,6 +88,10 @@ const mapOrder = (item) => {
     item.status_pengajuan === 'Diproses'
   )
     orderStatus = 'approved';
+  if (item.status_pengajuan === 'Menunggu Verifikasi Pembayaran')
+    orderStatus = 'verifying';
+  if (item.status_pengajuan === 'Pembayaran Ditolak')
+    orderStatus = 'rejected_payment';
   if (item.status_pengajuan === 'Selesai') orderStatus = 'completed';
   if (
     item.status_pengajuan === 'Dibatalkan' ||
@@ -111,6 +115,10 @@ const mapOrder = (item) => {
     paymentStatus = 'paid';
   } else if (statusBayar === 'Dibatalkan') {
     paymentStatus = 'failed';
+  } else if (statusBayar === 'Menunggu Verifikasi') {
+    paymentStatus = 'verifying';
+  } else if (statusBayar === 'Ditolak') {
+    paymentStatus = 'waiting';
   }
 
   return {

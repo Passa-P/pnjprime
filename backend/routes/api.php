@@ -97,6 +97,8 @@ Route::prefix('auth')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
+        Route::put('/profil', [AuthController::class, 'updateProfil']);
+        Route::put('/password', [AuthController::class, 'updatePassword']);
         Route::post('/logout', [AuthController::class, 'logout']);
     });
 });
@@ -158,11 +160,14 @@ Route::middleware('auth:sanctum')->prefix('pengajuan-layanan')->group(function (
     Route::get('/{id}/dokumen', [PengajuanLayananController::class, 'daftarDokumen']);
     Route::get('/{id}/dokumen/{jenis}', [PengajuanLayananController::class, 'unduhDokumen']);
     Route::patch('/{id}/batal', [PengajuanLayananController::class, 'batal']);
+    Route::patch('/{id}/selesai', [PengajuanLayananController::class, 'selesai']);
 });
 
 Route::middleware('auth:sanctum')->prefix('pemesan')->group(function () {
     Route::get('/profil', [PemesananController::class, 'profil']);
     Route::post('/dokumen', [PemesananController::class, 'simpanDokumen']);
+    Route::get('/dokumen/{jenis}', [PemesananController::class, 'lihatDokumen'])
+        ->whereIn('jenis', ['ktp', 'npwp']);
 });
 
 Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU,Direktur'])->prefix('admin/pengajuan-layanan')->group(function () {
@@ -227,6 +232,7 @@ Route::middleware(['auth:sanctum', 'role:Super Admin'])->prefix('admin')->group(
     Route::get('/users', [UserController::class, 'index'])->middleware('permission:USER_VIEW');
     Route::post('/users', [UserController::class, 'store'])->middleware('permission:USER_CREATE,tambah');
     Route::get('/users/{id}', [UserController::class, 'show'])->middleware('permission:USER_VIEW');
+    Route::get('/users/{id}/dokumen/{jenis}', [UserController::class, 'lihatDokumen'])->middleware('permission:USER_VIEW');
     Route::put('/users/{id}', [UserController::class, 'update'])->middleware('permission:USER_EDIT,ubah');
     Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->middleware('permission:USER_EDIT,ubah');
     Route::delete('/users/{id}', [UserController::class, 'destroy'])->middleware('permission:USER_DELETE,hapus');

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Building2, FileText, PlusCircle, SquarePen, Info, ChevronLeft, ChevronRight,
-  Megaphone, XCircle, CheckCircle2, Clock, ClockFading, Copy, Landmark,
+  Megaphone, XCircle, CheckCircle2, Clock, ClockFading, Copy, Landmark, Download,
 } from 'lucide-react';
 import { FaCircleCheck, FaCircleXmark } from 'react-icons/fa6';
 
@@ -17,6 +17,17 @@ import FilePreviewModal from '@/components/ui/FilePreviewModal/FilePreviewModal'
 
 
 import styles from './BookingStep4Review.module.css';
+import { getManualPaymentMethodsApi } from '@/features/catalog/services/paymentService';
+// Path bukti dari DB berbentuk /storage/..., jadi perlu origin backend (tanpa "/api")
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
+const toFileUrl = (path) =>
+  !path ? null : /^https?:/.test(path) ? path : `${API_ORIGIN}${path}`;
+
+const getFileInfo = (path) => {
+  const name = (path || '').split('/').pop() || 'bukti-pembayaran';
+  const ext = (name.split('.').pop() || '').toUpperCase();
+  return { name, ext, isImage: /^(PNG|JPG|JPEG|GIF|WEBP)$/.test(ext) };
+};
 
 export default function BookingStep4Review({
   ruangan = {},
@@ -24,6 +35,11 @@ export default function BookingStep4Review({
   savedDocuments = {},
   paymentProof,
   onUploadProof,
+  onSubmitPayment,
+  onVerifyPayment,
+  // onFinish,
+  isSubmittingPayment = false,
+  paymentError = '',
   bookingStatus = 'review',
   isDirektur = false,
   isAdmin = false, // 👈 FLAG ADMIN DARI PARENT
@@ -113,6 +129,44 @@ export default function BookingStep4Review({
     setCopiedText(text);
     setTimeout(() => setCopiedText(''), 2000);
   };
+
+  const [manualMethods, setManualMethods] = useState([]);
+
+  useEffect(() => {
+    if (bookingStatus !== 'approved' || isAdmin) return;
+    let alive = true;
+    getManualPaymentMethodsApi()
+      .then((data) => { if (alive) setManualMethods(data || []); })
+      .catch((err) => console.error(err));
+    return () => { alive = false; };
+  }, [bookingStatus, isAdmin]);
+
+  const picked = manualMethods[0];
+  const bankName = picked?.nama_metode || 'Transfer Manual';
+  const accountNumber = picked?.nomor_rekening || 'Belum Tersedia';
+  const deadlineMs = formData.waktuKadaluarsa
+    ? new Date(formData.waktuKadaluarsa).getTime()
+    : null;
+
+  const calcTimeLeft = () =>
+    deadlineMs ? Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000)) : 0;
+
+  const [timeLeft, setTimeLeft] = useState(calcTimeLeft);
+
+  useEffect(() => {
+    setTimeLeft(calcTimeLeft());
+    if (!deadlineMs) return;
+    const id = setInterval(() => setTimeLeft(calcTimeLeft()), 1000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deadlineMs]);
+
+  const formatTime = (s) =>
+    [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':');
+
+  const isPaid = formData.paymentStatus === 'Lunas';
 
   return (
     <div className={styles.stepContainer}>
@@ -347,6 +401,8 @@ export default function BookingStep4Review({
             </div>
           )}
 
+          {paymentError && <div className={styles.errorAlert}>{paymentError}</div>}
+
           {/* 6. Tombol Navigasi (Beda Admin & Customer) */}
           <div className={styles.navigationRow}>
             {isAdmin ? (
@@ -390,14 +446,18 @@ export default function BookingStep4Review({
           <p className={styles.heroSubtitle}>
             {bookingStatus === 'cancelled'
               ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah di Batalkan.'
-              : 'Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu persetujuan serta konfirmasi dari admin untuk memastikan ketersedian ruangan.'}
+              : bookingStatus === 'finished'
+                ? 'Terima kasih, pesanan Anda telah selesai.'
+              : bookingStatus === 'verifying'
+                ? 'Bukti pembayaran Anda sudah diterima dan sedang diverifikasi oleh admin.'
+                : 'Pesanan anda berhasil tercatat dalam sistem dan kini sedang menunggu persetujuan serta konfirmasi dari admin untuk memastikan ketersedian ruangan.'}
           </p>
 
           <div className={styles.gridSummaryContainer}>
             <div className={styles.summaryGridBox}>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>NOMOR BOOKINGAN</span>
-                {bookingStatus === 'approved' || bookingStatus === 'pending' ? (
+                {['approved', 'pending', 'verifying', 'finished'].includes(bookingStatus) ? (
                   <div className={styles.copyRow}>
                     <strong className={styles.summaryValueTitle}>
                       {formData.bookingNumber || 'BKG-XXXX-XXXX'}
@@ -420,7 +480,13 @@ export default function BookingStep4Review({
                 {bookingStatus === 'cancelled' ? (
                   <div className={styles.statusApprovalBadge}><XCircle size={14} /> Di Batalkan Admin</div>
                 ) : bookingStatus === 'approved' ? (
-                  <div className={styles.statusApprovalBadge}><CheckCircle2 size={14} /> Telah Disetujui Oleh Admin</div>
+                  <div className={styles.statusApprovalBadge}>
+                    <CheckCircle2 size={14} /> {isPaid ? 'Pembayaran Lunas, Pesanan Diproses' : 'Telah Disetujui Oleh Admin'}
+                  </div>
+                ) : bookingStatus === 'finished' ? (
+                  <div className={styles.statusApprovalBadge}><CheckCircle2 size={14} /> Pesanan Selesai</div>
+                ) : bookingStatus === 'verifying' ? (
+                  <div className={styles.statusApprovalBadge}><ClockFading size={16} /> Verifikasi Pembayaran</div>
                 ) : (
                   <div className={styles.statusApprovalBadge}><ClockFading size={16} /> Menunggu Konfirmasi</div>
                 )}
@@ -445,7 +511,105 @@ export default function BookingStep4Review({
       )}
 
       {/* 8. Card Pembayaran (Cuma muncul pas approved) */}
-      {bookingStatus === 'approved' && (
+      {/* 8b. Bukti sudah dikirim, menunggu verifikasi admin */}
+      {bookingStatus === 'verifying' && (
+        <Card variant="noBorder" className={styles.paymentCard}>
+          <div className={styles.submittedInfoCard}>
+            <div className={styles.submittedInfoIconBox}><Megaphone size={18} /></div>
+            <div className={styles.submittedInfoText}>
+              <h4>Informasi</h4>
+              <p>Bukti pembayaran sudah diterima. Admin sedang memverifikasi pembayaran Anda.</p>
+            </div>
+          </div>
+
+          <div className={styles.instructionBox}>
+            <span className={styles.sectionTitle}>Metode Pembayaran</span>
+            <p className={styles.instructionText}>{formData.paymentMethodName || 'Transfer Manual'}</p>
+          </div>
+
+          <div className={styles.instructionBox}>
+            <span className={styles.sectionTitle}>Status Pembayaran</span>
+            <p className={styles.instructionText}>Menunggu Verifikasi Admin</p>
+          </div>
+
+          <div className={styles.instructionBox}>
+            <span className={styles.sectionTitle}>Bukti Pembayaran</span>
+            {toFileUrl(formData.paymentProofUrl) ? (() => {
+              const url = toFileUrl(formData.paymentProofUrl);
+              const { name, ext, isImage } = getFileInfo(formData.paymentProofUrl);
+              return (
+                <>
+                  {isImage && (
+                    <a href={url} target="_blank" rel="noreferrer">
+                      <img
+                        src={url}
+                        alt="Bukti pembayaran"
+                        style={{ maxWidth: 280, width: '100%', height: 'auto', display: 'block', margin: '8px 0 12px', borderRadius: 8 }}
+                      />
+                    </a>
+                  )}
+                  <div
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 12,
+                      padding: 12, border: '1px solid #E5E7EB', borderRadius: 12,
+                      maxWidth: 300, background: '#fff',
+                    }}
+                  >
+                    <span
+                      style={{
+                        padding: '10px 8px', borderRadius: 8, background: '#F9FAFB',
+                        color: '#EF4444', fontWeight: 700, fontSize: 12,
+                      }}
+                    >
+                      {ext || 'FILE'}
+                    </span>
+                    <span style={{ flex: 1, fontWeight: 600, fontSize: 13, wordBreak: 'break-all' }}>{name}</span>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      download={name}
+                      title="Unduh"
+                      style={{
+                        width: 32, height: 32, borderRadius: '50%', background: '#F3F4F6',
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#374151',
+                      }}
+                    >
+                      <Download size={16} />
+                    </a>
+                  </div>
+                </>
+              );
+            })() : (
+              <p className={styles.instructionText}>Bukti tidak tersedia.</p>
+            )}
+          </div>
+
+          {isAdmin && onVerifyPayment && (
+            <div className={styles.navigationRow}>
+              <Button variant="red" onClick={() => onVerifyPayment('Ditolak')} disabled={isSubmittingPayment}>
+                Tolak Pembayaran
+              </Button>
+              <Button variant="yellowDarkText" onClick={() => onVerifyPayment('Lunas')} disabled={isSubmittingPayment}>
+                Verifikasi Lunas
+              </Button>
+            </div>
+          )}
+        </Card>
+      )}
+      {bookingStatus === 'approved' && isPaid && (
+        <Card variant="noBorder" className={styles.paymentCard}>
+          <div className={styles.submittedInfoCard}>
+            <div className={styles.submittedInfoIconBox}><CheckCircle2 size={18} /></div>
+            <div className={styles.submittedInfoText}>
+              <h4>Pembayaran Lunas</h4>
+              <p>Pembayaran Anda sudah diverifikasi admin. Pesanan sedang diproses.</p>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {bookingStatus === 'approved' && !isPaid && (
         <Card variant="noBorder" className={styles.paymentCard}>
           <div className={styles.submittedInfoCard}>
             <div className={styles.submittedInfoIconBox}><Megaphone size={18} /></div>
@@ -459,7 +623,7 @@ export default function BookingStep4Review({
             <div className={styles.bankMeta}>
               <div className={styles.bankIconWrapper}><Landmark size={24} /></div>
               <div>
-                <h3 className={styles.bankTitle}>Transfer Manual - Bank Mandiri</h3>
+                <h3 className={styles.bankTitle}>{bankName}</h3>
                 <p className={styles.bankSubtitle}>Konfirmasi Pesanan Dalam 24 jam</p>
               </div>
             </div>
@@ -476,22 +640,24 @@ export default function BookingStep4Review({
             </div>
             <div className={styles.statusCard}>
               <div className={styles.billMetaLabel}>Batas Waktu Pembayaran</div>
-              <div className={styles.timerCount}>23:59:00</div>
+              <div className={styles.timerCount}>{deadlineMs ? formatTime(timeLeft) : '-'}</div>
             </div>
           </div>
 
           <div className={styles.vaNumberSection}>
             <label className={styles.sectionLabel}>Nomor Rekening</label>
             <div className={styles.vaInputWrapper}>
-              <span className={styles.vaNumberText}>8800 1223 7766 9890</span>
-              <Button
-                variant="yellowDarkText"
-                className={styles.copyBtn}
-                onClick={() => handleCopy('8800 1223 7766 9890')}
-              >
-                <Copy size={14} />
-                {copiedText === '8800 1223 7766 9890' ? 'Tersalin' : 'Salin'}
-              </Button>
+              <span className={styles.vaNumberText}>{accountNumber}</span>
+              {accountNumber !== 'Belum Tersedia' && (
+                <Button
+                  variant="yellowDarkText"
+                  className={styles.copyBtn}
+                  onClick={() => handleCopy(accountNumber)}
+                >
+                  <Copy size={14} />
+                  {copiedText === accountNumber ? 'Tersalin' : 'Salin'}
+                </Button>
+              )}
             </div>
           </div>
 
@@ -518,8 +684,12 @@ export default function BookingStep4Review({
             <Button variant="outlineYellowDarkText" className={styles.backBtn} onClick={onPrev}>
               <ChevronLeft size={16} /> Kembali
             </Button>
-            <Button variant="yellowDarkText" disabled={!paymentProof}>
-              Konfirmasi Bookingan <ChevronRight size={16} />
+            <Button
+              variant="yellowDarkText"
+              onClick={onSubmitPayment}
+              disabled={!paymentProof || isSubmittingPayment}
+            >
+              {isSubmittingPayment ? 'Mengirim...' : 'Konfirmasi Bookingan'} <ChevronRight size={16} />
             </Button>
           </div>
         </Card>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom'; 
 import { Megaphone } from 'lucide-react';
+import { ROUTES } from '@/constants/routes.constants';
 
 import apiClient from '@/lib/apiClient';
 import useMultiStep from '@/hooks/useMultiStep';
@@ -76,6 +77,8 @@ export default function RuanganBooking() {
   const [loadError, setLoadError] = useState('');
 
   const [paymentProof, setPaymentProof] = useState(null);
+  const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
   const [rejectReason] = useState('Ruangan tidak tersedia');
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -165,7 +168,12 @@ export default function RuanganBooking() {
             purpose: detail?.keperluan || '',
             participants: detail?.jumlah_peserta || '',
             bookingNumber: data.nomor_booking || '',
+            waktuKadaluarsa: data.pembayaran?.waktu_kadaluarsa || null,
             totalPrice: data.pembayaran?.jumlah_bayar || 0,
+            paymentProofUrl: data.pembayaran?.bukti_pembayaran || null,
+            paymentStatus: data.pembayaran?.status_verifikasi || null,
+            paymentId: data.pembayaran?.id_pembayaran || null,
+            paymentMethodName: data.pembayaran?.metode_pembayaran?.nama_metode || 'Transfer Manual',
             bookingType: detail?.tipe_pemesan || 'individual',
             ktpNumber: detail?.no_ktp || '',
             npwpNumber: detail?.no_npwp || '',
@@ -180,7 +188,10 @@ export default function RuanganBooking() {
           }));
           
           if (data.status_pengajuan === 'Menunggu Verifikasi') setBookingStatus('pending');
-          if (data.status_pengajuan === 'Disetujui') setBookingStatus('approved');
+          if (['Disetujui', 'Diproses'].includes(data.status_pengajuan)) setBookingStatus('approved');
+          if (data.status_pengajuan === 'Menunggu Verifikasi Pembayaran') setBookingStatus('verifying');
+          if (data.status_pengajuan === 'Pembayaran Ditolak') setBookingStatus('approved');
+          if (data.status_pengajuan === 'Selesai') setBookingStatus('finished');
           if (data.status_pengajuan === 'Ditolak' || data.status_pengajuan === 'Dibatalkan') setBookingStatus('cancelled');
 
           goToStep(4);
@@ -317,6 +328,50 @@ export default function RuanganBooking() {
     }
   };
 
+  const handleVerifikasiPembayaran = async (status) => {
+    if (!formData.paymentId || isSubmittingPayment) return;
+    let catatan;
+    if (status === 'Ditolak') {
+      catatan = window.prompt('Alasan penolakan pembayaran:');
+      if (!catatan) return;
+    }
+    setIsSubmittingPayment(true);
+    try {
+      await apiClient.patch(`/admin/pembayaran/${formData.paymentId}/verifikasi`, {
+        status_verifikasi: status,
+        catatan,
+      });
+      navigate(-1);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Gagal memverifikasi pembayaran.');
+    } finally {
+      setIsSubmittingPayment(false);
+    }
+  };
+
+  const handleSubmitPayment = async () => {
+    if (!paymentProof || !existingOrderId || isSubmittingPayment) return;
+    setIsSubmittingPayment(true);
+    setPaymentError('');
+    try {
+      const body = new FormData();
+      body.append('bukti_pembayaran', paymentProof);
+      await apiClient.post(
+        `/pengajuan-layanan/${existingOrderId}/bukti-pembayaran`,
+        body,
+        { headers: { 'Content-Type': 'multipart/form-data' } },
+      );
+      navigate(ROUTES.MY_ORDERS, { replace: true });
+    } catch (err) {
+      console.error('Gagal kirim bukti:', err.response?.data || err.message);
+      setPaymentError(
+        err.response?.data?.message || 'Gagal mengirim bukti pembayaran. Silakan coba lagi.',
+      );
+    } finally {
+      setIsSubmittingPayment(false);
+    }
+  };
+
   // 👇 FUNGSI VERIFIKASI ADMIN
   const handleAdminVerifikasi = async (status) => {
     if (!existingOrderId) return;
@@ -335,8 +390,14 @@ export default function RuanganBooking() {
     }
   };
 
-  const handleFinishOrder = () => {
-    setBookingStatus('finished');
+  const handleFinishOrder = async () => {
+    if (!existingOrderId) return;
+    try {
+      await apiClient.patch(`/pengajuan-layanan/${existingOrderId}/selesai`);
+      setBookingStatus('finished');
+    } catch (error) {
+      alert(error.response?.data?.message || 'Gagal menyelesaikan pesanan.');
+    }
   };
 
   return (
@@ -365,7 +426,7 @@ export default function RuanganBooking() {
           className={styles.stepperWrapper}
           steps={STEP_LABELS}
           currentStep={currentStep}
-          completedStep={currentStep === 4 && (bookingStatus === 'approved' || bookingStatus === 'cancelled') ? 4 : 0}
+          completedStep={currentStep === 4 && ['approved', 'cancelled', 'finished'].includes(bookingStatus) ? 4 : 0}
         />
       )}
 
@@ -394,6 +455,11 @@ export default function RuanganBooking() {
               isAdmin={isAdmin} 
               isSubmitting={isSubmitting}
               onUploadProof={setPaymentProof}
+              onSubmitPayment={handleSubmitPayment}
+              onVerifyPayment={isAdmin ? handleVerifikasiPembayaran : undefined}
+              // onFinish={!isAdmin ? handleFinishOrder : undefined}
+              isSubmittingPayment={isSubmittingPayment}
+              paymentError={paymentError}
               onGoToStep={goToStep}
               onPrev={prevStep}
               onSubmit={isAdmin ? () => handleAdminVerifikasi('Disetujui') : handleSubmitBooking}
@@ -411,6 +477,8 @@ export default function RuanganBooking() {
             showAddons={currentStep >= 3 || isAdmin}
             bookingStatus={bookingStatus}
             onFinishOrder={handleFinishOrder}
+            isPaid={formData.paymentStatus === 'Lunas'}
+            isAdmin={isAdmin}
             onBack={() => navigate(-1)}
           />
         </div>

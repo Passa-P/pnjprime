@@ -14,7 +14,16 @@ class DetailProduk extends Model
         'id_produk',
         'jumlah',
         'harga_saat_pesan',
-        'id_metode_pengiriman', // 👈 DITAMBAH
+        'id_metode_pengiriman',
+        'tanggal_mulai',
+        'waktu_mulai',
+        'waktu_selesai',
+        'keperluan',
+        'permintaan_tambahan',
+        'kode_marketing',
+        'tipe_pemesan',
+        'no_ktp',
+        'no_npwp',
     ];
 
     protected function casts(): array

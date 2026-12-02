@@ -16,6 +16,7 @@ export const initialFilters = {
 export const orderStatusOptions = [
   { value: 'all', label: 'Semua Status Pesanan' },
   { value: 'pending', label: 'Menunggu Persetujuan' },
+  { value: 'verifying', label: 'Verifikasi Pembayaran' },
   { value: 'approved', label: 'Disetujui / Proses' },
   { value: 'cancelled', label: 'Dibatalkan' },
   { value: 'completed', label: 'Selesai' },
@@ -24,6 +25,7 @@ export const orderStatusOptions = [
 export const paymentStatusOptions = [
   { value: 'all', label: 'Semua Status Pembayaran' },
   { value: 'waiting', label: 'Menunggu Pembayaran' },
+  { value: 'verifying', label: 'Menunggu Verifikasi' },
   { value: 'paid', label: 'Lunas' },
   { value: 'failed', label: 'Gagal' },
   { value: 'expired', label: 'Kadaluarsa' },

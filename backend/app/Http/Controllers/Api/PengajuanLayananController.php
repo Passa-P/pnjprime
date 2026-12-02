@@ -155,6 +155,11 @@ class PengajuanLayananController extends Controller
             'produk_items.*.id_produk' => 'required_with:produk_items|exists:produk,id_produk',
             'produk_items.*.jumlah'    => 'required_with:produk_items|integer|min:1',
             'produk_items.*.id_metode_pengiriman' => 'nullable|exists:metode_pengiriman,id_metode_pengiriman',
+            'produk_items.*.tanggal_mulai'        => 'nullable|date',
+            'produk_items.*.waktu_mulai'          => 'nullable|string|max:8',
+            'produk_items.*.waktu_selesai'        => 'nullable|string|max:8',
+            'produk_items.*.keperluan'            => 'nullable|string',
+            'produk_items.*.permintaan_tambahan'  => 'nullable|string',
 
             'ruangan_items'   => 'nullable|array',
             'ruangan_items.*.id_ruangan'          => 'required_with:ruangan_items|exists:ruangan,id_ruangan',
@@ -204,6 +209,7 @@ class PengajuanLayananController extends Controller
             $subtotal = 0;
             $hasPreOrder = false;
             $hasCustom = false;
+            $hasSewa = false;
 
             // 1. Produk
             $produkRecords = [];
@@ -228,6 +234,11 @@ class PengajuanLayananController extends Controller
                         $hasCustom = true;
                     }
 
+                    // Produk sewa dibayar via transfer manual (upload bukti), bukan gateway
+                    if (strtolower($produk->tipe_transaksi ?? '') === 'sewa') {
+                        $hasSewa = true;
+                    }
+
                     $hargaItem = (float)$produk->harga_produk;
                     $subtotal += $hargaItem * $item['jumlah'];
 
@@ -240,6 +251,15 @@ class PengajuanLayananController extends Controller
                         'jumlah'           => $item['jumlah'],
                         'harga_saat_pesan' => $hargaItem,
                         'id_metode_pengiriman' => $item['id_metode_pengiriman'] ?? null,
+                        'tanggal_mulai'       => $item['tanggal_mulai'] ?? null,
+                        'waktu_mulai'         => $item['waktu_mulai'] ?? null,
+                        'waktu_selesai'       => $item['waktu_selesai'] ?? null,
+                        'keperluan'           => $item['keperluan'] ?? null,
+                        'permintaan_tambahan' => $item['permintaan_tambahan'] ?? null,
+                        'kode_marketing'      => $validated['kode_marketing'] ?? null,
+                        'tipe_pemesan'        => $validated['tipe_pemesan'] ?? null,
+                        'no_ktp'              => $validated['no_ktp'] ?? null,
+                        'no_npwp'             => $validated['no_npwp'] ?? null,
                     ];
                 }
             }
@@ -398,11 +418,14 @@ class PengajuanLayananController extends Controller
             // Pengajuan yang hanya berisi jasa (konsultasi) tidak punya harga,
             // jadi tidak dibuatkan tagihan.
             if ($hasProduk || $hasRuangan) {
-                $tipeAlur = $hasPreOrder ? 'rekening_kampus' : 'payment_gateway';
+                // Booking ruangan dibayar via transfer manual (upload bukti), bukan gateway
+                // $hasRuangan = !empty($ruanganItems ?? []);
+                $manual     = $hasPreOrder || $hasRuangan || $hasSewa;
+                $tipeAlur   = $manual ? 'rekening_kampus' : 'payment_gateway';
                 $gatewayToken = null;
                 $gatewayUrl   = null;
 
-                if (!$hasPreOrder) {
+                if (!$manual) {
                     $gatewayToken = 'SNAP-' . strtoupper(Str::random(12));
                     $gatewayUrl   = "https://app.sandbox.midtrans.com/snap/v2/vtweb/{$gatewayToken}";
                 }
@@ -445,7 +468,7 @@ class PengajuanLayananController extends Controller
         ], 201);
     }
 
-    // Upload bukti transfer manual -> status pembayaran jadi Lunas
+    // Upload bukti transfer manual -> status pembayaran jadi Menunggu Verifikasi Pembayaran
     public function uploadBukti(Request $request, $id)
     {
         $request->validate([
@@ -479,6 +502,13 @@ class PengajuanLayananController extends Controller
                 'message' => 'Pesanan sudah dibatalkan.',
             ], 422);
         }
+
+        if (!in_array($pengajuan->status_pengajuan, ['Menunggu Verifikasi', 'Disetujui', 'Pembayaran Ditolak'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan ini tidak dapat menerima pembayaran pada statusnya saat ini.',
+            ], 422);
+        }
         
         // Pesanan custom: bayar baru boleh setelah admin mengirim invoice
         $adaCustom = $pengajuan->detailProduks()
@@ -497,22 +527,34 @@ class PengajuanLayananController extends Controller
             ], 422);
         }
 
+        // Booking ruangan: acc dulu, baru bayar
+        if ($pengajuan->detailRuangans()->exists()
+            && !in_array($pengajuan->status_pengajuan, ['Disetujui', 'Pembayaran Ditolak'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pembayaran hanya dapat dilakukan setelah pesanan disetujui admin.',
+            ], 422);
+        }
+
         $file      = $request->file('bukti_pembayaran');
         $cleanName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
         $finalName = time() . '_' . $cleanName . '.' . $file->getClientOriginalExtension();
         $path      = $file->storeAs('media/bukti_bayar', $finalName, 'public');
 
-        $pembayaran->update([
-            // Samakan dengan rekening yang ditampilkan Step 2 (rekening aktif pertama)
-            'id_metode_pembayaran' => $pembayaran->id_metode_pembayaran
-                ?? MetodePembayaran::where('kategori', 'rekening_kampus')
-                    ->whereIn('status', ['aktif', 'Aktif'])
-                    ->orderBy('id_metode_pembayaran')
-                    ->value('id_metode_pembayaran'),
-            'bukti_pembayaran'  => Storage::url($path),
-            'tanggal_bayar'     => now()->toDateString(),
-            'status_verifikasi' => 'Lunas',
-        ]);
+        DB::transaction(function () use ($pembayaran, $pengajuan, $path) {
+            $pembayaran->update([
+                // Samakan dengan rekening yang ditampilkan Step 2 (rekening aktif pertama)
+                'id_metode_pembayaran' => $pembayaran->id_metode_pembayaran
+                    ?? MetodePembayaran::where('kategori', 'rekening_kampus')
+                        ->whereIn('status', ['aktif', 'Aktif'])
+                        ->orderBy('id_metode_pembayaran')
+                        ->value('id_metode_pembayaran'),
+                'bukti_pembayaran'  => Storage::url($path),
+                'tanggal_bayar'     => now()->toDateString(),
+                'status_verifikasi' => 'Menunggu Verifikasi',
+            ]);
+            $pengajuan->update(['status_pengajuan' => 'Menunggu Verifikasi Pembayaran']);
+        });
 
         // Kirim notifikasi pembayaran masuk ke Gmail (Admin & Pemohon)
         MailNotificationService::kirimNotifikasiPembayaran($pembayaran);
@@ -624,6 +666,13 @@ class PengajuanLayananController extends Controller
             ], 422);
         }
 
+        if ($pengajuan->pembayaran?->status_verifikasi === 'Lunas') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan yang sudah dibayar tidak dapat dibatalkan. Hubungi admin.',
+            ], 422);
+        }
+
         DB::transaction(function () use ($pengajuan) {
             foreach ($pengajuan->detailProduks as $item) {
                 Produk::where('id_produk', $item->id_produk)->increment('kuantitas', $item->jumlah);
@@ -642,6 +691,35 @@ class PengajuanLayananController extends Controller
         ]);
     }
 
+    public function selesai(Request $request, $id)
+    {
+        $user = $request->user();
+        $pengajuan = PengajuanLayanan::where('id_user', $user->id_user)->find($id);
+
+        if (!$pengajuan) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data pengajuan layanan tidak ditemukan.',
+            ], 404);
+        }
+
+        $lunas = $pengajuan->pembayaran?->status_verifikasi === 'Lunas';
+
+        if (!$lunas || !in_array($pengajuan->status_pengajuan, ['Disetujui', 'Diproses'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan hanya dapat diselesaikan setelah pembayaran diverifikasi.',
+            ], 422);
+        }
+
+        $pengajuan->update(['status_pengajuan' => 'Selesai']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pesanan berhasil diselesaikan.',
+        ]);
+    }
+
     public function indexAdmin(Request $request)
     {
         $query = PengajuanLayanan::with([
@@ -652,6 +730,18 @@ class PengajuanLayananController extends Controller
             'detailRuangans.ruangan.medias',
             'detailJasas.jasa.medias',
         ]);
+
+        // Purchase non-custom (bayar dulu) yang belum dibayar belum masuk antrean admin
+        $query->whereNot(function ($q) {
+            $q->where('status_pengajuan', 'Menunggu Verifikasi')
+              ->whereHas('pembayaran', fn ($p) => $p->where('status_verifikasi', 'Menunggu Pembayaran'))
+              ->whereDoesntHave('detailRuangans')
+              ->whereDoesntHave('detailJasas')
+              ->whereDoesntHave('detailProduks.produk', fn ($p) => $p->where(
+                  fn ($x) => $x->where('tipe_transaksi', 'sewa')
+                               ->orWhere('status_ketersediaan', 'ilike', '%custom%')
+              ));
+        });
 
         // status boleh dipisah koma: ?status=Disetujui,Ditolak
         if ($request->filled('status')) {
