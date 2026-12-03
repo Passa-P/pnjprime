@@ -156,6 +156,7 @@ export default function MasterDataPage() {
           group_id: modalState.groupId,
           name: formData.name,
           status: formData.status || 'active',
+          ...(formData.persentase !== undefined ? { persentase: formData.persentase } : {}),
         };
         const res = await createMasterDataItemApi(payload);
         setSuccessMsg(res.message || 'Data master berhasil ditambahkan.');
@@ -164,6 +165,7 @@ export default function MasterDataPage() {
         const payload = {
           name: formData.name,
           status: formData.status,
+          ...(formData.persentase !== undefined ? { persentase: formData.persentase } : {}),
         };
         const res = await updateMasterDataItemApi(itemId, payload);
         setSuccessMsg(res.message || 'Data master berhasil diperbarui.');
@@ -264,6 +266,7 @@ export default function MasterDataPage() {
               <MasterDataGroupCard
                 title={group.title}
                 items={group.items}
+                showPersentase={group.id === 'pajak'}
                 totalItemsCount={group.totalItemsCount}
                 onAdd={() => handleOpenAddModal(group)}
                 onEdit={(item) => handleOpenEditModal(group, item)}
@@ -312,6 +315,7 @@ export default function MasterDataPage() {
         groupTitle={modalState.groupTitle}
         initialData={modalState.item}
         isSubmitting={isSubmitting}
+        showPersentase={modalState.groupId === 'pajak'}
         onClose={handleCloseModal}
         onSubmit={handleSaveMasterData}
       />

@@ -7,6 +7,7 @@ export default function MasterDataGroupCard({
   title,
   items = [],
   totalItemsCount,
+  showPersentase = false,
   onAdd,
   onEdit,
   onDelete,
@@ -38,6 +39,7 @@ export default function MasterDataGroupCard({
             <tr>
               <th className={styles.colNo}>NO</th>
               <th>NAMA DATA</th>
+              {showPersentase && <th>PERSENTASE</th>}
               <th>STATUS</th>
               <th className={styles.right}>AKSI</th>
             </tr>
@@ -54,6 +56,9 @@ export default function MasterDataGroupCard({
                     {String(index + 1).padStart(2, '0')}
                   </td>
                   <td className={styles.bold}>{item.name}</td>
+                  {showPersentase && (
+                    <td>{item.persentase != null ? `${item.persentase}%` : '-'}</td>
+                  )}
                   <td>
                     <span
                       className={
@@ -103,7 +108,7 @@ export default function MasterDataGroupCard({
               ))
             ) : (
               <tr>
-                <td colSpan={4} className={styles.emptyCell}>
+                <td colSpan={showPersentase ? 5 : 4} className={styles.emptyCell}>
                   Tidak ada data yang cocok dengan pencarian
                 </td>
               </tr>

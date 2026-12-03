@@ -14,6 +14,7 @@ export default function MasterDataFormModal({
   groupTitle = '',
   initialData = null,
   isSubmitting = false,
+  showPersentase = false,
   onClose,
   onSubmit,
 }) {
@@ -21,6 +22,8 @@ export default function MasterDataFormModal({
 
   const [name, setName] = useState('');
   const [isActive, setIsActive] = useState(true);
+  const [persentase, setPersentase] = useState('');
+  const [persentaseError, setPersentaseError] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -28,11 +31,14 @@ export default function MasterDataFormModal({
       if (isEdit && initialData) {
         setName(initialData.name || '');
         setIsActive(initialData.status === 'active');
+        setPersentase(initialData.persentase != null ? String(initialData.persentase) : '');
       } else {
         setName('');
         setIsActive(true);
+        setPersentase('');
       }
       setError('');
+      setPersentaseError('');
     }
   }, [isOpen, isEdit, initialData]);
 
@@ -57,10 +63,20 @@ export default function MasterDataFormModal({
       return;
     }
 
+    let angka;
+    if (showPersentase) {
+      angka = Number(String(persentase).replace(',', '.'));
+      if (String(persentase).trim() === '' || Number.isNaN(angka) || angka < 0 || angka > 100) {
+        setPersentaseError('Persentase harus berupa angka 0 sampai 100.');
+        return;
+      }
+    }
+
     onSubmit?.({
       id: isEdit ? initialData?.id : `md-${Date.now()}`,
       name: name.trim(),
       status: isActive ? 'active' : 'inactive',
+      ...(showPersentase ? { persentase: angka } : {}),
     });
   };
 
@@ -133,6 +149,23 @@ export default function MasterDataFormModal({
             hint="Gunakan nama yang unik dan mudah dikenali."
             error={error}
           />
+
+          {showPersentase && (
+            <Input
+              label="Persentase (%)"
+              required
+              placeholder="Contoh: 11"
+              inputMode="decimal"
+              value={persentase}
+              onChange={(e) => {
+                setPersentase(e.target.value);
+                if (persentaseError) setPersentaseError('');
+              }}
+              variant={isEdit ? 'edit' : 'default'}
+              hint="Angka 0 sampai 100. Isi 0 untuk bebas pajak."
+              error={persentaseError}
+            />
+          )}
 
           <div className={styles.switchSection}>
             <Switch

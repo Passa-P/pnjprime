@@ -16,11 +16,13 @@ class MasterData extends Model
         'group_id',
         'name',
         'status',
+        'persentase',
         'sort_order',
     ];
 
     protected $casts = [
         'sort_order' => 'integer',
+        'persentase' => 'float',
     ];
 }
 
