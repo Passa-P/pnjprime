@@ -49,6 +49,7 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
     rentPrice: '',
     rentDuration: '',
     idPajak: '',
+    status: '',
   });
 
   useEffect(() => {
@@ -78,6 +79,7 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
       rentPrice: isRent ? price : '',
       stock: String(raw.kuantitas ?? ''),
       idPajak: raw.id_pajak ? String(raw.id_pajak) : '',
+      status: raw.status_ketersediaan || '',
     }));
 
     setImages(toUploaderImages(raw.medias));
@@ -106,6 +108,9 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
         ) || '0'
       );
       fd.append('kuantitas', produkForm.stock || 0);
+      if (produkForm.category === 'featured' && produkForm.status) {
+        fd.append('status_ketersediaan', produkForm.status);
+      }
       fd.append(
         'tipe_transaksi',
         produkForm.category === 'featured' ? 'jual' : 'sewa'
