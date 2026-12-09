@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class RuanganController extends Controller
 {
@@ -169,6 +170,11 @@ class RuanganController extends Controller
             'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120',
             'video'         => 'nullable|file|mimes:mp4,webm|max:20480',
             'video_link' => 'nullable|url|max:255',
+            'id_pajak'      => [
+                                    'nullable',
+                                    'integer',
+                                    Rule::exists('pajak', 'id_pajak')->where('status_aktif', 'Aktif'),
+                                ],
         ]);
 
         $user = $request->user();
@@ -187,6 +193,7 @@ class RuanganController extends Controller
             'deskripsi'          => $validated['deskripsi'] ?? null,
             'harga_sewa'         => $validated['harga_sewa'],
             'durasi_sewa'        => $validated['durasi_sewa'],
+            'id_pajak'           => $isGlobalAdmin ? ($validated['id_pajak'] ?? null) : null,
             'status_verifikasi'  => $statusVerifikasi,
             'tanggal_verifikasi' => $tanggalVerifikasi,
             // Tanpa json_encode: cast 'array' di model sudah meng-encode otomatis
@@ -259,7 +266,17 @@ class RuanganController extends Controller
             'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120',
             'video'         => 'nullable|file|mimes:mp4,webm|max:20480',
             'video_link' => 'nullable|url|max:255',
+            'id_pajak'      => [
+                                    'nullable',
+                                    'integer',
+                                    Rule::exists('pajak', 'id_pajak')->where('status_aktif', 'Aktif'),
+                                ],
         ]);
+
+        // Admin Pengelola/P3M tidak boleh mengubah pajak sendiri
+        if (!$isGlobalAdmin) {
+            unset($validated['id_pajak']);
+        }
 
         // Field non-kolom dikeluarkan dulu supaya fill() hanya menerima kolom asli
         $ruangan->fill(Arr::except($validated, ['facilities', 'images', 'video']));
@@ -396,12 +413,24 @@ class RuanganController extends Controller
         $validated = $request->validate([
             'status_verifikasi'  => 'required|in:disetujui,ditolak,revisi',
             'catatan_verifikasi' => 'nullable|string',
+            'id_pajak'           => [
+                                        'required_if:status_verifikasi,disetujui',
+                                        'nullable',
+                                        'integer',
+                                        Rule::exists('pajak', 'id_pajak')->where('status_aktif', 'Aktif'),
+                                    ],
+        ], [
+            'id_pajak.required_if' => 'Pajak wajib dipilih saat menyetujui katalog.',
+            'id_pajak.exists'      => 'Pajak yang dipilih tidak valid atau tidak aktif.',
         ]);
 
         $ruangan->update([
             'status_verifikasi'  => $validated['status_verifikasi'],
             'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
             'tanggal_verifikasi' => now()->toDateString(),
+            'id_pajak'           => $validated['status_verifikasi'] === 'disetujui'
+                                        ? $validated['id_pajak']
+                                        : $ruangan->id_pajak,
         ]);
     
         // Catat aktivitas ke log

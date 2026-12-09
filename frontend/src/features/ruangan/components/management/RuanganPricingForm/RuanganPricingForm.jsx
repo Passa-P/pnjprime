@@ -6,6 +6,7 @@ import FacilitySelector from '@/features/ruangan/components/management/FacilityS
 
 import { durasiOptions } from '@/constants/durasiSewa';
 import { formatRupiah } from '@/utils/formatters';
+import usePajakOptions from '@/hooks/usePajakOptions';
 
 import styles from './RuanganPricingForm.module.css';
 
@@ -17,8 +18,10 @@ export default function RuanganPricingForm({
   onAddFacility,
   onRemoveFacility,
   variant = 'default',
+  showPajak = false,
 }) {
   const isView = variant === 'view';
+  const pajakOptions = usePajakOptions(showPajak);
 
   const sanitizeNumber = (value) => value.replace(/\D/g, '');
 
@@ -76,6 +79,19 @@ export default function RuanganPricingForm({
           onChange={(val) => setRuanganForm({ ...ruanganForm, duration: val })}
         />
       </div>
+
+      {showPajak && (
+        <div className={styles.threeColumnRow}>
+          <Dropdown
+            label="Pajak"
+            value={ruanganForm.idPajak || ''}
+            options={pajakOptions}
+            variant={variant}
+            disabled={isView}
+            onChange={(val) => setRuanganForm({ ...ruanganForm, idPajak: val })}
+          />
+        </div>
+      )}
 
       <FacilitySelector
         facilities={facilities}

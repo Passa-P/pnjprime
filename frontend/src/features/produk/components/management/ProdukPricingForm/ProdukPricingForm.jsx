@@ -2,6 +2,7 @@ import { PiMoneyWavy } from 'react-icons/pi';
 import Input from '@/components/ui/Input/Input';
 import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import MarginSummaryCard from '@/features/produk/components/management/MarginSummaryCard/MarginSummaryCard';
+import usePajakOptions from '@/hooks/usePajakOptions';
 
 import styles from './ProdukPricingForm.module.css';
 import { formatRupiah } from '@/utils/formatters';
@@ -21,8 +22,10 @@ export default function ProdukPricingForm({
   produkForm,
   setProdukForm,
   variant = 'default',
+  showPajak = false,
 }) {
   const isView = variant === 'view';
+  const pajakOptions = usePajakOptions(showPajak);
 
   // Helper untuk membersihkan karakter non-angka
   const sanitizeNumber = (value) => value.replace(/\D/g, '');
@@ -94,11 +97,24 @@ export default function ProdukPricingForm({
           onChange={(e) =>
             setProdukForm({ 
               ...produkForm, 
-              alertStock: sanitizeNumber(e.target.value) 
+              alertStock: sanitizeNumber(e.target.value)
             })
           }
         />
       </div>
+
+      {showPajak && (
+        <div className={styles.fourColumnRow}>
+          <Dropdown
+            label="Pajak"
+            value={produkForm.idPajak || ''}
+            options={pajakOptions}
+            variant={variant}
+            disabled={isView}
+            onChange={(val) => setProdukForm({ ...produkForm, idPajak: val })}
+          />
+        </div>
+      )}
     </>
   );
 }

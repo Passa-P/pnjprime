@@ -405,8 +405,9 @@ export default function ProdukOrder() {
 
   const unitPrice = Number(produk.price.replace(/[^0-9]/g, ''));
   const subtotal = unitPrice * quantity;
-  const isKenaPajak = subtotal >= 1000000;
-  const nominalPajak = isKenaPajak ? subtotal * 0.11 : 0;
+  const taxPercent = Number(produk.taxPercent) || 0;
+  const isKenaPajak = taxPercent > 0;
+  const nominalPajak = Math.round(subtotal * taxPercent) / 100;
   const total = subtotal + nominalPajak; 
   const formatRupiah = (value) => `Rp ${Math.round(value).toLocaleString('id-ID')}`;
 

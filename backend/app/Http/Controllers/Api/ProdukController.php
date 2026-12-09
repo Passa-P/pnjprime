@@ -137,7 +137,12 @@ class ProdukController extends Controller
                                     ],
             'harga_produk'        => 'required|numeric|min:0',
             'tipe_transaksi'      => 'nullable|string|in:jual,sewa',
-            
+            'id_pajak'            => [
+                                        'nullable',
+                                        'integer',
+                                        Rule::exists('pajak', 'id_pajak')->where('status_aktif', 'Aktif'),
+                                    ],
+
             'images'              => 'nullable|array',
             'images.*'            => 'image|mimes:jpeg,png,jpg,webp|max:5120',
             'video'               => 'nullable|file|mimes:mp4,webm|max:20480',
@@ -175,6 +180,8 @@ class ProdukController extends Controller
                                     ?? ($validated['kuantitas'] > 0 ? 'Ready Stok' : 'Pre-Order'),
             'harga_produk'        => $validated['harga_produk'],
             'tipe_transaksi'      => $validated['tipe_transaksi'] ?? 'jual',
+            // Pajak hanya boleh ditentukan Admin RTPU / Super Admin; selain itu ditentukan saat verifikasi
+            'id_pajak'            => $isGlobalAdmin ? ($validated['id_pajak'] ?? null) : null,
             'status_verifikasi'   => $statusVerifikasi,
             'tanggal_verifikasi'  => $tanggalVerifikasi,
             'video_link'          => $validated['video_link'] ?? null,
@@ -295,7 +302,12 @@ class ProdukController extends Controller
                                     ],
             'harga_produk'        => 'sometimes|required|numeric|min:0',
             'tipe_transaksi'      => 'nullable|string|in:jual,sewa',
-            
+            'id_pajak'            => [
+                                        'nullable',
+                                        'integer',
+                                        Rule::exists('pajak', 'id_pajak')->where('status_aktif', 'Aktif'),
+                                    ],
+
             'images'              => 'nullable|array',
             'images.*'            => 'image|mimes:jpeg,png,jpg,webp|max:5120',
             'video'               => 'nullable|file|mimes:mp4,webm|max:20480',
@@ -304,6 +316,11 @@ class ProdukController extends Controller
 
         if ($userRole !== 'admin rtpu') {
             unset($validated['asal_unit']);
+        }
+
+        // Admin Pengelola/P3M tidak boleh mengubah pajak sendiri
+        if (!$isGlobalAdmin) {
+            unset($validated['id_pajak']);
         }
 
         $produk->fill($validated);
@@ -479,12 +496,24 @@ class ProdukController extends Controller
         $validated = $request->validate([
             'status_verifikasi'  => 'required|in:disetujui,ditolak,revisi',
             'catatan_verifikasi' => 'nullable|string',
+            'id_pajak'           => [
+                                        'required_if:status_verifikasi,disetujui',
+                                        'nullable',
+                                        'integer',
+                                        Rule::exists('pajak', 'id_pajak')->where('status_aktif', 'Aktif'),
+                                    ],
+        ], [
+            'id_pajak.required_if' => 'Pajak wajib dipilih saat menyetujui katalog.',
         ]);
 
         $produk->update([
             'status_verifikasi'  => $validated['status_verifikasi'],
             'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
             'tanggal_verifikasi' => now()->toDateString(),
+            // Pajak hanya diset saat disetujui; kalau ditolak/revisi, nilai lama dibiarkan
+            'id_pajak'           => $validated['status_verifikasi'] === 'disetujui'
+                                        ? $validated['id_pajak']
+                                        : $produk->id_pajak,
         ]);
 
         // Catat aktivitas ke log

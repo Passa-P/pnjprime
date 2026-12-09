@@ -24,6 +24,7 @@ import JasaForm from '@/features/jasa/components/management/JasaForm/JasaForm';
 
 import {
   getSubmissionDetailApi,
+  getPajakAktifApi,
   verifySubmissionApi,
 } from '@/features/catalogSubmissions/services/catalogSubmissionService';
 
@@ -60,6 +61,27 @@ export default function CatalogVerificationDetail() {
   const [activeTab, setActiveTab] = useState('desc');
   const [isRejecting, setIsRejecting] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
+
+  const [pajakList, setPajakList] = useState([]);
+  const [idPajak, setIdPajak] = useState('');
+  const [pajakError, setPajakError] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+
+    getPajakAktifApi()
+      .then((list) => {
+        if (alive) setPajakList(list);
+      })
+      .catch((err) => {
+        console.error('Gagal memuat pajak:', err.response?.data || err.message);
+        if (alive) setPajakError('Daftar pajak gagal dimuat.');
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -151,12 +173,12 @@ export default function CatalogVerificationDetail() {
   };
 
   // Kirim keputusan ke backend; true kalau berhasil
-  const submitVerification = async (status, catatan = null) => {
+  const submitVerification = async (status, catatan = null, pajak = null) => {
     if (isSubmitting) return false;
     setIsSubmitting(true);
 
     try {
-      await verifySubmissionApi(id, status, catatan);
+      await verifySubmissionApi(id, status, catatan, pajak);
       return true;
     } catch (err) {
       console.error('Gagal verifikasi:', err.response?.data || err.message);
@@ -168,7 +190,9 @@ export default function CatalogVerificationDetail() {
   };
 
   const handleVerify = async () => {
-    if (await submitVerification('disetujui')) {
+    if (!idPajak) return;
+
+    if (await submitVerification('disetujui', null, idPajak)) {
       setCurrentStatus('verified');
     }
   };
@@ -291,6 +315,38 @@ export default function CatalogVerificationDetail() {
         </div>
       ) : null}
 
+      {/* Pilih Pajak (wajib saat verifikasi) */}
+      {isProcess && !isRejecting && (
+        <div
+          className={`${styles.animationItem} ${
+            isInView ? 'slide-down' : ''
+          } ${styles.cardContainer}`}
+          style={{ animationDelay: `${actionDelay}s` }}
+        >
+          <div className={styles.taxHeader}>
+            <h3>Pajak Katalog</h3>
+            <p>Pilih pajak yang berlaku untuk katalog ini sebelum diverifikasi.</p>
+          </div>
+
+          <select
+            id="idPajak"
+            className={styles.taxSelect}
+            value={idPajak}
+            onChange={(e) => setIdPajak(e.target.value)}
+            disabled={isSubmitting}
+          >
+            <option value="">Pilih pajak...</option>
+            {pajakList.map((p) => (
+              <option key={p.id_pajak} value={p.id_pajak}>
+                {p.nama_pajak} ({Number(p.persentase_pajak)}%)
+              </option>
+            ))}
+          </select>
+
+          {pajakError && <p className={styles.taxError}>{pajakError}</p>}
+        </div>
+      )}
+
       {/* Rejection Form */}
       {isProcess && isRejecting && (
         <div
@@ -344,7 +400,7 @@ export default function CatalogVerificationDetail() {
             <Button
               variant="yellowDarkText"
               onClick={handleVerify}
-              disabled={isSubmitting}
+              disabled={isSubmitting || !idPajak}
             >
               <Send size={16} />
               {isSubmitting ? 'Memproses...' : 'Verifikasi Katalog'}

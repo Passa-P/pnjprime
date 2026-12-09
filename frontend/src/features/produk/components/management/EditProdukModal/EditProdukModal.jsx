@@ -9,6 +9,8 @@ import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUpl
 import ProdukIdentityForm from '@/features/produk/components/management/ProdukIdentityForm/ProdukIdentityForm';
 import ProdukPricingForm from '@/features/produk/components/management/ProdukPricingForm/ProdukPricingForm';
 import apiClient from '@/lib/apiClient';
+import { ROLES } from '@/features/auth/constants/roles.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 import {
   toUploaderImages,
   appendNewMedia,
@@ -19,6 +21,9 @@ import styles from './EditProdukModal.module.css';
 
 export default function EditProdukModal({ item, onClose, onSaved }) {
   const raw = item?._raw;
+  const { user } = useAuth();
+  const canSetPajak =
+    user?.role === ROLES.ADMIN_RTPU || user?.role === ROLES.SUPER_ADMIN;
   const alertRef = useRef(null);
   const { ref: sectionRef, isInView } = useInView();
 
@@ -43,6 +48,7 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
     alertStock: '',
     rentPrice: '',
     rentDuration: '',
+    idPajak: '',
   });
 
   useEffect(() => {
@@ -71,6 +77,7 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
       sellPrice: isRent ? '' : price,
       rentPrice: isRent ? price : '',
       stock: String(raw.kuantitas ?? ''),
+      idPajak: raw.id_pajak ? String(raw.id_pajak) : '',
     }));
 
     setImages(toUploaderImages(raw.medias));
@@ -105,6 +112,10 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
       );
 
       fd.append('video_link', videoLink.trim());
+
+      if (canSetPajak && produkForm.idPajak) {
+        fd.append('id_pajak', produkForm.idPajak);
+      }
 
       appendNewMedia(fd, images);
 
@@ -199,6 +210,7 @@ export default function EditProdukModal({ item, onClose, onSaved }) {
               produkForm={produkForm}
               setProdukForm={setProdukForm}
               variant="edit"
+              showPajak={canSetPajak}
             />
           </div>
 

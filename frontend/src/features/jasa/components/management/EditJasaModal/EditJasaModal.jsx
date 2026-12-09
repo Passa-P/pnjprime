@@ -8,10 +8,15 @@ import Button from '@/components/ui/Button/Button';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
 import JasaForm from '@/features/jasa/components/management/JasaForm/JasaForm';
 import apiClient from '@/lib/apiClient';
+import { ROLES } from '@/features/auth/constants/roles.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 
 import styles from './EditJasaModal.module.css';
 
 export default function EditJasaModal({ item, onClose, onSaved }) {
+  const { user } = useAuth();
+  const canSetPajak =
+    user?.role === ROLES.ADMIN_RTPU || user?.role === ROLES.SUPER_ADMIN;
   const alertRef = useRef(null);
   const { ref: sectionRef, isInView } = useInView();
 
@@ -27,6 +32,7 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
     isActive: true,
     description: '',
     baseRate: '',
+    idPajak: '',
   });
 
   useEffect(() => {
@@ -49,8 +55,8 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
         typeId: String(raw.id_jenis_jasa || ''), // Harus String agar cocok dgn Dropdown
         department: raw.user?.jurusan || '',
         isActive: raw.status === 'aktif',
-        description: raw.deskripsi || '',
         baseRate: String(raw.harga_jasa || ''),
+        idPajak: raw.id_pajak ? String(raw.id_pajak) : '',
       });
 
       setVideoLink(raw.video_link || '');
@@ -94,6 +100,10 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
       formData.append('ketersediaan', 'Tersedia'); // Sesuaikan jika ada state ketersediaan
 
       formData.append('video_link', videoLink.trim());
+
+      if (canSetPajak && jasaForm.idPajak) {
+        formData.append('id_pajak', jasaForm.idPajak);
+      }
 
       // Filter hanya file BARU yang di-upload user
       images.forEach((media) => {
@@ -174,6 +184,7 @@ export default function EditJasaModal({ item, onClose, onSaved }) {
                   jasaForm={jasaForm}
                   setJasaForm={setJasaForm}
                   variant="edit"
+                  showPajak={canSetPajak}
                 />
               </div>
             </div>

@@ -39,6 +39,16 @@ Route::get('/master/addons', function () {
     return response()->json(['success' => true, 'data' => $addons]);
 });
 
+Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU'])
+    ->get('/pajak-aktif', function () {
+        return response()->json([
+            'success' => true,
+            'data'    => \App\Models\Pajak::where('status_aktif', 'Aktif')
+                ->orderBy('nama_pajak')
+                ->get(['id_pajak', 'nama_pajak', 'persentase_pajak']),
+        ]);
+    });
+
 Route::get('/metode-pengiriman', function () {
     return response()->json([
         'success' => true,

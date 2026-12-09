@@ -187,7 +187,7 @@ class KatalogController extends Controller
     public function produkDetail($id)
     {
         $p = Produk::where('status_verifikasi', self::DISETUJUI)
-            ->with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
+            ->with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role', 'pajak:id_pajak,nama_pajak,persentase_pajak'])
             ->withSum('detailProduks as jumlah_pesanan', 'jumlah')
             ->findOrFail($id);
 
@@ -207,6 +207,7 @@ class KatalogController extends Controller
             'tipe_transaksi' => $p->tipe_transaksi,
             'department'     => $this->getUnitName($p),
             'status_ketersediaan' => $p->status_ketersediaan ?? 'ready',
+            'persentase_pajak'    => (float) ($p->pajak->persentase_pajak ?? 0),
         ]);
     }
 

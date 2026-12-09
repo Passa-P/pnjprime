@@ -257,8 +257,9 @@ export const mapProductDetail = (product) => {
 
     features: product.fitur ?? product.features ?? [],
 
-    // Jangan timpa department dengan null. Ambil dari API jika ada.
     department: product.department || product.jurusan || 'PNJ',
+
+    taxPercent: Number(product.persentase_pajak) || 0,
 
     reviewsStats,
     availabilityData,

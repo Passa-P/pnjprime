@@ -154,3 +154,25 @@
     width: 100%;
   }
 }
+
+.taxHeader h3 {
+  margin: 0 0 4px;
+}
+
+.taxHeader p {
+  margin: 0 0 12px;
+}
+
+.taxSelect {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+}
+
+.taxError {
+  margin-top: 8px;
+  color: var(--color-error);
+}
