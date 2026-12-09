@@ -129,6 +129,7 @@ export const mapRoomDetail = (room) => {
     media: room.media ?? [],
 
     videoLink: room.video_link ?? null,
+    availabilityData: room.availability ?? {},
   };
 };
 
@@ -211,23 +212,10 @@ export const mapProductDetail = (product) => {
           }
         })()
       : product.reviews) ?? {
-      average: '4.9',
-      totalReviews: '56',
-      bars: [
-        { stars: 5, percentage: 90, count: 51 },
-        { stars: 4, percentage: 8, count: 4 },
-        { stars: 3, percentage: 0, count: 0 },
-        { stars: 2, percentage: 2, count: 1 },
-        { stars: 1, percentage: 0, count: 0 },
-      ],
-      items: [
-        {
-          id: 1,
-          author: 'Putra',
-          date: '12 Sep 2026',
-          comment: 'Pengguna tidak menambahkan komentar.',
-        },
-      ],
+      average: '0',
+      totalReviews: '0',
+      bars: [5, 4, 3, 2, 1].map((stars) => ({ stars, percentage: 0, count: 0 })),
+      items: [],
     };
 
   const availabilityData =
