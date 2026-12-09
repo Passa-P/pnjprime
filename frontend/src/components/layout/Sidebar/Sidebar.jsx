@@ -51,7 +51,7 @@ export default function Sidebar({ isMobileMenuOpen, onClose }) {
         </button>
       )}
       
-      <NavLink to={ROUTES.DASHBOARD} onClick={onClose} className={styles.brand}>
+      <NavLink to={ROUTES.HOME} onClick={onClose} className={styles.brand}>
         <img src={logo} alt="PNJ PRIME" className={styles.logo} />
         <span className={styles.brandSubtitle}>Politeknik Negeri Jakarta</span>
       </NavLink>

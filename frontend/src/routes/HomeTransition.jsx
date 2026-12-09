@@ -2,7 +2,7 @@ import { useLayoutEffect, useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 
 import styles from './HomeTransition.module.css';
-import SplashScreen from '@/features/splashScreen/components/SplashScreen';
+import SplashScreen from '@/features/splashScreen3/components/SplashScreen3';
 import useAuth from '@/features/auth/hooks/useAuth';
 
 const SPLASH_SESSION_KEY = 'pnjprime_splash_shown';
