@@ -54,6 +54,7 @@ class PemesananController extends Controller
                 'jurusan' => $user->jurusan,
                 'alamat'  => $user->alamat,
                 'nim_nip' => $user->nim_nip,
+                'avatar' => $user->avatar ? '/storage/' . $user->avatar : null,
                 'created_at' => $user->created_at,
                 'dokumen' => [
                     'no_ktp'                  => $this->nilai($user, 'no_ktp'),

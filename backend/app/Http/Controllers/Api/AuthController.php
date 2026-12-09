@@ -59,6 +59,7 @@ class AuthController extends Controller
                     'email'     => $user->email,
                     'jurusan'   => $user->jurusan,
                     'no_telp'   => $user->no_telp,
+                    'avatar'    => $user->avatar ? '/storage/' . $user->avatar : null,
                     'status'    => $user->status,
                     'role'      => $user->role ? $user->role->nama_role : null,
                 ],
@@ -200,6 +201,36 @@ class AuthController extends Controller
         return $this->me($request);
     }
 
+    public function updateAvatar(Request $request)
+    {
+        $request->validate([
+            'avatar' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+        ], [
+            'avatar.max'   => 'Ukuran foto maksimal 2 MB.',
+            'avatar.mimes' => 'Format foto harus JPG atau PNG.',
+        ]);
+
+        $user = $request->user();
+        $lama = $user->avatar;
+
+        $path = $request->file('avatar')->store('avatar', 'public');
+        $user->forceFill(['avatar' => $path])->save();
+
+        if ($lama) {
+            try {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($lama);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Foto profil berhasil diperbarui.',
+            'data'    => ['avatar' => '/storage/' . $path],
+        ]);
+    }
+
     /**
      * Ubah password user yang sedang login
      */
@@ -250,6 +281,7 @@ class AuthController extends Controller
                     'jurusan'   => $user->jurusan,
                     'nim_nip'   => $user->nim_nip,
                     'no_telp'   => $user->no_telp,
+                    'avatar'    => $user->avatar ? '/storage/' . $user->avatar : null,
                     'alamat'    => $user->alamat,
                     'no_ktp'    => $user->no_ktp,
                     'foto_ktp'  => $user->file_ktp ?: $user->foto_ktp,
