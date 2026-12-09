@@ -19,6 +19,7 @@ export default function ProdukOrderSummary({
   discount,
   tax,
   showTax,
+  taxPercent = 0,
   total,
   showPromo,
   onNext,
@@ -282,7 +283,7 @@ export default function ProdukOrderSummary({
 
             {showTax && (
               <div className={styles.priceRow}>
-                <span>Total Pajak (PPN 11%)</span>
+                <span>Total Pajak{taxPercent > 0 ? ` (${taxPercent}%)` : ''}</span>
                 <span>{tax}</span>
               </div>
             )}

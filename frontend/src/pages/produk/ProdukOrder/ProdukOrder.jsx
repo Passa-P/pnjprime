@@ -167,6 +167,7 @@ export default function ProdukOrder() {
   const [bookingStatus, setBookingStatus] = useState(location.state?.bookingStatus || 'pending');
   const [statusServer, setStatusServer] = useState(null);
   const [paymentStatus, setPaymentStatus] = useState(null);
+  const [serverTax, setServerTax] = useState(null);
   const [cancelServerError, setCancelServerError] = useState('');
   // const [bookingStatus, setBookingStatus] = useState('approved');
   // const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
@@ -212,6 +213,10 @@ export default function ProdukOrder() {
       .then((res) => {
         if (!alive) return;
         const data = res.data.data;
+        setServerTax({
+          nominal: Number(data.nominal_pajak) || 0,
+          persen: Number(data.persentase_pajak) || 0,
+        });
         const metode = data.pembayaran?.metode_pembayaran || data.pembayaran?.metodePembayaran;
 
         setPaymentFlow(flowFromTipeAlur(data.pembayaran?.tipe_alur));
@@ -283,6 +288,10 @@ export default function ProdukOrder() {
       
       const dataBaru = response.data.data;
       const idBaru = dataBaru.id_pengajuan;
+      setServerTax({
+        nominal: Number(dataBaru.nominal_pajak) || 0,
+        persen: Number(dataBaru.persentase_pajak) || 0,
+      });
       setIdPengajuan(idBaru);
       setPaymentFlow(flowFromTipeAlur(dataBaru.pembayaran?.tipe_alur));
       setPaymentInfo(paymentInfoFrom(dataBaru.pembayaran));
@@ -405,10 +414,14 @@ export default function ProdukOrder() {
 
   const unitPrice = Number(produk.price.replace(/[^0-9]/g, ''));
   const subtotal = unitPrice * quantity;
-  const taxPercent = Number(produk.taxPercent) || 0;
-  const isKenaPajak = taxPercent > 0;
-  const nominalPajak = Math.round(subtotal * taxPercent) / 100;
-  const total = subtotal + nominalPajak; 
+  const taxPercent = serverTax
+    ? serverTax.persen
+    : Number(produk.taxPercent) || 0;
+  const nominalPajak = serverTax
+    ? serverTax.nominal
+    : Math.round(subtotal * taxPercent) / 100;
+  const isKenaPajak = nominalPajak > 0;
+  const total = subtotal + nominalPajak;
   const formatRupiah = (value) => `Rp ${Math.round(value).toLocaleString('id-ID')}`;
 
 
@@ -470,6 +483,8 @@ export default function ProdukOrder() {
             <OrderStep2Payment
               vaDetails={{ 
                 totalBill: formatRupiah(total), 
+                subtotalBill: formatRupiah(subtotal),
+                taxBill: isKenaPajak ? formatRupiah(nominalPajak) : null,
                 paymentMethod: formData.paymentMethod, 
                 paymentFlow,
                 expiresAt: paymentInfo.expiresAt,
@@ -563,6 +578,7 @@ export default function ProdukOrder() {
             discount={formatRupiah(0)}
             tax={formatRupiah(nominalPajak)}
             showTax={isKenaPajak}
+            taxPercent={Number(taxPercent.toFixed(2))}
             total={formatRupiah(displayTotal)}
             showPromo={effectiveStep === 1 && !isAdmin}
             onNext={effectiveStep === 1 && !isAdmin ? handleNext : null}
