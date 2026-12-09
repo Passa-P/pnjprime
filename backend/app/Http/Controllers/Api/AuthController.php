@@ -76,11 +76,13 @@ class AuthController extends Controller
             'nama_user' => 'required|string|max:150',
             'email'     => 'required|email|max:150|unique:user,email',
             'password'  => 'required|string|min:6|confirmed',
-            'no_telp'   => 'nullable|string|max:20',
+            'no_telp'   => ['nullable', 'regex:/^(?:\+62|62|0)8\d{8,11}$/'],
             'alamat'    => 'nullable|string',
             'no_ktp'    => 'nullable|string|max:50|unique:user,no_ktp',
             'no_npwp'   => 'nullable|string|max:50|unique:user,no_npwp',
             'nim_nip'   => 'nullable|string|max:30|unique:user,nim_nip',
+        ], [
+            'no_telp.regex' => 'Nomor telepon harus diawali 08 (atau +62) dan terdiri dari 10 sampai 13 digit.',
         ]);
 
         // Role default saat registrasi adalah Customer
@@ -136,11 +138,13 @@ class AuthController extends Controller
             'email'     => 'required|email|max:150|unique:user,email',
             'password'  => 'required|string|min:6|confirmed',
             'jurusan'   => 'required|string|in:' . implode(',', $allowedJurusan),
-            'no_telp'   => 'nullable|string|max:20',
+            'no_telp'   => ['nullable', 'regex:/^(?:\+62|62|0)8\d{8,11}$/'],
             'alamat'    => 'nullable|string',
             'no_ktp'    => 'nullable|string|max:50|unique:user,no_ktp',
             'no_npwp'   => 'nullable|string|max:50|unique:user,no_npwp',
             'nim_nip'   => 'nullable|string|max:30|unique:user,nim_nip',
+        ], [
+            'no_telp.regex' => 'Nomor telepon harus diawali 08 (atau +62) dan terdiri dari 10 sampai 13 digit.',
         ]);
 
         $pengelolaRole = Role::where('nama_role', 'Admin Pengelola')->first();
@@ -180,12 +184,14 @@ class AuthController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'no_telp' => 'nullable|string|max:20',
+            'no_telp' => ['nullable', 'regex:/^(?:\+62|62|0)8\d{8,11}$/'],
             'alamat'  => 'nullable|string|max:500',
             'jurusan' => 'nullable|string|max:100',
             'nim_nip' => 'nullable|string|max:30|unique:user,nim_nip,' . $user->id_user . ',id_user',
             'no_ktp'  => 'nullable|string|max:32|unique:user,no_ktp,' . $user->id_user . ',id_user',
             'no_npwp' => 'nullable|string|max:32|unique:user,no_npwp,' . $user->id_user . ',id_user',
+        ], [
+            'no_telp.regex' => 'Nomor telepon harus diawali 08 (atau +62) dan terdiri dari 10 sampai 13 digit.',
         ]);
 
         // Hanya field di atas yang bisa diubah sendiri (email, role, status tidak)

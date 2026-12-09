@@ -17,6 +17,8 @@ import {
   validatePasswordConfirmation,
   validateKtpNumber,
   validateNpwpNumber,
+  formatNpwp16,
+  validateNpwp16Required,
   validateImageFile,
 } from '@/utils/validators';
 
@@ -76,7 +78,10 @@ const getValidators = (accountType) => ({
   }),
 
   // Validasi dokumen NPWP untuk seluruh tipe akun
-  npwpNumber: (data) => validateNpwpNumber(data.npwpNumber),
+  npwpNumber: (data) =>
+    accountType === 'industri'
+      ? validateNpwp16Required(data.npwpNumber)
+      : validateNpwpNumber(data.npwpNumber),
   npwpFile: (data) => validateImageFile(data.npwpFile),
 });
 
@@ -202,6 +207,7 @@ export default function ExternalRegisterForm({ accountType, onSubmit }) {
               )
             }
             onBlur={() => handleBlur('phone')}
+            maxLength={15}
             error={errors.phone}
             disabled={isSubmitting}
             required
@@ -384,13 +390,10 @@ export default function ExternalRegisterForm({ accountType, onSubmit }) {
               <div className={styles.companyDocumentGrid}>
                 <Input
                   label="Nomor NPWP"
-                  placeholder="Masukkan nomor NPWP"
+                  placeholder="001.234.567.8-012.345"
                   value={formData.npwpNumber || ''}
                   onChange={(e) =>
-                    handleChange(
-                      'npwpNumber',
-                      e.target.value.replace(/\D/g, '')
-                    )
+                    handleChange('npwpNumber', formatNpwp16(e.target.value))
                   }
                   onBlur={() => handleBlur('npwpNumber')}
                   error={errors.npwpNumber}
@@ -496,6 +499,7 @@ export default function ExternalRegisterForm({ accountType, onSubmit }) {
             />
           </div>
           <Button
+            type="button"
             variant="white"
             className={styles.checkCodeBtn}
             disabled={isSubmitting}
