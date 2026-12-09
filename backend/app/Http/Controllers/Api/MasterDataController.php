@@ -64,6 +64,7 @@ class MasterDataController extends Controller
                                 'raw_id'     => $item->id,
                                 'name'       => $item->name,
                                 'status'     => $item->status,
+                                'persentase' => $item->persentase,
                                 'category'   => $item->category,
                                 'group_id'   => $item->group_id,
                                 'sort_order' => $item->sort_order,
@@ -111,8 +112,11 @@ class MasterDataController extends Controller
             'group_id' => 'required|string|max:50',
             'name'     => 'required|string|max:255',
             'status'   => 'nullable|string|in:active,inactive',
+            'persentase' => 'nullable|numeric|min:0|max:100|required_if:group_id,pajak',
         ], [
             'name.required' => 'Nama data wajib diisi.',
+            'persentase.required_if' => 'Persentase pajak wajib diisi.',
+            'persentase.max' => 'Persentase maksimal 100.',
             'category.in'   => 'Kategori tidak valid.',
         ]);
 
@@ -136,6 +140,7 @@ class MasterDataController extends Controller
                 'group_id'   => $request->group_id,
                 'name'       => trim($request->name),
                 'status'     => $request->status ?? 'active',
+                'persentase' => $request->group_id === 'pajak' ? $request->persentase : null,
                 'sort_order' => $maxOrder + 1,
             ]);
 
@@ -152,6 +157,7 @@ class MasterDataController extends Controller
                     'raw_id'     => $item->id,
                     'name'       => $item->name,
                     'status'     => $item->status,
+                    'persentase' => $item->persentase,
                     'category'   => $item->category,
                     'group_id'   => $item->group_id,
                     'sort_order' => $item->sort_order,
@@ -180,10 +186,15 @@ class MasterDataController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'name'   => 'required|string|max:255',
-            'status' => 'nullable|string|in:active,inactive',
+            'name'       => 'required|string|max:255',
+            'status'     => 'nullable|string|in:active,inactive',
+            'persentase' => $item->group_id === 'pajak'
+                ? 'required|numeric|min:0|max:100'
+                : 'nullable',
         ], [
-            'name.required' => 'Nama data wajib diisi.',
+            'name.required'       => 'Nama data wajib diisi.',
+            'persentase.required' => 'Persentase pajak wajib diisi.',
+            'persentase.max'      => 'Persentase maksimal 100.',
         ]);
 
         if ($validator->fails()) {
@@ -202,6 +213,9 @@ class MasterDataController extends Controller
             if ($request->has('status')) {
                 $item->status = $request->status;
             }
+            if ($item->group_id === 'pajak') {
+                $item->persentase = $request->persentase;
+            }
             $item->save();
 
             // Sinkronisasi update
@@ -217,6 +231,7 @@ class MasterDataController extends Controller
                     'raw_id'     => $item->id,
                     'name'       => $item->name,
                     'status'     => $item->status,
+                    'persentase' => $item->persentase,
                     'category'   => $item->category,
                     'group_id'   => $item->group_id,
                     'sort_order' => $item->sort_order,
@@ -307,9 +322,7 @@ class MasterDataController extends Controller
     {
         if ($item->group_id === 'pajak') {
             if ($action === 'create') {
-                // Ekstrak persentase dari nama jika ada (contoh "PPN 11%" -> 11)
-                preg_match('/(\d+(\.\d+)?)/', $item->name, $matches);
-                $persentase = isset($matches[1]) ? (float)$matches[1] : 0.00;
+                $persentase = (float) ($item->persentase ?? 0);
 
                 Pajak::firstOrCreate(
                     ['nama_pajak' => $item->name],
@@ -322,8 +335,9 @@ class MasterDataController extends Controller
             } elseif ($action === 'update') {
                 $pajak = Pajak::where('nama_pajak', $oldName ?: $item->name)->first();
                 if ($pajak) {
-                    preg_match('/(\d+(\.\d+)?)/', $item->name, $matches);
-                    $persentase = isset($matches[1]) ? (float)$matches[1] : $pajak->persentase_pajak;
+                    $persentase = $item->persentase !== null
+                        ? (float) $item->persentase
+                        : $pajak->persentase_pajak;
 
                     $pajak->update([
                         'nama_pajak'       => $item->name,
