@@ -16,6 +16,7 @@ import { ROUTES } from '@/constants/routes.constants';
 import { ROLE_LABELS } from '@/features/auth/constants/roles.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
 import styles from './ProfilePopover.module.css';
+import getMediaUrl from '@/utils/getMediaUrl';
 
 export default function ProfilePopover({ onClose, variant = 'portal' }) {
   const popoverRef = useRef(null);
@@ -88,7 +89,15 @@ export default function ProfilePopover({ onClose, variant = 'portal' }) {
     >
       <div className={styles.profileInfo}>
         <div className={styles.avatar}>
-          <UserRound size={23} />
+          {user?.avatar ? (
+            <img
+              src={getMediaUrl({ url_file: user.avatar }) || user.avatar}
+              alt={user?.name ?? 'Foto profil'}
+              className={styles.avatarPhoto}
+            />
+          ) : (
+            <UserRound size={23} />
+          )}
         </div>
 
         <div className={styles.profileText}>

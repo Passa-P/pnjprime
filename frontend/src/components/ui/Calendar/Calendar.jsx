@@ -74,7 +74,11 @@ export default function Calendar({
 
   // Date cells
   for (let day = 1; day <= daysInMonth; day++) {
-    const status = availabilityData[day] || null;
+    const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const sudahLewat =
+      new Date(year, month, day) < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const status =
+      availabilityData[dateKey] || (sudahLewat ? null : 'available');
 
     cells.push({
       key: `day-${day}`,

@@ -22,6 +22,7 @@ class Produk extends Model
         'status_ketersediaan',
         'harga_produk',
         'tipe_transaksi', // 👈 DITAMBAH
+        'id_pajak',
         'video_link',
         'status_verifikasi',
         'tanggal_verifikasi',
@@ -35,6 +36,12 @@ class Produk extends Model
             'harga_produk'       => 'decimal:2',
             'tanggal_verifikasi' => 'date',
         ];
+    }
+
+    // Relasi: item katalog memakai satu Pajak
+    public function pajak()
+    {
+        return $this->belongsTo(Pajak::class, 'id_pajak', 'id_pajak');
     }
 
     // Relasi: Produk dimiliki oleh User (Admin Pengelola / P3M / RTPU)

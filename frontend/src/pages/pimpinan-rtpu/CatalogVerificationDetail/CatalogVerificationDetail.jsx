@@ -27,6 +27,7 @@ import JasaForm from '@/features/jasa/components/management/JasaForm/JasaForm';
 
 import {
   getSubmissionDetailApi,
+  getPajakAktifApi,
   verifySubmissionApi,
 } from '@/features/catalogSubmissions/services/catalogSubmissionService';
 
@@ -65,6 +66,27 @@ export default function CatalogVerificationDetail() {
   const [isRejecting, setIsRejecting] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
 
+  const [pajakList, setPajakList] = useState([]);
+  const [idPajak, setIdPajak] = useState('');
+  const [pajakError, setPajakError] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+
+    getPajakAktifApi()
+      .then((list) => {
+        if (alive) setPajakList(list);
+      })
+      .catch((err) => {
+        console.error('Gagal memuat pajak:', err.response?.data || err.message);
+        if (alive) setPajakError('Daftar pajak gagal dimuat.');
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   useEffect(() => {
     let alive = true;
     setLoading(true);
@@ -76,7 +98,10 @@ export default function CatalogVerificationDetail() {
         setCurrentStatus(data.status);
       })
       .catch((err) => {
-        console.error('Gagal memuat pengajuan:', err.response?.data || err.message);
+        console.error(
+          'Gagal memuat pengajuan:',
+          err.response?.data || err.message
+        );
         if (alive) setSubmission(null);
       })
       .finally(() => {
@@ -96,9 +121,7 @@ export default function CatalogVerificationDetail() {
     return (
       <main ref={sectionRef} className={styles.container}>
         <div
-          className={`${styles.animationItem} ${
-            isInView ? 'slide-down' : ''
-          }`}
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
         >
           <div className={styles.notFoundCard}>
             <AlertCircle size={36} color="var(--color-error)" />
@@ -107,7 +130,10 @@ export default function CatalogVerificationDetail() {
 
             <p>Data pengajuan katalog yang kamu cari tidak tersedia.</p>
 
-            <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
+            <Button
+              variant="outlineYellowDarkText"
+              onClick={() => navigate(-1)}
+            >
               <ArrowLeft size={16} />
               Kembali
             </Button>
@@ -135,7 +161,7 @@ export default function CatalogVerificationDetail() {
   const identityDelay = imageDelay + 0.2;
   const pricingDelay = identityDelay + 0.2;
 
-  const rejectionDelay = 0.2
+  const rejectionDelay = 0.2;
 
   const actionDelay =
     isProcess && isRejecting
@@ -156,7 +182,7 @@ export default function CatalogVerificationDetail() {
 
   // Membuka confirmation modal
   const handleVerify = () => {
-    if (isSubmitting) return;
+    if (isSubmitting || !idPajak) return;
 
     setActionModal({
       type: 'confirmation',
@@ -200,6 +226,7 @@ export default function CatalogVerificationDetail() {
         id,
         status,
         status === 'ditolak' ? rejectionReason.trim() : null,
+        status === 'disetujui' ? idPajak : null
       );
 
       setCurrentStatus(status === 'disetujui' ? 'verified' : 'rejected');
@@ -207,9 +234,7 @@ export default function CatalogVerificationDetail() {
 
       setActionModal({
         type: 'feedback',
-        variant: status === 'disetujui'
-            ? 'success'
-            : 'danger',
+        variant: status === 'disetujui' ? 'success' : 'danger',
         icon: Check,
         title:
           status === 'disetujui'
@@ -252,7 +277,6 @@ export default function CatalogVerificationDetail() {
       navigate(-1);
     }
   };
-
 
   return (
     <>
@@ -298,8 +322,7 @@ export default function CatalogVerificationDetail() {
               } ${styles.cardContainer}`}
               style={{ animationDelay: `${identityDelay}s` }}
             >
-              {submissionType === 'featured' ||
-              submissionType === 'testing' ? (
+              {submissionType === 'featured' || submissionType === 'testing' ? (
                 <ProdukIdentityForm
                   produkForm={formData.produkForm}
                   setProdukForm={noop}
@@ -325,8 +348,7 @@ export default function CatalogVerificationDetail() {
         </div>
 
         {/* Pricing */}
-        {submissionType === 'featured' ||
-        submissionType === 'testing' ? (
+        {submissionType === 'featured' || submissionType === 'testing' ? (
           <div
             className={`${styles.animationItem} ${
               isInView ? 'slide-down' : ''
@@ -357,6 +379,40 @@ export default function CatalogVerificationDetail() {
             />
           </div>
         ) : null}
+
+        {/* Pilih Pajak (wajib saat verifikasi) */}
+        {isProcess && !isRejecting && (
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            } ${styles.cardContainer}`}
+            style={{ animationDelay: `${actionDelay}s` }}
+          >
+            <div className={styles.taxHeader}>
+              <h3>Pajak Katalog</h3>
+              <p>
+                Pilih pajak yang berlaku untuk katalog ini sebelum diverifikasi.
+              </p>
+            </div>
+
+            <select
+              id="idPajak"
+              className={styles.taxSelect}
+              value={idPajak}
+              onChange={(e) => setIdPajak(e.target.value)}
+              disabled={isSubmitting}
+            >
+              <option value="">Pilih pajak...</option>
+              {pajakList.map((p) => (
+                <option key={p.id_pajak} value={p.id_pajak}>
+                  {p.nama_pajak} ({Number(p.persentase_pajak)}%)
+                </option>
+              ))}
+            </select>
+
+            {pajakError && <p className={styles.taxError}>{pajakError}</p>}
+          </div>
+        )}
 
         {/* Rejection Form */}
         {isProcess && isRejecting && (
@@ -411,7 +467,7 @@ export default function CatalogVerificationDetail() {
               <Button
                 variant="yellowDarkText"
                 onClick={handleVerify}
-                disabled={isSubmitting}
+                disabled={isSubmitting || !idPajak}
               >
                 <Send size={16} />
                 {isSubmitting ? 'Memproses...' : 'Verifikasi Katalog'}

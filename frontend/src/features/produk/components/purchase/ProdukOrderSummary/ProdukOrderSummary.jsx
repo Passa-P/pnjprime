@@ -20,6 +20,7 @@ export default function ProdukOrderSummary({
   discount,
   tax,
   showTax,
+  taxPercent = 0,
   total,
   showPromo,
   onNext,
@@ -46,28 +47,13 @@ export default function ProdukOrderSummary({
       variant: 'success',
       icon: Send,
       title: 'Lanjut ke Pembayaran?',
-      message: 'Apakah kamu yakin ingin melanjutkan proses pembayaran pesanan ini?',
+      message:
+        'Apakah kamu yakin ingin melanjutkan proses pembayaran pesanan ini?',
       confirmText: 'Lanjut Pembayaran',
       actionType: 'next',
     });
   };
 
-  const handleConfirmNext = async () => {
-    if (isConfirming || isSubmitting) return;
-
-    setIsConfirming(true);
-
-    try {
-      const success = await onNext?.();
-
-      if (success) {
-        setActionModal(null);
-      }
-    } finally {
-      setIsConfirming(false);
-    }
-  };
-  
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
 
@@ -102,9 +88,7 @@ export default function ProdukOrderSummary({
     }
 
     try {
-      const success = isNext
-        ? await onNext?.()
-        : await onFinishOrder?.();
+      const success = isNext ? await onNext?.() : await onFinishOrder?.();
 
       if (success) {
         setActionModal(null);
@@ -152,7 +136,9 @@ export default function ProdukOrderSummary({
             )}
           </div>
 
-          {!isCustom && <div className={styles.produkPrice}>{produk.price}</div>}
+          {!isCustom && (
+            <div className={styles.produkPrice}>{produk.price}</div>
+          )}
         </div>
 
         {isCustom ? (
@@ -228,6 +214,7 @@ export default function ProdukOrderSummary({
                 )}
               </div>
             )}
+
             {/* Customer + Custom + Approved */}
             {!isAdmin && bookingStatus === 'approved' && (
               <div className={styles.customActions}>
@@ -235,7 +222,7 @@ export default function ProdukOrderSummary({
                   <Button
                     variant="yellowDarkText"
                     className={styles.nextBtn}
-                    onClick={onFinishOrder}
+                    onClick={handleOpenFinishModal}
                   >
                     Selesaikan Pesanan <CheckCircle2 size={16} />
                   </Button>
@@ -353,7 +340,9 @@ export default function ProdukOrderSummary({
 
               {showTax && (
                 <div className={styles.priceRow}>
-                  <span>Total Pajak (PPN 11%)</span>
+                  <span>
+                    Total Pajak{taxPercent > 0 ? ` (${taxPercent}%)` : ''}
+                  </span>
                   <span>{tax}</span>
                 </div>
               )}
@@ -405,6 +394,7 @@ export default function ProdukOrderSummary({
             {!isAdmin && bookingStatus === 'finished' && (
               <>
                 <hr className={styles.divider} />
+
                 <div className={styles.ratingRow}>
                   <span>Nilai produk ini</span>
                   <RatingStars

@@ -199,12 +199,28 @@ export async function getSubmissionDetailApi(compositeId) {
   return mapDetail(tipe, data.data, compositeId);
 }
 
+// Daftar pajak aktif untuk dropdown verifikasi
+export async function getPajakAktifApi() {
+  const { data } = await apiClient.get('/pajak-aktif');
+  return data?.data ?? [];
+}
+
 // status: 'disetujui' | 'ditolak'
-export async function verifySubmissionApi(compositeId, status, catatan = null) {
+// idPajak wajib saat 'disetujui'
+export async function verifySubmissionApi(
+  compositeId,
+  status,
+  catatan = null,
+  idPajak = null
+) {
   const { tipe, rawId } = parseId(compositeId);
   const { data } = await apiClient.patch(
     `/pimpinan/${tipe}/${rawId}/verifikasi`,
-    { status_verifikasi: status, catatan_verifikasi: catatan }
+    {
+      status_verifikasi: status,
+      catatan_verifikasi: catatan,
+      ...(idPajak && { id_pajak: Number(idPajak) }),
+    }
   );
   return data;
 }

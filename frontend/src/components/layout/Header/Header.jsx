@@ -20,6 +20,7 @@ import SearchModal from './SearchModal';
 import logoImage from '@/assets/images/logo.png';
 import ProfilePopover from '../PortalHeader/ProfilePopover';
 import styles from './Header.module.css';
+import getMediaUrl from '@/utils/getMediaUrl';
 
 const LAYANAN_ITEMS = [
   {
@@ -212,7 +213,15 @@ export default function Header() {
                   aria-expanded={activePopover === 'profile'}
                 >
                   <span className={styles.avatar}>
-                    <FaUser size={24} />
+                    {user.avatar ? (
+                      <img
+                        src={getMediaUrl({ url_file: user.avatar }) || user.avatar}
+                        alt={user.name ?? 'Foto profil'}
+                        className={styles.avatarPhoto}
+                      />
+                    ) : (
+                      <FaUser size={24} />
+                    )}
                   </span>
 
                   <span className={styles.profileText}>

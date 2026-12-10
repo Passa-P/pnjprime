@@ -19,6 +19,7 @@ class PemesananController extends Controller
         'file_ktp'             => 'file_ktp',
         'file_npwp'            => 'file_npwp',
         'file_npwp_perusahaan' => 'file_npwp_perusahaan',
+        'file_ktm'             => 'file_ktm',
     ];
 
     private function nilai($user, string $key)
@@ -53,6 +54,7 @@ class PemesananController extends Controller
                 'jurusan' => $user->jurusan,
                 'alamat'  => $user->alamat,
                 'nim_nip' => $user->nim_nip,
+                'avatar' => $user->avatar ? '/storage/' . $user->avatar : null,
                 'created_at' => $user->created_at,
                 'dokumen' => [
                     'no_ktp'                  => $this->nilai($user, 'no_ktp'),
@@ -61,6 +63,7 @@ class PemesananController extends Controller
                     'has_file_npwp'           => !empty($this->nilai($user, 'file_npwp')),
                     'no_npwp_perusahaan'      => $this->nilai($user, 'no_npwp_perusahaan'),
                     'has_file_npwp_perusahaan' => !empty($this->nilai($user, 'file_npwp_perusahaan')),
+                    'has_file_ktm'            => !empty($this->nilai($user, 'file_ktm')),
                 ],
                 // Diagnosa sementara: kolom di COL yang belum ada di tabel user. Hapus kalau sudah [].
                 'kolom_tidak_ada' => $this->kolomTidakAda($user),
@@ -82,6 +85,7 @@ class PemesananController extends Controller
             'file_ktp'             => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
             'file_npwp'            => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
             'file_npwp_perusahaan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'file_ktm'             => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
 
         $user  = $request->user();
@@ -94,7 +98,7 @@ class PemesananController extends Controller
             }
         }
 
-        foreach (['file_ktp', 'file_npwp', 'file_npwp_perusahaan'] as $key) {
+        foreach (['file_ktp', 'file_npwp', 'file_npwp_perusahaan', 'file_ktm'] as $key) {
             if ($request->hasFile($key)) {
                 $simpan[self::COL[$key]] = $request->file($key)->store('dokumen_user'); // disk default (private)
             }
@@ -142,7 +146,7 @@ class PemesananController extends Controller
      */
     public function lihatDokumen(Request $request, string $jenis)
     {
-        abort_unless(in_array($jenis, ['ktp', 'npwp'], true), 404);
+        abort_unless(in_array($jenis, ['ktp', 'npwp', 'npwp_perusahaan', 'ktm'], true), 404);
 
         $path = $this->nilai($request->user(), 'file_' . $jenis);
 

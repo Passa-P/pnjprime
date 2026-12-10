@@ -14,6 +14,7 @@ import ProfileBackground from '@/features/profile/components/view/ProfileBackgro
 import getMediaUrl from '@/utils/getMediaUrl';
 import avatarImg from '@/assets/images/avatar-placeholder.png';
 import styles from './ProfilePage.module.css';
+import { formatNpwp16 } from '@/utils/validators/identityValidator';
 
 // Ambil nilai pertama yang terisi dari beberapa kemungkinan nama field
 const pick = (obj, keys, fallback = '-') => {
@@ -118,6 +119,20 @@ export default function ProfilePage() {
         const rows = [
           { id: 'ktp', name: 'KTP', number: dok.no_ktp, has: dok.has_file_ktp },
           { id: 'npwp', name: 'NPWP', number: dok.no_npwp, has: dok.has_file_npwp },
+          {
+            id: 'npwp_perusahaan',
+            name: 'NPWP Perusahaan',
+            number: dok.no_npwp_perusahaan
+              ? formatNpwp16(dok.no_npwp_perusahaan)
+              : null,
+            has: dok.has_file_npwp_perusahaan,
+          },
+          {
+            id: 'ktm',
+            name: 'KTM / Kartu Identitas',
+            number: data.nim_nip,
+            has: dok.has_file_ktm,
+          },
         ];
         setDocuments(
           rows

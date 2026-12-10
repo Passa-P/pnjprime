@@ -9,6 +9,8 @@ import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUpl
 import RuanganIdentityForm from '@/features/ruangan/components/management/RuanganIdentityForm/RuanganIdentityForm';
 import RuanganPricingForm from '@/features/ruangan/components/management/RuanganPricingForm/RuanganPricingForm';
 import apiClient from '@/lib/apiClient';
+import { ROLES } from '@/features/auth/constants/roles.constants';
+import useAuth from '@/features/auth/hooks/useAuth';
 import {
   toUploaderImages,
   appendNewMedia,
@@ -19,6 +21,9 @@ import styles from './EditRuanganModal.module.css';
 
 export default function EditRuanganModal({ item, onClose, onSaved }) {
   const raw = item?._raw;
+  const { user } = useAuth();
+  const canSetPajak =
+    user?.role === ROLES.ADMIN_RTPU || user?.role === ROLES.SUPER_ADMIN;
   const alertRef = useRef(null);
   const { ref: sectionRef, isInView } = useInView();
 
@@ -38,6 +43,7 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
     publicRate: '',
     internalRate: '',
     duration: 'full_day',
+    idPajak: '',
   });
 
   const [facilities, setFacilities] = useState([]);
@@ -64,6 +70,7 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
       description: raw.deskripsi || '',
       publicRate: String(Math.round(Number(raw.harga_sewa) || 0)),
       duration: raw.durasi_sewa || 'full_day',
+      idPajak: raw.id_pajak ? String(raw.id_pajak) : '',
     }));
 
     const list = Array.isArray(raw.fasilitas) ? raw.fasilitas : [];
@@ -122,6 +129,10 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
       fd.append('facilities', JSON.stringify(facilitiesPayload));
 
       fd.append('video_link', videoLink.trim());
+
+      if (canSetPajak && ruanganForm.idPajak) {
+        fd.append('id_pajak', ruanganForm.idPajak);
+      }
 
       appendNewMedia(fd, images);
 
@@ -216,6 +227,7 @@ export default function EditRuanganModal({ item, onClose, onSaved }) {
               onAddFacility={handleAddFacility}
               onRemoveFacility={handleRemoveFacility}
               variant="edit"
+              showPajak={canSetPajak}
             />
           </div>
 

@@ -122,6 +122,9 @@ export default function ProdukDetailTabs({
             </div>
 
             <div className={styles.reviewList}>
+              {reviewsStats.items.length === 0 && (
+                <p className={styles.reviewText}>Belum ada ulasan.</p>
+              )}
               {reviewsStats.items.map((rev) => (
                 <div key={rev.id} className={styles.reviewCard}>
                   <div className={styles.reviewHeader}>

@@ -28,6 +28,7 @@ function normalizeUser(apiUser, permissions = {}) {
     alamat: apiUser.alamat ?? '', // 👈 INI HARUS ADA
     noKtp: apiUser.no_ktp ?? '',
     noNpwp: apiUser.no_npwp ?? '',
+    avatar: apiUser.avatar ?? null,
     status: apiUser.status ?? 'aktif',
     role: roleKey,
     roleLabel,

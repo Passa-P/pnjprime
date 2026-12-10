@@ -207,6 +207,8 @@ class PengajuanLayananController extends Controller
         $result = DB::transaction(function () use ($request, $validated, $hasProduk, $hasRuangan, $hasJasa) {
             $user = $request->user();
             $subtotal = 0;
+            $nominalPajak = 0.0;
+            $pajakIds = [];
             $hasPreOrder = false;
             $hasCustom = false;
             $hasSewa = false;
@@ -241,6 +243,10 @@ class PengajuanLayananController extends Controller
 
                     $hargaItem = (float)$produk->harga_produk;
                     $subtotal += $hargaItem * $item['jumlah'];
+
+                    $persenItem = (float) ($produk->pajak->persentase_pajak ?? 0);
+                    $nominalPajak += round($hargaItem * $item['jumlah'] * $persenItem / 100, 2);
+                    $pajakIds[] = $produk->id_pajak;
 
                     if (($produk->status_ketersediaan ?? 'ready') === 'ready') {
                         $produk->decrement('kuantitas', $item['jumlah']);
@@ -307,8 +313,12 @@ class PengajuanLayananController extends Controller
                     [$addonRecords, $totalAddon] = $this->hitungAddons($ruangan, $item['addons'] ?? [], $index);
 
                     // Ruangan: harga flat per paket per hari. Add-on: sekali per booking.
-                    $subtotal += (float)$ruangan->harga_sewa * $days * $qty;
-                    $subtotal += $totalAddon;
+                    $dasarRuangan = (float)$ruangan->harga_sewa * $days * $qty + $totalAddon;
+                    $subtotal += $dasarRuangan;
+
+                    $persenItem = (float) ($ruangan->pajak->persentase_pajak ?? 0);
+                    $nominalPajak += round($dasarRuangan * $persenItem / 100, 2);
+                    $pajakIds[] = $ruangan->id_pajak;
 
                     $ruanganRecords[] = [
                         'id_ruangan'          => $ruangan->id_ruangan,
@@ -352,16 +362,16 @@ class PengajuanLayananController extends Controller
                 }
             }
 
-            // 4. Pajak
-            $persentasePajak = 0;
-            $nominalPajak = 0;
-            $pajak = null;
-
-            if ($subtotal >= 1000000) {
-                $pajak = Pajak::where('status_aktif', 'aktif')->first();
-                $persentasePajak = $pajak ? (float)$pajak->persentase_pajak : 11.00;
-                $nominalPajak    = round($subtotal * ($persentasePajak / 100), 2);
-            }
+            // 4. Pajak: dihitung per item dari id_pajak item itu (kosong = 0%).
+            // Kolom pengajuan hanya satu, jadi: semua item satu tarif -> simpan tarif itu;
+            // campuran -> id_pajak null dan persentase = tarif efektif.
+            $idUnik = collect($pajakIds)->unique()->values();
+            $pajak = ($idUnik->count() === 1 && $idUnik->first())
+                ? Pajak::find($idUnik->first())
+                : null;
+            $persentasePajak = $pajak
+                ? (float) $pajak->persentase_pajak
+                : ($subtotal > 0 ? round($nominalPajak / $subtotal * 100, 2) : 0);
 
             $totalBayar = $subtotal + $nominalPajak;
 
@@ -608,6 +618,7 @@ class PengajuanLayananController extends Controller
             'user:id_user,nama_user,email,no_telp,alamat',
             'pajak',
             'detailProduks.produk.medias',
+            'detailProduks.produk.pajak',
             'detailRuangans.ruangan.medias',
             'detailJasas.jasa.medias',
             'pembayaran.metodePembayaran',
@@ -638,8 +649,8 @@ class PengajuanLayananController extends Controller
 
         // Masukkan ke dalam 'data' supaya frontend cukup baca res.data.data
         $pengajuan->setAttribute('shipping_method_name', $shippingName);
-        $pajakAktif = Pajak::where('status_aktif', 'aktif')->first();
-        $pengajuan->setAttribute('persentase_pajak_aktif', $pajakAktif ? (float) $pajakAktif->persentase_pajak : 11.00);
+        // $pajakAktif = Pajak::where('status_aktif', 'aktif')->first();
+        // $pengajuan->setAttribute('persentase_pajak_aktif', $pajakAktif ? (float) $pajakAktif->persentase_pajak : 11.00);
 
         return response()->json([
             'success' => true,
@@ -1004,6 +1015,7 @@ class PengajuanLayananController extends Controller
             $jumlah = collect($v['items'])->pluck('jumlah', 'id_detail_produk');
 
             $subtotal = 0;
+            $pajakBarang = 0.0;
             foreach ($pengajuan->detailProduks as $detail) {
                 if (!$harga->has($detail->id_detail_produk)) {
                     throw ValidationException::withMessages(['items' => 'Harga semua item wajib diisi.']);
@@ -1018,6 +1030,8 @@ class PengajuanLayananController extends Controller
 
                 $detail->save();
                 $subtotal += $detail->harga_saat_pesan * $detail->jumlah;
+                $persenItem = (float) ($detail->produk->pajak->persentase_pajak ?? 0);
+                $pajakBarang += round($detail->harga_saat_pesan * $detail->jumlah * $persenItem / 100, 2);
             }
 
             $biayaTambahan = collect($v['biaya_tambahan'] ?? [])
@@ -1036,16 +1050,18 @@ class PengajuanLayananController extends Controller
             }
             $ongkir        = (float) ($v['biaya_pengiriman'] ?? 0);
 
-            // Pajak mengikuti checkout: ambang Rp1.000.000. Dasar = barang + biaya tambahan (ongkir tidak kena pajak)
-            $dasarPajak   = $subtotal + $totalTambahan;
-            $pajak        = null;
-            $persen       = 0;
-            $nominalPajak = 0;
-            if ($dasarPajak >= 1000000) {
-                $pajak        = Pajak::where('status_aktif', 'aktif')->first();
-                $persen       = $pajak ? (float) $pajak->persentase_pajak : 11.00;
-                $nominalPajak = round($dasarPajak * ($persen / 100), 2);
-            }
+            // Pajak per item dari id_pajak produknya. Biaya tambahan memakai tarif efektif barang.
+            // Ongkir tidak kena pajak.
+            $dasarPajak    = $subtotal + $totalTambahan;
+            $persenEfektif = $subtotal > 0 ? ($pajakBarang / $subtotal) * 100 : 0;
+            $nominalPajak  = max(0, round($pajakBarang + ($totalTambahan * $persenEfektif / 100), 2));
+
+            $idUnik = $pengajuan->detailProduks->pluck('produk.id_pajak')->unique()->values();
+            $pajak  = ($idUnik->count() === 1 && $idUnik->first())
+                ? Pajak::find($idUnik->first())
+                : null;
+            $persen = $pajak ? (float) $pajak->persentase_pajak : round($persenEfektif, 2);
+
             $total = $dasarPajak + $nominalPajak + $ongkir;
 
             $pengajuan->id_pajak           = $pajak ? $pajak->id_pajak : null;

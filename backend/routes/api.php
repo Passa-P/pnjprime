@@ -39,6 +39,16 @@ Route::get('/master/addons', function () {
     return response()->json(['success' => true, 'data' => $addons]);
 });
 
+Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU'])
+    ->get('/pajak-aktif', function () {
+        return response()->json([
+            'success' => true,
+            'data'    => \App\Models\Pajak::where('status_aktif', 'Aktif')
+                ->orderBy('nama_pajak')
+                ->get(['id_pajak', 'nama_pajak', 'persentase_pajak']),
+        ]);
+    });
+
 Route::get('/metode-pengiriman', function () {
     return response()->json([
         'success' => true,
@@ -98,6 +108,7 @@ Route::prefix('auth')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::put('/profil', [AuthController::class, 'updateProfil']);
+        Route::post('/avatar', [AuthController::class, 'updateAvatar']);
         Route::put('/password', [AuthController::class, 'updatePassword']);
         Route::post('/logout', [AuthController::class, 'logout']);
     });
@@ -167,7 +178,7 @@ Route::middleware('auth:sanctum')->prefix('pemesan')->group(function () {
     Route::get('/profil', [PemesananController::class, 'profil']);
     Route::post('/dokumen', [PemesananController::class, 'simpanDokumen']);
     Route::get('/dokumen/{jenis}', [PemesananController::class, 'lihatDokumen'])
-        ->whereIn('jenis', ['ktp', 'npwp']);
+        ->whereIn('jenis', ['ktp', 'npwp', 'npwp_perusahaan', 'ktm']);
 });
 
 Route::middleware(['auth:sanctum', 'role:Admin RTPU,Super Admin,Pimpinan RTPU,Direktur'])->prefix('admin/pengajuan-layanan')->group(function () {

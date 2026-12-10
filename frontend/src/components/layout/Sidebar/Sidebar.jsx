@@ -10,6 +10,7 @@ import { SIDEBAR_NAVIGATION } from '@/features/navigation/constants/sidebarNavig
 import Button from '@/components/ui/Button/Button';
 import styles from './Sidebar.module.css';
 import logo from '@/assets/images/logo.png';
+import getMediaUrl from '@/utils/getMediaUrl';
 
 export default function Sidebar({ isMobileMenuOpen, onClose }) {
   const navigate = useNavigate();
@@ -113,7 +114,7 @@ export default function Sidebar({ isMobileMenuOpen, onClose }) {
           <div className={styles.profileInfo}>
             {user?.avatar ? (
               <img
-                src={user.avatar}
+                src={getMediaUrl({ url_file: user.avatar }) || user.avatar}
                 alt="Profile"
                 className={styles.avatarImg}
               />

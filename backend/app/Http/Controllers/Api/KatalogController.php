@@ -8,6 +8,8 @@ use App\Models\JenisJasa;
 use App\Models\Produk;
 use App\Models\Ruangan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 
 class KatalogController extends Controller
 {
@@ -40,7 +42,7 @@ class KatalogController extends Controller
         $query = Produk::query()
             ->where('status_verifikasi', self::DISETUJUI)
             ->with(['medias', 'user.role'])
-            ->withSum('detailProduks as jumlah_pesanan', 'jumlah');
+            ->withSum(['detailProduks as jumlah_pesanan' => fn ($q) => $q->whereHas('pengajuanLayanan', fn ($p) => $p->whereNotIn('status_pengajuan', ['Dibatalkan', 'Ditolak']))], 'jumlah');
 
         if ($q = trim((string) $request->query('q'))) {
             $query->where(fn ($w) => $w
@@ -82,7 +84,7 @@ class KatalogController extends Controller
         $query = Ruangan::query()
             ->where('status_verifikasi', self::DISETUJUI)
             ->with(['medias', 'user.role'])
-            ->withCount('detailRuangans as jumlah_pesanan');
+            ->withCount(['detailRuangans as jumlah_pesanan' => fn ($q) => $q->whereHas('pengajuanLayanan', fn ($p) => $p->whereNotIn('status_pengajuan', ['Dibatalkan', 'Ditolak']))]);
 
         if ($q = trim((string) $request->query('q'))) {
             $query->where(fn ($w) => $w
@@ -184,11 +186,35 @@ class KatalogController extends Controller
         return $daftar ?: [['url' => asset("images/{$placeholder}"), 'tipe' => 'image']];
     }
 
+    private function tanggalTerisiProduk($produk): array
+    {
+        $kapasitas = (int) ($produk->kuantitas ?? 1);
+
+        $rows = DB::table('detail_produk as d')
+            ->join('pengajuan_layanan as p', 'p.id_pengajuan', '=', 'd.id_pengajuan')
+            ->where('d.id_produk', $produk->id_produk)
+            ->whereNotNull('d.tanggal_mulai')
+            ->whereNotIn('p.status_pengajuan', ['Dibatalkan', 'Ditolak'])
+            ->whereDate('d.tanggal_mulai', '>=', now()->startOfMonth())
+            ->selectRaw('d.tanggal_mulai::date as tgl, SUM(d.jumlah) as total')
+            ->groupByRaw('d.tanggal_mulai::date')
+            ->get();
+
+        $hasil = [];
+        foreach ($rows as $r) {
+            if ((int) $r->total >= max($kapasitas, 1)) {
+                $hasil[Carbon::parse($r->tgl)->toDateString()] = 'booked';
+            }
+        }
+
+        return $hasil;
+    }
+
     public function produkDetail($id)
     {
         $p = Produk::where('status_verifikasi', self::DISETUJUI)
-            ->with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
-            ->withSum('detailProduks as jumlah_pesanan', 'jumlah')
+            ->with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role', 'pajak:id_pajak,nama_pajak,persentase_pajak'])
+            ->withSum(['detailProduks as jumlah_pesanan' => fn ($q) => $q->whereHas('pengajuanLayanan', fn ($p) => $p->whereNotIn('status_pengajuan', ['Dibatalkan', 'Ditolak']))], 'jumlah')
             ->findOrFail($id);
 
         return response()->json([
@@ -207,15 +233,40 @@ class KatalogController extends Controller
             'tipe_transaksi' => $p->tipe_transaksi,
             'department'     => $this->getUnitName($p),
             'status_ketersediaan' => $p->status_ketersediaan ?? 'ready',
+            'persentase_pajak'    => (float) ($p->pajak->persentase_pajak ?? 0),
+            'availability'        => strtolower($p->tipe_transaksi ?? '') === 'sewa'
+                ? $this->tanggalTerisiProduk($p)
+                : [],
         ]);
+    }
+
+    private function tanggalTerisi($idRuangan): array
+    {
+        $rows = DB::table('detail_ruangan as d')
+            ->join('pengajuan_layanan as p', 'p.id_pengajuan', '=', 'd.id_pengajuan')
+            ->where('d.id_ruangan', $idRuangan)
+            ->whereNotIn('p.status_pengajuan', ['Dibatalkan', 'Ditolak'])
+            ->whereDate('d.tanggal_selesai', '>=', now()->startOfMonth())
+            ->get(['d.tanggal_mulai', 'd.tanggal_selesai']);
+
+        $hasil = [];
+        foreach ($rows as $r) {
+            $akhir = Carbon::parse($r->tanggal_selesai ?? $r->tanggal_mulai);
+            for ($t = Carbon::parse($r->tanggal_mulai); $t->lte($akhir); $t->addDay()) {
+                $hasil[$t->toDateString()] = 'booked';
+            }
+        }
+
+        return $hasil;
     }
 
     public function ruanganDetail($id)
     {
         $r = Ruangan::where('status_verifikasi', self::DISETUJUI)
             ->with(['medias' => fn ($q) => $q->orderBy('id_media'), 'user.role'])
-            ->withCount('detailRuangans as jumlah_pesanan')
+            ->withCount(['detailRuangans as jumlah_pesanan' => fn ($q) => $q->whereHas('pengajuanLayanan', fn ($p) => $p->whereNotIn('status_pengajuan', ['Dibatalkan', 'Ditolak']))])
             ->findOrFail($id);
+            
 
         return response()->json([
             'id'             => $r->id_ruangan,
@@ -233,6 +284,7 @@ class KatalogController extends Controller
             'galeri'         => $this->galeri($r, 'placeholder-ruangan.png'),
             'video_link'     => $r->video_link,
             'department'     => $this->getUnitName($r),
+            'availability'   => $this->tanggalTerisi($r->id_ruangan),
         ]);
     }
 

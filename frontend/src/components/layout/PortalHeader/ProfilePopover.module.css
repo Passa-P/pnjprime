@@ -120,3 +120,11 @@
 .mobilePopover .menu {
   padding: 12px 0 0;
 }
+
+.avatarPhoto {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}

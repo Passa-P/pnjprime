@@ -18,6 +18,7 @@ import { MOCK_CATALOG_VERIFICATION } from '@/pages/pimpinan-rtpu/CatalogVerifica
 import NotificationPopover from './NotificationPopover';
 import ProfilePopover from './ProfilePopover';
 import styles from './PortalHeader.module.css';
+import getMediaUrl from '@/utils/getMediaUrl';
 
 
 export default function PortalHeader({ isMobileMenuOpen, onToggleMobileMenu }) {
@@ -244,7 +245,15 @@ export default function PortalHeader({ isMobileMenuOpen, onToggleMobileMenu }) {
             aria-expanded={activePopover === 'profile'}
           >
             <span className={styles.avatar}>
-              <FaUser size={28} />
+              {user?.avatar ? (
+                <img
+                  src={getMediaUrl({ url_file: user.avatar }) || user.avatar}
+                  alt={user?.name ?? 'Foto profil'}
+                  className={styles.avatarPhoto}
+                />
+              ) : (
+                <FaUser size={28} />
+              )}
             </span>
 
             <span className={styles.profileText}>

@@ -8,6 +8,7 @@ import Textarea from '@/components/ui/Textarea/Textarea';
 import Switch from '@/components/ui/Switch/Switch';
 import apiClient from '@/lib/apiClient';
 import { formatRupiah } from '@/utils/formatters';
+import usePajakOptions from '@/hooks/usePajakOptions';
 
 import styles from './JasaForm.module.css';
 
@@ -32,8 +33,10 @@ export default function JasaForm({
   jasaForm,
   setJasaForm,
   variant = 'default',
+  showPajak = false,
 }) {
   const isView = variant === 'view';
+  const pajakOptions = usePajakOptions(showPajak);
   const [jenisJasaOptions, setJenisJasaOptions] = useState([
     { value: '', label: 'Memuat jenis jasa...' },
   ]);
@@ -151,6 +154,17 @@ export default function JasaForm({
           })
         }
       />
+
+      {showPajak && (
+        <Dropdown
+          label="Pajak"
+          value={jasaForm.idPajak || ''}
+          options={pajakOptions}
+          variant={variant}
+          disabled={isView}
+          onChange={(val) => setJasaForm({ ...jasaForm, idPajak: val })}
+        />
+      )}
     </div>
   );
 }

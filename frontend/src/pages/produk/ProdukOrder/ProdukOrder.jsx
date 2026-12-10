@@ -23,7 +23,6 @@ import styles from './ProdukOrder.module.css';
 import Button from '@/components/ui/Button/Button';
 import KontrakPreview from '@/features/produk/components/purchase/KontrakPreview/KontrakPreview';
 
-
 const flowFromTipeAlur = (tipeAlur) => {
   if (tipeAlur === 'rekening_kampus') return 'manual';
   if (tipeAlur === 'payment_gateway') return 'gateway';
@@ -52,12 +51,14 @@ export default function ProdukOrder() {
 
   const isAdmin = location.state?.isAdmin ?? false;
   const isDirektur = location.state?.isDirektur ?? false;
-  
+
   const [promoCode, setPromoCode] = useState('');
   const [paymentProof, setPaymentProof] = useState(null);
   const quantity = location.state?.quantity ?? 1;
 
-  const [idPengajuan, setIdPengajuan] = useState(location.state?.orderId ?? null);
+  const [idPengajuan, setIdPengajuan] = useState(
+    location.state?.orderId ?? null
+  );
 
   const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
   const [shippingOptions, setShippingOptions] = useState([]);
@@ -68,11 +69,20 @@ export default function ProdukOrder() {
     phone: user?.noTelp || user?.no_telp || '',
     email: user?.email || '',
     address: user?.alamat || user?.address || '',
-    provinceId: '', regencyId: '', districtId: '',
-    postalCode: '', notes: '', shippingMethod: '', paymentMethod: '',
+    provinceId: '',
+    regencyId: '',
+    districtId: '',
+    postalCode: '',
+    notes: '',
+    shippingMethod: '',
+    paymentMethod: '',
   });
 
-  const { item: produk, loading, error } = useCatalogDetail(getProductDetailApi, id);
+  const {
+    item: produk,
+    loading,
+    error,
+  } = useCatalogDetail(getProductDetailApi, id);
 
   useEffect(() => {
     if (isAdmin) {
@@ -86,12 +96,13 @@ export default function ProdukOrder() {
 
     const fetchOrderInitialData = async () => {
       try {
-        const [userResult, shippingResult, paymentResult, gatewayResult] = await Promise.allSettled([
-          getUserProfileApi(),
-          getShippingMethodsApi(),
-          getPaymentMethodsApi({ kategori: 'rekening_kampus' }),
-          getPaymentMethodsApi({ kategori: 'payment_gateway' }),
-        ]);
+        const [userResult, shippingResult, paymentResult, gatewayResult] =
+          await Promise.allSettled([
+            getUserProfileApi(),
+            getShippingMethodsApi(),
+            getPaymentMethodsApi({ kategori: 'rekening_kampus' }),
+            getPaymentMethodsApi({ kategori: 'payment_gateway' }),
+          ]);
 
         if (!alive) return;
 
@@ -161,12 +172,25 @@ export default function ProdukOrder() {
   }, [isAdmin, isLoading, user, loading, produk]);
 
   const [paymentFlow, setPaymentFlow] = useState(null);
-  const [paymentInfo, setPaymentInfo] = useState({ expiresAt: null, vaNumber: null });
-  const [flowLoading, setFlowLoading] = useState(Boolean(location.state?.orderId));
-  const [customBill, setCustomBill] = useState({ invoiceSent: false, contractApproved: false, paid: false, total: 0 });
-  const [bookingStatus, setBookingStatus] = useState(location.state?.bookingStatus || 'pending');
+  const [paymentInfo, setPaymentInfo] = useState({
+    expiresAt: null,
+    vaNumber: null,
+  });
+  const [flowLoading, setFlowLoading] = useState(
+    Boolean(location.state?.orderId)
+  );
+  const [customBill, setCustomBill] = useState({
+    invoiceSent: false,
+    contractApproved: false,
+    paid: false,
+    total: 0,
+  });
+  const [bookingStatus, setBookingStatus] = useState(
+    location.state?.bookingStatus || 'pending'
+  );
   const [statusServer, setStatusServer] = useState(null);
   const [paymentStatus, setPaymentStatus] = useState(null);
+  const [serverTax, setServerTax] = useState(null);
   const [cancelServerError, setCancelServerError] = useState('');
   // const [bookingStatus, setBookingStatus] = useState('approved');
   // const [orderInitialDataLoading, setOrderInitialDataLoading] = useState(true);
@@ -175,7 +199,7 @@ export default function ProdukOrder() {
 
   // const [formData, setFormData] = useState({
   //   fullName: user?.name || user?.nama_user || '',
-  //   phone: user?.noTelp || user?.no_telp || '', 
+  //   phone: user?.noTelp || user?.no_telp || '',
   //   email: user?.email || '',
   //   address: user?.alamat || user?.address || '',
   //   postalCode: '', notes: '', shippingMethod: '', paymentMethod: '',
@@ -195,7 +219,7 @@ export default function ProdukOrder() {
       setFormData((prev) => ({
         ...prev,
         fullName: user.name || user.nama_user || prev.fullName,
-        phone: user.noTelp || user.no_telp || prev.phone, 
+        phone: user.noTelp || user.no_telp || prev.phone,
         email: user.email || prev.email,
         address: user.alamat || user.address || prev.address,
       }));
@@ -208,47 +232,68 @@ export default function ProdukOrder() {
     if (!resumeId) return;
 
     let alive = true;
-    apiClient.get(`/pengajuan-layanan/${resumeId}`)
+    apiClient
+      .get(`/pengajuan-layanan/${resumeId}`)
       .then((res) => {
         if (!alive) return;
         const data = res.data.data;
-        const metode = data.pembayaran?.metode_pembayaran || data.pembayaran?.metodePembayaran;
+        setServerTax({
+          nominal: Number(data.nominal_pajak) || 0,
+          persen: Number(data.persentase_pajak) || 0,
+        });
+        const metode =
+          data.pembayaran?.metode_pembayaran ||
+          data.pembayaran?.metodePembayaran;
 
         setPaymentFlow(flowFromTipeAlur(data.pembayaran?.tipe_alur));
         setPaymentInfo(paymentInfoFrom(data.pembayaran));
-        setBookingStatus(bookingStatusFrom(data.status_pengajuan)); 
+        setBookingStatus(bookingStatusFrom(data.status_pengajuan));
         setStatusServer(data.status_pengajuan);
         setPaymentStatus(data.pembayaran?.status_verifikasi ?? null);
         setCustomBill({
           invoiceSent: Boolean(data.invoice_dikirim_at),
           contractApproved: Boolean(data.kontrak_disetujui_at),
-          paid: ['Lunas', 'Terverifikasi', 'Disetujui'].includes(data.pembayaran?.status_verifikasi),
+          paid: ['Lunas', 'Terverifikasi', 'Disetujui'].includes(
+            data.pembayaran?.status_verifikasi
+          ),
           total: Number(data.pembayaran?.jumlah_bayar) || 0,
         });
         setFormData((prev) => ({
           ...prev,
           paymentMethod: prev.paymentMethod || metode?.nama_metode || '',
-          shippingMethod: prev.shippingMethod || data.shipping_method_name || '',
+          shippingMethod:
+            prev.shippingMethod || data.shipping_method_name || '',
         }));
       })
       .catch((err) => console.error('Gagal ambil data pesanan:', err))
-      .finally(() => { if (alive) setFlowLoading(false); });
+      .finally(() => {
+        if (alive) setFlowLoading(false);
+      });
 
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, [location.state?.orderId]);
 
-  const orderMetadata = useRef((() => {
-    const now = new Date();
-    const orderId = `BRG-${now.getFullYear()}-${Date.now().toString().slice(-6)}`;
-    return { 
-      orderId, 
-      bookingNumber: orderId, 
-      orderDate: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) 
-    };
-  })()).current;
+  const orderMetadata = useRef(
+    (() => {
+      const now = new Date();
+      const orderId = `BRG-${now.getFullYear()}-${Date.now().toString().slice(-6)}`;
+      return {
+        orderId,
+        bookingNumber: orderId,
+        orderDate: now.toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        }),
+      };
+    })()
+  ).current;
 
-  useEffect(() => { window.scrollTo(0, 0); }, [currentStep]);
-
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentStep]);
 
   const handleNext = async () => {
     if (isSubmitting) return false;
@@ -267,7 +312,7 @@ export default function ProdukOrder() {
             id_produk: produk.id,
             jumlah: quantity,
             id_metode_pengiriman: values.shippingMethodId,
-          }
+          },
         ],
         id_metode_pembayaran: values.paymentMethodId,
         alamat_pengiriman: values.address,
@@ -284,6 +329,11 @@ export default function ProdukOrder() {
 
       const dataBaru = response.data.data;
       const idBaru = dataBaru.id_pengajuan;
+
+      setServerTax({
+        nominal: Number(dataBaru.nominal_pajak) || 0,
+        persen: Number(dataBaru.persentase_pajak) || 0,
+      });
 
       setIdPengajuan(idBaru);
       setPaymentFlow(flowFromTipeAlur(dataBaru.pembayaran?.tipe_alur));
@@ -313,14 +363,14 @@ export default function ProdukOrder() {
     }
   };
 
-//   const handleNext = () => {
-//   if (isCustom) {
-//     goToStep(2);
-//     return;
-//   }
+  //   const handleNext = () => {
+  //   if (isCustom) {
+  //     goToStep(2);
+  //     return;
+  //   }
 
-//   nextStep();
-// };
+  //   nextStep();
+  // };
 
   const handleVerify = async (status, catatan = null) => {
     if (!idPengajuan || verifyingRef.current) return false;
@@ -328,10 +378,13 @@ export default function ProdukOrder() {
     verifyingRef.current = true;
 
     try {
-      await apiClient.patch(`/admin/pengajuan-layanan/${idPengajuan}/verifikasi`, {
-        status_pengajuan: status,
-        catatan_verifikasi: catatan,
-      });
+      await apiClient.patch(
+        `/admin/pengajuan-layanan/${idPengajuan}/verifikasi`,
+        {
+          status_pengajuan: status,
+          catatan_verifikasi: catatan,
+        }
+      );
 
       setBookingStatus(status === 'Disetujui' ? 'approved' : 'cancelled');
 
@@ -376,12 +429,15 @@ export default function ProdukOrder() {
     if (!idPengajuan) return;
     setCancelServerError('');
     try {
-      await apiClient.patch(`/pengajuan-layanan/${idPengajuan}/batal`, { alasan: reason });
+      await apiClient.patch(`/pengajuan-layanan/${idPengajuan}/batal`, {
+        alasan: reason,
+      });
       setStatusServer('Dibatalkan');
       setPaymentStatus('Dibatalkan');
     } catch (err) {
       setCancelServerError(
-        err.response?.data?.message || 'Gagal membatalkan pesanan. Silakan coba lagi.',
+        err.response?.data?.message ||
+          'Gagal membatalkan pesanan. Silakan coba lagi.'
       );
     }
   };
@@ -411,7 +467,12 @@ export default function ProdukOrder() {
     return <ProdukOrderSkeleton isAdmin={isAdmin} />;
   }
 
-  if (!produk) return <div style={{ padding: '5rem', textAlign: 'center' }}>Produk tidak ditemukan.</div>;
+  if (!produk)
+    return (
+      <div style={{ padding: '5rem', textAlign: 'center' }}>
+        Produk tidak ditemukan.
+      </div>
+    );
 
   // const isProdukBooking = produk.offeringsType === 'productBooking';
   // if (isProdukBooking && !isAdmin) {
@@ -426,54 +487,78 @@ export default function ProdukOrder() {
 
   const unitPrice = Number(produk.price.replace(/[^0-9]/g, ''));
   const subtotal = unitPrice * quantity;
-  const isKenaPajak = subtotal >= 1000000;
-  const nominalPajak = isKenaPajak ? subtotal * 0.11 : 0;
-  const total = subtotal + nominalPajak; 
-  const formatRupiah = (value) => `Rp ${Math.round(value).toLocaleString('id-ID')}`;
-
+  const taxPercent = serverTax
+    ? serverTax.persen
+    : Number(produk.taxPercent) || 0;
+  const nominalPajak = serverTax
+    ? serverTax.nominal
+    : Math.round(subtotal * taxPercent) / 100;
+  const isKenaPajak = nominalPajak > 0;
+  const total = subtotal + nominalPajak;
+  const formatRupiah = (value) =>
+    `Rp ${Math.round(value).toLocaleString('id-ID')}`;
 
   const statusKetersediaan = produk.statusKetersediaan || 'ready';
   const isCustom = /custom/i.test(statusKetersediaan);
   const isPreOrder = /pre/i.test(statusKetersediaan) || isCustom;
-  const isCustomApproved = isCustom && ['approved', 'finished'].includes(bookingStatus);
+  const isCustomApproved =
+    isCustom && ['approved', 'finished'].includes(bookingStatus);
   const customAktif =
-    isCustom && !isAdmin && !isDirektur && isCustomApproved &&
-    customBill.invoiceSent && !customBill.paid;
+    isCustom &&
+    !isAdmin &&
+    !isDirektur &&
+    isCustomApproved &&
+    customBill.invoiceSent &&
+    !customBill.paid;
   const showCustomContract = customAktif && !customBill.contractApproved;
   const showCustomPayment = customAktif && customBill.contractApproved;
-  const displayTotal = isCustom && customBill.invoiceSent ? customBill.total : total;
+  const displayTotal =
+    isCustom && customBill.invoiceSent ? customBill.total : total;
 
   const effectiveStep =
-    isCustom && idPengajuan && !isAdmin ? Math.max(currentStep, 2) : currentStep;
+    isCustom && idPengajuan && !isAdmin
+      ? Math.max(currentStep, 2)
+      : currentStep;
   // const statusKetersediaan = 'custom';
   // const isPreOrder = true;
   // const isCustom = true;
   // const isCustomApproved = true;
 
   const stepLabels = isCustom
-    ? ['Data Pesanan', customBill.invoiceSent ? (customBill.contractApproved ? 'Pembayaran' : 'Kontrak') : 'Verifikasi Admin', 'Selesai']
+    ? [
+        'Data Pesanan',
+        customBill.invoiceSent
+          ? customBill.contractApproved
+            ? 'Pembayaran'
+            : 'Kontrak'
+          : 'Verifikasi Admin',
+        'Selesai',
+      ]
     : ['Data Pesanan', 'Pembayaran', 'Selesai'];
 
-  const showCustomVerification =
-    isAdmin && isCustom && !isCustomApproved;
+  const showCustomVerification = isAdmin && isCustom && !isCustomApproved;
 
-  const showOrderSuccess =
-    isCustom
-      ? effectiveStep >= 2 || isCustomApproved
-      : currentStep === 3 || isAdmin;
-  
-  const currentPaymentOptions = isPreOrder ? manualPaymentOptions : gatewayPaymentOptions;
+  const showOrderSuccess = isCustom
+    ? effectiveStep >= 2 || isCustomApproved
+    : currentStep === 3 || isAdmin;
+
+  const currentPaymentOptions = isPreOrder
+    ? manualPaymentOptions
+    : gatewayPaymentOptions;
 
   return (
     <div className={styles.pageWrapper}>
       <div className={styles.OrderGrid}>
         <div className={styles.leftColumn}>
-          
           {/* SEMBUNYIIN STEPPER KALAU ADMIN */}
           {!isAdmin && (
-            <Stepper steps={stepLabels} currentStep={effectiveStep} completedStep={currentStep === 3 ? 3 : 0} />
+            <Stepper
+              steps={stepLabels}
+              currentStep={effectiveStep}
+              completedStep={currentStep === 3 ? 3 : 0}
+            />
           )}
-          
+
           {/* SEMBUNYIIN STEP 1 & 2 KALAU ADMIN */}
           {!isAdmin && effectiveStep === 1 && (
             <OrderStep1Form
@@ -488,21 +573,27 @@ export default function ProdukOrder() {
 
           {!isAdmin && currentStep === 2 && !isCustom && !flowLoading && (
             <OrderStep2Payment
-              vaDetails={{ 
-                totalBill: formatRupiah(total), 
-                paymentMethod: formData.paymentMethod, 
+              vaDetails={{
+                totalBill: formatRupiah(total),
+                subtotalBill: formatRupiah(subtotal),
+                taxBill: isKenaPajak ? formatRupiah(nominalPajak) : null,
+                paymentMethod: formData.paymentMethod,
                 paymentFlow,
                 expiresAt: paymentInfo.expiresAt,
                 savedVaNumber: paymentInfo.vaNumber,
-                shippingMethod: formData.shippingMethod, 
+                shippingMethod: formData.shippingMethod,
                 orderId: idPengajuan,
-                displayOrderId: idPengajuan ? formatOrderNumber(idPengajuan) : orderMetadata.orderId,
+                displayOrderId: idPengajuan
+                  ? formatOrderNumber(idPengajuan)
+                  : orderMetadata.orderId,
               }}
               paymentProof={paymentProof}
               onUploadProof={setPaymentProof}
               onBack={prevStep}
               onNext={() => {
-                setPaymentStatus(paymentFlow === 'gateway' ? 'Lunas' : 'Menunggu Verifikasi');
+                setPaymentStatus(
+                  paymentFlow === 'gateway' ? 'Lunas' : 'Menunggu Verifikasi'
+                );
                 nextStep();
               }}
             />
@@ -512,7 +603,9 @@ export default function ProdukOrder() {
             <KontrakPreview
               idPengajuan={idPengajuan}
               onBack={() => navigate(-1)}
-              onApproved={() => setCustomBill((b) => ({ ...b, contractApproved: true }))}
+              onApproved={() =>
+                setCustomBill((b) => ({ ...b, contractApproved: true }))
+              }
             />
           )}
 
@@ -536,7 +629,10 @@ export default function ProdukOrder() {
           )}
 
           {/* TAMPILIN STEP 3 KALAU ADMIN ATAU UDAH DI STEP 3 */}
-            {(showCustomVerification || showOrderSuccess) && !showCustomPayment && !showCustomContract && !flowLoading && (
+          {(showCustomVerification || showOrderSuccess) &&
+            !showCustomPayment &&
+            !showCustomContract &&
+            !flowLoading && (
               <OrderStep3Success
                 idPengajuan={idPengajuan}
                 orderDetails={{
@@ -551,11 +647,15 @@ export default function ProdukOrder() {
                     formData.regencyName,
                     formData.provinceName,
                     formData.postalCode,
-                  ].filter(Boolean).join(', '),
+                  ]
+                    .filter(Boolean)
+                    .join(', '),
                   notes: formData.notes || '-',
                 }}
                 paymentProof={paymentProof}
-                bookingStatus={bookingStatus === 'finished' ? 'approved' : bookingStatus}
+                bookingStatus={
+                  bookingStatus === 'finished' ? 'approved' : bookingStatus
+                }
                 onCheckOrder={() => navigate(ROUTES.MY_ORDERS)}
                 onApproveOrder={handleApprove}
                 onRejectOrder={handleReject}
@@ -570,7 +670,7 @@ export default function ProdukOrder() {
         </div>
 
         <div className={styles.rightColumn}>
-          <ProdukOrderSummary 
+          <ProdukOrderSummary
             produk={{
               name: produk.name,
               price: produk.price,
@@ -583,11 +683,15 @@ export default function ProdukOrder() {
             discount={formatRupiah(0)}
             tax={formatRupiah(nominalPajak)}
             showTax={isKenaPajak}
+            taxPercent={Number(taxPercent.toFixed(2))}
             total={formatRupiah(displayTotal)}
             showPromo={effectiveStep === 1 && !isAdmin}
             onNext={effectiveStep === 1 && !isAdmin ? handleNext : null}
             onFinishOrder={handleFinishOrder}
-            canFinish={['Disetujui', 'Diproses'].includes(statusServer) && paymentStatus === 'Lunas'}
+            canFinish={
+              ['Disetujui', 'Diproses'].includes(statusServer) &&
+              paymentStatus === 'Lunas'
+            }
             isSubmitting={isSubmitting}
             promoCode={promoCode}
             onPromoChange={setPromoCode}

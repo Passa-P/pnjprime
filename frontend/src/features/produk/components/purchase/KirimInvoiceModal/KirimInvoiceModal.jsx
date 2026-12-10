@@ -75,10 +75,21 @@ export default function KirimInvoiceModal({
 
   const ongkirNum = Number(ongkir) || 0;
   const dasarPajak = subtotalBarang + totalTambahan;
-  const persenPajak = Number(data?.persentase_pajak_aktif) || 11;
 
-  const nominalPajak =
-    dasarPajak >= 1000000 ? Math.round((dasarPajak * persenPajak) / 100) : 0;
+  const persenItem = (d) => Number(d.produk?.pajak?.persentase_pajak) || 0;
+
+  const pajakBarang = items.reduce(
+    (total, d) => total + Math.round(subtotalItem(d) * persenItem(d)) / 100,
+    0
+  );
+
+  const persenPajak =
+    subtotalBarang > 0 ? (pajakBarang / subtotalBarang) * 100 : 0;
+
+  const nominalPajak = Math.max(
+    0,
+    Math.round((pajakBarang + (totalTambahan * persenPajak) / 100) * 100) / 100
+  );
 
   const totalBayar = dasarPajak + nominalPajak + ongkirNum;
 
@@ -357,10 +368,10 @@ export default function KirimInvoiceModal({
 
           <div className={styles.summaryRow}>
             <span>
-              PPN{' '}
-              {dasarPajak >= 1000000
-                ? `${persenPajak}%`
-                : '(di bawah Rp1.000.000, tidak dikenakan)'}
+              Pajak{' '}
+              {persenPajak > 0
+                ? `(${Number(persenPajak.toFixed(2))}%)`
+                : '(tidak dikenakan)'}
             </span>
             <span>{formatRupiah(nominalPajak)}</span>
           </div>

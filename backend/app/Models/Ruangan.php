@@ -19,6 +19,7 @@ class Ruangan extends Model
         'harga_sewa',
         'durasi_sewa',
         'fasilitas',
+        'id_pajak',
         'video_link',
         'status_verifikasi',
         'tanggal_verifikasi',
@@ -33,6 +34,12 @@ class Ruangan extends Model
             'tanggal_verifikasi' => 'date',
             'fasilitas'          => 'array',
         ];
+    }
+
+    // Relasi: item katalog memakai satu Pajak
+    public function pajak()
+    {
+        return $this->belongsTo(Pajak::class, 'id_pajak', 'id_pajak');
     }
 
     public function user()

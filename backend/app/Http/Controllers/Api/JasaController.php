@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class JasaController extends Controller
 {
@@ -155,6 +156,11 @@ class JasaController extends Controller
             'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120', // ← BARU
             'video'         => 'nullable|file|mimes:mp4,webm|max:20480', // ← BARU
             'video_link'    => 'nullable|url|max:255',
+            'id_pajak'      => [
+                                    'nullable',
+                                    'integer',
+                                    Rule::exists('pajak', 'id_pajak')->where('status_aktif', 'Aktif'),
+                                ],
         ]);
 
         $user = $request->user();
@@ -177,6 +183,7 @@ class JasaController extends Controller
             'video_link'         => $validated['video_link'] ?? null,
             'ketersediaan'       => $validated['ketersediaan'] ?? 'Tersedia',
             'status'             => $validated['status'] ?? 'aktif',
+            'id_pajak'           => $isGlobalAdmin ? ($validated['id_pajak'] ?? null) : null,
             'status_verifikasi'  => $statusVerifikasi,
             'tanggal_verifikasi' => $tanggalVerifikasi,
         ]);
@@ -246,7 +253,17 @@ class JasaController extends Controller
             'images.*'      => 'image|mimes:jpeg,png,jpg,webp|max:5120', // ← BARU
             'video'         => 'nullable|file|mimes:mp4,webm|max:20480', // ← BARU
             'video_link'    => 'nullable|url|max:255',
+            'id_pajak'      => [
+                                    'nullable',
+                                    'integer',
+                                    Rule::exists('pajak', 'id_pajak')->where('status_aktif', 'Aktif'),
+                                ],
         ]);
+
+        // Admin Pengelola/P3M tidak boleh mengubah pajak sendiri
+        if (!$isGlobalAdmin) {
+            unset($validated['id_pajak']);
+        }
 
         // KUNCI: jangan masukkan images/video ke fill()
         $jasa->fill(Arr::except($validated, ['images', 'video']));
@@ -387,12 +404,24 @@ class JasaController extends Controller
         $validated = $request->validate([
             'status_verifikasi'  => 'required|in:disetujui,ditolak,revisi',
             'catatan_verifikasi' => 'nullable|string',
+            'id_pajak'           => [
+                                        'required_if:status_verifikasi,disetujui',
+                                        'nullable',
+                                        'integer',
+                                        Rule::exists('pajak', 'id_pajak')->where('status_aktif', 'Aktif'),
+                                    ],
+        ], [
+            'id_pajak.required_if' => 'Pajak wajib dipilih saat menyetujui katalog.',
+            'id_pajak.exists'      => 'Pajak yang dipilih tidak valid atau tidak aktif.',
         ]);
 
         $jasa->update([
             'status_verifikasi'  => $validated['status_verifikasi'],
             'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
             'tanggal_verifikasi' => now()->toDateString(),
+            'id_pajak'           => $validated['status_verifikasi'] === 'disetujui'
+                                        ? $validated['id_pajak']
+                                        : $jasa->id_pajak,
         ]);
 
         // Catat aktivitas ke log

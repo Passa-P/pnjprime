@@ -18,6 +18,7 @@ class Jasa extends Model
         'harga_jasa',        
         'ketersediaan',
         'status',
+        'id_pajak',
         'video_link',
         'status_verifikasi',
         'tanggal_verifikasi',
@@ -30,6 +31,12 @@ class Jasa extends Model
             'tanggal_verifikasi' => 'date',
             'harga_jasa'         => 'decimal:2',
         ];
+    }
+
+    // Relasi: item katalog memakai satu Pajak
+    public function pajak()
+    {
+        return $this->belongsTo(Pajak::class, 'id_pajak', 'id_pajak');
     }
 
     // Relasi: Jasa dimiliki oleh User (Admin Pengelola / P3M / RTPU)

@@ -4,6 +4,8 @@ import { Lock, SquarePen } from 'lucide-react';
 import { FaCamera } from 'react-icons/fa6';
 
 import { ROUTES } from '@/constants/routes.constants';
+import apiClient from '@/lib/apiClient';
+import useAuth from '@/features/auth/hooks/useAuth';
 import Badge from '@/components/ui/Badge/Badge';
 import styles from './ProfileHero.module.css';
 
@@ -11,6 +13,8 @@ export default function ProfileHero({ profileData, variant = 'view' }) {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const [previewAvatar, setPreviewAvatar] = useState(null);
+  const { refreshUser } = useAuth();
+  const [uploading, setUploading] = useState(false);
 
   const isCivitas = profileData.userCategory === 'civitas_pnj';
   const isEdit = variant === 'edit';
@@ -31,17 +35,39 @@ export default function ProfileHero({ profileData, variant = 'view' }) {
     navigate(`${ROUTES.PROFILE_EDIT}#ubah-password`);
   };
 
-  const handleAvatarChange = (event) => {
+  const handleAvatarChange = async (event) => {
     const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      alert('File harus berupa gambar.');
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      alert('Foto harus berformat JPG atau PNG.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Ukuran foto maksimal 2 MB.');
       return;
     }
 
-    const imageUrl = URL.createObjectURL(file);
-    setPreviewAvatar(imageUrl);
+    setPreviewAvatar(URL.createObjectURL(file));
+    setUploading(true);
+
+    try {
+      const fd = new FormData();
+      fd.append('avatar', file);
+      await apiClient.post('/auth/avatar', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      refreshUser?.().catch(() => {});
+    } catch (err) {
+      setPreviewAvatar(null);
+      alert(
+        err.response?.data?.message ||
+          'Foto gagal diunggah. Silakan coba lagi.'
+      );
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -56,13 +82,14 @@ export default function ProfileHero({ profileData, variant = 'view' }) {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept="image/png,image/jpeg"
           hidden
           onChange={handleAvatarChange}
         />
 
         <button
           type="button"
+          disabled={uploading}
           className={styles.uploadAvatarBtn}
           title="Ubah Foto Profil"
           onClick={() => fileInputRef.current?.click()}

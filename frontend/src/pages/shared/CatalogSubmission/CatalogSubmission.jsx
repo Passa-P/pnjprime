@@ -89,6 +89,7 @@ export default function CatalogSubmission() {
   const { user } = useAuth();
   const isAdminP3M = user?.role === ROLES.ADMIN_P3M;
   const isAdminRtpu = user?.role === ROLES.ADMIN_RTPU;
+  const canSetPajak = isAdminRtpu || user?.role === ROLES.SUPER_ADMIN;
   const navigate = useNavigate();
   const alertRef = useRef(null);
   const { ref: sectionRef, isInView } = useInView();
@@ -141,6 +142,7 @@ export default function CatalogSubmission() {
     alertStock: '10',
     rentPrice: '',
     rentDuration: '',
+    idPajak: '',
   });
 
   const isCustomProduk =
@@ -159,6 +161,7 @@ export default function CatalogSubmission() {
     publicRate: '',
     internalRate: '',
     duration: '',
+    idPajak: '',
   });
 
   const [jasaForm, setJasaForm] = useState({
@@ -168,6 +171,7 @@ export default function CatalogSubmission() {
     isActive: true,
     description: '',
     baseRate: '',
+    idPajak: '',
   });
 
   const [facilities, setFacilities] = useState(initialFacilities);
@@ -286,6 +290,19 @@ export default function CatalogSubmission() {
         formData.append('harga_jasa', jasaForm.baseRate || 0);
         formData.append('ketersediaan', 'Tersedia');
         formData.append('status', 'aktif');
+      }
+
+      if (canSetPajak) {
+        const activeForm =
+          layananType === 'produk'
+            ? produkForm
+            : layananType === 'ruangan'
+              ? ruanganForm
+              : jasaForm;
+
+        if (activeForm.idPajak) {
+          formData.append('id_pajak', activeForm.idPajak);
+        }
       }
 
       if (videoLink.trim() !== '') {
@@ -458,7 +475,11 @@ export default function CatalogSubmission() {
                   onRandomizeCode={handleRandomizeRuanganCode}
                 />
               ) : (
-                <JasaForm jasaForm={jasaForm} setJasaForm={setJasaForm} />
+                <JasaForm
+                  jasaForm={jasaForm}
+                  setJasaForm={setJasaForm}
+                  showPajak={canSetPajak}
+                />
               )}
             </div>
           </div>
@@ -482,6 +503,7 @@ export default function CatalogSubmission() {
               <ProdukPricingForm
                 produkForm={produkForm}
                 setProdukForm={setProdukForm}
+                showPajak={canSetPajak}
               />
             ) : (
               <RuanganPricingForm
@@ -491,6 +513,7 @@ export default function CatalogSubmission() {
                 setFacilities={setFacilities}
                 onAddFacility={handleAddFacility}
                 onRemoveFacility={handleRemoveFacility}
+                showPajak={canSetPajak}
               />
             )}
           </div>
