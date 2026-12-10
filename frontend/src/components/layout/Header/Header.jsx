@@ -16,6 +16,7 @@ import { FaUser } from 'react-icons/fa6';
 import { ROUTES } from '@/constants/routes.constants';
 import { ROLE_LABELS } from '@/features/auth/constants/roles.constants';
 import useAuth from '@/features/auth/hooks/useAuth';
+import SearchModal from './SearchModal';
 import logoImage from '@/assets/images/logo.png';
 import ProfilePopover from '../PortalHeader/ProfilePopover';
 import styles from './Header.module.css';
@@ -57,6 +58,7 @@ export default function Header() {
   const [activePopover, setActivePopover] = useState(null);
   const { user, isAuthenticated } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
@@ -172,11 +174,19 @@ export default function Header() {
               color="#62748E"
               strokeWidth={2}
             />
-            <input
-              type="search"
-              placeholder="Pencarian"
-              className={styles.searchInput}
-            />
+            <button
+              type="button"
+              className={styles.searchWrapper}
+              onClick={() => setIsSearchOpen(true)}
+            >
+              <Search
+                className={styles.searchIcon}
+                size={16}
+                color="#62748E"
+                strokeWidth={2}
+              />
+              <span className={styles.searchInput}>Pencarian</span>
+            </button>
           </div>
 
           {/* Auth Section */}
@@ -271,10 +281,14 @@ export default function Header() {
               />
             </div>
 
-            <div className={styles.mobileSearchWrapper}>
+            <button
+              type="button"
+              className={styles.mobileSearchWrapper}
+              onClick={() => setIsSearchOpen(true)}
+            >
               <Search size={17} />
-              <input type="search" placeholder="Pencarian" />
-            </div>
+              <span>Pencarian</span>
+            </button>
 
             <nav className={styles.mobileNav}>
               <Link to={ROUTES.HOME} onClick={closeMobileMenu}>
@@ -339,6 +353,8 @@ export default function Header() {
           </aside>
         </>
       )}
+
+      <SearchModal open={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </>
   );
 }

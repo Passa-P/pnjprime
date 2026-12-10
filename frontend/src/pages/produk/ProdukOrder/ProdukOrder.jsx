@@ -249,11 +249,12 @@ export default function ProdukOrder() {
 
   useEffect(() => { window.scrollTo(0, 0); }, [currentStep]);
 
+
   const handleNext = async () => {
-    if (isSubmitting) return;
+    if (isSubmitting) return false;
 
     const values = orderFormRef.current?.validateForm();
-    if (!values) return;
+    if (!values) return false;
 
     setFormData((prev) => ({ ...prev, ...values }));
     setIsSubmitting(true);
@@ -263,7 +264,7 @@ export default function ProdukOrder() {
         keterangan: values.notes || '-',
         produk_items: [
           {
-            id_produk: produk.id, 
+            id_produk: produk.id,
             jumlah: quantity,
             id_metode_pengiriman: values.shippingMethodId,
           }
@@ -280,9 +281,10 @@ export default function ProdukOrder() {
       };
 
       const response = await apiClient.post('/pengajuan-layanan', payload);
-      
+
       const dataBaru = response.data.data;
       const idBaru = dataBaru.id_pengajuan;
+
       setIdPengajuan(idBaru);
       setPaymentFlow(flowFromTipeAlur(dataBaru.pembayaran?.tipe_alur));
       setPaymentInfo(paymentInfoFrom(dataBaru.pembayaran));
@@ -297,9 +299,15 @@ export default function ProdukOrder() {
       } else {
         nextStep();
       }
+
+      return true;
     } catch (error) {
-      console.error("Gagal simpan pesanan:", error.response?.data || error.message);
-      alert("Gagal menyimpan pesanan. Cek console.");
+      console.error(
+        'Gagal simpan pesanan:',
+        error.response?.data || error.message
+      );
+      alert('Gagal menyimpan pesanan. Cek console.');
+      return false;
     } finally {
       setIsSubmitting(false);
     }
@@ -315,7 +323,8 @@ export default function ProdukOrder() {
 // };
 
   const handleVerify = async (status, catatan = null) => {
-    if (!idPengajuan || verifyingRef.current) return;
+    if (!idPengajuan || verifyingRef.current) return false;
+
     verifyingRef.current = true;
 
     try {
@@ -323,10 +332,15 @@ export default function ProdukOrder() {
         status_pengajuan: status,
         catatan_verifikasi: catatan,
       });
+
       setBookingStatus(status === 'Disetujui' ? 'approved' : 'cancelled');
+
+      return true;
     } catch (error) {
       console.error('Gagal verifikasi:', error.response?.data || error.message);
       alert(error.response?.data?.message || 'Gagal memproses pengajuan.');
+
+      return false;
     } finally {
       verifyingRef.current = false;
     }
@@ -335,19 +349,26 @@ export default function ProdukOrder() {
   const handleApprove = () => handleVerify('Disetujui');
 
   const handleReject = (alasan) => {
-    const text = typeof alasan === 'string' ? alasan : window.prompt('Alasan penolakan:');
-    if (!text || !text.trim()) return;
-    handleVerify('Ditolak', text.trim());
+    const text = typeof alasan === 'string' ? alasan : '';
+
+    if (!text.trim()) return false;
+
+    return handleVerify('Ditolak', text.trim());
   };
 
   const handleFinishOrder = async () => {
-    if (!idPengajuan) return;
+    if (!idPengajuan) return false;
+
     try {
       await apiClient.patch(`/pengajuan-layanan/${idPengajuan}/selesai`);
+
       setBookingStatus('finished');
       setStatusServer('Selesai');
+
+      return true;
     } catch (error) {
       alert(error.response?.data?.message || 'Gagal menyelesaikan pesanan.');
+      return false;
     }
   };
 

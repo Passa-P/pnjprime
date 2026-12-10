@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Trash2, Power } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes.constants';
 import useInView from '@/hooks/useInView';
 
+import ActionModal from '@/components/ui/ActionModal/ActionModal';
 import Pagination from '@/components/ui/Pagination/Pagination';
 import Alert from '@/components/ui/Alert/Alert';
 import UserFilterBar from '@/features/user/components/UserFilterBar/UserFilterBar';
@@ -67,6 +69,9 @@ export default function UserManagement() {
   const canCreate = hasPermission('USER_CREATE', 'tambah');
   const canEdit = hasPermission('USER_EDIT', 'ubah');
   const canDelete = hasPermission('USER_DELETE', 'hapus');
+  
+  const [actionModal, setActionModal] = useState(null);
+  const [isActionLoading, setIsActionLoading] = useState(false);
 
   const [allUsers, setAllUsers] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -213,43 +218,75 @@ export default function UserManagement() {
   };
 
   // Hapus pengguna
-  const handleDelete = async (userId) => {
-    if (!window.confirm('Apakah Anda yakin ingin menghapus pengguna ini?')) {
-      return;
-    }
+  const handleDelete = (userId) => {
+    setActionModal({
+      type: 'confirmation',
+      variant: 'danger',
+      icon: Trash2,
+      title: 'Hapus Pengguna?',
+      message: 'Pengguna ini akan dihapus secara permanen dari sistem.',
+      confirmText: 'Hapus',
+      action: async () => {
+        await deleteUserApi(userId);
+        await fetchAllUsers(false);
+
+        setActionModal({
+          type: 'feedback',
+          variant: 'success',
+          title: 'Pengguna Berhasil Dihapus',
+          message: 'Pengguna berhasil dihapus dari sistem.',
+        });
+      },
+    });
+  };
+
+  const handleModalConfirm = async () => {
+    if (!actionModal?.action) return;
+
+    setIsActionLoading(true);
 
     try {
-      await deleteUserApi(userId);
-      setSuccessMsg('Pengguna berhasil dihapus dari sistem.');
-      await fetchAllUsers(false);
+      await actionModal.action();
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal menghapus pengguna.');
+      setActionModal({
+        type: 'feedback',
+        variant: 'danger',
+        title: 'Gagal Memproses',
+        message:
+          err.response?.data?.message ||
+          'Terjadi kesalahan. Silakan coba lagi.',
+      });
+    } finally {
+      setIsActionLoading(false);
     }
   };
 
   // Ubah status pengguna
-  const handleToggleStatus = async (user) => {
+  const handleToggleStatus = (user) => {
     const status = normalize(user.status);
     const isActive = ['aktif', 'active'].includes(status);
+
     const action = isActive ? 'menonaktifkan' : 'mengaktifkan';
 
-    if (
-      !window.confirm(
-        `Apakah Anda yakin ingin ${action} pengguna "${user.nama_user}"?`
-      )
-    ) {
-      return;
-    }
+    setActionModal({
+      type: 'confirmation',
+      variant: isActive ? 'danger' : 'success',
+      icon: Power,
+      title: `${isActive ? 'Nonaktifkan' : 'Aktifkan'} Pengguna?`,
+      message: `Apakah Anda yakin ingin ${action} pengguna "${user.nama_user}"?`,
+      confirmText: isActive ? 'Nonaktifkan' : 'Aktifkan',
+      action: async () => {
+        const res = await toggleUserStatusApi(user.id_user);
+        await fetchAllUsers(false);
 
-    try {
-      const res = await toggleUserStatusApi(user.id_user);
-      setSuccessMsg(res.message || 'Status pengguna berhasil diperbarui.');
-      await fetchAllUsers(false);
-    } catch (err) {
-      setError(
-        err.response?.data?.message || 'Gagal mengubah status pengguna.'
-      );
-    }
+        setActionModal({
+          type: 'feedback',
+          variant: 'success',
+          title: 'Status Berhasil Diperbarui',
+          message: res.message || 'Status pengguna berhasil diperbarui.',
+        });
+      },
+    });
   };
 
   // Success message timeout
@@ -268,65 +305,83 @@ export default function UserManagement() {
   }, [currentPage, totalPages]);
 
   return (
-    <div className={styles.pageWrapper}>
-      {error && <Alert type="error">{error}</Alert>}
-      {successMsg && <Alert type="success">{successMsg}</Alert>}
+    <>
+      <div className={styles.pageWrapper}>
+        {error && <Alert type="error">{error}</Alert>}
+        {successMsg && <Alert type="success">{successMsg}</Alert>}
 
-      <div ref={sectionRef} className={styles.mainCard}>
-        {/* Filter Bar */}
-        <div
-          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
-          style={{ animationDelay: `${filterDelay}s` }}
-        >
-          <UserFilterBar
-            title="Daftar Pengguna"
-            totalUsers={totalItems}
-            filters={filters}
-            roleOptions={roleOptions.length > 0 ? roleOptions : undefined}
-            showCreateButton={canCreate}
-            onFilterChange={handleFilterChange}
-            onReset={handleResetFilters}
-            onCreateClick={() => navigate(ROUTES.USER_CREATE)}
-          />
+        <div ref={sectionRef} className={styles.mainCard}>
+          {/* Filter Bar */}
+          <div
+            className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: `${filterDelay}s` }}
+          >
+            <UserFilterBar
+              title="Daftar Pengguna"
+              totalUsers={totalItems}
+              filters={filters}
+              roleOptions={roleOptions.length > 0 ? roleOptions : undefined}
+              showCreateButton={canCreate}
+              onFilterChange={handleFilterChange}
+              onReset={handleResetFilters}
+              onCreateClick={() => navigate(ROUTES.USER_CREATE)}
+            />
+          </div>
+
+          {/* Table */}
+          <div
+            ref={tableRef}
+            className={`${styles.animationItem} ${styles.tableWrapper} ${
+              isInView ? 'slide-down' : ''
+            }`}
+            style={{ animationDelay: `${tableDelay}s` }}
+          >
+            <UserTable
+              key={tableAnimationKey}
+              users={paginatedUsers}
+              isLoading={isLoading}
+              canEdit={canEdit}
+              canDelete={canDelete}
+              onToggleStatus={handleToggleStatus}
+              onDelete={handleDelete}
+              isInView={isInView}
+              animationDelay={tableAnimationKey > 0 ? 0 : tableDelay + 0.3}
+            />
+          </div>
         </div>
 
-        {/* Table */}
-        <div
-          ref={tableRef}
-          className={`${styles.animationItem} ${styles.tableWrapper} ${
-            isInView ? 'slide-down' : ''
-          }`}
-          style={{ animationDelay: `${tableDelay}s` }}
-        >
-          <UserTable
-            key={tableAnimationKey}
-            users={paginatedUsers}
-            isLoading={isLoading}
-            canEdit={canEdit}
-            canDelete={canDelete}
-            onToggleStatus={handleToggleStatus}
-            onDelete={handleDelete}
-            isInView={isInView}
-            animationDelay={tableAnimationKey > 0 ? 0 : tableDelay + 0.3}
-          />
-        </div>
+        {totalPages > 1 && (
+          <div
+            className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: `${paginationDelay}s` }}
+          >
+            <Pagination
+              className={styles.pagination}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalItems}
+              itemsPerPage={ITEMS_PER_PAGE}
+              onPageChange={handlePageChange}
+            />
+          </div>
+        )}
       </div>
 
-      {totalPages > 1 && (
-        <div
-          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
-          style={{ animationDelay: `${paginationDelay}s` }}
-        >
-          <Pagination
-            className={styles.pagination}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={totalItems}
-            itemsPerPage={ITEMS_PER_PAGE}
-            onPageChange={handlePageChange}
-          />
-        </div>
-      )}
-    </div>
+      <ActionModal
+        open={!!actionModal}
+        type={actionModal?.type}
+        variant={actionModal?.variant}
+        icon={actionModal?.icon}
+        title={actionModal?.title}
+        message={actionModal?.message}
+        confirmText={actionModal?.confirmText}
+        actions={actionModal?.actions}
+        onConfirm={handleModalConfirm}
+        onClose={() => {
+          if (!isActionLoading) setActionModal(null);
+        }}
+        isLoading={isActionLoading}
+      />
+    </>
   );
 }

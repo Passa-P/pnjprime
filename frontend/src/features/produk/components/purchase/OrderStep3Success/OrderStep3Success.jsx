@@ -7,6 +7,7 @@ import {
 import { FaCircleCheck, FaCircleXmark } from 'react-icons/fa6';
 
 import OrderStep3SuccessSkeleton from './OrderStep3SuccessSkeleton';
+import ActionModal from '@/components/ui/ActionModal/ActionModal';
 import Card from '@/components/ui/Card/Card';
 import Button from '@/components/ui/Button/Button';
 import Textarea from '@/components/ui/Textarea/Textarea';
@@ -51,6 +52,9 @@ export default function OrderStep3Success({
   onRejectOrder,
 }) {
   const navigate = useNavigate();
+
+  const [actionModal, setActionModal] = useState(null);
+  const [isVerifying, setIsVerifying] = useState(false);
   const [detailData, setDetailData] = useState(null);
   const [loading, setLoading] = useState(!!idPengajuan);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -131,14 +135,24 @@ export default function OrderStep3Success({
 
   const handleSendReject = () => {
     const text = rejectReason.trim();
+
     if (!text) {
       setRejectError('Alasan penolakan wajib diisi');
       return;
     }
+
     setRejectError('');
-    setSentReason(text);
-    onRejectOrder?.(text);
-    setIsRejecting(false);
+
+    setActionModal({
+      type: 'confirmation',
+      variant: 'danger',
+      icon: XCircle,
+      title: 'Tolak Pesanan?',
+      message: 'Apakah kamu yakin ingin menolak pesanan produk ini?',
+      confirmText: 'Tolak Pesanan',
+      actionType: 'reject',
+      reason: text,
+    });
   };
 
   // Pembatalan oleh customer
@@ -171,336 +185,415 @@ export default function OrderStep3Success({
     );
   }
 
+  const handleOpenApproveModal = () => {
+    setActionModal({
+      type: 'confirmation',
+      variant: 'success',
+      icon: CircleCheck,
+      title: 'Setujui Pesanan?',
+      message: 'Apakah kamu yakin ingin menyetujui pengajuan pesanan produk ini?',
+      confirmText: 'Setujui',
+      actionType: 'approve',
+    });
+  };
+
+  const handleConfirmAdminAction = async () => {
+    if (isVerifying || !actionModal?.actionType) return;
+
+    setIsVerifying(true);
+
+    try {
+      const success =
+        actionModal.actionType === 'approve'
+          ? await onApproveOrder?.()
+          : await onRejectOrder?.(actionModal.reason);
+
+      if (success) {
+        const isApproved = actionModal.actionType === 'approve';
+
+        setIsRejecting(false);
+
+        setActionModal({
+          type: 'feedback',
+          variant: isApproved ? 'success' : 'danger',
+          icon: isApproved ? CircleCheck : XCircle,
+          title: isApproved
+            ? 'Pesanan Berhasil Disetujui!'
+            : 'Pesanan Berhasil Ditolak!',
+          message: isApproved
+            ? 'Pengajuan pesanan produk berhasil disetujui.'
+            : 'Pengajuan pesanan produk berhasil ditolak.',
+          actionType: 'admin-verification',
+        });
+      }
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
   return (
-    <div className={styles.stepContainer}>
-      <Card variant="softGradient" className={styles.heroCard}>
-        <div className={bookingStatus === 'cancelled' ? styles.cancelledIconWrapper : styles.successIconWrapper}>
-          {bookingStatus === 'cancelled' ? <FaCircleXmark size={32} /> : <FaCircleCheck size={32} />}
-        </div>
-
-        <h2 className={styles.heroTitle}>
-          {bookingStatus === 'cancelled' ? 'Pesanan dibatalkan' : 'Pesanan Berhasil Dibuat!'}
-        </h2>
-
-        <p className={styles.heroSubtitle}>
-          {bookingStatus === 'cancelled'
-            ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah dibatalkan.'
-            : isCustomApproved
-              ? 'Pesanan Anda telah diverifikasi dan disetujui oleh admin. Pesanan akan segera diproses.'
-              : isCustom
-                ? 'Terima kasih atas pesanan Anda. Pesanan anda sedang menunggu verifikasi admin dan akan segera di proses.'
-                : 'Terima kasih atas pesanan Anda. Pembayaran telah dikonfirmasi dan pesanan sedang diproses.'}
-        </p>
-
-        {bookingStatus === 'cancelled' ? (
-          <div className={styles.badgeCancelled}>
-            <XCircle size={14} /> Pesanan dibatalkan Admin
+    <>
+      <div className={styles.stepContainer}>
+        <Card variant="softGradient" className={styles.heroCard}>
+          <div className={bookingStatus === 'cancelled' ? styles.cancelledIconWrapper : styles.successIconWrapper}>
+            {bookingStatus === 'cancelled' ? <FaCircleXmark size={32} /> : <FaCircleCheck size={32} />}
           </div>
-        ) : !isCustom ? (
-          <div className={styles.badgeLunas}>
-            <BadgeCheck size={14} /> Pembayaran Lunas
-          </div>
-        ) : null}
 
-        <div className={styles.gridSummaryContainer}>
-          <div className={styles.summaryGridBox}>
-            <div className={styles.summaryItem}>
-              <span className={styles.summaryLabel}>NOMOR PESANAN</span>
-              <div className={styles.copyRow}>
-                <strong className={styles.summaryValueTitle}>{orderDetails.bookingNumber}</strong>
-                <button type="button" className={styles.copyBtnInline} onClick={() => handleCopy(orderDetails.bookingNumber)}>
-                  <Copy size={14} /> {copiedText === orderDetails.bookingNumber ? 'Tersalin' : 'Salin'}
-                </button>
+          <h2 className={styles.heroTitle}>
+            {bookingStatus === 'cancelled' ? 'Pesanan dibatalkan' : 'Pesanan Berhasil Dibuat!'}
+          </h2>
+
+          <p className={styles.heroSubtitle}>
+            {bookingStatus === 'cancelled'
+              ? 'Pesanan Tidak tersedia / Kadaluarsa, Pesanan Telah dibatalkan.'
+              : isCustomApproved
+                ? 'Pesanan Anda telah diverifikasi dan disetujui oleh admin. Pesanan akan segera diproses.'
+                : isCustom
+                  ? 'Terima kasih atas pesanan Anda. Pesanan anda sedang menunggu verifikasi admin dan akan segera di proses.'
+                  : 'Terima kasih atas pesanan Anda. Pembayaran telah dikonfirmasi dan pesanan sedang diproses.'}
+          </p>
+
+          {bookingStatus === 'cancelled' ? (
+            <div className={styles.badgeCancelled}>
+              <XCircle size={14} /> Pesanan dibatalkan Admin
+            </div>
+          ) : !isCustom ? (
+            <div className={styles.badgeLunas}>
+              <BadgeCheck size={14} /> Pembayaran Lunas
+            </div>
+          ) : null}
+
+          <div className={styles.gridSummaryContainer}>
+            <div className={styles.summaryGridBox}>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>NOMOR PESANAN</span>
+                <div className={styles.copyRow}>
+                  <strong className={styles.summaryValueTitle}>{orderDetails.bookingNumber}</strong>
+                  <button type="button" className={styles.copyBtnInline} onClick={() => handleCopy(orderDetails.bookingNumber)}>
+                    <Copy size={14} /> {copiedText === orderDetails.bookingNumber ? 'Tersalin' : 'Salin'}
+                  </button>
+                </div>
+              </div>
+
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>STATUS PEMESANAN</span>
+                {bookingStatus === 'cancelled' ? (
+                  <div className={styles.statusApprovalBadge}><XCircle size={14} /> Dibatalkan Admin</div>
+                ) : bookingStatus === 'approved' ? (
+                  <div className={styles.statusApprovalBadge}><CheckCircle2 size={14} /> Telah Disetujui Oleh Admin</div>
+                ) : (
+                  <div className={styles.statusApprovalBadge}><ClockFading size={16} /> Menunggu Konfirmasi</div>
+                )}
               </div>
             </div>
+          </div>
+        </Card>
 
-            <div className={styles.summaryItem}>
-              <span className={styles.summaryLabel}>STATUS PEMESANAN</span>
-              {bookingStatus === 'cancelled' ? (
-                <div className={styles.statusApprovalBadge}><XCircle size={14} /> Dibatalkan Admin</div>
-              ) : bookingStatus === 'approved' ? (
-                <div className={styles.statusApprovalBadge}><CheckCircle2 size={14} /> Telah Disetujui Oleh Admin</div>
-              ) : (
-                <div className={styles.statusApprovalBadge}><ClockFading size={16} /> Menunggu Konfirmasi</div>
-              )}
+        <Card variant="noBorder" className={styles.detailCard}>
+          <div className={styles.gridHeader}>
+            <div>
+              <div className={styles.labelHint}>Nomor Pesanan</div>
+              <div className={styles.orderNumber}>{orderDetails.orderId}</div>
+            </div>
+            <div>
+              <div className={styles.labelHint}>Tanggal Pesanan</div>
+              <div className={styles.orderDate}>{orderDetails.orderDate}</div>
             </div>
           </div>
-        </div>
-      </Card>
 
-      <Card variant="noBorder" className={styles.detailCard}>
-        <div className={styles.gridHeader}>
-          <div>
-            <div className={styles.labelHint}>Nomor Pesanan</div>
-            <div className={styles.orderNumber}>{orderDetails.orderId}</div>
-          </div>
-          <div>
-            <div className={styles.labelHint}>Tanggal Pesanan</div>
-            <div className={styles.orderDate}>{orderDetails.orderDate}</div>
-          </div>
-        </div>
-
-        <div className={styles.gridHeader}>
-          {!isCustom && (
-            <div className={styles.metaItem}>
-              <div className={styles.labelHint}>Metode Pembayaran</div>
-              <div className={styles.metaTitleRow}>
-                <Landmark size={16} className={styles.metaIcon} />
-                {orderDetails.paymentMethod}
+          <div className={styles.gridHeader}>
+            {!isCustom && (
+              <div className={styles.metaItem}>
+                <div className={styles.labelHint}>Metode Pembayaran</div>
+                <div className={styles.metaTitleRow}>
+                  <Landmark size={16} className={styles.metaIcon} />
+                  {orderDetails.paymentMethod}
+                </div>
+                <span className={styles.statusText}>
+                  Status: {PAYMENT_STATUS_LABEL[paymentStatus] ?? '-'}
+                </span>
               </div>
-              <span className={styles.statusText}>
-                Status: {PAYMENT_STATUS_LABEL[paymentStatus] ?? '-'}
-              </span>
-            </div>
-          )}
-
-          <div className={styles.metaItem}>
-            <div className={styles.labelHint}>Metode Pengiriman</div>
-            <div className={styles.metaTitleRow}>
-              <Truck size={17} className={styles.metaIcon} />
-              {orderDetails.shippingMethod}
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.addressSection}>
-          <div className={styles.labelHint}>Alamat Pengiriman</div>
-          <div className={styles.addressName}>{orderDetails.recipientName}</div>
-          <div className={styles.addressPhone}>No Telp / Whatsapp ({orderDetails.recipientPhone})</div>
-          <p className={styles.addressFull}>{orderDetails.shippingAddress}</p>
-        </div>
-
-        <div className={styles.notesSection}>
-          <div className={styles.labelHint}>Catatan:</div>
-          <p className={styles.addressFull}>{orderDetails.notes}</p>
-        </div>
-
-        {/* Bukti pembayaran dari database (admin & customer yang membuka ulang pesanan) */}
-        {proofUrl && (
-          <div className={styles.proofSection}>
-            <span className={styles.labelHint}>Bukti Pembayaran</span>
-
-            {proofIsImage && (
-              <a href={proofUrl} target="_blank" rel="noreferrer">
-                <img
-                  src={proofUrl}
-                  alt="Bukti pembayaran"
-                  style={{ maxWidth: 280, width: '100%', borderRadius: 8, margin: '8px 0', display: 'block' }}
-                />
-              </a>
             )}
 
-            <div className={styles.fileCard}>
-              <div className={styles.fileCardLeft}>
-                <div className={styles.extensionBadge}>{proofName.split('.').pop().toUpperCase()}</div>
-                <div className={styles.fileDetails}>
-                  <span className={styles.fileName}>{proofName}</span>
-                </div>
+            <div className={styles.metaItem}>
+              <div className={styles.labelHint}>Metode Pengiriman</div>
+              <div className={styles.metaTitleRow}>
+                <Truck size={17} className={styles.metaIcon} />
+                {orderDetails.shippingMethod}
               </div>
-              <div className={styles.fileActions}>
-                <a
-                  href={proofUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  download
-                  className={styles.iconBtn}
-                  title="Buka / unduh"
-                >
-                  <Download size={16} />
+            </div>
+          </div>
+
+          <div className={styles.addressSection}>
+            <div className={styles.labelHint}>Alamat Pengiriman</div>
+            <div className={styles.addressName}>{orderDetails.recipientName}</div>
+            <div className={styles.addressPhone}>No Telp / Whatsapp ({orderDetails.recipientPhone})</div>
+            <p className={styles.addressFull}>{orderDetails.shippingAddress}</p>
+          </div>
+
+          <div className={styles.notesSection}>
+            <div className={styles.labelHint}>Catatan:</div>
+            <p className={styles.addressFull}>{orderDetails.notes}</p>
+          </div>
+
+          {/* Bukti pembayaran dari database (admin & customer yang membuka ulang pesanan) */}
+          {proofUrl && (
+            <div className={styles.proofSection}>
+              <span className={styles.labelHint}>Bukti Pembayaran</span>
+
+              {proofIsImage && (
+                <a href={proofUrl} target="_blank" rel="noreferrer">
+                  <img
+                    src={proofUrl}
+                    alt="Bukti pembayaran"
+                    style={{ maxWidth: 280, width: '100%', borderRadius: 8, margin: '8px 0', display: 'block' }}
+                  />
                 </a>
-              </div>
-            </div>
-          </div>
-        )}
+              )}
 
-        {/* Fallback: file lokal customer yang belum tersimpan di database */}
-        {!proofUrl && paymentProof && (
-          <div className={styles.proofSection}>
-            <span className={styles.labelHint}>Bukti Pembayaran</span>
-            <div className={styles.fileCard}>
-              <div className={styles.fileCardLeft}>
-                <div className={styles.extensionBadge}>{paymentProof.name.split('.').pop().toUpperCase()}</div>
-                <div className={styles.fileDetails}>
-                  <span className={styles.fileName}>{paymentProof.name}</span>
-                  <span className={styles.fileSize}>{(paymentProof.size / 1024).toFixed(2)} KB</span>
+              <div className={styles.fileCard}>
+                <div className={styles.fileCardLeft}>
+                  <div className={styles.extensionBadge}>{proofName.split('.').pop().toUpperCase()}</div>
+                  <div className={styles.fileDetails}>
+                    <span className={styles.fileName}>{proofName}</span>
+                  </div>
+                </div>
+                <div className={styles.fileActions}>
+                  <a
+                    href={proofUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    download
+                    className={styles.iconBtn}
+                    title="Buka / unduh"
+                  >
+                    <Download size={16} />
+                  </a>
                 </div>
               </div>
             </div>
-          </div>
-        )}
-
-        {/* Alasan penolakan yang sudah tersimpan */}
-        {bookingStatus === 'cancelled' && shownReason && (
-          <div className={styles.cancelFormBox}>
-            <span className={styles.cancelTitle}>Alasan Penolakan / Pembatalan:</span>
-            <p className={styles.addressFull}>{shownReason}</p>
-          </div>
-        )}
-
-        {/* Kolom alasan saat admin menekan "Tolak Pesanan" */}
-        {isAdmin && isRejecting && bookingStatus === 'pending' && (
-          <div className={styles.cancelFormBox}>
-            <span className={styles.cancelTitle}>Alasan Penolakan:</span>
-            <Textarea
-              placeholder="Tuliskan alasan penolakan pesanan ini..."
-              value={rejectReason}
-              onChange={(e) => {
-                setRejectReason(e.target.value);
-                if (e.target.value.trim()) setRejectError('');
-              }}
-              className={styles.inputWrapper}
-              error={rejectError}
-            />
-          </div>
-        )}
-
-        {!isCanceling && !isRejecting && bookingStatus !== 'cancelled' && (
-          <div className={styles.submittedInfoCard}>
-            <div className={styles.submittedInfoIconBox}><Megaphone size={18} /></div>
-            <div className={styles.submittedInfoText}>
-              <h4>Informasi</h4>
-              <p>
-                {isCustomApproved
-                  ? 'Pesanan telah disetujui admin dan akan segera diproses.'
-                  : isCustom
-                    ? 'Pesanan sedang menunggu verifikasi admin dan akan segera diproses.'
-                    : bookingStatus === 'approved'
-                      ? 'Pesanan telah disetujui admin, cek pesanan segera.'
-                      : paymentStatus === 'Lunas'
-                        ? 'Pembayaran berhasil, pesanan sedang menunggu persetujuan dan segera diproses.'
-                        : 'Pesanan belum dibayar.'}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {isCanceling && (
-          <div className={styles.cancelFormBox}>
-            <span className={styles.cancelTitle}>Alasan Pembatalan Pesanan:</span>
-            <Textarea
-              placeholder="Tuliskan alasan pembatalan pesanan Anda..."
-              value={cancelReason}
-              onChange={(e) => { setCancelReason(e.target.value); if (e.target.value.trim()) setCancelError(''); }}
-              className={styles.inputWrapper}
-              error={cancelError || cancelServerError}
-            />
-          </div>
-        )}
-
-        <div className={styles.actionRow}>
-          {(isAdmin || isDirektur) && (
-            <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
-              <ArrowLeft size={16} /> Kembali
-            </Button>
           )}
 
-          {isAdmin && bookingStatus === 'pending' ? (
-            isRejecting ? (
-              <div className={styles.adminActionGroup}>
-                <Button
-                  variant="outlineYellowDarkText"
-                  onClick={() => {
-                    setIsRejecting(false);
-                    setRejectError('');
-                  }}
-                >
-                  Batal
-                </Button>
-                <Button
-                  variant="red"
-                  onClick={handleSendReject}
-                  disabled={!rejectReason.trim()}
-                >
-                  Kirim Penolakan <Send size={16} />
-                </Button>
+          {/* Fallback: file lokal customer yang belum tersimpan di database */}
+          {!proofUrl && paymentProof && (
+            <div className={styles.proofSection}>
+              <span className={styles.labelHint}>Bukti Pembayaran</span>
+              <div className={styles.fileCard}>
+                <div className={styles.fileCardLeft}>
+                  <div className={styles.extensionBadge}>{paymentProof.name.split('.').pop().toUpperCase()}</div>
+                  <div className={styles.fileDetails}>
+                    <span className={styles.fileName}>{paymentProof.name}</span>
+                    <span className={styles.fileSize}>{(paymentProof.size / 1024).toFixed(2)} KB</span>
+                  </div>
+                </div>
               </div>
-            ) : (
-              <div className={styles.adminActionGroup}>
-                {!isCustom && (
-                  <Button variant="red" onClick={() => setIsRejecting(true)}>
-                    Tolak Pesanan <Send size={16} />
-                  </Button>
-                )}
-
-                <Button variant="yellowDarkText" onClick={onApproveOrder}>
-                  Setujui Pesanan <CircleCheck size={16} />
-                </Button>
-              </div>
-            )
-          ) : isAdmin && bookingStatus === 'approved' ? (
-            <div className={styles.adminActionGroup}>
-              {bisaKirimInvoice && (
-                <Button variant="yellowDarkText" onClick={() => setShowInvoiceModal(true)}>
-                  {sudahDikirim ? 'Kirim Ulang Invoice' : 'Kirim Invoice'} <Send size={16} />
-                </Button>
-              )}
-              <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
-                Pesanan Disetujui
-              </Badge>
             </div>
-          ) : isDirektur && bookingStatus === 'approved' ? (
-            <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
-              Pesanan Disetujui Admin RTPU
-            </Badge>
-          ) : isDirektur && bookingStatus === 'pending' ? (
-            <Badge variant="muted" size="large" hint="Anda tidak dapat menyetujui pesanan ini" icon={CheckCircle2}>
-              Menunggu Persetujuan Admin RTPU
-            </Badge>
-          ) : !isAdmin && !isDirektur && bookingStatus === 'cancelled' ? (
-            <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
-              <ArrowLeft size={16} /> Kembali
-            </Button>
-          ) : !isAdmin && !isDirektur && isCustom ? (
-            <>
+          )}
+
+          {/* Alasan penolakan yang sudah tersimpan */}
+          {bookingStatus === 'cancelled' && shownReason && (
+            <div className={styles.cancelFormBox}>
+              <span className={styles.cancelTitle}>Alasan Penolakan / Pembatalan:</span>
+              <p className={styles.addressFull}>{shownReason}</p>
+            </div>
+          )}
+
+          {/* Kolom alasan saat admin menekan "Tolak Pesanan" */}
+          {isAdmin && isRejecting && bookingStatus === 'pending' && (
+            <div className={styles.cancelFormBox}>
+              <span className={styles.cancelTitle}>Alasan Penolakan:</span>
+              <Textarea
+                placeholder="Tuliskan alasan penolakan pesanan ini..."
+                value={rejectReason}
+                onChange={(e) => {
+                  setRejectReason(e.target.value);
+                  if (e.target.value.trim()) setRejectError('');
+                }}
+                className={styles.inputWrapper}
+                error={rejectError}
+              />
+            </div>
+          )}
+
+          {!isCanceling && !isRejecting && bookingStatus !== 'cancelled' && (
+            <div className={styles.submittedInfoCard}>
+              <div className={styles.submittedInfoIconBox}><Megaphone size={18} /></div>
+              <div className={styles.submittedInfoText}>
+                <h4>Informasi</h4>
+                <p>
+                  {isCustomApproved
+                    ? 'Pesanan telah disetujui admin dan akan segera diproses.'
+                    : isCustom
+                      ? 'Pesanan sedang menunggu verifikasi admin dan akan segera diproses.'
+                      : bookingStatus === 'approved'
+                        ? 'Pesanan telah disetujui admin, cek pesanan segera.'
+                        : paymentStatus === 'Lunas'
+                          ? 'Pembayaran berhasil, pesanan sedang menunggu persetujuan dan segera diproses.'
+                          : 'Pesanan belum dibayar.'}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {isCanceling && (
+            <div className={styles.cancelFormBox}>
+              <span className={styles.cancelTitle}>Alasan Pembatalan Pesanan:</span>
+              <Textarea
+                placeholder="Tuliskan alasan pembatalan pesanan Anda..."
+                value={cancelReason}
+                onChange={(e) => { setCancelReason(e.target.value); if (e.target.value.trim()) setCancelError(''); }}
+                className={styles.inputWrapper}
+                error={cancelError || cancelServerError}
+              />
+            </div>
+          )}
+
+          <div className={styles.actionRow}>
+            {(isAdmin || isDirektur) && (
               <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
                 <ArrowLeft size={16} /> Kembali
               </Button>
+            )}
 
-              {isCustomApproved ? (
+            {isAdmin && bookingStatus === 'pending' ? (
+              isRejecting ? (
+                <div className={styles.adminActionGroup}>
+                  <Button
+                    variant="outlineYellowDarkText"
+                    onClick={() => {
+                      setIsRejecting(false);
+                      setRejectError('');
+                    }}
+                  >
+                    Batal
+                  </Button>
+
+                  <Button
+                    variant="red"
+                    onClick={handleSendReject}
+                    disabled={!rejectReason.trim()}
+                  >
+                    Kirim Penolakan <Send size={16} />
+                  </Button>
+                </div>
+              ) : (
+                <div className={styles.adminActionGroup}>
+                  {!isCustom && (
+                    <Button
+                      variant="red"
+                      onClick={() => setIsRejecting(true)}
+                    >
+                      Tolak Pesanan <Send size={16} />
+                    </Button>
+                  )}
+
+                  <Button
+                    variant="yellowDarkText"
+                    onClick={handleOpenApproveModal}
+                  >
+                    Setujui Pesanan <CircleCheck size={16} />
+                  </Button>
+                </div>
+              )
+            ) : isAdmin && bookingStatus === 'approved' ? (
+              <div className={styles.adminActionGroup}>
+                {bisaKirimInvoice && (
+                  <Button variant="yellowDarkText" onClick={() => setShowInvoiceModal(true)}>
+                    {sudahDikirim ? 'Kirim Ulang Invoice' : 'Kirim Invoice'} <Send size={16} />
+                  </Button>
+                )}
                 <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
                   Pesanan Disetujui
                 </Badge>
-              ) : (
-                <Badge variant="secondary" size="large" icon={ClockFading}>
-                  Menunggu Verifikasi
-                </Badge>
-              )}
-            </>
-          ) : !isAdmin && !isDirektur && !isCanceling ? (
-            <>
-              <Button variant="yellowDarkText" onClick={() => setIsCanceling(true)}>
-                Batalkan Pesanan <XCircle size={16} />
+              </div>
+            ) : isDirektur && bookingStatus === 'approved' ? (
+              <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
+                Pesanan Disetujui Admin RTPU
+              </Badge>
+            ) : isDirektur && bookingStatus === 'pending' ? (
+              <Badge variant="muted" size="large" hint="Anda tidak dapat menyetujui pesanan ini" icon={CheckCircle2}>
+                Menunggu Persetujuan Admin RTPU
+              </Badge>
+            ) : !isAdmin && !isDirektur && bookingStatus === 'cancelled' ? (
+              <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
+                <ArrowLeft size={16} /> Kembali
               </Button>
-              <Button variant="yellowDarkText" onClick={onCheckOrder}>
-                Cek Pesanan <CircleCheck size={16} />
-              </Button>
-            </>
-          ) : (
-            !isAdmin && !isDirektur && (
+            ) : !isAdmin && !isDirektur && isCustom ? (
               <>
-                <Button variant="outlineYellowDarkText" className={styles.btnCancel} onClick={() => setIsCanceling(false)}>
+                <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
                   <ArrowLeft size={16} /> Kembali
                 </Button>
-                <Button variant="yellowDarkText" className={styles.btnCheck} onClick={handleConfirmCancel}>
-                  Konfirmasi Pembatalan <CircleCheck size={16} />
+
+                {isCustomApproved ? (
+                  <Badge variant="successBorderless" size="large" icon={CheckCircle2}>
+                    Pesanan Disetujui
+                  </Badge>
+                ) : (
+                  <Badge variant="secondary" size="large" icon={ClockFading}>
+                    Menunggu Verifikasi
+                  </Badge>
+                )}
+              </>
+            ) : !isAdmin && !isDirektur && !isCanceling ? (
+              <>
+                <Button variant="yellowDarkText" onClick={() => setIsCanceling(true)}>
+                  Batalkan Pesanan <XCircle size={16} />
+                </Button>
+                <Button variant="yellowDarkText" onClick={onCheckOrder}>
+                  Cek Pesanan <CircleCheck size={16} />
                 </Button>
               </>
-            )
-          )}
-        </div>
-      </Card>
+            ) : (
+              !isAdmin && !isDirektur && (
+                <>
+                  <Button variant="outlineYellowDarkText" className={styles.btnCancel} onClick={() => setIsCanceling(false)}>
+                    <ArrowLeft size={16} /> Kembali
+                  </Button>
+                  <Button variant="yellowDarkText" className={styles.btnCheck} onClick={handleConfirmCancel}>
+                    Konfirmasi Pembatalan <CircleCheck size={16} />
+                  </Button>
+                </>
+              )
+            )}
+          </div>
+        </Card>
 
-      {showInvoiceModal && (
-        <KirimInvoiceModal
-          data={detailData}
-          idPengajuan={idPengajuan}
-          onClose={() => setShowInvoiceModal(false)}
-          onSuccess={() => {
-            setShowInvoiceModal(false);
-            setRefreshKey((k) => k + 1);
-          }}
-        />
-      )}
-    </div>
+        {showInvoiceModal && (
+          <KirimInvoiceModal
+            data={detailData}
+            idPengajuan={idPengajuan}
+            onClose={() => setShowInvoiceModal(false)}
+            onSuccess={() => {
+              setShowInvoiceModal(false);
+              setRefreshKey((k) => k + 1);
+            }}
+          />
+        )}
+      </div>
+
+      <ActionModal
+        open={!!actionModal}
+        type={actionModal?.type}
+        variant={actionModal?.variant}
+        icon={actionModal?.icon}
+        title={actionModal?.title}
+        message={actionModal?.message}
+        confirmText={actionModal?.confirmText}
+        cancelText="Batal"
+        onConfirm={handleConfirmAdminAction}
+        onClose={() => {
+          if (isVerifying) return;
+
+          const modal = actionModal;
+
+          setActionModal(null);
+
+          if (modal?.type === 'feedback') {
+            navigate(-1);
+          }
+        }}
+        isLoading={isVerifying}
+      />
+    </>
   );
 }

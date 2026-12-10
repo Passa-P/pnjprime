@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
+import { Trash2 } from 'lucide-react';
 
+import ActionModal from '@/components/ui/ActionModal/ActionModal';
 import useInView from '@/hooks/useInView';
 import MasterDataFilterBar from '@/features/masterData/components/MasterDataFilterBar/MasterDataFilterBar';
 import MasterDataGroupCard from '@/features/masterData/components/MasterDataGroupCard/MasterDataGroupCard';
@@ -27,6 +29,8 @@ export default function MasterDataPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [actionModal, setActionModal] = useState(null);
+  const [isActionLoading, setIsActionLoading] = useState(false);
   const { ref: sectionRef, isInView } = useInView();
 
   const alertDelay = 0.05;
@@ -194,20 +198,55 @@ export default function MasterDataPage() {
     }
   };
 
-  const handleDeleteMasterData = async (item) => {
-    const isConfirmed = window.confirm(
-      `Apakah Anda yakin ingin menghapus "${item.name}" dari ${activeCategoryLabel}?`
-    );
-    if (!isConfirmed) return;
-
+  const handleDeleteMasterData = (item) => {
     setError('');
+
+    setActionModal({
+      type: 'confirmation',
+      variant: 'danger',
+      icon: Trash2,
+      title: 'Hapus Data?',
+      message: `Apakah Anda yakin ingin menghapus "${item.name}" dari ${activeCategoryLabel}?`,
+      confirmText: 'Hapus',
+      action: async () => {
+        setError('');
+
+        try {
+          const itemId = item.raw_id || item.id;
+
+          await deleteMasterDataItemApi(itemId);
+          await fetchData();
+
+          setActionModal(null);
+        } catch (err) {
+          console.error(
+            'Gagal menghapus data master:',
+            err.response?.data || err.message,
+          );
+
+          setActionModal(null);
+          setError(
+            err.response?.data?.message || 'Gagal menghapus data master.',
+          );
+        }
+      },
+    });
+  };
+
+  const handleModalConfirm = async () => {
+    if (actionModal?.type === 'feedback') {
+      setActionModal(null);
+      return;
+    }
+
+    if (!actionModal?.action) return;
+
+    setIsActionLoading(true);
+
     try {
-      const itemId = item.raw_id || item.id;
-      const res = await deleteMasterDataItemApi(itemId);
-      setSuccessMsg(res.message || 'Data master berhasil dihapus.');
-      await fetchData();
-    } catch (err) {
-      setError(err.response?.data?.message || 'Gagal menghapus data master.');
+      await actionModal.action();
+    } finally {
+      setIsActionLoading(false);
     }
   };
 
@@ -318,6 +357,23 @@ export default function MasterDataPage() {
         showPersentase={modalState.groupId === 'pajak'}
         onClose={handleCloseModal}
         onSubmit={handleSaveMasterData}
+      />
+
+      <ActionModal
+        open={!!actionModal}
+        type={actionModal?.type}
+        variant={actionModal?.variant}
+        icon={actionModal?.icon}
+        title={actionModal?.title}
+        message={actionModal?.message}
+        confirmText={actionModal?.confirmText}
+        onConfirm={handleModalConfirm}
+        onClose={() => {
+          if (!isActionLoading) {
+            setActionModal(null);
+          }
+        }}
+        isLoading={isActionLoading}
       />
     </div>
   );

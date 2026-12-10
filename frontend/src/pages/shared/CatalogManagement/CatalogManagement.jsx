@@ -12,11 +12,14 @@ import {
   AlertCircle,
   Frown,
   Bell,
+  Trash2
 } from 'lucide-react';
 
 import useInView from '@/hooks/useInView';
 import useResponsiveColumns from '@/hooks/useResponsiveColumns';
 
+import ActionModal from '@/components/ui/ActionModal/ActionModal';
+import Alert from '@/components/ui/Alert/Alert';
 import CatalogGridSkeleton from './CatalogGridSkeleton';
 import StatCard from '@/components/ui/StatCard/StatCard';
 import Card from '@/components/ui/Card/Card';
@@ -223,6 +226,9 @@ export default function CatalogManagement() {
   const [editingProduk, setEditingProduk] = useState(null);
   const [editingRuangan, setEditingRuangan] = useState(null);
   const [editingJasa, setEditingJasa] = useState(null);
+  const [actionModal, setActionModal] = useState(null);
+  const [isActionLoading, setIsActionLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const [raw, setRaw] = useState({ produk: [], ruangan: [], jasa: [] });
   const [loading, setLoading] = useState(true);
@@ -381,21 +387,45 @@ export default function CatalogManagement() {
     usePagination(selectedData, 12);
 
   // ---- Hapus ----
-  const handleDelete = async (item) => {
-    if (!window.confirm(`Hapus "${item.name}"?`)) return;
+  const handleDelete = (item) => {
+    setDeleteError('');
 
-    try {
-      await apiClient.delete(`${ENDPOINT[selectedOfferType]}/${item.id}`);
-      const idKey = ID_KEY[selectedOfferType];
-      setRaw((prev) => ({
-        ...prev,
-        [selectedOfferType]: prev[selectedOfferType].filter(
-          (r) => r[idKey] !== item.id
-        ),
-      }));
-    } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus data.');
-    }
+    setActionModal({
+      type: 'confirmation',
+      variant: 'danger',
+      icon: Trash2,
+      title: 'Hapus Katalog?',
+      message: `Apakah Anda yakin ingin menghapus "${item.name}"?`,
+      confirmText: 'Hapus',
+      action: async () => {
+        try {
+          await apiClient.delete(
+            `${ENDPOINT[selectedOfferType]}/${item.id}`,
+          );
+
+          const idKey = ID_KEY[selectedOfferType];
+
+          setRaw((prev) => ({
+            ...prev,
+            [selectedOfferType]: prev[selectedOfferType].filter(
+              (r) => r[idKey] !== item.id,
+            ),
+          }));
+
+          setActionModal(null);
+        } catch (err) {
+          console.error(
+            'Gagal menghapus katalog:',
+            err.response?.data || err.message,
+          );
+
+          setActionModal(null);
+          setDeleteError(
+            err.response?.data?.message || 'Gagal menghapus data katalog.',
+          );
+        }
+      },
+    });
   };
 
   // ---- Setelah edit tersimpan: gantikan item lama dengan hasil server ----
@@ -409,221 +439,256 @@ export default function CatalogManagement() {
     }));
   };
 
+  const handleModalConfirm = async () => {
+    if (!actionModal?.action) return;
+
+    setIsActionLoading(true);
+
+    try {
+      await actionModal.action();
+    } finally {
+      setIsActionLoading(false);
+    }
+  };
+
   return (
-    <div className={styles.container} ref={sectionRef}>
-      <div className={styles.statGrid}>
-        <div
-          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
-          style={{ animationDelay: '0.1s' }}
-        >
-          <StatCard
-            variant="primary"
-            title="Total Katalog Terdaftar"
-            count={stats.total}
-            subtext={`+${stats.newThisMonth} Produk baru bulan ini`}
-            icon={Package}
-            subtextLeftIcon={TrendingUp}
-            animationDelay={0.1}
-          />
-        </div>
-        <div
-          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
-          style={{ animationDelay: '0.25s' }}
-        >
-          <StatCard
-            title="Katalog Terjual"
-            count={0}
-            subtext="Produk terjual"
-            icon={PackageCheck}
-            iconVariant="blue"
-            subtextLeftIcon={CheckCircle2}
-            animationDelay={0.25}
-          />
-        </div>
-        <div
-          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
-          style={{ animationDelay: '0.4s' }}
-        >
-          <StatCard
-            title="Katalog Siap Jual"
-            count={stats.ready}
-            subtext="Produk Siap"
-            icon={PackageCheck}
-            iconVariant="green"
-            subtextLeftIcon={CheckCircle2}
-            animationDelay={0.4}
-          />
-        </div>
-        <div
-          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
-          style={{ animationDelay: '0.55s' }}
-        >
-          <StatCard
-            title="Stok Menipis"
-            count={stats.low}
-            subtext="Perlu restok"
-            icon={TriangleAlert}
-            iconVariant="orange"
-            subtextLeftIcon={AlertCircle}
-            subtextIconColor="#FF0000"
-            animationDelay={0.55}
-          />
-        </div>
-        <div
-          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
-          style={{ animationDelay: '0.7s' }}
-        >
-          <StatCard
-            title="Katalog Habis"
-            count={stats.empty}
-            subtext="Yah abis"
-            icon={XCircle}
-            iconVariant="red"
-            subtextLeftIcon={Frown}
-            animationDelay={0.7}
-          />
-        </div>
-      </div>
+    <>
+      <div className={styles.container} ref={sectionRef}>
+        {deleteError && (
+          <Alert type="error">{deleteError}</Alert>
+        )}
 
-      {stats.low > 0 && (
-        <Card variant="blueTinted" className={styles.noticeCard}>
-          <Bell size={18} className={styles.noticeIcon} />
-          <span className={styles.noticeText}>
-            <strong>Perhatian :</strong> {stats.low} Produk dengan stok menipis
-            (segera restok Produk)
-          </span>
-        </Card>
-      )}
-
-      <div className={styles.cardContainer}>
-        <div
-          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
-          style={{ animationDelay: '0.2s' }}
-        >
-          <OrderFilterBar
-            showCreateButton={true}
-            createButtonLabel="Tambah Produk Baru"
-            showRadioCards={true}
-            radioOptions={offerTypeOptions}
-            selectedRadioValue={selectedOfferType}
-            onRadioChange={setSelectedOfferType}
-            showDropdowns={true}
-            searchPlaceholder="Cari nama atau jenis produk, ruangan, dan jasa"
-            variant="catalog"
-            onCreateClick={() => navigate(ROUTES.CATALOG_SUBMISSION)}
-            onFilterChange={setFilters}
-          />
-        </div>
-
-        {loading ? (
-          <CatalogGridSkeleton />
-        ) : (
+        <div className={styles.statGrid}>
           <div
-            key={selectedOfferType}
             className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
             style={{ animationDelay: '0.1s' }}
           >
-            {error ? (
-              <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>
-                {error}
-              </p>
-            ) : paginatedData.length === 0 ? (
-              <p
-                style={{ padding: '2rem', textAlign: 'center', color: '#666' }}
-              >
-                Belum ada katalog yang diajukan.
-              </p>
-            ) : (
-              <div ref={productGridRef} className={styles.produkGrid}>
-                {paginatedData.map((item, index) => {
-                  const rowIndex = Math.floor(index / columns);
-                  const itemIndex = index % columns;
-                  const stage = rowIndex + itemIndex;
-
-                  return (
-                    <div
-                      key={item.id}
-                      className={`${styles.produkCard} ${
-                        isInView ? 'slide-down' : ''
-                      }`}
-                      style={{
-                        animationDelay: `${0.3 + stage * 0.3}s`,
-                      }}
-                    >
-                      {selectedOfferType === 'ruangan' ? (
-                        <RuanganCard
-                          item={item}
-                          isAdmin={true}
-                          onEdit={(r) => setEditingRuangan(r)}
-                          onDelete={handleDelete}
-                        />
-                      ) : selectedOfferType === 'jasa' ? (
-                        <JasaCard
-                          item={item}
-                          isAdmin={true}
-                          onEdit={(j) => setEditingJasa(j)}
-                          onDelete={handleDelete}
-                        />
-                      ) : (
-                        <ProdukCard
-                          item={item}
-                          isAdmin={true}
-                          onEdit={(p) => setEditingProduk(p)}
-                          onDelete={handleDelete}
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            <StatCard
+              variant="primary"
+              title="Total Katalog Terdaftar"
+              count={stats.total}
+              subtext={`+${stats.newThisMonth} Produk baru bulan ini`}
+              icon={Package}
+              subtextLeftIcon={TrendingUp}
+              animationDelay={0.1}
+            />
           </div>
+          <div
+            className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.25s' }}
+          >
+            <StatCard
+              title="Katalog Terjual"
+              count={0}
+              subtext="Produk terjual"
+              icon={PackageCheck}
+              iconVariant="blue"
+              subtextLeftIcon={CheckCircle2}
+              animationDelay={0.25}
+            />
+          </div>
+          <div
+            className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.4s' }}
+          >
+            <StatCard
+              title="Katalog Siap Jual"
+              count={stats.ready}
+              subtext="Produk Siap"
+              icon={PackageCheck}
+              iconVariant="green"
+              subtextLeftIcon={CheckCircle2}
+              animationDelay={0.4}
+            />
+          </div>
+          <div
+            className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.55s' }}
+          >
+            <StatCard
+              title="Stok Menipis"
+              count={stats.low}
+              subtext="Perlu restok"
+              icon={TriangleAlert}
+              iconVariant="orange"
+              subtextLeftIcon={AlertCircle}
+              subtextIconColor="#FF0000"
+              animationDelay={0.55}
+            />
+          </div>
+          <div
+            className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.7s' }}
+          >
+            <StatCard
+              title="Katalog Habis"
+              count={stats.empty}
+              subtext="Yah abis"
+              icon={XCircle}
+              iconVariant="red"
+              subtextLeftIcon={Frown}
+              animationDelay={0.7}
+            />
+          </div>
+        </div>
+
+        {stats.low > 0 && (
+          <Card variant="blueTinted" className={styles.noticeCard}>
+            <Bell size={18} className={styles.noticeIcon} />
+            <span className={styles.noticeText}>
+              <strong>Perhatian :</strong> {stats.low} Produk dengan stok menipis
+              (segera restok Produk)
+            </span>
+          </Card>
+        )}
+
+        <div className={styles.cardContainer}>
+          <div
+            className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+            style={{ animationDelay: '0.2s' }}
+          >
+            <OrderFilterBar
+              showCreateButton={true}
+              createButtonLabel="Tambah Produk Baru"
+              showRadioCards={true}
+              radioOptions={offerTypeOptions}
+              selectedRadioValue={selectedOfferType}
+              onRadioChange={setSelectedOfferType}
+              showDropdowns={true}
+              searchPlaceholder="Cari nama atau jenis produk, ruangan, dan jasa"
+              variant="catalog"
+              onCreateClick={() => navigate(ROUTES.CATALOG_SUBMISSION)}
+              onFilterChange={setFilters}
+            />
+          </div>
+
+          {loading ? (
+            <CatalogGridSkeleton />
+          ) : (
+            <div
+              key={selectedOfferType}
+              className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
+              style={{ animationDelay: '0.1s' }}
+            >
+              {error ? (
+                <p style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>
+                  {error}
+                </p>
+              ) : paginatedData.length === 0 ? (
+                <p
+                  style={{ padding: '2rem', textAlign: 'center', color: '#666' }}
+                >
+                  Belum ada katalog yang diajukan.
+                </p>
+              ) : (
+                <div ref={productGridRef} className={styles.produkGrid}>
+                  {paginatedData.map((item, index) => {
+                    const rowIndex = Math.floor(index / columns);
+                    const itemIndex = index % columns;
+                    const stage = rowIndex + itemIndex;
+
+                    return (
+                      <div
+                        key={item.id}
+                        className={`${styles.produkCard} ${
+                          isInView ? 'slide-down' : ''
+                        }`}
+                        style={{
+                          animationDelay: `${0.3 + stage * 0.3}s`,
+                        }}
+                      >
+                        {selectedOfferType === 'ruangan' ? (
+                          <RuanganCard
+                            item={item}
+                            isAdmin={true}
+                            onEdit={(r) => setEditingRuangan(r)}
+                            onDelete={handleDelete}
+                          />
+                        ) : selectedOfferType === 'jasa' ? (
+                          <JasaCard
+                            item={item}
+                            isAdmin={true}
+                            onEdit={(j) => setEditingJasa(j)}
+                            onDelete={handleDelete}
+                          />
+                        ) : (
+                          <ProdukCard
+                            item={item}
+                            isAdmin={true}
+                            onEdit={(p) => setEditingProduk(p)}
+                            onDelete={handleDelete}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {editingProduk && (
+          <EditProdukModal
+            item={editingProduk}
+            onClose={() => setEditingProduk(null)}
+            onSaved={handleSaved('produk')}
+          />
+        )}
+
+        {editingRuangan && (
+          <EditRuanganModal
+            item={editingRuangan}
+            onClose={() => setEditingRuangan(null)}
+            onSaved={handleSaved('ruangan')}
+          />
+        )}
+
+        {editingJasa && (
+          <EditJasaModal
+            item={editingJasa}
+            onClose={() => setEditingJasa(null)}
+            onSaved={handleSaved('jasa')}
+          />
+        )}
+
+        {totalPages > 1 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            itemsPerPage={12}
+            onPageChange={(page) => {
+              onPageChange(page);
+
+              requestAnimationFrame(() => {
+                productGridRef.current?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                });
+              });
+            }}
+            className={styles.paginationWrapper}
+          />
         )}
       </div>
 
-      {editingProduk && (
-        <EditProdukModal
-          item={editingProduk}
-          onClose={() => setEditingProduk(null)}
-          onSaved={handleSaved('produk')}
-        />
-      )}
-
-      {editingRuangan && (
-        <EditRuanganModal
-          item={editingRuangan}
-          onClose={() => setEditingRuangan(null)}
-          onSaved={handleSaved('ruangan')}
-        />
-      )}
-
-      {editingJasa && (
-        <EditJasaModal
-          item={editingJasa}
-          onClose={() => setEditingJasa(null)}
-          onSaved={handleSaved('jasa')}
-        />
-      )}
-
-      {totalPages > 1 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          itemsPerPage={12}
-          onPageChange={(page) => {
-            onPageChange(page);
-
-            requestAnimationFrame(() => {
-              productGridRef.current?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start',
-              });
-            });
-          }}
-          className={styles.paginationWrapper}
-        />
-      )}
-    </div>
+      <ActionModal
+        open={!!actionModal}
+        type={actionModal?.type}
+        variant={actionModal?.variant}
+        icon={actionModal?.icon}
+        title={actionModal?.title}
+        message={actionModal?.message}
+        confirmText={actionModal?.confirmText}
+        onConfirm={handleModalConfirm}
+        onClose={() => {
+          if (!isActionLoading) {
+            setActionModal(null);
+          }
+        }}
+        isLoading={isActionLoading}
+      />
+    </>
   );
 }
