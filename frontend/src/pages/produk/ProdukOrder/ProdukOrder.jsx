@@ -190,6 +190,7 @@ export default function ProdukOrder() {
   );
   const [statusServer, setStatusServer] = useState(null);
   const [paymentStatus, setPaymentStatus] = useState(null);
+  const [idPembayaran, setIdPembayaran] = useState(null);
   const [serverTax, setServerTax] = useState(null);
   const [cancelServerError, setCancelServerError] = useState('');
   // const [bookingStatus, setBookingStatus] = useState('approved');
@@ -250,6 +251,7 @@ export default function ProdukOrder() {
         setBookingStatus(bookingStatusFrom(data.status_pengajuan));
         setStatusServer(data.status_pengajuan);
         setPaymentStatus(data.pembayaran?.status_verifikasi ?? null);
+        setIdPembayaran(data.pembayaran?.id_pembayaran ?? null);
         setCustomBill({
           invoiceSent: Boolean(data.invoice_dikirim_at),
           contractApproved: Boolean(data.kontrak_disetujui_at),
@@ -400,6 +402,43 @@ export default function ProdukOrder() {
   };
 
   const handleApprove = () => handleVerify('Disetujui');
+
+  const handleVerifyPayment = async (status, catatan = null) => {
+console.log('verify payment', { idPembayaran, idPengajuan, status });
+    if (verifyingRef.current) return false;
+    verifyingRef.current = true;
+
+    try {
+      let idBayar = idPembayaran;
+      if (!idBayar) {
+        const res = await apiClient.get(`/pembayaran/${idPengajuan}`);
+        idBayar = res.data?.data?.pembayaran?.id_pembayaran ?? null;
+      }
+      if (!idBayar) {
+        alert('Data pembayaran tidak ditemukan untuk pesanan ini.');
+        return false;
+      }
+
+      await apiClient.patch(`/admin/pembayaran/${idBayar}/verifikasi`, {
+        status_verifikasi: status, // 'Lunas' | 'Ditolak'
+        catatan,
+      });
+      if (status === 'Lunas') {
+        setBookingStatus('approved');
+        setPaymentStatus('Lunas');
+      } else {
+        setBookingStatus('cancelled');
+        setPaymentStatus('Ditolak');
+      }
+      return true;
+    } catch (error) {
+      console.error('Gagal verifikasi pembayaran:', error.response?.data || error.message);
+      alert(error.response?.data?.message || 'Gagal memverifikasi pembayaran.');
+      return false;
+    } finally {
+      verifyingRef.current = false;
+    }
+  };
 
   const handleReject = (alasan) => {
     const text = typeof alasan === 'string' ? alasan : '';
@@ -659,6 +698,7 @@ export default function ProdukOrder() {
                 onCheckOrder={() => navigate(ROUTES.MY_ORDERS)}
                 onApproveOrder={handleApprove}
                 onRejectOrder={handleReject}
+                onVerifyPayment={handleVerifyPayment}
                 isAdmin={isAdmin}
                 isDirektur={isDirektur}
                 isCustom={isCustom}

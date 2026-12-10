@@ -11,7 +11,7 @@ const ORDER_FLOW_CONFIG = {
       pending: { waiting: 2, paid: 3, fallback: 2 },
       approved: { waiting: 2, paid: 3, fallback: 3 },
       verifying: 3,
-      rejected_payment: 3,
+      rejected_payment: 2,
       cancelled: { fallback: 3 },
       completed: 3,
     },

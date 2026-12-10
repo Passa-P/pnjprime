@@ -49,6 +49,7 @@ export default function OrderStep3Success({
   isDirektur = false,
   isCustom = false,
   onApproveOrder,
+  onVerifyPayment,
   onRejectOrder,
 }) {
   const navigate = useNavigate();
@@ -127,11 +128,13 @@ export default function OrderStep3Success({
   const [sentReason, setSentReason] = useState('');
   const shownReason = sentReason || detailData?.catatan_verifikasi || '';
   const isCustomApproved = isCustom && bookingStatus === 'approved';
+  const menungguBayar = paymentStatus === 'Menunggu Verifikasi';
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const STATUS_LUNAS = ['Lunas', 'Terverifikasi', 'Disetujui'];
   const sudahBayar = STATUS_LUNAS.includes(detailData?.pembayaran?.status_verifikasi);
   const sudahDikirim = Boolean(detailData?.invoice_dikirim_at);
   const bisaKirimInvoice = isAdmin && isCustomApproved && Boolean(detailData) && !sudahBayar;
+  const [rejectMode, setRejectMode] = useState('payment'); // 'payment' | 'order'
 
   const handleSendReject = () => {
     const text = rejectReason.trim();
@@ -197,19 +200,55 @@ export default function OrderStep3Success({
     });
   };
 
+  const handleOpenVerifyPaymentModal = () => {
+    setActionModal({
+      type: 'confirmation',
+      variant: 'success',
+      icon: CircleCheck,
+      title: 'Verifikasi Pembayaran?',
+      message: 'Pastikan bukti transfer sudah sesuai dengan total tagihan. Pembayaran akan ditandai Lunas dan pesanan diproses.',
+      confirmText: 'Verifikasi',
+      actionType: 'verify-payment',
+    });
+  };
+
+  const handleSendRejectPayment = () => {
+    const text = rejectReason.trim();
+    if (!text) {
+      setRejectError('Alasan penolakan wajib diisi');
+      return;
+    }
+    setRejectError('');
+
+    setActionModal({
+      type: 'confirmation',
+      variant: 'danger',
+      icon: XCircle,
+      title: 'Tolak Pembayaran?',
+      message: 'Customer akan diminta mengunggah ulang bukti pembayaran.',
+      confirmText: 'Tolak Pembayaran',
+      actionType: 'reject-payment',
+      reason: text,
+    });
+  };
+
   const handleConfirmAdminAction = async () => {
     if (isVerifying || !actionModal?.actionType) return;
 
     setIsVerifying(true);
 
     try {
-      const success =
-        actionModal.actionType === 'approve'
-          ? await onApproveOrder?.()
-          : await onRejectOrder?.(actionModal.reason);
+      const type = actionModal.actionType;
+      const isPayment = type === 'verify-payment' || type === 'reject-payment';
+
+      let success;
+      if (type === 'approve') success = await onApproveOrder?.();
+      else if (type === 'verify-payment') success = await onVerifyPayment?.('Lunas');
+      else if (type === 'reject-payment') success = await onVerifyPayment?.('Ditolak', actionModal.reason);
+      else success = await onRejectOrder?.(actionModal.reason);
 
       if (success) {
-        const isApproved = actionModal.actionType === 'approve';
+        const isApproved = type === 'approve' || type === 'verify-payment';
 
         setIsRejecting(false);
 
@@ -217,12 +256,18 @@ export default function OrderStep3Success({
           type: 'feedback',
           variant: isApproved ? 'success' : 'danger',
           icon: isApproved ? CircleCheck : XCircle,
-          title: isApproved
-            ? 'Pesanan Berhasil Disetujui!'
-            : 'Pesanan Berhasil Ditolak!',
-          message: isApproved
-            ? 'Pengajuan pesanan produk berhasil disetujui.'
-            : 'Pengajuan pesanan produk berhasil ditolak.',
+          title: isPayment
+            ? (isApproved ? 'Pembayaran Terverifikasi!' : 'Pembayaran Ditolak!')
+            : isApproved
+              ? 'Pesanan Berhasil Disetujui!'
+              : 'Pesanan Berhasil Ditolak!',
+          message: isPayment
+            ? (isApproved
+                ? 'Pembayaran ditandai Lunas dan pesanan akan diproses.'
+                : 'Customer dapat mengunggah ulang bukti pembayaran.')
+            : isApproved
+              ? 'Pengajuan pesanan produk berhasil disetujui.'
+              : 'Pengajuan pesanan produk berhasil ditolak.',
           actionType: 'admin-verification',
         });
       }
@@ -401,7 +446,43 @@ export default function OrderStep3Success({
           {/* Kolom alasan saat admin menekan "Tolak Pesanan" */}
           {isAdmin && isRejecting && bookingStatus === 'pending' && (
             <div className={styles.cancelFormBox}>
-              <span className={styles.cancelTitle}>Alasan Penolakan:</span>
+              {menungguBayar && (
+                <div className={styles.rejectOptions}>
+                  <label
+                    className={`${styles.rejectOption} ${rejectMode === 'payment' ? styles.rejectOptionActive : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="rejectMode"
+                      checked={rejectMode === 'payment'}
+                      onChange={() => setRejectMode('payment')}
+                    />
+                    <span className={styles.rejectOptionText}>
+                      <strong>Bukti pembayaran bermasalah</strong>
+                      <small>Customer boleh mengunggah ulang bukti.</small>
+                    </span>
+                  </label>
+                  <label
+                    className={`${styles.rejectOption} ${rejectMode === 'order' ? styles.rejectOptionActive : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="rejectMode"
+                      checked={rejectMode === 'order'}
+                      onChange={() => setRejectMode('order')}
+                    />
+                    <span className={styles.rejectOptionText}>
+                      <strong>Batalkan pesanan</strong>
+                      <small>Dibatalkan total (misalnya stok habis). Dana dikembalikan manual.</small>
+                    </span>
+                  </label>
+                </div>
+              )}
+              <span className={styles.cancelTitle}>
+                {menungguBayar
+                  ? (rejectMode === 'order' ? 'Alasan Pembatalan Pesanan:' : 'Alasan Penolakan Pembayaran:')
+                  : 'Alasan Penolakan:'}
+              </span>
               <Textarea
                 placeholder="Tuliskan alasan penolakan pesanan ini..."
                 value={rejectReason}
@@ -429,7 +510,11 @@ export default function OrderStep3Success({
                         ? 'Pesanan telah disetujui admin, cek pesanan segera.'
                         : paymentStatus === 'Lunas'
                           ? 'Pembayaran berhasil, pesanan sedang menunggu persetujuan dan segera diproses.'
-                          : 'Pesanan belum dibayar.'}
+                          : paymentStatus === 'Ditolak'
+                            ? `Pembayaran ditolak admin.${shownReason ? ` Alasan: ${shownReason}.` : ''} Silakan unggah ulang bukti pembayaran.`
+                            : menungguBayar
+                              ? 'Bukti pembayaran sudah dikirim, menunggu verifikasi admin.'
+                              : 'Pesanan belum dibayar.'}
                 </p>
               </div>
             </div>
@@ -455,7 +540,40 @@ export default function OrderStep3Success({
               </Button>
             )}
 
-            {isAdmin && bookingStatus === 'pending' ? (
+            {isAdmin && menungguBayar && bookingStatus === 'pending' ? (
+              isRejecting ? (
+                <div className={styles.adminActionGroup}>
+                  <Button
+                    variant="outlineYellowDarkText"
+                    onClick={() => {
+                      setIsRejecting(false);
+                      setRejectError('');
+                    }}
+                  >
+                    Batal
+                  </Button>
+                  <Button
+                    variant="red"
+                    onClick={rejectMode === 'order' ? handleSendReject : handleSendRejectPayment}
+                    disabled={!rejectReason.trim()}
+                  >
+                    Kirim Penolakan <Send size={16} />
+                  </Button>
+                </div>
+              ) : (
+                <div className={styles.adminActionGroup}>
+                  <Button
+                    variant="red"
+                    onClick={() => { setRejectMode('payment'); setIsRejecting(true); }}
+                  >
+                    Tolak <Send size={16} />
+                  </Button>
+                  <Button variant="yellowDarkText" onClick={handleOpenVerifyPaymentModal}>
+                    Verifikasi Pembayaran <CircleCheck size={16} />
+                  </Button>
+                </div>
+              )
+            ) : isAdmin && bookingStatus === 'pending' ? (
               isRejecting ? (
                 <div className={styles.adminActionGroup}>
                   <Button

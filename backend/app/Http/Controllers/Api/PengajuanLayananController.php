@@ -916,6 +916,7 @@ class PengajuanLayananController extends Controller
             'Revisi'              => ['Disetujui', 'Ditolak'],
             'Disetujui'           => ['Diproses', 'Selesai'],
             'Diproses'            => ['Selesai'],
+            'Menunggu Verifikasi Pembayaran' => ['Ditolak'],
         ];
 
         $dari = $pengajuan->status_pengajuan;
