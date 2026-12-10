@@ -10,12 +10,16 @@ const ORDER_FLOW_CONFIG = {
     stepMapping: {
       pending: { waiting: 2, paid: 3, fallback: 2 },
       approved: { waiting: 2, paid: 3, fallback: 3 },
+      verifying: 3,
+      rejected_payment: 3,
       cancelled: { fallback: 3 },
       completed: 3,
     },
     statusMapping: {
       pending: 'pending',
       approved: 'approved',
+      verifying: 'pending',
+      rejected_payment: 'approved',
       cancelled: 'cancelled',
       completed: 'approved',
     },
