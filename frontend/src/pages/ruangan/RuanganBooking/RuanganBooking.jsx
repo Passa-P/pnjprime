@@ -332,14 +332,9 @@ export default function RuanganBooking() {
     }
   };
 
-  const handleVerifikasiPembayaran = async (status) => {
+  const handleVerifikasiPembayaran = async (status, catatan = null) => {
     if (!formData.paymentId || isSubmittingPayment) return false;
-
-    let catatan;
-    if (status === 'Ditolak') {
-      catatan = window.prompt('Alasan penolakan pembayaran:');
-      if (!catatan) return false;
-    }
+    if (status === 'Ditolak' && !catatan?.trim()) return false;
 
     setIsSubmittingPayment(true);
 

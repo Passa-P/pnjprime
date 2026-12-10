@@ -684,3 +684,27 @@
     grid-template-columns: 1fr;
   }
 }
+
+.cancelFormBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  border-radius: 12px;
+}
+
+.cancelTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #b42318;
+}
+
+.adminActionGroup {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}

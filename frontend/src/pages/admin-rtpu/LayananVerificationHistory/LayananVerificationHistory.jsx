@@ -106,7 +106,7 @@ const mapRow = (item) => {
     orderStatus,
     paymentStatus,
     verificationStatus: item.status_pengajuan === 'Ditolak' ? 'rejected' : 'verified',
-    canDownload: item.status_pengajuan !== 'Ditolak',
+  canDownload: false,
     canViewDetail: true,
   };
 };

@@ -230,18 +230,11 @@ export default function ProdukBooking() {
     }
   };
 
-  const handleVerifikasiPembayaran = async (status) => {
+  const handleVerifikasiPembayaran = async (status, catatan = null) => {
     const paymentId = existingBooking?.pembayaran?.id_pembayaran;
 
     if (!paymentId || isSubmitting) return false;
-
-    let catatan;
-
-    if (status === 'Ditolak') {
-      catatan = window.prompt('Alasan penolakan pembayaran:');
-
-      if (!catatan?.trim()) return false;
-    }
+    if (status === 'Ditolak' && !catatan?.trim()) return false;
 
     setIsSubmitting(true);
 

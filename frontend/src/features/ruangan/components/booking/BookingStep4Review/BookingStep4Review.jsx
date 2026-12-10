@@ -17,6 +17,7 @@ import { getDurasiLabel } from '@/constants/durasiSewa';
 import apiClient from '@/lib/apiClient';
 import FileCard from '@/components/ui/FileCard/FileCard';
 import FilePreviewModal from '@/components/ui/FilePreviewModal/FilePreviewModal';
+import Textarea from '@/components/ui/Textarea/Textarea';
 
 
 import styles from './BookingStep4Review.module.css';
@@ -130,6 +131,9 @@ export default function BookingStep4Review({
   const checkIn = formData.checkInTime || formData.startTime || '-';
   const checkOut = formData.checkOutTime || formData.endTime || '-';
   const session = formData.session || 'full_day';
+
+  const [isRejectingPayment, setIsRejectingPayment] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
 
   const handleCopy = (text) => {
     navigator.clipboard.writeText(text);
@@ -286,15 +290,21 @@ export default function BookingStep4Review({
     }
   };
 
-  const handleOpenVerifyPaymentModal = () => {
+  const handleOpenVerifyPaymentModal = (status = 'Lunas') => {
+    const isApproved = status === 'Lunas';
+
     setActionModal({
       type: 'confirmation',
-      variant: 'success',
-      icon: CheckCircle2,
-      title: 'Verifikasi Pembayaran?',
-      message: 'Apakah kamu yakin ingin memverifikasi pembayaran ini sebagai lunas?',
-      confirmText: 'Verifikasi Lunas',
+      variant: isApproved ? 'success' : 'danger',
+      icon: isApproved ? CheckCircle2 : XCircle,
+      title: isApproved ? 'Verifikasi Pembayaran?' : 'Tolak Pembayaran?',
+      message: isApproved
+        ? 'Apakah kamu yakin ingin memverifikasi pembayaran ini sebagai lunas?'
+        : 'Customer akan diminta mengunggah ulang bukti pembayaran.',
+      confirmText: isApproved ? 'Verifikasi Lunas' : 'Tolak Pembayaran',
       actionType: 'verify-payment',
+      status,
+      reason: isApproved ? null : rejectReason.trim(),
     });
   };
 
@@ -304,15 +314,22 @@ export default function BookingStep4Review({
     setIsConfirming(true);
 
     try {
-      const success = await onVerifyPayment?.('Lunas');
+      const success = await onVerifyPayment?.(actionModal.status, actionModal.reason);
 
       if (success) {
+        const isApproved = actionModal.status === 'Lunas';
+
+        setIsRejectingPayment(false);
+        setRejectReason('');
+
         setActionModal({
           type: 'feedback',
-          variant: 'success',
-          icon: CheckCircle2,
-          title: 'Pembayaran Berhasil Diverifikasi!',
-          message: 'Pembayaran telah berhasil diverifikasi dan ditandai sebagai lunas.',
+          variant: isApproved ? 'success' : 'danger',
+          icon: isApproved ? CheckCircle2 : XCircle,
+          title: isApproved ? 'Pembayaran Berhasil Diverifikasi!' : 'Pembayaran Berhasil Ditolak!',
+          message: isApproved
+            ? 'Pembayaran telah berhasil diverifikasi dan ditandai sebagai lunas.'
+            : 'Bukti pembayaran ditolak. Customer dapat mengunggah ulang.',
           actionType: 'verify-payment-success',
         });
       } else {
@@ -774,15 +791,43 @@ export default function BookingStep4Review({
               )}
             </div>
 
-            {isAdmin && onVerifyPayment && (
-              <div className={styles.navigationRow}>
-                <Button variant="red" onClick={() => onVerifyPayment('Ditolak')} disabled={isSubmittingPayment}>
+            {isAdmin && onVerifyPayment && isRejectingPayment && (
+              <div className={styles.cancelFormBox}>
+                <span className={styles.cancelTitle}>Alasan Penolakan Pembayaran:</span>
+                <Textarea
+                  placeholder="Contoh: bukti buram atau nominal tidak sesuai..."
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                />
+                <div className={styles.adminActionGroup}>
+                  <Button
+                    variant="outlineYellowDarkText"
+                    onClick={() => { setIsRejectingPayment(false); setRejectReason(''); }}
+                  >
+                    Batal
+                  </Button>
+                  <Button
+                    variant="red"
+                    disabled={!rejectReason.trim()}
+                    onClick={() => handleOpenVerifyPaymentModal('Ditolak')}
+                  >
+                    Kirim Penolakan
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {isAdmin && onVerifyPayment && !isRejectingPayment && (
+              <div className={styles.adminActionGroup}>
+                <Button
+                  variant="red"
+                  onClick={() => setIsRejectingPayment(true)}
+                >
                   Tolak Pembayaran
                 </Button>
                 <Button
                   variant="yellowDarkText"
-                  onClick={handleOpenVerifyPaymentModal}
-                  disabled={isSubmittingPayment}
+                  onClick={() => handleOpenVerifyPaymentModal('Lunas')}
                 >
                   Verifikasi Lunas
                 </Button>

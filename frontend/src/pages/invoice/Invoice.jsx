@@ -79,19 +79,36 @@ export default function Invoice() {
         subtotal: price * qty,
       };
     }),
-    ...(d.rincian_item?.ruangan ?? []).map((i) => {
+    ...(d.rincian_item?.ruangan ?? []).flatMap((i) => {
       const hari = Number(i.jumlah_hari ?? 1);
       const qty = Number(i.jumlah ?? 1);
-      return {
+      const baris = {
         name: `${i.ruangan?.nama_ruangan ?? '-'}${hari > 1 ? ` (${hari} hari)` : ''}`,
         price: Number(i.ruangan?.harga_sewa ?? 0),
         qty,
         subtotal: Number(i.subtotal_sewa ?? (i.ruangan?.harga_sewa ?? 0) * qty),
       };
+      const addons = (Array.isArray(i.addons) ? i.addons : []).map((a) => {
+        const harga = Number(a.harga_satuan ?? 0);
+        const jml = Number(a.jumlah ?? 1);
+        return {
+          name: `Add-on: ${a.nama ?? '-'}`,
+          price: harga,
+          qty: jml,
+          subtotal: harga * jml,
+          isAddon: true,
+        };
+      });
+      return [baris, ...addons];
     }),
   ];
 
-  const totalQty = rows.reduce((s, r) => s + r.qty, 0);
+  const totalQty = rows
+    .filter((r) => !r.isAddon)
+    .reduce((s, r) => s + r.qty, 0);
+  const adaPengiriman = (d.rincian_item?.produk ?? []).some(
+    (i) => i.id_metode_pengiriman,
+  );
   const p = d.pengiriman ?? {};
   const alamat = gabungAlamat(p);
 
@@ -167,8 +184,12 @@ export default function Invoice() {
             </dd>
             <dt>Metode Pembayaran</dt>
             <dd>{bayar.metode_pembayaran?.nama_metode ?? '-'}</dd>
-            <dt>Metode Pengiriman</dt>
-            <dd>{p.metode ?? '-'}</dd>
+            {adaPengiriman && (
+              <>
+                <dt>Metode Pengiriman</dt>
+                <dd>{p.metode ?? '-'}</dd>
+              </>
+            )}
           </dl>
         </section>
 
@@ -203,14 +224,16 @@ export default function Invoice() {
           <small>Total Kuantitas {totalQty} Katalog</small>
 
           <div className={styles.sumLines}>
-            <div>
-              <span>Ongkos Kirim</span>
-              {d.invoice_dikirim ? (
-                <span>{rp(d.biaya_pengiriman)}</span>
-              ) : (
-                <span className={styles.note}>Dikabarkan admin via email/chat</span>
-              )}
-            </div>
+            {adaPengiriman && (
+              <div>
+                <span>Ongkos Kirim</span>
+                {d.invoice_dikirim ? (
+                  <span>{rp(d.biaya_pengiriman)}</span>
+                ) : (
+                  <span className={styles.note}>Dikabarkan admin via email/chat</span>
+                )}
+              </div>
+            )}
             {(d.biaya_tambahan ?? []).map((b, i) => (
               <div key={i}>
                 <span>{b.label}</span>

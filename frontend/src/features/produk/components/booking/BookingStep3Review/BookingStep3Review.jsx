@@ -19,6 +19,7 @@ import FilePreviewModal from '@/components/ui/FilePreviewModal/FilePreviewModal'
 
 import styles from './BookingStep3Review.module.css';
 import { getManualPaymentMethodsApi } from '@/features/catalog/services/paymentService';
+import Textarea from '@/components/ui/Textarea/Textarea';
 
 const formatRupiah = (value) => `Rp${new Intl.NumberFormat('id-ID').format(Number(value) || 0)}`;
 const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
@@ -175,6 +176,9 @@ export default function BookingStep3Review({
   const bankName = picked?.nama_metode || savedMethod?.nama_metode || 'Transfer Manual';
   const accountNumber = picked?.nomor_rekening || savedMethod?.nomor_rekening || 'Belum Tersedia';
 
+  const [isRejectingPayment, setIsRejectingPayment] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
+
   const [actionModal, setActionModal] = useState(null);
   const [isConfirming, setIsConfirming] = useState(false);
 
@@ -305,6 +309,7 @@ export default function BookingStep3Review({
       confirmText: isApproved ? 'Verifikasi Lunas' : 'Tolak Pembayaran',
       actionType: 'verify-payment',
       status,
+      reason: isApproved ? null : rejectReason.trim(),
     });
   };
 
@@ -314,10 +319,13 @@ export default function BookingStep3Review({
     setIsConfirming(true);
 
     try {
-      const success = await onVerifyPayment?.(actionModal.status);
+      const success = await onVerifyPayment?.(actionModal.status, actionModal.reason);
 
       if (success) {
         const isApproved = actionModal.status === 'Lunas';
+
+        setIsRejectingPayment(false);
+        setRejectReason('');
 
         setActionModal({
           type: 'feedback',
@@ -625,20 +633,43 @@ export default function BookingStep3Review({
               )}
             </div>
 
-            {isAdmin && onVerifyPayment && (
-              <div className={styles.navigationRow}>
+            {isAdmin && onVerifyPayment && isRejectingPayment && (
+              <div className={styles.cancelFormBox}>
+                <span className={styles.cancelTitle}>Alasan Penolakan Pembayaran:</span>
+                <Textarea
+                  placeholder="Contoh: bukti buram atau nominal tidak sesuai..."
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                />
+                <div className={styles.adminActionGroup}>
+                  <Button
+                    variant="outlineYellowDarkText"
+                    onClick={() => { setIsRejectingPayment(false); setRejectReason(''); }}
+                  >
+                    Batal
+                  </Button>
+                  <Button
+                    variant="red"
+                    disabled={!rejectReason.trim()}
+                    onClick={() => handleOpenVerifyPaymentModal('Ditolak')}
+                  >
+                    Kirim Penolakan
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {isAdmin && onVerifyPayment && !isRejectingPayment && (
+              <div className={styles.adminActionGroup}>
                 <Button
                   variant="red"
-                  onClick={() => handleOpenVerifyPaymentModal('Ditolak')}
-                  disabled={isSubmitting}
+                  onClick={() => setIsRejectingPayment(true)}
                 >
                   Tolak Pembayaran
                 </Button>
-
                 <Button
                   variant="yellowDarkText"
                   onClick={() => handleOpenVerifyPaymentModal('Lunas')}
-                  disabled={isSubmitting}
                 >
                   Verifikasi Lunas
                 </Button>
