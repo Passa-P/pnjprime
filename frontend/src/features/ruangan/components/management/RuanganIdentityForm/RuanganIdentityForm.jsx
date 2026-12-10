@@ -3,31 +3,33 @@ import { CgTag } from 'react-icons/cg';
 import Input from '@/components/ui/Input/Input';
 import Dropdown from '@/components/ui/Dropdown/Dropdown';
 import Textarea from '@/components/ui/Textarea/Textarea';
+import { useEffect, useState } from 'react';
+import apiClient from '@/lib/apiClient';
 
 import styles from './RuanganIdentityForm.module.css';
 
-const buildingOptions = [
-  { value: 'Gedung A', label: 'Gedung A' },
-  { value: 'Gedung B', label: 'Gedung B' },
-  { value: 'Gedung C', label: 'Gedung C' },
-  { value: 'Gedung D', label: 'Gedung D' },
-  { value: 'Gedung E', label: 'Gedung E' },
-  { value: 'Gedung F', label: 'Gedung F' },
-  { value: 'Gedung G', label: 'Gedung G' },
-  { value: 'Gedung H', label: 'Gedung H' },
-  { value: 'Gedung J', label: 'Gedung J' },
-];
+// const buildingOptions = [
+//   { value: 'Gedung A', label: 'Gedung A' },
+//   { value: 'Gedung B', label: 'Gedung B' },
+//   { value: 'Gedung C', label: 'Gedung C' },
+//   { value: 'Gedung D', label: 'Gedung D' },
+//   { value: 'Gedung E', label: 'Gedung E' },
+//   { value: 'Gedung F', label: 'Gedung F' },
+//   { value: 'Gedung G', label: 'Gedung G' },
+//   { value: 'Gedung H', label: 'Gedung H' },
+//   { value: 'Gedung J', label: 'Gedung J' },
+// ];
 
-const ruanganTypeOptions = [
-  { value: 'Ruang Rapat', label: 'Ruang Rapat' },
-  { value: 'Ruang Kelas', label: 'Ruang Kelas' },
-  { value: 'Laboratorium', label: 'Laboratorium' },
-  { value: 'Auditorium', label: 'Auditorium' },
-  { value: 'Ruang Seminar', label: 'Ruang Seminar' },
-  { value: 'Ruang Konferensi', label: 'Ruang Konferensi' },
-  { value: 'Ruang Workshop', label: 'Ruang Workshop' },
-  { value: 'Ruang Serbaguna', label: 'Ruang Serbaguna' },
-];
+// const ruanganTypeOptions = [
+//   { value: 'Ruang Rapat', label: 'Ruang Rapat' },
+//   { value: 'Ruang Kelas', label: 'Ruang Kelas' },
+//   { value: 'Laboratorium', label: 'Laboratorium' },
+//   { value: 'Auditorium', label: 'Auditorium' },
+//   { value: 'Ruang Seminar', label: 'Ruang Seminar' },
+//   { value: 'Ruang Konferensi', label: 'Ruang Konferensi' },
+//   { value: 'Ruang Workshop', label: 'Ruang Workshop' },
+//   { value: 'Ruang Serbaguna', label: 'Ruang Serbaguna' },
+// ];
 
 // DIKOMEN: belum ada kolom "format penataan" di database
 // const ruanganLayoutOptions = [
@@ -51,10 +53,27 @@ export default function RuanganIdentityForm({
   ruanganForm,
   setRuanganForm,
   // eslint-disable-next-line no-unused-vars
-  onRandomizeCode, // dipakai lagi kalau kolom kode ruangan sudah ada
+  onRandomizeCode,
   variant = 'default',
 }) {
   const isView = variant === 'view';
+
+  const [buildingOptions, setBuildingOptions] = useState([]);
+  const [ruanganTypeOptions, setRuanganTypeOptions] = useState([]);
+
+  useEffect(() => {
+    const toOptions = (res) =>
+      (res.data?.data ?? []).map((n) => ({ value: n, label: n }));
+
+    apiClient
+      .get('/master/gedung-lokasi')
+      .then((res) => setBuildingOptions(toOptions(res)))
+      .catch(() => setBuildingOptions([]));
+    apiClient
+      .get('/master/jenis-tipe-ruangan')
+      .then((res) => setRuanganTypeOptions(toOptions(res)))
+      .catch(() => setRuanganTypeOptions([]));
+  }, []);
 
   // Hanya angka 0-9
   const handleCapacityChange = (e) => {

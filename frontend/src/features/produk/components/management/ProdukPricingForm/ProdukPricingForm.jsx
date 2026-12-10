@@ -54,7 +54,7 @@ export default function ProdukPricingForm({
           }
         />
         
-        <Input
+        {/* <Input
           label="Harga Modal (COGS)"
           placeholder="Rp xxx.xxx.xxx"
           type="text"
@@ -68,7 +68,7 @@ export default function ProdukPricingForm({
               cogs: sanitizeNumber(e.target.value),
             })
           }
-        />
+        /> */}
         
         <Input
           label="Jumlah Stok"

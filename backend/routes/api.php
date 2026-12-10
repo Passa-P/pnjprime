@@ -97,6 +97,24 @@ Route::get('/master/status-produk', function () {
     return response()->json(['success' => true, 'data' => $status]);
 });
 
+Route::get('/master/gedung-lokasi', function () {
+    $data = \App\Models\MasterData::where('group_id', 'gedung-lokasi')
+        ->where('status', 'active')
+        ->orderBy('sort_order')
+        ->pluck('name');
+
+    return response()->json(['success' => true, 'data' => $data]);
+});
+
+Route::get('/master/jenis-tipe-ruangan', function () {
+    $data = \App\Models\MasterData::where('group_id', 'jenis-tipe-ruangan')
+        ->where('status', 'active')
+        ->orderBy('sort_order')
+        ->pluck('name');
+
+    return response()->json(['success' => true, 'data' => $data]);
+});
+
 // =========================================================================
 // AUTHENTICATION (UC-01 & UC-02 + Multi-Seller Pengelola)
 // =========================================================================

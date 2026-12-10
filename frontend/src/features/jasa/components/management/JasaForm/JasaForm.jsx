@@ -133,15 +133,15 @@ export default function JasaForm({
         }
       />
 
-      <div className={styles.sectionSubTitle} style={{ marginTop: 12 }}>
+      {/* <div className={styles.sectionSubTitle} style={{ marginTop: 12 }}>
         <PiMoneyWavy size={20} color="var(--color-secondary)" />
         <div>
           <span>Tarif Pelayanan Jasa</span>
           <p className={styles.subtext}>Atur tarif dasar Pelayan Jasa</p>
         </div>
-      </div>
+      </div> */}
 
-      <Input
+      {/* <Input
         label="Tarif Dasar"
         placeholder="Rp xxx.xxx"
         value={formatRupiah(jasaForm.baseRate)}
@@ -164,7 +164,7 @@ export default function JasaForm({
           disabled={isView}
           onChange={(val) => setJasaForm({ ...jasaForm, idPajak: val })}
         />
-      )}
+      )} */}
     </div>
   );
 }
