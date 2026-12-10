@@ -210,6 +210,38 @@
   }
 }
 
+@media (max-width: 1550px) {
+  .svgBg {
+    display: none;
+  }
+
+  .cShapeWrapper {
+    flex-direction: column;
+    padding: 32px 0;
+  }
+
+  .leftSidebar {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(16px, 3vw, 24px);
+  }
+
+  .title,
+  .highlightText {
+    color: var(--color-secondary);
+  }
+
+  .avatarGroup {
+    margin-top: 0;
+  }
+
+  .cardContainer {
+    margin: clamp(24px, 4vw, 44px) clamp(12px, 3vw, 32px);
+  }
+}
+
 /* Tablet */
 @media (max-width: 1024px) {
   .sectionContainer {
@@ -218,18 +250,31 @@
 
   .cShapeWrapper {
     flex-direction: column;
-    padding: 32px clamp(20px, 4vw, 40px);
+    padding: 32px 0;
   }
 
+  /* Pindahkan judul dan avatar ke bagian atas */
   .leftSidebar {
     width: 100%;
     flex-direction: row;
     align-items: center;
-    padding: 40px clamp(16px, 3vw, 24px) 20px;
+    justify-content: space-between;
+    padding: 0 clamp(16px, 3vw, 24px);
   }
 
+  /* Semua tulisan menjadi kuning */
   .title {
     font-size: clamp(28px, 3.5vw, 38px);
+    color: var(--color-secondary);
+  }
+
+  .highlightText {
+    color: var(--color-secondary);
+  }
+
+  /* Avatar tetap di sebelah kanan */
+  .avatarGroup {
+    margin-top: 0;
   }
 
   .cardContainer {
@@ -257,15 +302,21 @@
   .leftSidebar {
     flex-direction: column;
     align-items: flex-start;
-    padding: 24px 8px 16px;
+    gap: 16px;
+    padding: 0 8px;
   }
 
   .title {
     font-size: clamp(26px, 7vw, 32px);
+    color: var(--color-secondary);
+  }
+
+  .highlightText {
+    color: var(--color-secondary);
   }
 
   .avatarGroup {
-    margin-top: 20px;
+    margin-top: 0;
   }
 
   .cardContainer {

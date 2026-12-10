@@ -319,9 +319,13 @@ export default function RuanganBooking() {
       setBookingStatus('pending');
       clearDraft();
       setPersistedStep(1);
+
+      return true;
     } catch (err) {
       setSubmitError(getErrorMessage(err));
       window.scrollTo(0, 0);
+
+      return false;
     } finally {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
@@ -329,44 +333,60 @@ export default function RuanganBooking() {
   };
 
   const handleVerifikasiPembayaran = async (status) => {
-    if (!formData.paymentId || isSubmittingPayment) return;
+    if (!formData.paymentId || isSubmittingPayment) return false;
+
     let catatan;
     if (status === 'Ditolak') {
       catatan = window.prompt('Alasan penolakan pembayaran:');
-      if (!catatan) return;
+      if (!catatan) return false;
     }
+
     setIsSubmittingPayment(true);
+
     try {
-      await apiClient.patch(`/admin/pembayaran/${formData.paymentId}/verifikasi`, {
-        status_verifikasi: status,
-        catatan,
-      });
-      navigate(-1);
+      await apiClient.patch(
+        `/admin/pembayaran/${formData.paymentId}/verifikasi`,
+        {
+          status_verifikasi: status,
+          catatan,
+        }
+      );
+
+      return true;
     } catch (err) {
       alert(err.response?.data?.message || 'Gagal memverifikasi pembayaran.');
+      return false;
     } finally {
       setIsSubmittingPayment(false);
     }
   };
 
   const handleSubmitPayment = async () => {
-    if (!paymentProof || !existingOrderId || isSubmittingPayment) return;
+    if (!paymentProof || !existingOrderId || isSubmittingPayment) return false;
+
     setIsSubmittingPayment(true);
     setPaymentError('');
+
     try {
       const body = new FormData();
       body.append('bukti_pembayaran', paymentProof);
+
       await apiClient.post(
         `/pengajuan-layanan/${existingOrderId}/bukti-pembayaran`,
         body,
         { headers: { 'Content-Type': 'multipart/form-data' } },
       );
-      navigate(ROUTES.MY_ORDERS, { replace: true });
+
+      return true;
     } catch (err) {
       console.error('Gagal kirim bukti:', err.response?.data || err.message);
+
       setPaymentError(
-        err.response?.data?.message || 'Gagal mengirim bukti pembayaran. Silakan coba lagi.',
+        err.response?.data?.message ||
+          'Gagal mengirim bukti pembayaran. Silakan coba lagi.',
       );
+
+      return false;
     } finally {
       setIsSubmittingPayment(false);
     }
@@ -374,29 +394,39 @@ export default function RuanganBooking() {
 
   // 👇 FUNGSI VERIFIKASI ADMIN
   const handleAdminVerifikasi = async (status) => {
-    if (!existingOrderId) return;
+    if (!existingOrderId) return false;
+
     setIsSubmitting(true);
+
     try {
-      await apiClient.patch(`/admin/pengajuan-layanan/${existingOrderId}/verifikasi`, {
-        status_pengajuan: status,
-        catatan_verifikasi: status === 'Ditolak' ? 'Ruangan tidak tersedia' : null,
-      });
-      alert(`Pengajuan berhasil di-${status}`);
-      window.location.href = '/pengajuan-layanan'; 
+      await apiClient.patch(
+        `/admin/pengajuan-layanan/${existingOrderId}/verifikasi`,
+        {
+          status_pengajuan: status,
+          catatan_verifikasi:
+            status === 'Ditolak' ? 'Ruangan tidak tersedia' : null,
+        }
+      );
+
+      return true;
     } catch (error) {
       alert('Gagal memverifikasi pengajuan');
+      return false;
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleFinishOrder = async () => {
-    if (!existingOrderId) return;
+    if (!existingOrderId) return false;
+
     try {
       await apiClient.patch(`/pengajuan-layanan/${existingOrderId}/selesai`);
       setBookingStatus('finished');
+      return true;
     } catch (error) {
       alert(error.response?.data?.message || 'Gagal menyelesaikan pesanan.');
+      return false;
     }
   };
 
@@ -456,6 +486,9 @@ export default function RuanganBooking() {
               isSubmitting={isSubmitting}
               onUploadProof={setPaymentProof}
               onSubmitPayment={handleSubmitPayment}
+              onPaymentSuccess={() =>
+                navigate(ROUTES.MY_ORDERS, { replace: true })
+              }
               onVerifyPayment={isAdmin ? handleVerifikasiPembayaran : undefined}
               // onFinish={!isAdmin ? handleFinishOrder : undefined}
               isSubmittingPayment={isSubmittingPayment}

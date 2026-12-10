@@ -200,6 +200,13 @@
   }
 }
 
+@media (max-width: 1645px) {
+  .svgBg,
+  .accentDot {
+    display: none;
+  }
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .sectionContainer {

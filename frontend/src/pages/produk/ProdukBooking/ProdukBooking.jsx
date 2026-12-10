@@ -84,14 +84,19 @@ export default function ProdukBooking() {
 
   const [bookingResult, setBookingResult] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleFinishOrder = async () => {
-    if (!existingOrderId) return;
+    if (!existingOrderId) return false;
+
     setIsSubmitting(true);
+
     try {
       await selesaikanPengajuanApi(existingOrderId);
       setBookingStatus('finished');
+      return true;
     } catch (error) {
       alert(error.response?.data?.message || 'Gagal menyelesaikan pesanan.');
+      return false;
     } finally {
       setIsSubmitting(false);
     }
@@ -157,6 +162,7 @@ export default function ProdukBooking() {
 
   const handleSubmitBooking = async () => {
     setIsSubmitting(true);
+
     try {
       const docNumbers = resolveDocNumbers(formData, savedDocuments);
 
@@ -180,33 +186,45 @@ export default function ProdukBooking() {
       };
 
       const response = await createPengajuanApi(payload);
+
       setBookingResult(response);
-      setBookingStatus('pending'); 
+      setBookingStatus('pending');
+
+      return true;
     } catch (error) {
       alert(error.response?.data?.message || 'Gagal membuat booking.');
+      return false;
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleSubmitPayment = async () => {
-    if (!paymentProof || !existingOrderId || isSubmittingPayment) return;
+    if (!paymentProof || !existingOrderId || isSubmittingPayment) return false;
+
     setIsSubmittingPayment(true);
     setPaymentError('');
+
     try {
       const body = new FormData();
       body.append('bukti_pembayaran', paymentProof);
+
       await apiClient.post(
         `/pengajuan-layanan/${existingOrderId}/bukti-pembayaran`,
         body,
         { headers: { 'Content-Type': 'multipart/form-data' } },
       );
-      navigate(ROUTES.MY_ORDERS, { replace: true });
+
+      return true;
     } catch (err) {
       console.error('Gagal kirim bukti:', err.response?.data || err.message);
+
       setPaymentError(
-        err.response?.data?.message || 'Gagal mengirim bukti pembayaran. Silakan coba lagi.',
+        err.response?.data?.message ||
+          'Gagal mengirim bukti pembayaran. Silakan coba lagi.',
       );
+
+      return false;
     } finally {
       setIsSubmittingPayment(false);
     }
@@ -214,38 +232,49 @@ export default function ProdukBooking() {
 
   const handleVerifikasiPembayaran = async (status) => {
     const paymentId = existingBooking?.pembayaran?.id_pembayaran;
-    if (!paymentId || isSubmitting) return;
+
+    if (!paymentId || isSubmitting) return false;
+
     let catatan;
+
     if (status === 'Ditolak') {
       catatan = window.prompt('Alasan penolakan pembayaran:');
-      if (!catatan) return;
+
+      if (!catatan?.trim()) return false;
     }
+
     setIsSubmitting(true);
+
     try {
       await apiClient.patch(`/admin/pembayaran/${paymentId}/verifikasi`, {
         status_verifikasi: status,
         catatan,
       });
-      navigate(-1);
+
+      return true;
     } catch (err) {
       alert(err.response?.data?.message || 'Gagal memverifikasi pembayaran.');
+      return false;
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleAdminVerifikasi = async (status) => {
-    if (!existingOrderId) return;
+    if (!existingOrderId) return false;
+
     setIsSubmitting(true);
+
     try {
       await verifikasiPengajuanApi(existingOrderId, {
-        status_pengajuan: status, 
+        status_pengajuan: status,
         catatan_verifikasi: status === 'Ditolak' ? 'Produk tidak tersedia' : null,
       });
-      alert(`Pengajuan berhasil di-${status}`);
-      window.location.href = '/pengajuan-layanan'; 
+
+      return true;
     } catch (error) {
-      alert('Gagal memverifikasi pengajuan');
+      alert(error.response?.data?.message || 'Gagal memverifikasi pengajuan.');
+      return false;
     } finally {
       setIsSubmitting(false);
     }

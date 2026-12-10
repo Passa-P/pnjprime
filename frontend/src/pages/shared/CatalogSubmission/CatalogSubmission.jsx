@@ -7,7 +7,9 @@ import {
   ArrowLeft,
   TriangleAlert,
   FileText,
+  Check,
 } from 'lucide-react';
+
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -16,6 +18,7 @@ import {
 } from '@/utils/generators/generateCode';
 
 import { ROLES } from '@/features/auth/constants/roles.constants';
+import ActionModal from '@/components/ui/ActionModal/ActionModal';
 import useAuth from '@/features/auth/hooks/useAuth';
 import DashboardHero from '@/features/dashboard/components/DashboardHero/DashboardHero';
 import RadioCard from '@/components/ui/RadioCard/RadioCard';
@@ -91,6 +94,7 @@ export default function CatalogSubmission() {
   const alertRef = useRef(null);
   const { ref: sectionRef, isInView } = useInView();
 
+  const [actionModal, setActionModal] = useState(null);
   const [error, setError] = useState('');
   const [layananType, setLayananType] = useState('produk');
   const [isTypeChanged, setIsTypeChanged] = useState(false);
@@ -194,8 +198,10 @@ export default function CatalogSubmission() {
 
   
   // Validasi sebelum mulai submit
-  const handleSubmit = async () => {
-    // Validasi sebelum mulai submit
+  const handleSubmit = () => {
+    if (isSubmitting) return;
+
+    // Validasi sebelum membuka modal konfirmasi
     if (layananType === 'jasa' && !jasaForm.typeId) {
       setError('Pilih Jenis Jasa terlebih dahulu.');
       return;
@@ -206,13 +212,34 @@ export default function CatalogSubmission() {
       return;
     }
 
+    setError('');
+
+    const itemName =
+      layananType === 'produk'
+        ? 'produk'
+        : layananType === 'ruangan'
+          ? 'ruangan'
+          : 'jasa';
+
+    setActionModal({
+      type: 'confirmation',
+      variant: 'success',
+      icon: Check,
+      title: `Ajukan ${itemName.charAt(0).toUpperCase() + itemName.slice(1)}?`,
+      message: `Apakah kamu yakin ingin menyimpan dan mengajukan ${itemName} ini?`,
+      confirmText: 'Konfirmasi',
+    });
+  };
+
+  const handleConfirmSubmit = async () => {
+    if (isSubmitting) return;
+
     try {
       setIsSubmitting(true);
       setError('');
 
       const formData = new FormData();
 
-      // Tentukan endpoint berdasarkan tipe layanan
       let endpoint = '';
 
       if (layananType === 'produk') {
@@ -220,9 +247,11 @@ export default function CatalogSubmission() {
         formData.append('nama_produk', produkForm.name);
         formData.append('jenis_produk', produkForm.type);
         formData.append('status_ketersediaan', produkForm.status || 'Ready Stok');
+
         if (isAdminRtpu) {
           formData.append('asal_unit', produkForm.department);
         }
+
         formData.append('deskripsi', produkForm.description);
         formData.append('spesifikasi', produkForm.specification);
         formData.append(
@@ -230,20 +259,10 @@ export default function CatalogSubmission() {
           isCustomProduk ? 0 : produkForm.sellPrice || produkForm.rentPrice || 0
         );
         formData.append('kuantitas', isCustomProduk ? 0 : produkForm.stock);
-        // formData.append('kuantitas', produkForm.stock);
         formData.append(
           'tipe_transaksi',
           produkForm.category === 'featured' ? 'jual' : 'sewa'
         );
-
-    //     console.log('=== CEK DATA PRODUK ===');
-    //       console.log('Department:', produkForm.department);
-    //       console.log('Status:', produkForm.status);
-
-    // for (const [key, value] of formData.entries()) {
-    //   console.log(`${key}:`, value);
-    // }
-
       } else if (layananType === 'ruangan') {
         endpoint = '/ruangan';
         formData.append('nama_ruangan', ruanganForm.name);
@@ -252,9 +271,8 @@ export default function CatalogSubmission() {
         formData.append('kapasitas', ruanganForm.capacity);
         formData.append('deskripsi', ruanganForm.description);
         formData.append('harga_sewa', ruanganForm.publicRate || 0);
-        formData.append('durasi_sewa', ruanganForm.duration || 'full_day'); // BARU
+        formData.append('durasi_sewa', ruanganForm.duration || 'full_day');
 
-        // UBAH: petakan ke key yang dibaca backend (nama, jumlah, harga)
         const facilitiesPayload = facilities
           .filter((f) => f.checked && f.name.trim() !== '')
           .map((f) => ({
@@ -291,37 +309,68 @@ export default function CatalogSubmission() {
         formData.append('video_link', videoLink.trim());
       }
 
-
-      // PISAHKAN GAMBAR DAN VIDEO SAAT MENGIRIM 
       images.forEach((media) => {
         if (media.file) {
           if (media.type === 'video') {
-            formData.append('video', media.file); // Kirim video dengan key 'video'
+            formData.append('video', media.file);
           } else {
-            formData.append('images[]', media.file); // Kirim gambar dengan key 'images[]'
+            formData.append('images[]', media.file);
           }
         }
       });
 
-      // Tembak ke backend
       await apiClient.post(endpoint, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
-      alert('Data berhasil disimpan!');
+      const itemName =
+        layananType === 'produk'
+          ? 'Produk'
+          : layananType === 'ruangan'
+            ? 'Ruangan'
+            : 'Jasa';
+
+      setActionModal({
+        type: 'feedback',
+        variant: 'success',
+        icon: Check,
+        title: `${itemName} Berhasil Diajukan!`,
+        message: `${itemName} berhasil disimpan dan diajukan untuk proses verifikasi.`,
+        confirmText: 'Kembali',
+      });
+      } catch (err) {
+        console.error('Gagal menyimpan data:', err.response?.data || err.message);
+
+        const validationErrors = err.response?.data?.errors;
+        const firstError = validationErrors
+          ? Object.values(validationErrors).flat()[0]
+          : null;
+
+        setError(firstError || err.response?.data?.message || 'Gagal menyimpan data. Silakan coba lagi.');
+
+        setActionModal(null);
+      } finally {
+        setIsSubmitting(false);
+      }
+  };
+
+  const handleActionModalConfirm = async () => {
+    if (actionModal?.type === 'feedback') {
       navigate('/manajemen-katalog');
-    } catch (err) {
-      console.error(err);
+      return;
+    }
 
-      const validationErrors = err.response?.data?.errors;
+    await handleConfirmSubmit();
+  };
 
-      setError(
-        validationErrors
-          ? Object.values(validationErrors).flat().join(' ')
-          : err.response?.data?.message || 'Gagal menyimpan data.'
-      );
-    } finally {
-      setIsSubmitting(false);
+  const handleActionModalClose = () => {
+    if (isSubmitting) return;
+
+    const modal = actionModal;
+    setActionModal(null);
+
+    if (modal?.type === 'feedback') {
+      navigate('/manajemen-katalog');
     }
   };
 
@@ -507,6 +556,20 @@ export default function CatalogSubmission() {
           </Button>
         </div>
       </div>
+
+      <ActionModal
+        open={!!actionModal}
+        type={actionModal?.type}
+        variant={actionModal?.variant}
+        icon={actionModal?.icon}
+        title={actionModal?.title}
+        message={actionModal?.message}
+        confirmText={actionModal?.confirmText}
+        cancelText="Batal"
+        onConfirm={handleActionModalConfirm}
+        onClose={handleActionModalClose}
+        isLoading={isSubmitting}
+      />
     </>
   );
 }

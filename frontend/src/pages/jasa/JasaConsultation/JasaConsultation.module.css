@@ -25,6 +25,19 @@
   color: var(--color-secondary-dark);
 }
 
+.inputWrapper {
+  margin-top: 16px;
+}
+
+.rejectReason {
+  margin-bottom: 20px;
+}
+
+.inputWrapper:focus {
+  border: 1px solid rgba(198, 32, 32, 0.15);
+  box-shadow: 0 0 0 1.5px rgba(198, 32, 32, 0.15);
+}
+
 .pageHeader h1 {
   font-size: 24px;
   font-weight: 700;

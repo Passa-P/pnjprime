@@ -25,10 +25,11 @@ class DatabaseSeeder extends Seeder
             KomoditasSeeder::class,        // 10. Master katalog (Produk, Ruangan, Jasa)
             JasaSeeder::class,             // 11. Data tambahan Jasa
             MasterDataSeeder::class,       // 12. Data master (Jurusan, Status, Jenis Produk, dll.)
-            UserDocumentSeeder::class,     // 13. Dokumen identitas Customer Demo
-            MediaSeeder::class,            // 14. Media
-            MetodePengirimanSeeder::class, // 15. MetodePengiriman
-            WilayahSeeder::class,          // 16. Wilayah (provinsi, kota/kab, kecamatan)
+            JurusanUnitSeeder::class,      // 13. Master jurusan/unit
+            UserDocumentSeeder::class,     // 14. Dokumen identitas Customer Demo
+            MediaSeeder::class,            // 15. Media
+            MetodePengirimanSeeder::class, // 16. MetodePengiriman
+            WilayahSeeder::class,          // 17. Wilayah (provinsi, kota/kab, kecamatan)
         ]);
     }
 }

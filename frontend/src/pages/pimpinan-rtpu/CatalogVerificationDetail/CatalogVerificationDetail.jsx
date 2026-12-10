@@ -6,6 +6,8 @@ import {
   AlertCircle,
   Megaphone,
   Send,
+  Check,
+  X,
 } from 'lucide-react';
 
 import useInView from '@/hooks/useInView';
@@ -14,6 +16,7 @@ import Button from '@/components/ui/Button/Button';
 import Badge from '@/components/ui/Badge/Badge';
 import MultiImageUploader from '@/components/ui/MultiImageUploader/MultiImageUploader';
 
+import ActionModal from '@/components/ui/ActionModal/ActionModal';
 import ProdukIdentityForm from '@/features/produk/components/management/ProdukIdentityForm/ProdukIdentityForm';
 import ProdukPricingForm from '@/features/produk/components/management/ProdukPricingForm/ProdukPricingForm';
 
@@ -57,6 +60,7 @@ export default function CatalogVerificationDetail() {
   const [loading, setLoading] = useState(true);
   const [currentStatus, setCurrentStatus] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [actionModal, setActionModal] = useState(null);
 
   const [activeTab, setActiveTab] = useState('desc');
   const [isRejecting, setIsRejecting] = useState(false);
@@ -94,7 +98,10 @@ export default function CatalogVerificationDetail() {
         setCurrentStatus(data.status);
       })
       .catch((err) => {
-        console.error('Gagal memuat pengajuan:', err.response?.data || err.message);
+        console.error(
+          'Gagal memuat pengajuan:',
+          err.response?.data || err.message
+        );
         if (alive) setSubmission(null);
       })
       .finally(() => {
@@ -114,9 +121,7 @@ export default function CatalogVerificationDetail() {
     return (
       <main ref={sectionRef} className={styles.container}>
         <div
-          className={`${styles.animationItem} ${
-            isInView ? 'slide-down' : ''
-          }`}
+          className={`${styles.animationItem} ${isInView ? 'slide-down' : ''}`}
         >
           <div className={styles.notFoundCard}>
             <AlertCircle size={36} color="var(--color-error)" />
@@ -125,7 +130,10 @@ export default function CatalogVerificationDetail() {
 
             <p>Data pengajuan katalog yang kamu cari tidak tersedia.</p>
 
-            <Button variant="outlineYellowDarkText" onClick={() => navigate(-1)}>
+            <Button
+              variant="outlineYellowDarkText"
+              onClick={() => navigate(-1)}
+            >
               <ArrowLeft size={16} />
               Kembali
             </Button>
@@ -153,7 +161,7 @@ export default function CatalogVerificationDetail() {
   const identityDelay = imageDelay + 0.2;
   const pricingDelay = identityDelay + 0.2;
 
-  const rejectionDelay = 0.2
+  const rejectionDelay = 0.2;
 
   const actionDelay =
     isProcess && isRejecting
@@ -172,259 +180,332 @@ export default function CatalogVerificationDetail() {
     navigate(-1);
   };
 
-  // Kirim keputusan ke backend; true kalau berhasil
-  const submitVerification = async (status, catatan = null, pajak = null) => {
-    if (isSubmitting) return false;
-    setIsSubmitting(true);
+  // Membuka confirmation modal
+  const handleVerify = () => {
+    if (isSubmitting || !idPajak) return;
 
-    try {
-      await verifySubmissionApi(id, status, catatan, pajak);
-      return true;
-    } catch (err) {
-      console.error('Gagal verifikasi:', err.response?.data || err.message);
-      alert(err.response?.data?.message || 'Gagal memproses verifikasi.');
-      return false;
-    } finally {
-      setIsSubmitting(false);
-    }
+    setActionModal({
+      type: 'confirmation',
+      variant: 'success',
+      icon: Check,
+      title: 'Verifikasi Katalog?',
+      message: 'Apakah kamu yakin ingin memverifikasi pengajuan katalog ini?',
+      confirmText: 'Verifikasi',
+      status: 'disetujui',
+    });
   };
 
-  const handleVerify = async () => {
-    if (!idPajak) return;
-
-    if (await submitVerification('disetujui', null, idPajak)) {
-      setCurrentStatus('verified');
-    }
-  };
-
-  const handleReject = async () => {
+  const handleReject = () => {
     if (!isRejecting) {
       setIsRejecting(true);
       return;
     }
 
-    if (!rejectionReason.trim()) return;
+    if (!rejectionReason.trim() || isSubmitting) return;
 
-    if (await submitVerification('ditolak', rejectionReason.trim())) {
-      setCurrentStatus('rejected');
+    setActionModal({
+      type: 'confirmation',
+      variant: 'danger',
+      icon: X,
+      title: 'Tolak Katalog?',
+      message: 'Apakah kamu yakin ingin menolak pengajuan katalog ini?',
+      confirmText: 'Tolak Katalog',
+      status: 'ditolak',
+    });
+  };
+
+  // Eksekusi verifikasi setelah konfirmasi
+  const handleConfirmVerification = async () => {
+    if (isSubmitting || !actionModal?.status) return;
+
+    const status = actionModal.status;
+    setIsSubmitting(true);
+
+    try {
+      await verifySubmissionApi(
+        id,
+        status,
+        status === 'ditolak' ? rejectionReason.trim() : null,
+        status === 'disetujui' ? idPajak : null
+      );
+
+      setCurrentStatus(status === 'disetujui' ? 'verified' : 'rejected');
       setIsRejecting(false);
+
+      setActionModal({
+        type: 'feedback',
+        variant: status === 'disetujui' ? 'success' : 'danger',
+        icon: Check,
+        title:
+          status === 'disetujui'
+            ? 'Katalog Berhasil Diverifikasi!'
+            : 'Katalog Berhasil Ditolak!',
+        message:
+          status === 'disetujui'
+            ? 'Pengajuan katalog berhasil diverifikasi.'
+            : 'Pengajuan katalog berhasil ditolak.',
+        confirmText: 'Kembali',
+      });
+    } catch (err) {
+      console.error('Gagal verifikasi:', err.response?.data || err.message);
+
+      setActionModal(null);
+      alert(err.response?.data?.message || 'Gagal memproses verifikasi.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
+  // Konfirmasi modal
+  const handleActionModalConfirm = async () => {
+    if (actionModal?.type === 'feedback') {
+      navigate(-1);
+      return;
+    }
+
+    await handleConfirmVerification();
+  };
+
+  // Tutup modal
+  const handleActionModalClose = () => {
+    if (isSubmitting) return;
+
+    const modal = actionModal;
+    setActionModal(null);
+
+    if (modal?.type === 'feedback') {
+      navigate(-1);
+    }
+  };
 
   return (
-    <main ref={sectionRef} className={styles.container}>
-      {/* Rejection Information */}
-      {isRejected && (
-        <div
-          className={`${styles.animationItem} ${
-            isInView ? 'slide-down' : ''
-          }`}
-          style={{ animationDelay: `${alertDelay}s` }}
-        >
-          <div className={styles.cancelledAlertBanner}>
-            <div className={styles.alertIconWrapper}>
-              <Megaphone size={18} />
-            </div>
-
-            <div className={styles.alertContent}>
-              <h4>Pengajuan {config.label} Ditolak</h4>
-              <p>{rejectionReason || submission.rejectionReason}</p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Detail Pengajuan */}
-      <div className={styles.transparentContainer}>
-        <div className={styles.mainGrid}>
-          {/* Image: muncul lebih dahulu */}
+    <>
+      <main ref={sectionRef} className={styles.container}>
+        {/* Rejection Information */}
+        {isRejected && (
           <div
             className={`${styles.animationItem} ${
               isInView ? 'slide-down' : ''
             }`}
-            style={{ animationDelay: `${imageDelay}s` }}
+            style={{ animationDelay: `${alertDelay}s` }}
           >
-            <MultiImageUploader images={images || []} variant="view" />
-          </div>
+            <div className={styles.cancelledAlertBanner}>
+              <div className={styles.alertIconWrapper}>
+                <Megaphone size={18} />
+              </div>
 
-          {/* Identity Form */}
+              <div className={styles.alertContent}>
+                <h4>Pengajuan {config.label} Ditolak</h4>
+                <p>{rejectionReason || submission.rejectionReason}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Detail Pengajuan */}
+        <div className={styles.transparentContainer}>
+          <div className={styles.mainGrid}>
+            {/* Image: muncul lebih dahulu */}
+            <div
+              className={`${styles.animationItem} ${
+                isInView ? 'slide-down' : ''
+              }`}
+              style={{ animationDelay: `${imageDelay}s` }}
+            >
+              <MultiImageUploader images={images || []} variant="view" />
+            </div>
+
+            {/* Identity Form */}
+            <div
+              className={`${styles.animationItem} ${
+                isInView ? 'slide-down' : ''
+              } ${styles.cardContainer}`}
+              style={{ animationDelay: `${identityDelay}s` }}
+            >
+              {submissionType === 'featured' || submissionType === 'testing' ? (
+                <ProdukIdentityForm
+                  produkForm={formData.produkForm}
+                  setProdukForm={noop}
+                  activeTab={activeTab}
+                  setActiveTab={setActiveTab}
+                  variant="view"
+                />
+              ) : submissionType === 'room' ? (
+                <RuanganIdentityForm
+                  ruanganForm={formData.ruanganForm}
+                  setRuanganForm={noop}
+                  variant="view"
+                />
+              ) : (
+                <JasaForm
+                  jasaForm={formData.jasaForm}
+                  setJasaForm={noop}
+                  variant="view"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Pricing */}
+        {submissionType === 'featured' || submissionType === 'testing' ? (
           <div
             className={`${styles.animationItem} ${
               isInView ? 'slide-down' : ''
             } ${styles.cardContainer}`}
-            style={{ animationDelay: `${identityDelay}s` }}
+            style={{ animationDelay: `${pricingDelay}s` }}
           >
-            {submissionType === 'featured' ||
-            submissionType === 'testing' ? (
-              <ProdukIdentityForm
-                produkForm={formData.produkForm}
-                setProdukForm={noop}
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                variant="view"
-              />
-            ) : submissionType === 'room' ? (
-              <RuanganIdentityForm
-                ruanganForm={formData.ruanganForm}
-                setRuanganForm={noop}
-                variant="view"
-              />
-            ) : (
-              <JasaForm
-                jasaForm={formData.jasaForm}
-                setJasaForm={noop}
-                variant="view"
-              />
-            )}
+            <ProdukPricingForm
+              produkForm={formData.produkForm}
+              setProdukForm={noop}
+              variant="view"
+            />
           </div>
-        </div>
-      </div>
+        ) : submissionType === 'room' ? (
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            } ${styles.cardContainer}`}
+            style={{ animationDelay: `${pricingDelay}s` }}
+          >
+            <RuanganPricingForm
+              ruanganForm={formData.ruanganForm}
+              setRuanganForm={noop}
+              facilities={formData.facilities || []}
+              setFacilities={noop}
+              onAddFacility={noop}
+              onRemoveFacility={noop}
+              variant="view"
+            />
+          </div>
+        ) : null}
 
-      {/* Pricing */}
-      {submissionType === 'featured' ||
-      submissionType === 'testing' ? (
-        <div
-          className={`${styles.animationItem} ${
-            isInView ? 'slide-down' : ''
-          } ${styles.cardContainer}`}
-          style={{ animationDelay: `${pricingDelay}s` }}
-        >
-          <ProdukPricingForm
-            produkForm={formData.produkForm}
-            setProdukForm={noop}
-            variant="view"
-          />
-        </div>
-      ) : submissionType === 'room' ? (
-        <div
-          className={`${styles.animationItem} ${
-            isInView ? 'slide-down' : ''
-          } ${styles.cardContainer}`}
-          style={{ animationDelay: `${pricingDelay}s` }}
-        >
-          <RuanganPricingForm
-            ruanganForm={formData.ruanganForm}
-            setRuanganForm={noop}
-            facilities={formData.facilities || []}
-            setFacilities={noop}
-            onAddFacility={noop}
-            onRemoveFacility={noop}
-            variant="view"
-          />
-        </div>
-      ) : null}
+        {/* Pilih Pajak (wajib saat verifikasi) */}
+        {isProcess && !isRejecting && (
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            } ${styles.cardContainer}`}
+            style={{ animationDelay: `${actionDelay}s` }}
+          >
+            <div className={styles.taxHeader}>
+              <h3>Pajak Katalog</h3>
+              <p>
+                Pilih pajak yang berlaku untuk katalog ini sebelum diverifikasi.
+              </p>
+            </div>
 
-      {/* Pilih Pajak (wajib saat verifikasi) */}
-      {isProcess && !isRejecting && (
+            <select
+              id="idPajak"
+              className={styles.taxSelect}
+              value={idPajak}
+              onChange={(e) => setIdPajak(e.target.value)}
+              disabled={isSubmitting}
+            >
+              <option value="">Pilih pajak...</option>
+              {pajakList.map((p) => (
+                <option key={p.id_pajak} value={p.id_pajak}>
+                  {p.nama_pajak} ({Number(p.persentase_pajak)}%)
+                </option>
+              ))}
+            </select>
+
+            {pajakError && <p className={styles.taxError}>{pajakError}</p>}
+          </div>
+        )}
+
+        {/* Rejection Form */}
+        {isProcess && isRejecting && (
+          <div
+            className={`${styles.animationItem} ${
+              isInView ? 'slide-down' : ''
+            } ${styles.cardContainer}`}
+            style={{ animationDelay: `${rejectionDelay}s` }}
+          >
+            <div className={styles.rejectionHeader}>
+              <h3>Alasan Penolakan Katalog</h3>
+
+              <p>
+                Berikan alasan yang jelas agar pengaju mengetahui bagian yang
+                perlu diperbaiki.
+              </p>
+            </div>
+
+            <Textarea
+              id="rejectionReason"
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+              placeholder="Tuliskan alasan penolakan katalog..."
+              rows={5}
+            />
+          </div>
+        )}
+
+        {/* Action */}
         <div
           className={`${styles.animationItem} ${
             isInView ? 'slide-down' : ''
-          } ${styles.cardContainer}`}
+          } ${styles.actionRow}`}
           style={{ animationDelay: `${actionDelay}s` }}
         >
-          <div className={styles.taxHeader}>
-            <h3>Pajak Katalog</h3>
-            <p>Pilih pajak yang berlaku untuk katalog ini sebelum diverifikasi.</p>
-          </div>
+          <Button variant="outlineYellowDarkText" onClick={handleBack}>
+            <ArrowLeft size={16} />
+            Kembali
+          </Button>
 
-          <select
-            id="idPajak"
-            className={styles.taxSelect}
-            value={idPajak}
-            onChange={(e) => setIdPajak(e.target.value)}
-            disabled={isSubmitting}
-          >
-            <option value="">Pilih pajak...</option>
-            {pajakList.map((p) => (
-              <option key={p.id_pajak} value={p.id_pajak}>
-                {p.nama_pajak} ({Number(p.persentase_pajak)}%)
-              </option>
-            ))}
-          </select>
+          {isProcess && !isRejecting && (
+            <div className={styles.actionGroup}>
+              <Button
+                variant="red"
+                onClick={handleReject}
+                disabled={isSubmitting}
+              >
+                <Send size={16} />
+                Tolak Katalog
+              </Button>
 
-          {pajakError && <p className={styles.taxError}>{pajakError}</p>}
-        </div>
-      )}
+              <Button
+                variant="yellowDarkText"
+                onClick={handleVerify}
+                disabled={isSubmitting || !idPajak}
+              >
+                <Send size={16} />
+                {isSubmitting ? 'Memproses...' : 'Verifikasi Katalog'}
+              </Button>
+            </div>
+          )}
 
-      {/* Rejection Form */}
-      {isProcess && isRejecting && (
-        <div
-          className={`${styles.animationItem} ${
-            isInView ? 'slide-down' : ''
-          } ${styles.cardContainer}`}
-          style={{ animationDelay: `${rejectionDelay}s` }}
-        >
-          <div className={styles.rejectionHeader}>
-            <h3>Alasan Penolakan Katalog</h3>
-
-            <p>
-              Berikan alasan yang jelas agar pengaju mengetahui bagian yang
-              perlu diperbaiki.
-            </p>
-          </div>
-
-          <Textarea
-            id="rejectionReason"
-            value={rejectionReason}
-            onChange={(e) => setRejectionReason(e.target.value)}
-            placeholder="Tuliskan alasan penolakan katalog..."
-            rows={5}
-          />
-        </div>
-      )}
-
-      {/* Action */}
-      <div
-        className={`${styles.animationItem} ${
-          isInView ? 'slide-down' : ''
-        } ${styles.actionRow}`}
-        style={{ animationDelay: `${actionDelay}s` }}
-      >
-        <Button variant="outlineYellowDarkText" onClick={handleBack}>
-          <ArrowLeft size={16} />
-          Kembali
-        </Button>
-
-        {isProcess && !isRejecting && (
-          <div className={styles.actionGroup}>
+          {isProcess && isRejecting && (
             <Button
               variant="red"
               onClick={handleReject}
-              disabled={isSubmitting}
+              disabled={!rejectionReason.trim() || isSubmitting}
             >
               <Send size={16} />
-              Tolak Katalog
+              {isSubmitting ? 'Memproses...' : 'Tolak Katalog & Kirim'}
             </Button>
+          )}
 
-            <Button
-              variant="yellowDarkText"
-              onClick={handleVerify}
-              disabled={isSubmitting || !idPajak}
-            >
-              <Send size={16} />
-              {isSubmitting ? 'Memproses...' : 'Verifikasi Katalog'}
-            </Button>
-          </div>
-        )}
+          {isVerified && (
+            <Badge variant="success" size="large" icon={CheckCircle2}>
+              {config.label} Terverifikasi
+            </Badge>
+          )}
+        </div>
+      </main>
 
-        {isProcess && isRejecting && (
-          <Button
-            variant="red"
-            onClick={handleReject}
-            disabled={!rejectionReason.trim() || isSubmitting}
-          >
-            <Send size={16} />
-            {isSubmitting ? 'Memproses...' : 'Tolak Katalog & Kirim'}
-          </Button>
-        )}
-
-        {isVerified && (
-          <Badge variant="success" size="large" icon={CheckCircle2}>
-            {config.label} Terverifikasi
-          </Badge>
-        )}
-      </div>
-    </main>
+      <ActionModal
+        open={!!actionModal}
+        type={actionModal?.type || 'confirmation'}
+        variant={actionModal?.variant || 'success'}
+        icon={actionModal?.icon}
+        title={actionModal?.title}
+        message={actionModal?.message}
+        confirmText={actionModal?.confirmText}
+        onConfirm={handleActionModalConfirm}
+        onClose={handleActionModalClose}
+        isLoading={isSubmitting}
+      />
+    </>
   );
 }

@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, X } from 'lucide-react';
 
+import ActionModal from '@/components/ui/ActionModal/ActionModal';
 import JasaConsultationForm from '@/features/jasa/components/consultation/JasaConsultationForm/JasaConsultationForm';
 import JasaConsultationSummary from '@/features/jasa/components/consultation/JasaConsultationSummary/JasaConsultationSummary';
 import useCatalogDetail from '@/features/catalog/hooks/useCatalogDetail';
 import { getServiceDetailApi } from '@/features/catalog/services/catalogService';
 import apiClient from '@/lib/apiClient';
+import Textarea from '@/components/ui/Textarea/Textarea';
 import Button from '@/components/ui/Button/Button';
 import Alert from '@/components/ui/Alert/Alert';
 import { ROUTES } from '@/constants/routes.constants';
@@ -75,6 +77,11 @@ export default function JasaConsultation() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState('pending');
 
+  const [actionModal, setActionModal] = useState(null);
+  const [pendingFormData, setPendingFormData] = useState(null);
+  const [submitError, setSubmitError] = useState('');
+  const [verifyError, setVerifyError] = useState('');
+
   const location = useLocation();
   const isAdmin = location.state?.isAdmin ?? false;
   const existingOrderId = location.state?.orderId;
@@ -102,26 +109,83 @@ export default function JasaConsultation() {
     };
   }, [existingOrderId]);
 
-  const handleVerify = async (statusBaru) => {
+  const handleOpenVerifyModal = (statusBaru) => {
     if (!existingOrderId || isVerifying) return;
+
     if (statusBaru === 'Ditolak' && !rejectNote.trim()) {
-      alert('Alasan penolakan wajib diisi.');
+      setVerifyError('Alasan penolakan wajib diisi.');
       return;
     }
+
+    setVerifyError('');
+
+    setActionModal({
+      type: 'confirmation',
+      variant: statusBaru === 'Ditolak' ? 'danger' : 'success',
+      icon: statusBaru === 'Ditolak' ? X : Check,
+      title:
+        statusBaru === 'Ditolak'
+          ? 'Tolak Pengajuan Konsultasi?'
+          : 'Setujui Pengajuan Konsultasi?',
+      message:
+        statusBaru === 'Ditolak'
+          ? 'Apakah kamu yakin ingin menolak pengajuan konsultasi ini?'
+          : 'Apakah kamu yakin ingin menyetujui pengajuan konsultasi ini?',
+      confirmText: statusBaru === 'Ditolak' ? 'Tolak' : 'Setujui',
+      statusBaru,
+    });
+  };
+
+  const handleConfirmVerify = async () => {
+    if (!existingOrderId || isVerifying || !actionModal?.statusBaru) return;
+
+    const statusBaru = actionModal.statusBaru;
+    const catatan = statusBaru === 'Ditolak' ? rejectNote.trim() : null;
+
     try {
       setIsVerifying(true);
-      await apiClient.patch(`/admin/pengajuan-layanan/${existingOrderId}/verifikasi`, {
-        status_pengajuan: statusBaru, 
-        catatan_verifikasi: statusBaru === 'Ditolak' ? rejectNote.trim() : null,
-      });
+      setVerifyError('');
+
+      await apiClient.patch(
+        `/admin/pengajuan-layanan/${existingOrderId}/verifikasi`,
+        {
+          status_pengajuan: statusBaru,
+          catatan_verifikasi: catatan,
+        }
+      );
+
       setPengajuan((prev) => ({
         ...prev,
         status_pengajuan: statusBaru,
-        catatan_verifikasi: statusBaru === 'Ditolak' ? rejectNote.trim() : null,
+        catatan_verifikasi: catatan,
       }));
+
       setShowReject(false);
+      setRejectNote('');
+
+      setActionModal({
+        type: 'feedback',
+        variant: statusBaru === 'Ditolak' ? 'danger' : 'success',
+        icon: statusBaru === 'Ditolak' ? X : Check,
+        title:
+          statusBaru === 'Ditolak'
+            ? 'Pengajuan Berhasil Ditolak!'
+            : 'Pengajuan Berhasil Disetujui!',
+        message:
+          statusBaru === 'Ditolak'
+            ? 'Pengajuan konsultasi telah berhasil ditolak.'
+            : 'Pengajuan konsultasi telah berhasil disetujui.',
+        confirmText: 'Kembali',
+      });
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal memverifikasi pengajuan.');
+      console.error(
+        'Gagal memverifikasi pengajuan:',
+        err.response?.data || err.message
+      );
+
+      setVerifyError(
+        err.response?.data?.message || 'Gagal memverifikasi pengajuan.'
+      );
     } finally {
       setIsVerifying(false);
     }
@@ -133,15 +197,32 @@ export default function JasaConsultation() {
     navigate(-1);
   };
 
-  const handleSubmit = async (e, formData) => {
+  const handleSubmit = (e, formData) => {
     e.preventDefault();
     if (isSubmitting) return;
 
+    setPendingFormData(formData);
+    setSubmitError('');
+
+    setActionModal({
+      type: 'confirmation',
+      variant: 'success',
+      icon: Check,
+      title: 'Kirim Permintaan Konsultasi?',
+      message: 'Apakah kamu yakin ingin mengirim permintaan konsultasi ini?',
+      confirmText: 'Konfirmasi',
+    });
+  };
+
+  const handleConfirmSubmit = async () => {
+    if (!pendingFormData || isSubmitting) return;
+
     try {
       setIsSubmitting(true);
+      setSubmitError('');
 
       const res = await apiClient.post('/pengajuan-layanan', {
-        keterangan: buildKeterangan(formData),
+        keterangan: buildKeterangan(pendingFormData),
         jasa_items: [
           {
             id_jasa: Number(id),
@@ -151,16 +232,60 @@ export default function JasaConsultation() {
         ],
       });
 
-      alert(res.data?.message || 'Permintaan konsultasi berhasil dikirim!');
-      navigate(ROUTES.MY_ORDERS);
+      setActionModal({
+        type: 'feedback',
+        variant: 'success',
+        icon: Check,
+        title: 'Permintaan Konsultasi Berhasil Dikirim!',
+        message:
+          res.data?.message ||
+          'Permintaan konsultasi berhasil dikirim dan sedang menunggu tindak lanjut tim kami.',
+        confirmText: 'Kembali',
+      });
+
+      setPendingFormData(null);
     } catch (err) {
       console.error(
         'Gagal kirim konsultasi:',
         err.response?.data || err.message
       );
-      alert(getErrorMessage(err));
+
+      setSubmitError(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleActionModalConfirm = async () => {
+    if (actionModal?.type === 'feedback') {
+      if (isAdmin) {
+        navigate(-1);
+      } else {
+        navigate(ROUTES.MY_ORDERS, { replace: true });
+      }
+      return;
+    }
+
+    if (actionModal?.statusBaru) {
+      await handleConfirmVerify();
+      return;
+    }
+
+    await handleConfirmSubmit();
+  };
+
+  const handleActionModalClose = () => {
+    if (isSubmitting || isVerifying) return;
+
+    const modal = actionModal;
+    setActionModal(null);
+
+    if (modal?.type === 'feedback') {
+      if (isAdmin) {
+        navigate(-1);
+      } else {
+        navigate(ROUTES.MY_ORDERS, { replace: true });
+      }
     }
   };
 
@@ -172,82 +297,119 @@ export default function JasaConsultation() {
         variant="red"
         type="button"
         disabled={isVerifying}
-        onClick={() => (showReject ? handleVerify('Ditolak') : setShowReject(true))}
+        onClick={() => {
+          if (showReject) {
+            handleOpenVerifyModal('Ditolak');
+          } else {
+            setVerifyError('');
+            setShowReject(true);
+          }
+        }}
       >
         <X size={16} /> {showReject ? 'Kirim Penolakan' : 'Tolak'}
       </Button>
+
       <Button
         variant="yellowDarkText"
         type="button"
         disabled={isVerifying}
-        onClick={() => handleVerify('Disetujui')}
+        onClick={() => handleOpenVerifyModal('Disetujui')}
       >
-        <Check size={16} /> {isVerifying ? 'Menyimpan...' : 'Setujui'}
+        <Check size={16} /> Setujui
       </Button>
     </div>
   ) : null;
 
   return (
-    <div className={styles.pageWrapper}>
-      <Link to="#" onClick={handleBack} className={styles.backLink}>
-        <ArrowLeft size={14} /> Kembali ke detail layanan
-      </Link>
+    <>
+      <div className={styles.pageWrapper}>
+        <Link to="#" onClick={handleBack} className={styles.backLink}>
+          <ArrowLeft size={14} /> Kembali ke detail layanan
+        </Link>
 
-      <div className={styles.pageHeader}>
-        <h1>{existingOrderId ? 'Detail Pengajuan Konsultasi' : 'Ajukan Konsultasi'}</h1>
-        <p>
-          {existingOrderId
-            ? 'Data yang diisi customer pada pengajuan ini.'
-            : 'Isi formulir berikut. Tim kami akan menghubungi Anda dalam 1×24 jam kerja.'}
-        </p>
-      </div>
+        <div className={styles.pageHeader}>
+          <h1>{existingOrderId ? 'Detail Pengajuan Konsultasi' : 'Ajukan Konsultasi'}</h1>
+          <p>
+            {existingOrderId
+              ? 'Data yang diisi customer pada pengajuan ini.'
+              : 'Isi formulir berikut. Tim kami akan menghubungi Anda dalam 1×24 jam kerja.'}
+          </p>
+        </div>
 
-      <div className={styles.gridContainer}>
-        <div className={styles.leftFormArea}>
-          {existingOrderId && loadingPengajuan ? (
-            <p>Memuat pengajuan...</p>
-          ) : existingOrderId && !pengajuan ? (
-            <p>Pengajuan tidak ditemukan.</p>
-          ) : (
-            <>
-              {pengajuan && (
-                <p>
-                  <strong>{pengajuan.nomor_booking}</strong> · Status: {pengajuan.status_pengajuan}
-                </p>
-              )}
+        <div className={styles.gridContainer}>
+          <div className={styles.leftFormArea}>
+            {existingOrderId && loadingPengajuan ? (
+              <p>Memuat pengajuan...</p>
+            ) : existingOrderId && !pengajuan ? (
+              <p>Pengajuan tidak ditemukan.</p>
+            ) : (
+              <>
+                {pengajuan && (
+                  <p>
+                    <strong>{pengajuan.nomor_booking}</strong> · Status: {pengajuan.status_pengajuan}
+                  </p>
+                )}
 
-              {pengajuan?.status_pengajuan === 'Ditolak' && pengajuan.catatan_verifikasi && (
-                <Alert type="error">Alasan penolakan: {pengajuan.catatan_verifikasi}</Alert>
-              )}
+                {pengajuan?.status_pengajuan === 'Ditolak' && pengajuan.catatan_verifikasi && (
+                  <Alert type="error" className={styles.rejectReason}>Alasan penolakan: {pengajuan.catatan_verifikasi}</Alert>
+                )}
 
-              <JasaConsultationForm
-                jasaId={id}
-                onBack={handleBack}
-                onSubmit={handleSubmit}
-                status={status}
-                onFinishOrder={() => setStatus('finished')}
-                isAdmin={isAdmin}
-                readOnly={Boolean(existingOrderId)}
-                initialData={existingOrderId ? toInitialData(pengajuan.keterangan) : null}
-                adminActions={adminActions}
-              />
-
-              {canVerify && showReject && (
-                <textarea
-                  rows={3}
-                  placeholder="Alasan penolakan"
-                  value={rejectNote}
-                  onChange={(e) => setRejectNote(e.target.value)}
-                  style={{ width: '100%', marginTop: '1rem' }}
+                <JasaConsultationForm
+                  jasaId={id}
+                  onBack={handleBack}
+                  onSubmit={handleSubmit}
+                  status={status}
+                  onFinishOrder={() => setStatus('finished')}
+                  isAdmin={isAdmin}
+                  readOnly={Boolean(existingOrderId)}
+                  initialData={existingOrderId ? toInitialData(pengajuan.keterangan) : null}
+                  adminActions={adminActions}
                 />
-              )}
-            </>
-          )}
-        </div>
-        <div className={styles.rightSummaryArea}>
-          <JasaConsultationSummary jasa={jasa} loading={loading} />
+
+                {submitError && (
+                  <Alert type="error">
+                    {submitError}
+                  </Alert>
+                )}
+
+                {verifyError && (
+                  <Alert type="error">
+                    {verifyError}
+                  </Alert>
+                )}
+
+                {canVerify && showReject && (
+                  <Textarea
+                    rows={3}
+                    className={styles.inputWrapper}
+                    placeholder="Alasan penolakan"
+                    value={rejectNote}
+                    onChange={(e) => setRejectNote(e.target.value)}
+                    style={{ width: '100%', marginTop: '1rem' }}
+                  />
+                )}
+              </>
+            )}
+          </div>
+          <div className={styles.rightSummaryArea}>
+            <JasaConsultationSummary jasa={jasa} loading={loading} />
+          </div>
         </div>
       </div>
-    </div>
+
+      <ActionModal
+        open={!!actionModal}
+        type={actionModal?.type}
+        variant={actionModal?.variant}
+        icon={actionModal?.icon}
+        title={actionModal?.title}
+        message={actionModal?.message}
+        confirmText={actionModal?.confirmText}
+        cancelText="Batal"
+        onConfirm={handleActionModalConfirm}
+        onClose={handleActionModalClose}
+        isLoading={isSubmitting || isVerifying}
+      />
+    </>
   );
 }
