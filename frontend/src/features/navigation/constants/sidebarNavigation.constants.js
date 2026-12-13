@@ -198,12 +198,6 @@ export const SIDEBAR_NAVIGATION = {
       requiredPermission: 'PROD_UNG_VERIFY',
     },
     {
-      label: 'Riwayat Verifikasi Katalog',
-      path: ROUTES.CATALOG_VERIFICATION_HISTORY,
-      Icon: History,
-      requiredPermission: 'PROD_UNG_VERIFY',
-    },
-    {
       label: 'Master Data',
       path: ROUTES.MASTER_DATA,
       Icon: Table2,

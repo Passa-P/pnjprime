@@ -92,7 +92,7 @@ const firstImage = (item, placeholder) =>
 
 // Badge kecil: jurusan + status kalau belum disetujui
 const unitLabel = (item) => {
-  const unit = item.user?.jurusan || 'PNJ';
+  const unit = item.asal_unit || item.user?.jurusan || 'PNJ';
   const status = STATUS_LABEL[item.status_verifikasi];
   return status ? `${unit} · ${status}` : unit;
 };
@@ -334,7 +334,7 @@ export default function CatalogManagement() {
         const matchesStatus = matchesProdukStatus(original, filters.status);
 
         const matchesDepartment = matchesJurusan(
-          original.user?.jurusan,
+          original.asal_unit || original.user?.jurusan,
           filters.jurusan
         );
 
@@ -372,7 +372,7 @@ export default function CatalogManagement() {
             : serviceType.includes('pengujian'));
 
         const matchesDepartment = matchesJurusan(
-          original.user?.jurusan,
+          original.asal_unit || original.user?.jurusan,
           filters.jurusan
         );
 

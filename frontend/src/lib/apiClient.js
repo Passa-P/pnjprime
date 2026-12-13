@@ -11,6 +11,9 @@ const apiClient = axios.create({
 // Request interceptor — tambahkan Bearer token jika ada
 apiClient.interceptors.request.use(
   (config) => {
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+      config.headers.setContentType(undefined); // browser isi multipart + boundary
+    }
     const token = localStorage.getItem('auth_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
