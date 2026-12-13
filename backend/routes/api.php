@@ -17,11 +17,13 @@ use App\Http\Controllers\Api\RuanganController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\KatalogController;
 use App\Http\Controllers\Api\WilayahController;
+use App\Http\Controllers\Api\UlasanController;
 use Illuminate\Support\Facades\Route;
 use App\Models\MetodePengiriman;
 use App\Models\MetodePembayaran;
 use App\Models\User;
 use App\Models\Produk;
+
 
 // =========================================================================
 // MASTER DATA
@@ -190,6 +192,8 @@ Route::middleware('auth:sanctum')->prefix('pengajuan-layanan')->group(function (
     Route::get('/{id}/dokumen/{jenis}', [PengajuanLayananController::class, 'unduhDokumen']);
     Route::patch('/{id}/batal', [PengajuanLayananController::class, 'batal']);
     Route::patch('/{id}/selesai', [PengajuanLayananController::class, 'selesai']);
+    Route::post('/{id}/ulasan', [UlasanController::class, 'store'])->whereNumber('id');
+    Route::get('/{id}/ulasan', [UlasanController::class, 'show'])->whereNumber('id');
 });
 
 Route::middleware('auth:sanctum')->prefix('pemesan')->group(function () {

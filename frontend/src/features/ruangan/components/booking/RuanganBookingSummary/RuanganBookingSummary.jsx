@@ -16,6 +16,8 @@ export default function RuanganBookingSummary({
   bookingStatus = 'review',
   isAdmin = false,
   onSubmitRating,
+  sudahMengulas = false,
+  ulasan = null,
   onFinishOrder,
   isPaid = false,
   onBack,
@@ -151,18 +153,26 @@ export default function RuanganBookingSummary({
           <>
             <hr className={styles.divider} />
 
-            <div className={styles.ratingRow}>
-              <span>Nilai ruangan ini</span>
-              <RatingStars
-                value={rating}
-                onChange={setRating}
-                size={36}
-                readOnly={false}
-              />
-            </div>
+            {sudahMengulas ? (
+              <div>
+                <p>Terima kasih, ulasan Anda sudah terkirim.</p>
+                {ulasan && <RatingStars value={Number(ulasan.rating)} size={28} readOnly />}
+                {ulasan?.komentar && <p>“{ulasan.komentar}”</p>}
+              </div>
+            ) : (
+              <div className={styles.ratingRow}>
+                <span>Nilai ruangan ini</span>
+                <RatingStars
+                  value={rating}
+                  onChange={setRating}
+                  size={36}
+                  readOnly={false}
+                />
+              </div>
+            )}
 
             <div>
-              {rating > 0 && (
+              {!sudahMengulas && rating > 0 && (
                 <>
                   <Textarea
                     className={styles.ratingTextarea}

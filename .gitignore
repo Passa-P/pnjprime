@@ -51,3 +51,4 @@ npm-debug.log*
 backend/wilayah.sql
 backend/convert_wilayah.php
 cloudflared.exe.exe
+*.dump

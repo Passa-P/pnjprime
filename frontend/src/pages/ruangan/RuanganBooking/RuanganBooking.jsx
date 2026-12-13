@@ -70,6 +70,23 @@ export default function RuanganBooking() {
   const isDirektur = location.state?.isDirektur ?? false;
   const existingOrderId = location.state?.orderId;
 
+
+  const [sudahMengulas, setSudahMengulas] = useState(false);
+  const [ulasanTerkirim, setUlasanTerkirim] = useState(null);
+
+  useEffect(() => {
+    if (!existingOrderId) return;
+    apiClient
+      .get(`/pengajuan-layanan/${existingOrderId}/ulasan`)
+      .then((res) => {
+        if (res.data?.data) {
+          setUlasanTerkirim(res.data.data);
+          setSudahMengulas(true);
+        }
+      })
+      .catch(() => {});
+  }, [existingOrderId]);
+
   const [ruangan, setRuangan] = useState(null);
   const [pemesan, setPemesan] = useState({ nama: '', email: '' });
   const [savedDocuments, setSavedDocuments] = useState({});
@@ -425,6 +442,22 @@ export default function RuanganBooking() {
     }
   };
 
+  const handleSubmitRating = async ({ rating, review }) => {
+    if (!existingOrderId) return;
+    try {
+      const res = await apiClient.post(`/pengajuan-layanan/${existingOrderId}/ulasan`, {
+        rating,
+        komentar: review?.trim() || null,
+      });
+      setUlasanTerkirim(
+        res.data?.data || { rating, komentar: review?.trim() || null }
+      );
+      setSudahMengulas(true);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Gagal mengirim ulasan.');
+    }
+  };
+
   return (
     <div className={styles.pageWrapper}>
       {bookingStatus === 'cancelled' && (
@@ -505,6 +538,9 @@ export default function RuanganBooking() {
             showAddons={currentStep >= 3 || isAdmin}
             bookingStatus={bookingStatus}
             onFinishOrder={handleFinishOrder}
+            onSubmitRating={handleSubmitRating}
+            sudahMengulas={sudahMengulas}
+            ulasan={ulasanTerkirim}
             isPaid={formData.paymentStatus === 'Lunas'}
             isAdmin={isAdmin}
             onBack={() => navigate(-1)}
