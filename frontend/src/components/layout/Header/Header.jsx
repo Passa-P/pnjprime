@@ -169,15 +169,9 @@ export default function Header() {
 
           {/* Search Bar */}
           <div className={styles.searchWrapper}>
-            <Search
-              className={styles.searchIcon}
-              size={16}
-              color="#62748E"
-              strokeWidth={2}
-            />
             <button
               type="button"
-              className={styles.searchWrapper}
+              className={styles.searchButton}
               onClick={() => setIsSearchOpen(true)}
             >
               <Search
@@ -215,7 +209,9 @@ export default function Header() {
                   <span className={styles.avatar}>
                     {user.avatar ? (
                       <img
-                        src={getMediaUrl({ url_file: user.avatar }) || user.avatar}
+                        src={
+                          getMediaUrl({ url_file: user.avatar }) || user.avatar
+                        }
                         alt={user.name ?? 'Foto profil'}
                         className={styles.avatarPhoto}
                       />

@@ -1,5 +1,7 @@
 .container {
-  width: min(100%, 400px);
+  width: 100%;
+  max-width: 400px;
+  padding-inline: clamp(12px, 4vw, 24px);
   display: flex;
   flex-direction: column;
   gap: 24px;

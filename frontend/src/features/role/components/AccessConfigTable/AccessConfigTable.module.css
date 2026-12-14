@@ -65,6 +65,8 @@
 
 .table th {
   position: sticky;
+  top: 0;
+  z-index: 3;
   background-color: var(--color-white);
   color: var(--color-subtitle);
   font-size: 13px;
@@ -78,6 +80,28 @@
   min-width: 130px;
 }
 
+/* Sticky kolom Modul & Fitur */
+.table th.moduleCol,
+.table td.featureNameCell {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background-color: var(--color-white);
+}
+
+/* Header kolom pertama */
+.table th.moduleCol {
+  z-index: 4;
+  background-color: var(--color-white);
+  text-align: left;
+}
+
+/* Pastikan isi kolom pertama tidak transparan */
+.table td.featureNameCell {
+  background-color: var(--color-white);
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+}
+
 .table th.moduleCol {
   text-align: left;
   padding-left: 24px;
@@ -89,12 +113,28 @@
   background-color: #2cb5a8;
 }
 
+.categoryRow {
+  background-color: #2cb5a8;
+}
+
 .categoryTitle {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 280px;
+  min-width: 280px;
+  box-sizing: border-box;
   color: var(--color-white);
+  background-color: #2cb5a8;
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
   font-size: 13px;
   font-weight: 600;
   padding: 10px 24px;
   letter-spacing: 0.5px;
+}
+
+.categoryFill {
+  background-color: #2cb5a8;
 }
 
 .featureRow td {
@@ -300,6 +340,8 @@
   }
 
   .categoryTitle {
+    width: 240px;
+    min-width: 240px;
     padding: 10px 16px;
     font-size: 12px;
   }

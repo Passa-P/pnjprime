@@ -20,7 +20,6 @@ import ProfilePopover from './ProfilePopover';
 import styles from './PortalHeader.module.css';
 import getMediaUrl from '@/utils/getMediaUrl';
 
-
 export default function PortalHeader({ isMobileMenuOpen, onToggleMobileMenu }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -243,6 +242,11 @@ export default function PortalHeader({ isMobileMenuOpen, onToggleMobileMenu }) {
             className={styles.profileButton}
             aria-label="Profil pengguna"
             aria-expanded={activePopover === 'profile'}
+            onClick={() =>
+              setActivePopover((prev) =>
+                prev === 'profile' ? null : 'profile'
+              )
+            }
           >
             <span className={styles.avatar}>
               {user?.avatar ? (
