@@ -202,7 +202,7 @@ class KatalogController extends Controller
 
         $hasil = [];
         foreach ($rows as $r) {
-            if ((int) $r->total >= max($kapasitas, 1)) {
+            if ((int) $r->total >= 1) {
                 $hasil[Carbon::parse($r->tgl)->toDateString()] = 'booked';
             }
         }

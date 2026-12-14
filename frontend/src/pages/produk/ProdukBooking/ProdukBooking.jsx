@@ -321,6 +321,7 @@ export default function ProdukBooking() {
   const produkBookingData = {
     name: produk.name, type: produk.category || produk.type,
     price: produk.price, image: produk.gallery?.[0] || produk.image,
+    availabilityData: produk.availabilityData ?? {},
   };
 
   const detail = existingBooking?.detail_produks?.[0];

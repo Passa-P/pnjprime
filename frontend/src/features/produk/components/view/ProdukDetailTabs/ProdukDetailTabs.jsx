@@ -73,7 +73,7 @@ export default function ProdukDetailTabs({
         {/* Ketersediaan */}
         {activeTab === 'availability' && layananType === 'produkBooking' && (
           <div className={styles.availabilityContent}>
-            <Calendar mode="view" availabilityData={availabilityData} />
+            <Calendar mode="view" availabilityData={availabilityData} subtitle="Ketersediaan produk pada bulan ini" />
           </div>
         )}
 
