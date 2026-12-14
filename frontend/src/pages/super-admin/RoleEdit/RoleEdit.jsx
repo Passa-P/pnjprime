@@ -102,8 +102,8 @@ export default function RoleEdit() {
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e, goToAccess = false) => {
+    e?.preventDefault();
     setError('');
 
     if (!formData.roleName.trim()) {
@@ -116,7 +116,10 @@ export default function RoleEdit() {
       await updateRoleApi(id, {
         nama_role: formData.roleName.trim(),
       });
-      navigate(ROUTES.ROLE_MANAGEMENT);
+      navigate(
+        ROUTES.ROLE_MANAGEMENT,
+        goToAccess ? { state: { scrollToAccess: true } } : undefined
+      );
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal memperbarui role.');
     } finally {
@@ -191,11 +194,7 @@ export default function RoleEdit() {
       >
         <RolePermissionSummaryCard
           summaryData={calculateSummary()}
-          onConfigureAccess={() =>
-            navigate(ROUTES.ROLE_MANAGEMENT, {
-              state: { scrollToConfig: true },
-            })
-          }
+          onConfigureAccess={() => handleSubmit(null, true)}
         />
       </div>
     </form>

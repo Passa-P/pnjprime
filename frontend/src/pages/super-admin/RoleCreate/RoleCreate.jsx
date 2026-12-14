@@ -89,8 +89,8 @@ export default function RoleCreate() {
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e, goToAccess = false) => {
+    e?.preventDefault();
     setError('');
 
     if (!formData.roleName.trim()) {
@@ -107,7 +107,10 @@ export default function RoleCreate() {
       };
 
       await createRoleApi(payload);
-      navigate(ROUTES.ROLE_MANAGEMENT);
+      navigate(
+        ROUTES.ROLE_MANAGEMENT,
+        goToAccess ? { state: { scrollToAccess: true } } : undefined
+      );
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menambahkan role baru.');
     } finally {
@@ -177,11 +180,7 @@ export default function RoleCreate() {
       >
         <RolePermissionSummaryCard
           summaryData={calculateSummary()}
-          onConfigureAccess={() =>
-            navigate(ROUTES.ROLE_MANAGEMENT, {
-              state: { scrollToAccess: true },
-            })
-          }
+          onConfigureAccess={() => handleSubmit(null, true)}
         />
       </div>
     </form>
