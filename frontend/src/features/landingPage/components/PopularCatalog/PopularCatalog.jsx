@@ -23,6 +23,7 @@ const formatRupiah = (angka) =>
 const mapProduk = (p) => ({
   id: p.id,
   layananType: p.tipe_transaksi === 'sewa' ? 'produkBooking' : 'produkOrder',
+  offeringsType: p.tipe_transaksi === 'sewa' ? 'productBooking' : 'productOrder',
   type: p.jenis_produk,
   department: p.department,
   name: p.nama_produk,
@@ -69,7 +70,7 @@ export default function PopularCatalog() {
 
     // Ambil item paling sering dipesan dari database
     Promise.all([
-      getJson(`/katalog/produk?per_page=${JUMLAH_TAMPIL}`, controller.signal),
+      getJson(`/katalog/produk?per_page=${JUMLAH_TAMPIL}&tipe=semua`, controller.signal),
       getJson(`/katalog/ruangan?per_page=${JUMLAH_TAMPIL}`, controller.signal),
     ])
       .then(([resProduk, resRuangan]) => {

@@ -36,18 +36,6 @@ export default function RuanganDetailTabs({
 
             <p>{description.text}</p>
 
-            {description.features && (
-              <>
-                <p className={styles.featureTitle}>Fitur Utama:</p>
-
-                <ul>
-                  {description.features.map((item, index) => (
-                    <li key={index}>{item}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-
             {facilities.length > 0 && (
               <>
                 <p className={styles.featureTitle}>Fasilitas & Add-on:</p>

@@ -18,10 +18,10 @@ export default function ProdukDetailTabs({
 
   const TAB_ITEMS = [
     { id: 'description', label: 'Deskripsi' },
-    {
-      id: layananType === 'produkBooking' ? 'availability' : 'specification',
-      label: layananType === 'produkBooking' ? 'Ketersediaan' : 'Spesifikasi',
-    },
+    { id: 'specification', label: 'Spesifikasi' },
+    ...(layananType === 'produkBooking'
+      ? [{ id: 'availability', label: 'Ketersediaan' }]
+      : []),
     { id: 'reviews', label: 'Ulasan' },
   ];
 
@@ -37,24 +37,16 @@ export default function ProdukDetailTabs({
 
             <p>{description.text}</p>
 
-            {description.features && (
-              <>
-                <p className={styles.featureTitlef}>Fitur Utama:</p>
-
-                <ul>
-                  {description.features.map((item, index) => (
-                    <li key={index}>{item}</li>
-                  ))}
-                </ul>
-              </>
-            )}
           </div>
         )}
 
         {/* Spesifikasi */}
-        {activeTab === 'specification' && layananType === 'produkOrder' && (
+        {activeTab === 'specification' && (
           <div>
-            {specification.map((group, groupIndex) => (
+            {(!specification || specification.length === 0) && (
+              <p>Spesifikasi belum tersedia.</p>
+            )}
+            {(specification || []).map((group, groupIndex) => (
               <div key={groupIndex} className={styles.specGroup}>
                 <p className={styles.specTitle}>{group.title}</p>
 

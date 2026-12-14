@@ -13,7 +13,7 @@ export async function getProductsApi(params = {}) {
   const { data } = await apiClient.get('/katalog/produk', {
     params: {
       ...params,
-      per_page: 12,
+      per_page: 50,
       urut: 'terbaru',
     },
   });

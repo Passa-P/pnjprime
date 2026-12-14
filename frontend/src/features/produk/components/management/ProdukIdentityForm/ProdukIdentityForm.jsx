@@ -149,7 +149,7 @@ export default function ProdukIdentityForm({
             setProdukForm({ ...produkForm, name: e.target.value })
           }
         />
-        <Input
+        {/* <Input
           label="Kode SKU produk"
           labelAction={
             !isEdit && !isView ? (
@@ -162,7 +162,7 @@ export default function ProdukIdentityForm({
           onChange={(e) =>
             setProdukForm({ ...produkForm, sku: e.target.value })
           }
-        />
+        /> */}
       </div>
 
       {/* 3. Jenis Produk & Jurusan/Unit (Jurusan/Unit khusus Admin RTPU) */}
@@ -196,8 +196,9 @@ export default function ProdukIdentityForm({
         <div className={styles.twoColumnRow}>
           <Dropdown
             label="Status Produk"
-            value={produkForm.status || statusList[0]?.value || ''}
+            value={produkForm.status || ''}
             options={statusList}
+            placeholder="Pilih Status Produk"
             variant={variant}
             disabled={isView}
             onChange={(val) => setProdukForm({ ...produkForm, status: val })}

@@ -212,6 +212,30 @@ export default function CatalogSubmission() {
       return;
     }
 
+    if (layananType === 'produk') {
+      if (produkForm.category === 'featured' && !produkForm.status) {
+        setError('Status produk wajib dipilih.');
+        return;
+      }
+
+      const hasPhoto = images.some((m) => m.type !== 'video' && m.file);
+      if (!hasPhoto) {
+        setError('Foto produk wajib diunggah minimal satu.');
+        return;
+      }
+
+      if (!isCustomProduk) {
+        if (String(produkForm.stock ?? '').trim() === '') {
+          setError('Jumlah stok wajib diisi.');
+          return;
+        }
+        if (String(produkForm.alertStock ?? '').trim() === '') {
+          setError('Batas alarm minim stok wajib diisi.');
+          return;
+        }
+      }
+    }
+
     setError('');
 
     const itemName =
