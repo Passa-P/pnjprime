@@ -1,23 +1,26 @@
 .card {
+  width: 100%;
+  min-width: 0;
   background-color: transparent;
   border-radius: 20px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  box-sizing: border-box;
 }
 
 .title {
   font-size: 20px;
   font-weight: 600;
-  margin: 0;
+  margin: 0 0 8px;
   font-family: var(--font-sf);
-  margin-bottom: 8px;
 }
 
 .documentList {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .docItem {
@@ -27,41 +30,49 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   background-color: var(--color-white);
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .docLeft {
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
+  flex: 1;
 }
 
 .iconBox {
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
   border-radius: 8px;
   background-color: #eff6ff;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 
 .docInfo {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .docName {
   font-size: 14px;
   font-weight: 700;
   color: var(--color-title);
+  overflow-wrap: anywhere;
 }
 
 .docNumber {
   font-size: 13px;
   color: var(--color-subtitle);
+  overflow-wrap: anywhere;
 }
 
 .fileStatus {
@@ -73,6 +84,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  flex-shrink: 0;
 }
 
 .badgeSuccess {
@@ -84,6 +96,7 @@
   font-weight: 600;
   color: var(--color-blue);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .downloadLink:hover {
@@ -103,4 +116,110 @@
   font-size: 14px;
   text-align: center;
   background-color: var(--color-white);
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+  .docItem {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .docLeft {
+    gap: 12px;
+  }
+
+  .docRight {
+    gap: 12px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .card {
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .documentList {
+    gap: 12px;
+  }
+
+  .docItem {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .docLeft {
+    gap: 12px;
+  }
+
+  .iconBox {
+    width: 36px;
+    height: 36px;
+  }
+
+  .docName {
+    font-size: 13px;
+  }
+
+  .docNumber {
+    font-size: 12px;
+  }
+
+  .fileStatus {
+    font-size: 11px;
+  }
+
+  .docRight {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding-left: 48px;
+  }
+
+  .badgeSuccess {
+    padding: 3px 10px;
+    font-size: 11px;
+  }
+
+  .downloadLink {
+    font-size: 13px;
+  }
+
+  .emptyState {
+    min-height: 120px;
+    padding: 16px;
+    font-size: 13px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 360px) {
+  .docItem {
+    padding: 12px;
+  }
+
+  .docLeft {
+    gap: 10px;
+  }
+
+  .iconBox {
+    width: 32px;
+    height: 32px;
+  }
+
+  .docRight {
+    padding-left: 42px;
+    gap: 10px;
+  }
 }

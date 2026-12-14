@@ -1,12 +1,17 @@
 .pageWrapper {
+  width: 100%;
   max-width: 1280px;
-  margin-top: 40px;
+  margin: 40px auto 0;
   padding: 48px 60px;
+  box-sizing: border-box;
 }
 
 .breadcrumb {
+  width: 100%;
   max-width: 1280px;
-  margin: 60px auto 0px;
+  margin: 60px auto 0;
+  padding-inline: 60px;
+  box-sizing: border-box;
 
   display: flex;
   align-items: center;
@@ -17,14 +22,20 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0;
+  padding: 8px 10px;
   border: none;
+  border-radius: 8px;
   background: transparent;
   color: var(--color-title);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+.backButton:hover {
+  background: var(--color-primary-light);
 }
 
 .backButton svg {
@@ -53,7 +64,7 @@
 
 .detailGrid {
   display: grid;
-  grid-template-columns: 1fr 400px;
+  grid-template-columns: minmax(0, 1fr) 400px;
   gap: 28px;
   width: 100%;
 }
@@ -62,11 +73,13 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-width: 0;
 }
 
 .rightColumn {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .descriptionSection {
@@ -84,7 +97,7 @@
 }
 
 .sectionHeading {
-  margin: 8px 0 0 0;
+  margin: 8px 0 0;
 }
 
 .descriptionText {
@@ -100,8 +113,85 @@
   text-align: justify;
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1200px) {
+  .pageWrapper {
+    padding-inline: 32px;
+  }
+
+  .breadcrumb {
+    padding-inline: 32px;
+  }
+
   .detailGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 992px) {
+  .pageWrapper {
+    padding: 32px 24px;
+  }
+
+  .breadcrumb {
+    margin-top: 32px;
+    padding-inline: 24px;
+  }
+
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .pageWrapper {
+    margin-top: 16px;
+    padding: 16px;
+  }
+
+  .breadcrumb {
+    margin-top: 24px;
+    padding-inline: 16px;
+    gap: 6px;
+  }
+
+  .backButton {
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  .breadcrumbSeparator,
+  .breadcrumbCurrent {
+    font-size: 12px;
+  }
+
+  .detailGrid {
+    gap: 20px;
+  }
+
+  .leftColumn {
+    gap: 16px;
+  }
+
+  .jasaTitle {
+    font-size: 22px;
+  }
+
+  .descriptionText p {
+    text-align: left;
+  }
+}
+
+@media (max-width: 360px) {
+  .pageWrapper {
+    padding-inline: 12px;
+  }
+
+  .breadcrumb {
+    padding-inline: 12px;
+  }
+
+  .jasaTitle {
+    font-size: 20px;
   }
 }

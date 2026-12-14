@@ -1,10 +1,11 @@
 .pageWrapper {
   width: 100%;
   max-width: 1280px;
-  margin: 40px auto 0 auto;
+  margin: 40px auto 0;
+  padding: 0 60px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: center;
 }
 
 .backLink {
@@ -12,17 +13,23 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 8px 10px;
+  margin: 0 0 24px -10px;
+  border-radius: 8px;
   font-size: 16px;
   font-weight: 500;
   font-family: var(--font-sf);
   letter-spacing: 0.1px;
   color: var(--color-subtitle);
   text-decoration: none;
-  margin-bottom: 24px;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .backLink:hover {
   color: var(--color-secondary-dark);
+  background-color: var(--color-primary-light);
 }
 
 .inputWrapper {
@@ -48,37 +55,54 @@
 .pageHeader p {
   font-size: 14px;
   color: var(--color-body);
-  margin: 0 0 28px 0;
+  margin: 0 0 28px;
 }
 
 .gridContainer {
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: minmax(0, 1fr) 380px;
   gap: 24px;
   width: 100%;
 }
 
+.leftFormArea,
+.rightSummaryArea {
+  min-width: 0;
+}
+
 /* Tablet */
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
   .pageWrapper {
-    padding: 0 24px;
+    padding-inline: 32px;
   }
 
   .gridContainer {
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 360px;
     gap: 20px;
+  }
+}
+
+@media (max-width: 992px) {
+  .pageWrapper {
+    margin-top: 32px;
+    padding-inline: 24px;
+  }
+
+  .gridContainer {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* Mobile */
 @media (max-width: 640px) {
   .pageWrapper {
-    padding: 0 16px;
     margin-top: 24px;
+    padding-inline: 16px;
   }
 
   .backLink {
-    margin-bottom: 20px;
+    margin: 0 0 20px -8px;
+    padding: 8px;
     font-size: 14px;
   }
 
@@ -89,10 +113,16 @@
   .pageHeader p {
     font-size: 13px;
     margin-bottom: 20px;
+    line-height: 1.5;
   }
 
   .gridContainer {
-    grid-template-columns: 1fr;
     gap: 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  .pageWrapper {
+    padding-inline: 12px;
   }
 }
