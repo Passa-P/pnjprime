@@ -39,8 +39,14 @@ class KatalogController extends Controller
 
     public function produk(Request $request)
     {
+        $tipe = $request->query('tipe', 'jual');
+
         $query = Produk::query()
             ->where('status_verifikasi', self::DISETUJUI)
+            ->when(
+                in_array($tipe, ['jual', 'sewa'], true),
+                fn ($q) => $q->where('tipe_transaksi', $tipe)
+            )
             ->with(['medias', 'user.role'])
             ->withSum(['detailProduks as jumlah_pesanan' => fn ($q) => $q->whereHas('pengajuanLayanan', fn ($p) => $p->whereNotIn('status_pengajuan', ['Dibatalkan', 'Ditolak']))], 'jumlah');
 
@@ -52,9 +58,6 @@ class KatalogController extends Controller
         }
         if ($jenis = $request->query('jenis')) {
             $query->where('jenis_produk', $jenis);
-        }
-        if ($tipe = $request->query('tipe')) {
-            $query->where('tipe_transaksi', $tipe);
         }
         if ($request->filled('harga_min')) $query->where('harga_produk', '>=', $request->query('harga_min'));
         if ($request->filled('harga_max')) $query->where('harga_produk', '<=', $request->query('harga_max'));

@@ -17,7 +17,11 @@ import styles from './ProdukBookingCatalog.module.css';
 
 export default function ProdukBookingCatalog() {
   const navigate = useNavigate();
-  const { items: produk, loading, error } = useCatalogList(getProductsApi);
+  const {
+    items: produk,
+    loading,
+    error,
+  } = useCatalogList((params) => getProductsApi({ ...params, tipe: 'sewa' }));
 
   const [selectedFilters, setSelectedFilters] = useState([]);
   const [activeChip, setActiveChip] = useState('Rekomendasi');

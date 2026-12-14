@@ -17,6 +17,11 @@ export const ROLE_HOME = {
     label: 'Kelola Katalog',
   },
 
+  [ROLES.ADMIN_PENGELOLA]: {
+    route: ROUTES.CATALOG_MANAGEMENT,
+    label: 'Kelola Katalog',
+  },
+
   [ROLES.PIMPINAN_RTPU]: {
     route: ROUTES.CATALOG_SUBMISSION_LIST,
     label: 'Pengajuan Katalog',

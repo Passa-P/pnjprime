@@ -10,7 +10,14 @@ export async function getRoomsApi(params = {}) {
 }
 
 export async function getProductsApi(params = {}) {
-  const { data } = await apiClient.get('/katalog/produk', { params });
+  const { data } = await apiClient.get('/katalog/produk', {
+    params: {
+      ...params,
+      per_page: 12,
+      urut: 'terbaru',
+    },
+  });
+
   return data.data.map(mapProduct);
 }
 
