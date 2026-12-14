@@ -14,29 +14,29 @@
 
 .container {
   width: 100%;
-  padding: 12px 40px;
+  padding: 12px clamp(16px, 2.5vw, 40px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  box-sizing: border-box;
 }
 
-.logoWrapper,
-.logoLink {
+.logoWrapper {
+  flex-shrink: 0;
+}
+
+.nav {
   display: flex;
   align-items: center;
+  gap: clamp(16px, 2vw, 32px);
+  flex: 0 0 auto;
 }
 
 .logoImage {
   height: 36px;
   width: auto;
   object-fit: contain;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 32px;
 }
 
 .navLink {
@@ -53,12 +53,13 @@
   color: var(--color-secondary-dark);
 }
 
-.active::after {
+.active::after,
+.dropdownTrigger.dropdownActive::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -21px;
+  bottom: -22px;
   height: 4px;
   background-color: var(--color-secondary);
   border-radius: 3px 3px 0 0;
@@ -85,17 +86,6 @@
   align-items: center;
   gap: 6px;
   transition: color 0.2s ease;
-}
-
-.dropdownTrigger.dropdownActive::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -21px;
-  height: 4px;
-  background-color: var(--color-secondary);
-  border-radius: 3px 3px 0 0;
 }
 
 .dropdownTrigger:hover {
@@ -189,7 +179,17 @@
   position: relative;
   display: flex;
   align-items: center;
-  width: 350px;
+  flex: 1 1 350px;
+  min-width: 80px;
+  max-width: 350px;
+}
+
+.searchButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
   padding: 0;
   border: none;
   background: transparent;
@@ -200,6 +200,7 @@
 .searchInput {
   display: block;
   width: 100%;
+  min-width: 0;
   padding: 8px 12px 8px 36px;
   border: 1px solid var(--color-border);
   border-radius: 20px;
@@ -207,6 +208,17 @@
   color: var(--color-subtitle);
   font-family: var(--font-inter);
   font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  flex-shrink: 0;
+  color: #62748e;
+  pointer-events: none;
 }
 
 .mobileSearchWrapper {
@@ -226,17 +238,12 @@
   cursor: pointer;
 }
 
-.searchIcon {
-  position: absolute;
-  left: 12px;
-  color: #62748e;
-}
-
 /* Auth Section */
 .authWrapper {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: clamp(12px, 2vw, 32px);
+  flex: 0 0 auto;
 }
 
 .authLinks {
@@ -437,7 +444,7 @@
   }
 }
 
-@media (max-width: 1128px) {
+@media (max-width: 940px) {
   .header {
     display: none;
   }
@@ -455,12 +462,6 @@
 
   .logoImage {
     height: 28px;
-  }
-}
-
-@media (max-width: 1460px) {
-  .active::after {
-    bottom: -27px;
   }
 }
 

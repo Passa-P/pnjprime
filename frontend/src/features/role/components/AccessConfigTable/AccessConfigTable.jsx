@@ -106,12 +106,15 @@ export default function AccessConfigTable({
                     animationDelay: `${animationDelay + modIndex * 0.15}s`,
                   }}
                 >
+                  {/* Sticky Category Column */}
+                  <td className={styles.categoryTitle}>{mod.category}</td>
+
+                  {/* Background untuk sisa kolom role */}
                   <td
-                    colSpan={uniqueRoles.length + 1}
-                    className={styles.categoryTitle}
-                  >
-                    {mod.category}
-                  </td>
+                    colSpan={uniqueRoles.length}
+                    className={styles.categoryFill}
+                    aria-hidden="true"
+                  />
                 </tr>
 
                 {/* Feature Rows */}

@@ -3,13 +3,10 @@ import { Outlet } from 'react-router-dom';
 
 import styles from './HomeTransition.module.css';
 import SplashScreen from '@/features/splashScreen3/components/SplashScreen3';
-import useAuth from '@/features/auth/hooks/useAuth';
 
 const SPLASH_SESSION_KEY = 'pnjprime_splash_shown';
 
 function HomeTransition() {
-  const { isLoading } = useAuth();
-
   const [shouldShowSplash] = useState(
     () => sessionStorage.getItem(SPLASH_SESSION_KEY) !== 'true'
   );
@@ -36,13 +33,13 @@ function HomeTransition() {
 
     const animationTimer = setTimeout(() => {
       setIsAnimationComplete(true);
-    }, 4450);
+    }, 9000);
 
     return () => clearTimeout(animationTimer);
   }, [shouldShowSplash]);
 
   useEffect(() => {
-    if (!shouldShowSplash || !isAnimationComplete || isLoading) return;
+    if (!shouldShowSplash || !isAnimationComplete) return;
 
     setIsExiting(true);
     setIsLandingVisible(true);
@@ -53,7 +50,7 @@ function HomeTransition() {
     }, 1800);
 
     return () => clearTimeout(removeTimer);
-  }, [shouldShowSplash, isAnimationComplete, isLoading]);
+  }, [shouldShowSplash, isAnimationComplete]);
 
   return (
     <div
