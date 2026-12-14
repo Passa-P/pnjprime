@@ -115,6 +115,7 @@ export default function RoleEdit() {
     try {
       await updateRoleApi(id, {
         nama_role: formData.roleName.trim(),
+        deskripsi: formData.description?.trim() || null,
       });
       navigate(
         ROUTES.ROLE_MANAGEMENT,

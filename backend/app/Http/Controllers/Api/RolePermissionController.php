@@ -95,7 +95,7 @@ class RolePermissionController extends Controller
                     'roleCode'        => sprintf('ROLE-%03d', $r->id_role),
                     'roleName'        => $r->nama_role,
                     'nama_role'       => $r->nama_role,
-                    'description'     => $roleDescriptions[$r->nama_role] ?? 'Level akses pengguna sistem.',
+                    'description'     => $r->deskripsi ?: ($roleDescriptions[$r->nama_role] ?? 'Level akses pengguna sistem.'),
                     'userCount'       => $r->users_count,
                     'permissionCount' => $isSuperAdmin ? 'Full Access' : $permCount,
                     'status'          => 'active',
@@ -208,6 +208,7 @@ class RolePermissionController extends Controller
     {
         $validated = $request->validate([
             'nama_role'      => 'required|string|max:100|unique:role,nama_role',
+            'deskripsi'      => 'nullable|string|max:500',
             'source_role_id' => 'nullable|exists:role,id_role',
         ]);
 
@@ -216,6 +217,7 @@ class RolePermissionController extends Controller
 
             $role = Role::create([
                 'nama_role' => $validated['nama_role'],
+                'deskripsi' => $validated['deskripsi'] ?? null,
             ]);
 
             // Jika ada referensi role sumber, salin hak aksesnya
@@ -282,9 +284,13 @@ class RolePermissionController extends Controller
 
         $validated = $request->validate([
             'nama_role' => "required|string|max:100|unique:role,nama_role,{$id},id_role",
+            'deskripsi' => 'nullable|string|max:500',
         ]);
 
         $role->nama_role = $validated['nama_role'];
+        if (array_key_exists('deskripsi', $validated)) {
+            $role->deskripsi = $validated['deskripsi'];
+        }
         $role->save();
 
         return response()->json([

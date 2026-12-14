@@ -102,6 +102,7 @@ export default function RoleCreate() {
     try {
       const payload = {
         nama_role: formData.roleName.trim(),
+        deskripsi: formData.description?.trim() || null,
         source_role_id:
           formData.accessBasis === 'copy' ? formData.sourceRoleId : null,
       };

@@ -11,6 +11,7 @@ class Role extends Model
 
     protected $fillable = [
         'nama_role',
+        'deskripsi',
     ];
 
     // Relasi: Role memiliki banyak User
