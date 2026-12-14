@@ -52,9 +52,13 @@ export default function BookingStep1Form({
       bookingDate: (data) => {
         const required = validateRequired(data.bookingDate, 'Tanggal booking');
         if (required) return required;
-        return data.bookingDate < today
-          ? 'Tanggal booking tidak boleh di masa lalu'
-          : '';
+        if (data.bookingDate < today) {
+          return 'Tanggal booking tidak boleh di masa lalu';
+        }
+        if (ruangan.availabilityData?.[data.bookingDate]) {
+          return 'Tanggal ini sudah dipesan. Silakan pilih tanggal lain.';
+        }
+        return '';
       },
       startTime: (data) =>
         isFullDay ? '' : validateRequired(data.startTime, 'Jam mulai'),
@@ -80,7 +84,7 @@ export default function BookingStep1Form({
         return '';
       },
     };
-  }, [isFullDay, capacity]);
+  }, [isFullDay, capacity, ruangan.availabilityData]);
 
   const initialValues = {
     // Nama & email selalu dari akun yang login

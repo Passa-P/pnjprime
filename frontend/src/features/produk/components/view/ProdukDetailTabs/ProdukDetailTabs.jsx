@@ -73,7 +73,7 @@ export default function ProdukDetailTabs({
         {/* Ketersediaan */}
         {activeTab === 'availability' && layananType === 'produkBooking' && (
           <div className={styles.availabilityContent}>
-            <Calendar mode="view" availabilityData={availabilityData} />
+            <Calendar mode="view" availabilityData={availabilityData} subtitle="Ketersediaan produk pada bulan ini" />
           </div>
         )}
 
@@ -95,7 +95,7 @@ export default function ProdukDetailTabs({
                   </span>
                 </div>
 
-                <RatingStars value={reviewsStats.average} size={28} readOnly />
+                <RatingStars value={Number(reviewsStats.average)} size={28} readOnly />
               </div>
 
               <div className={styles.barsList}>
@@ -134,7 +134,7 @@ export default function ProdukDetailTabs({
                       <span className={styles.reviewDate}>{rev.date}</span>
                     </div>
 
-                    <RatingStars value={5} size={16} readOnly />
+                    <RatingStars value={Number(rev.rating)} size={16} readOnly />
                   </div>
 
                   <p className={styles.reviewText}>{rev.comment}</p>

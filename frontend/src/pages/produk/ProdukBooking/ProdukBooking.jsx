@@ -102,6 +102,37 @@ export default function ProdukBooking() {
     }
   };
 
+  const [sudahMengulas, setSudahMengulas] = useState(false);
+
+  const [ulasanTerkirim, setUlasanTerkirim] = useState(null);
+
+  useEffect(() => {
+    if (!existingOrderId) return;
+    apiClient
+      .get(`/pengajuan-layanan/${existingOrderId}/ulasan`)
+      .then((res) => {
+        if (res.data?.data) {
+          setUlasanTerkirim(res.data.data);
+          setSudahMengulas(true);
+        }
+      })
+      .catch(() => {});
+  }, [existingOrderId]);
+
+  const handleSubmitRating = async ({ rating, review }) => {
+    if (!existingOrderId) return;
+    try {
+      const res = await apiClient.post(`/pengajuan-layanan/${existingOrderId}/ulasan`, {
+        rating,
+        komentar: review?.trim() || null,
+      });
+      setUlasanTerkirim(res.data?.data || { rating, komentar: review?.trim() || null });
+      setSudahMengulas(true);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Gagal mengirim ulasan.');
+    }
+  };
+
   const { item: produk, loading } = useCatalogDetail(getProductDetailApi, id);
 
   useEffect(() => {
@@ -290,6 +321,7 @@ export default function ProdukBooking() {
   const produkBookingData = {
     name: produk.name, type: produk.category || produk.type,
     price: produk.price, image: produk.gallery?.[0] || produk.image,
+    availabilityData: produk.availabilityData ?? {},
   };
 
   const detail = existingBooking?.detail_produks?.[0];
@@ -373,6 +405,9 @@ export default function ProdukBooking() {
             showAddons={currentStep >= 3 || isAdmin}
             bookingStatus={bookingStatus}
             onFinishOrder={handleFinishOrder}
+            onSubmitRating={handleSubmitRating}
+            sudahMengulas={sudahMengulas}
+            ulasan={ulasanTerkirim}
             isPaid={existingBooking?.pembayaran?.status_verifikasi === 'Lunas'}
             isAdmin={isAdmin}
             onBack={() => navigate(-1)}

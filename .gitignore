@@ -53,3 +53,6 @@ backend/convert_wilayah.php
 
 # Performance Testing
 /performance-test/
+
+cloudflared.exe.exe
+*.dump

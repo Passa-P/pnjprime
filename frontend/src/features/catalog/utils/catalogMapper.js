@@ -130,6 +130,7 @@ export const mapRoomDetail = (room) => {
 
     videoLink: room.video_link ?? null,
     availabilityData: room.availability ?? {},
+    reviewsStats: room.reviewsStats ?? room.reviews_stats ?? undefined,
   };
 };
 

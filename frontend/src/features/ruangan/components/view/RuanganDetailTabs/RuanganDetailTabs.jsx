@@ -90,7 +90,7 @@ export default function RuanganDetailTabs({
                   </span>
                 </div>
 
-                <RatingStars value={reviewsStats.average} size={28} readOnly />
+                <RatingStars value={Number(reviewsStats.average)} size={28} readOnly />
               </div>
 
               <div className={styles.barsList}>
@@ -129,7 +129,7 @@ export default function RuanganDetailTabs({
                       <span className={styles.reviewDate}>{rev.date}</span>
                     </div>
 
-                    <RatingStars value={5} size={16} readOnly />
+                    <RatingStars value={Number(rev.rating)} size={16} readOnly />
                   </div>
 
                   <p className={styles.reviewText}>{rev.comment}</p>

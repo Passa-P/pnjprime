@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 
 import Input from '@/components/ui/Input/Input';
@@ -14,31 +14,6 @@ import { getMeApi } from '@/features/auth/services/authService';
 
 import styles from './BookingStep1Form.module.css';
 
-const validators = {
-  fullName: (data) => validateRequired(data.fullName, 'Nama pemesan'),
-  email: (data) => validateEmail(data.email),
-  bookingDate: (data) => {
-    const required = validateRequired(data.bookingDate, 'Tanggal mulai booking');
-    if (required) return required;
-
-    const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD (waktu lokal)
-    return data.bookingDate < today
-      ? 'Tanggal booking tidak boleh di masa lalu'
-      : '';
-  },
-  bookingTime: (data) => validateRequired(data.bookingTime, 'Waktu booking'),
-  returnTime: (data) => {
-
-    const required = validateRequired(data.returnTime, 'Waktu pengembalian barang');
-    if (required) return required;
-
-    if (data.bookingTime && data.returnTime <= data.bookingTime) {
-      return 'Waktu pengembalian harus setelah waktu booking';
-    }
-    return '';
-  },
-  purpose: (data) => validateRequired(data.purpose, 'Tujuan pemesanan'),
-};
 
 export default function BookingStep1Form({ produk, formData, onNext }) {
   
@@ -54,6 +29,40 @@ export default function BookingStep1Form({ produk, formData, onNext }) {
     marketingCode: formData.marketingCode || '',
     additionalRequests: formData.additionalRequests || '',
   };
+
+  const availabilityData = produk.availabilityData;
+
+  const validators = useMemo(
+    () => ({
+      fullName: (data) => validateRequired(data.fullName, 'Nama pemesan'),
+      email: (data) => validateEmail(data.email),
+      bookingDate: (data) => {
+        const required = validateRequired(data.bookingDate, 'Tanggal mulai booking');
+        if (required) return required;
+
+        const today = new Date().toLocaleDateString('en-CA');
+        if (data.bookingDate < today) {
+          return 'Tanggal booking tidak boleh di masa lalu';
+        }
+        if (availabilityData?.[data.bookingDate]) {
+          return 'Tanggal ini sudah penuh dipesan. Silakan pilih tanggal lain.';
+        }
+        return '';
+      },
+      bookingTime: (data) => validateRequired(data.bookingTime, 'Waktu booking'),
+      returnTime: (data) => {
+        const required = validateRequired(data.returnTime, 'Waktu pengembalian barang');
+        if (required) return required;
+
+        if (data.bookingTime && data.returnTime <= data.bookingTime) {
+          return 'Waktu pengembalian harus setelah waktu booking';
+        }
+        return '';
+      },
+      purpose: (data) => validateRequired(data.purpose, 'Tujuan pemesanan'),
+    }),
+    [availabilityData]
+  );
 
   const {
     formData: values,

@@ -116,7 +116,7 @@ export default function Invoice() {
   const sudahBayar = STATUS_LUNAS.includes(bayar.status_verifikasi);
   const sudahAcc = STATUS_ACC.includes(d.status_pengajuan);
   const isPaid = sudahBayar && sudahAcc;
-  const judul = isPaid ? 'Kuitansi' : 'Invoice';
+  const judul = isPaid ? 'Receipt' : 'Invoice';
 
   const unduhKontrak = async () => {
     try {
@@ -153,7 +153,7 @@ export default function Invoice() {
       <div className={styles.sheet}>
         <Corner className={styles.cornerTop} />
         <Corner className={styles.cornerBottom} />
-        {isPaid && <div className={styles.stamp}>LUNAS</div>}
+        {isPaid && <div className={styles.stamp}>PAID</div>}
         <header className={styles.header}>
           <img src={wordmark} alt="PNJ Prime - Politeknik Negeri Jakarta" className={styles.wordmark} />
           <div className={styles.badges}>

@@ -464,6 +464,38 @@ console.log('verify payment', { idPembayaran, idPengajuan, status });
     }
   };
 
+  const [sudahMengulas, setSudahMengulas] = useState(false);
+  const [ulasanTerkirim, setUlasanTerkirim] = useState(null);
+
+  useEffect(() => {
+    if (!idPengajuan) return;
+    apiClient
+      .get(`/pengajuan-layanan/${idPengajuan}/ulasan`)
+      .then((res) => {
+        if (res.data?.data) {
+          setUlasanTerkirim(res.data.data);
+          setSudahMengulas(true);
+        }
+      })
+      .catch(() => {});
+  }, [idPengajuan]);
+
+  const handleSubmitRating = async ({ rating, review }) => {
+    if (!idPengajuan) return;
+    try {
+      const res = await apiClient.post(`/pengajuan-layanan/${idPengajuan}/ulasan`, {
+        rating,
+        komentar: review?.trim() || null,
+      });
+      setUlasanTerkirim(
+        res.data?.data || { rating, komentar: review?.trim() || null }
+      );
+      setSudahMengulas(true);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Gagal mengirim ulasan.');
+    }
+  };
+
   const handleCancelOrder = async (reason) => {
     if (!idPengajuan) return;
     setCancelServerError('');
@@ -728,6 +760,9 @@ console.log('verify payment', { idPembayaran, idPengajuan, status });
             showPromo={effectiveStep === 1 && !isAdmin}
             onNext={effectiveStep === 1 && !isAdmin ? handleNext : null}
             onFinishOrder={handleFinishOrder}
+            onSubmitRating={handleSubmitRating}
+            sudahMengulas={sudahMengulas}
+            ulasan={ulasanTerkirim}
             canFinish={
               ['Disetujui', 'Diproses'].includes(statusServer) &&
               paymentStatus === 'Lunas'

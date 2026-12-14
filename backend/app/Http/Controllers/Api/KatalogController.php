@@ -205,7 +205,7 @@ class KatalogController extends Controller
 
         $hasil = [];
         foreach ($rows as $r) {
-            if ((int) $r->total >= max($kapasitas, 1)) {
+            if ((int) $r->total >= 1) {
                 $hasil[Carbon::parse($r->tgl)->toDateString()] = 'booked';
             }
         }
@@ -240,6 +240,7 @@ class KatalogController extends Controller
             'availability'        => strtolower($p->tipe_transaksi ?? '') === 'sewa'
                 ? $this->tanggalTerisiProduk($p)
                 : [],
+            'reviewsStats'        => \App\Http\Controllers\Api\UlasanController::stats('id_produk', $p->id_produk),
         ]);
     }
 
@@ -288,6 +289,7 @@ class KatalogController extends Controller
             'video_link'     => $r->video_link,
             'department'     => $this->getUnitName($r),
             'availability'   => $this->tanggalTerisi($r->id_ruangan),
+            'reviewsStats'   => \App\Http\Controllers\Api\UlasanController::stats('id_ruangan', $r->id_ruangan),
         ]);
     }
 
@@ -312,6 +314,7 @@ class KatalogController extends Controller
             'galeri'         => $this->galeri($j, 'placeholder-jasa.png'),
             'video_link'     => $j->video_link,
             'department'     => $this->getUnitName($j),
+            'reviewsStats'   => \App\Http\Controllers\Api\UlasanController::stats('id_jasa', $j->id_jasa),
         ]);
     }
 
