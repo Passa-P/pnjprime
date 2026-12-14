@@ -7,6 +7,7 @@ import apiClient from '@/lib/apiClient';
 import useMultiStep from '@/hooks/useMultiStep';
 import usePersistedState from '@/features/catalog/hooks/usePersistedState';
 import { mapRoomDetail } from '@/features/catalog/utils/catalogMapper';
+import { getRoomDetailApi } from '@/features/catalog/services/catalogService';
 
 import RuanganBookingSkeleton from './RuanganBookingSkeleton';
 import Stepper from '@/components/ui/Stepper/Stepper';
@@ -157,7 +158,15 @@ export default function RuanganBooking() {
         // Tarik data ruangan (selalu, biar nama ruangan muncul di Review)
         const roomRes = await apiClient.get(`/ruangan/${id}`);
         if (cancelled) return;
-        setRuangan(mapRoomDetail(roomRes.data.data));
+        let availabilityData = {};
+        try {
+          const katalog = await getRoomDetailApi(id);
+          availabilityData = katalog.availabilityData ?? {};
+        } catch {
+          /* gagal ambil ketersediaan: validasi frontend dilewati, backend tetap menolak bentrok */
+        }
+        if (cancelled) return;
+        setRuangan({ ...mapRoomDetail(roomRes.data.data), availabilityData });
 
         // Tarik data profil (Cuma kalau bukan admin)
         if (!isAdmin) {
