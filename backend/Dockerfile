@@ -1,4 +1,4 @@
-FROM php:8.3-apache
+FROM php:8.4-apache
 
 # Install system dependencies and PHP extensions required by Laravel + PostgreSQL
 RUN apt-get update && apt-get install -y \
@@ -27,5 +27,7 @@ RUN chown -R www-data:www-data storage bootstrap/cache
 EXPOSE 80
 
 # Bind Apache to Render's $PORT (fallback to 80), run migrations, and start Apache
-CMD ["sh", "-c", "PORT=${PORT:-80}; sed -i \"s/80/${PORT}/g\" /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf && php artisan migrate --force && apache2-foreground"]
+# CMD ["sh", "-c", "PORT=${PORT:-80}; sed -i \"s/80/${PORT}/g\" /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf && php artisan migrate --force && apache2-foreground"]
+
+CMD ["apache2-foreground"]
 

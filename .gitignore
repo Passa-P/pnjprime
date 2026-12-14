@@ -50,3 +50,6 @@ Thumbs.db
 npm-debug.log*
 backend/wilayah.sql
 backend/convert_wilayah.php
+
+# Performance Testing
+/performance-test/
