@@ -18,6 +18,7 @@ class MasterDataController extends Controller
     protected array $groupTitles = [
         'jurusan-unit'        => 'Jurusan/Unit',
         'pajak'               => 'Pajak',
+        'biaya-tambahan'      => 'Biaya Tambahan',
         'jenis-produk'        => 'Jenis Produk',
         'status-produk'       => 'Status Produk',
         'gedung-lokasi'       => 'Gedung/Lokasi',
@@ -31,7 +32,7 @@ class MasterDataController extends Controller
      * Categories definition
      */
     protected array $categories = [
-        'umum'    => ['label' => 'Umum', 'groups' => ['jurusan-unit', 'pajak']],
+        'umum'    => ['label' => 'Umum', 'groups' => ['jurusan-unit', 'pajak', 'biaya-tambahan']],
         'produk'  => ['label' => 'Produk', 'groups' => ['jenis-produk', 'status-produk']],
         'ruangan' => ['label' => 'Ruangan', 'groups' => ['gedung-lokasi', 'jenis-tipe-ruangan', 'durasi-sewa', 'format-penataan']],
         'jasa'    => ['label' => 'Jasa', 'groups' => ['jenis-jasa']],
@@ -65,6 +66,8 @@ class MasterDataController extends Controller
                                 'name'       => $item->name,
                                 'status'     => $item->status,
                                 'persentase' => $item->persentase,
+                                'nilai'       => $item->nilai,          
+                                'jenis_nilai' => $item->jenis_nilai,
                                 'category'   => $item->category,
                                 'group_id'   => $item->group_id,
                                 'sort_order' => $item->sort_order,
@@ -113,6 +116,8 @@ class MasterDataController extends Controller
             'name'     => 'required|string|max:255',
             'status'   => 'nullable|string|in:active,inactive',
             'persentase' => 'nullable|numeric|min:0|max:100|required_if:group_id,pajak',
+            'jenis_nilai' => 'nullable|string|in:nominal,persen|required_if:group_id,biaya-tambahan',   
+            'nilai'       => 'nullable|numeric|min:0|required_if:group_id,biaya-tambahan', 
         ], [
             'name.required' => 'Nama data wajib diisi.',
             'persentase.required_if' => 'Persentase pajak wajib diisi.',
@@ -141,6 +146,8 @@ class MasterDataController extends Controller
                 'name'       => trim($request->name),
                 'status'     => $request->status ?? 'active',
                 'persentase' => $request->group_id === 'pajak' ? $request->persentase : null,
+                'jenis_nilai' => $request->group_id === 'biaya-tambahan' ? $request->jenis_nilai : null,  
+                'nilai'       => $request->group_id === 'biaya-tambahan' ? $request->nilai : null, 
                 'sort_order' => $maxOrder + 1,
             ]);
 
@@ -158,6 +165,8 @@ class MasterDataController extends Controller
                     'name'       => $item->name,
                     'status'     => $item->status,
                     'persentase' => $item->persentase,
+                    'nilai'       => $item->nilai,
+                    'jenis_nilai' => $item->jenis_nilai,
                     'category'   => $item->category,
                     'group_id'   => $item->group_id,
                     'sort_order' => $item->sort_order,
@@ -191,6 +200,8 @@ class MasterDataController extends Controller
             'persentase' => $item->group_id === 'pajak'
                 ? 'required|numeric|min:0|max:100'
                 : 'nullable',
+            'jenis_nilai' => $item->group_id === 'biaya-tambahan' ? 'required|in:nominal,persen' : 'nullable',
+            'nilai'       => $item->group_id === 'biaya-tambahan' ? 'required|numeric|min:0' : 'nullable',  
         ], [
             'name.required'       => 'Nama data wajib diisi.',
             'persentase.required' => 'Persentase pajak wajib diisi.',
@@ -216,6 +227,10 @@ class MasterDataController extends Controller
             if ($item->group_id === 'pajak') {
                 $item->persentase = $request->persentase;
             }
+            if ($item->group_id === 'biaya-tambahan') {
+                $item->jenis_nilai = $request->jenis_nilai;
+                $item->nilai = $request->nilai;
+            }
             $item->save();
 
             // Sinkronisasi update
@@ -232,6 +247,8 @@ class MasterDataController extends Controller
                     'name'       => $item->name,
                     'status'     => $item->status,
                     'persentase' => $item->persentase,
+                    'nilai'       => $item->nilai,
+                    'jenis_nilai' => $item->jenis_nilai,
                     'category'   => $item->category,
                     'group_id'   => $item->group_id,
                     'sort_order' => $item->sort_order,

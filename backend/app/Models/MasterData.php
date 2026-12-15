@@ -17,12 +17,15 @@ class MasterData extends Model
         'name',
         'status',
         'persentase',
+        'nilai',
+        'jenis_nilai',
         'sort_order',
     ];
 
     protected $casts = [
         'sort_order' => 'integer',
         'persentase' => 'float',
+        'nilai'      => 'float',
     ];
-}
 
+}

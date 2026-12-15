@@ -161,6 +161,9 @@ export default function MasterDataPage() {
           name: formData.name,
           status: formData.status || 'active',
           ...(formData.persentase !== undefined ? { persentase: formData.persentase } : {}),
+          ...(formData.nilai !== undefined
+            ? { nilai: formData.nilai, jenis_nilai: formData.jenis_nilai }
+            : {}),
         };
         const res = await createMasterDataItemApi(payload);
         setSuccessMsg(res.message || 'Data master berhasil ditambahkan.');
@@ -170,6 +173,9 @@ export default function MasterDataPage() {
           name: formData.name,
           status: formData.status,
           ...(formData.persentase !== undefined ? { persentase: formData.persentase } : {}),
+          ...(formData.nilai !== undefined
+            ? { nilai: formData.nilai, jenis_nilai: formData.jenis_nilai }
+            : {}),
         };
         const res = await updateMasterDataItemApi(itemId, payload);
         setSuccessMsg(res.message || 'Data master berhasil diperbarui.');
@@ -355,6 +361,7 @@ export default function MasterDataPage() {
         initialData={modalState.item}
         isSubmitting={isSubmitting}
         showPersentase={modalState.groupId === 'pajak'}
+        showNilai={modalState.groupId === 'biaya-tambahan'}  
         onClose={handleCloseModal}
         onSubmit={handleSaveMasterData}
       />

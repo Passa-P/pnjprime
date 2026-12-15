@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Save } from 'lucide-react';
 import { FaPenToSquare } from 'react-icons/fa6';
 import Input from '@/components/ui/Input/Input';
+import Dropdown from '@/components/ui/Dropdown/Dropdown'; 
 import Switch from '@/components/ui/Switch/Switch';
 import Button from '@/components/ui/Button/Button';
 import styles from './MasterDataFormModal.module.css';
@@ -15,6 +16,7 @@ export default function MasterDataFormModal({
   initialData = null,
   isSubmitting = false,
   showPersentase = false,
+  showNilai = false,  
   onClose,
   onSubmit,
 }) {
@@ -24,6 +26,9 @@ export default function MasterDataFormModal({
   const [isActive, setIsActive] = useState(true);
   const [persentase, setPersentase] = useState('');
   const [persentaseError, setPersentaseError] = useState('');
+  const [jenisNilai, setJenisNilai] = useState('nominal');
+  const [nilai, setNilai] = useState('');
+  const [nilaiError, setNilaiError] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -32,13 +37,18 @@ export default function MasterDataFormModal({
         setName(initialData.name || '');
         setIsActive(initialData.status === 'active');
         setPersentase(initialData.persentase != null ? String(initialData.persentase) : '');
+        setJenisNilai(initialData.jenis_nilai || 'nominal');
+        setNilai(initialData.nilai != null ? String(initialData.nilai) : '');
       } else {
         setName('');
         setIsActive(true);
         setPersentase('');
+        setJenisNilai('nominal');
+        setNilai('');
       }
       setError('');
       setPersentaseError('');
+      setNilaiError('');  
     }
   }, [isOpen, isEdit, initialData]);
 
@@ -72,11 +82,30 @@ export default function MasterDataFormModal({
       }
     }
 
+    let nilaiAngka;
+    if (showNilai) {
+      nilaiAngka = Number(String(nilai).replace(',', '.'));
+      if (
+        String(nilai).trim() === '' ||
+        Number.isNaN(nilaiAngka) ||
+        nilaiAngka < 0 ||
+        (jenisNilai === 'persen' && nilaiAngka > 100)
+      ) {
+        setNilaiError(
+          jenisNilai === 'persen'
+            ? 'Persentase harus berupa angka 0 sampai 100.'
+            : 'Nominal harus berupa angka 0 atau lebih.'
+        );
+        return;
+      }
+    }
+
     onSubmit?.({
       id: isEdit ? initialData?.id : `md-${Date.now()}`,
       name: name.trim(),
       status: isActive ? 'active' : 'inactive',
       ...(showPersentase ? { persentase: angka } : {}),
+      ...(showNilai ? { jenis_nilai: jenisNilai, nilai: nilaiAngka } : {}),
     });
   };
 
@@ -165,6 +194,38 @@ export default function MasterDataFormModal({
               hint="Angka 0 sampai 100. Isi 0 untuk bebas pajak."
               error={persentaseError}
             />
+          )}
+
+          {showNilai && (
+            <>
+              <Dropdown
+                label="Jenis biaya"
+                value={jenisNilai}
+                options={[
+                  { value: 'nominal', label: 'Nominal (Rp)' },
+                  { value: 'persen', label: 'Persentase (%)' },
+                ]}
+                variant={isEdit ? 'edit' : 'default'}
+                onChange={(val) => {
+                  setJenisNilai(val);
+                  if (nilaiError) setNilaiError('');
+                }}
+              />
+              <Input
+                label={jenisNilai === 'persen' ? 'Persentase (%)' : 'Nominal (Rp)'}
+                required
+                placeholder={jenisNilai === 'persen' ? 'Contoh: 5' : 'Contoh: 5000'}
+                inputMode="decimal"
+                value={nilai}
+                onChange={(e) => {
+                  setNilai(e.target.value);
+                  if (nilaiError) setNilaiError('');
+                }}
+                variant={isEdit ? 'edit' : 'default'}
+                hint="Biaya ini belum otomatis masuk ke total pesanan."
+                error={nilaiError}
+              />
+            </>
           )}
 
           <div className={styles.switchSection}>
