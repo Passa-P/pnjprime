@@ -5,7 +5,7 @@ Platform digital terintegrasi untuk pengelolaan produk unggulan hasil penelitian
 
 ---
 
-## 📋 Daftar Isi
+## Daftar Isi
 
 - [Tentang Proyek](#-tentang-proyek)
 - [Fitur Unggulan](#-fitur-unggulan)
@@ -22,7 +22,7 @@ Platform digital terintegrasi untuk pengelolaan produk unggulan hasil penelitian
 
 ---
 
-## 🎯 Tentang Proyek
+## Tentang Proyek
 
 ### Latar Belakang
 
@@ -57,14 +57,14 @@ Platform PNJPrime dirancang untuk beberapa kategori pengguna dengan hak akses ya
 
 - Customer (masyarakat umum dan mitra).
 - Admin RTPU.
-- P3M.
+- Admin Pengelola.
 - Pimpinan RTPU.
 - Direktur.
 - Super Admin.
 
 ---
 
-## ✨ Fitur Unggulan
+## Fitur Unggulan
 
 ### Fitur Utama
 
@@ -76,7 +76,7 @@ Platform PNJPrime dirancang untuk beberapa kategori pengguna dengan hak akses ya
 | Room Management | Pengelolaan informasi dan ketersediaan ruangan. |
 | Service Application | Pengajuan layanan oleh Customer. |
 | Application Verification | Admin RTPU dapat menerima atau menolak pengajuan Customer. |
-| Product Submission | P3M dapat mengajukan produk kepada Pimpinan RTPU untuk diverifikasi. |
+| Product Submission | Admin Pengelola dapat mengajukan produk kepada Pimpinan RTPU untuk diverifikasi. |
 | Payment Management | Pengelolaan pembayaran transaksi. |
 | History | Menampilkan riwayat aktivitas berdasarkan hak akses pengguna. |
 | Monitoring | Memantau aktivitas, pengajuan, dan proses layanan. |
@@ -88,14 +88,14 @@ Platform PNJPrime dirancang untuk beberapa kategori pengguna dengan hak akses ya
 |---|---|
 | Customer | Melihat produk, layanan, ruangan, melakukan pengajuan, pembayaran, dan melihat riwayat. |
 | Admin RTPU | Mengelola produk, jasa, ruangan, serta memverifikasi pengajuan layanan. |
-| P3M | Mengajukan produk unggulan hasil penelitian kepada Pimpinan RTPU. |
-| Pimpinan RTPU | Memverifikasi pengajuan produk dari P3M. |
+| Admin Pengelola| Mengajukan produk unggulan hasil penelitian kepada Pimpinan RTPU. |
+| Pimpinan RTPU | Memverifikasi pengajuan produk dari Admin Pengelola. |
 | Direktur | Melihat dan memantau informasi serta aktivitas sistem. |
 | Super Admin | Mengelola pengguna dan hak akses sistem. |
 
 ---
 
-## 📸 Demo & Screenshot
+## Demo & Screenshot
 
 ### Live Demo
 
@@ -122,7 +122,7 @@ Dokumentasi tampilan aplikasi akan ditambahkan setelah implementasi antarmuka se
 
 ---
 
-## 🛠️ Teknologi
+## Teknologi
 
 ### Tech Stack
 
@@ -155,7 +155,7 @@ Dokumentasi tampilan aplikasi akan ditambahkan setelah implementasi antarmuka se
 
 ---
 
-## 🏗️ Arsitektur Sistem
+## Arsitektur Sistem
 
 PNJPrime menggunakan arsitektur terpisah antara frontend dan backend.
 
@@ -205,7 +205,7 @@ Entitas utama meliputi:
 
 ---
 
-## ⚙️ Instalasi & Setup
+## Instalasi & Setup
 
 ### Prerequisites
 
@@ -293,7 +293,7 @@ Frontend berjalan pada alamat yang ditampilkan oleh Vite, biasanya:
 
 ---
 
-## 🚀 Penggunaan
+## Penggunaan
 
 ### Customer
 
@@ -314,9 +314,9 @@ Frontend berjalan pada alamat yang ditampilkan oleh Vite, biasanya:
 5. Menerima atau menolak pengajuan Customer.
 6. Memantau data dan aktivitas layanan.
 
-### P3M
+### Admin Pengelola
 
-1. Login menggunakan akun P3M.
+1. Login menggunakan akun Admin Pengelola.
 2. Mengakses fitur pengajuan produk.
 3. Mengirimkan usulan produk unggulan hasil penelitian dosen.
 4. Memantau status pengajuan produk.
@@ -324,7 +324,7 @@ Frontend berjalan pada alamat yang ditampilkan oleh Vite, biasanya:
 ### Pimpinan RTPU
 
 1. Login menggunakan akun Pimpinan RTPU.
-2. Melihat pengajuan produk dari P3M.
+2. Melihat pengajuan produk dari Admin Pengelola.
 3. Melakukan pemeriksaan dan verifikasi pengajuan.
 
 ### Direktur
@@ -342,7 +342,7 @@ Frontend berjalan pada alamat yang ditampilkan oleh Vite, biasanya:
 
 ---
 
-## 📚 API Documentation
+## API Documentation
 
 Dokumentasi API akan disesuaikan dengan implementasi endpoint Laravel.
 
@@ -370,7 +370,7 @@ http://127.0.0.1:8000/api
 
 ---
 
-## 🧪 Testing
+## Testing
 
 Pengujian sistem dilakukan untuk memastikan setiap fitur berjalan sesuai kebutuhan.
 
@@ -386,7 +386,7 @@ Jenis pengujian yang direncanakan:
 
 ---
 
-## 👥 Tim Developer
+## Tim Developer
 
 | Nama | Peran | GitHub |
 |---|---|---|
@@ -399,6 +399,6 @@ Jenis pengujian yang direncanakan:
 
 ---
 
-## 📄 Lisensi
+## Lisensi
 
 Informasi lisensi proyek akan ditentukan sesuai ketentuan pengembangan dan kepemilikan proyek PNJPrime.
